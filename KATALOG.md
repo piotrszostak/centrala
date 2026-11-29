@@ -5,7 +5,8 @@
 | Skrypt | Co robi |
 | ------ | ------- |
 | `./zaloz-projekt <nazwa>` | kopiuje `wzor/` do `${PROJEKTY_DIR:-~/sandbox}/<nazwa>`, wstawia nazwę i ścieżki, zakłada gita z pierwszym commitem; istniejącego folderu nie rusza |
-| `./dopasuj-projekt <ścieżka>` | w istniejącym projekcie (z gitem, bez niezacommitowanych zmian) kładzie wzór do porównania w `.starter-wzor/` i dokłada brakujące skille i hooki; niczego nie nadpisuje |
+| `./dopasuj-projekt <ścieżka>` | w istniejącym projekcie (z gitem, bez niezacommitowanych zmian) kładzie wzór do porównania w `.starter-wzor/` i dokłada brakujące skille i hooki; niczego nie nadpisuje; po dopasowaniu projekt ma wersję startera |
+| `./aktualizuj-projekt <ścieżka>` | w projekcie z zapisaną wersją startera (`.claude/starter-wersja`, z gitem, bez niezacommitowanych zmian) kładzie w `.starter-aktualizacja/` wzór z wersji projektu, obecny wzór i listę zmian wzoru od tamtej pory; projektu nie zmienia (dokłada tylko brakujący skill `aktualizuj-projekt`) |
 | `SPRZATANIE-CLAUDE.md` | instrukcja: co z `~/.claude` przenieść, a co usunąć po dawnej paczce |
 
 „Włącza się”: **sam** – Claude sięga po skill, gdy pasuje do zadania; **/nazwa** – tylko na wywołanie (`disable-model-invocation: true`).
@@ -30,6 +31,7 @@
 | `przeglad-zasad`        | Porządek             | przegląd zasad, skilli i automatów, aktualizacja mapy konfiguracji                                       | /nazwa     | mapa `MOJA-KONFIGURACJA.md`                             |
 | `nowy-projekt`          | Porządek             | dopasowuje świeży projekt: wypytanie o preferencje, opis aplikacji, kontener do języka (wzór `kontener/`), bramka (`.githooks/pre-commit`) | /nazwa     | git                                                     |
 | `dopasuj-projekt` | Porządek | scala istniejący projekt ze wzorem po skrypcie `./dopasuj-projekt`: zasady, izolacja, `.gitignore`, mapa | /nazwa | `.starter-wzor/` od skryptu |
+| `aktualizuj-projekt` | Porządek | nanosi zmiany wzoru od wersji projektu po skrypcie `./aktualizuj-projekt`: każda zmiana do akceptacji, ustawienia do wklejenia | /nazwa | `.starter-aktualizacja/` od skryptu |
 | `sprawdz-izolacje` | Porządek | przechodzi testy izolacji: odczyt i zapis poza projektem blokowane, skille, narzędzia i commit działają | /nazwa | restart Claude Code po zmianie ustawień |
 | `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; tylko rozmowy tego projektu (skrypt poza sandboxem, ze strażnikiem), wyniki w `.post-mortem/` |
 

@@ -1,6 +1,6 @@
 # Starter projektów Claude Code z izolacją
 
-Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`), 18 skillami (gotowymi procedurami, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania), blokadą gita, bramką przed commitem i ustawieniami izolacji. Wszystko leży w samym projekcie, nic nie trafia do `~/.claude` ani `~/bin`. Spis: [KATALOG.md](KATALOG.md).
+Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`), 19 skillami (gotowymi procedurami, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania), blokadą gita, bramką przed commitem i ustawieniami izolacji. Wszystko leży w samym projekcie, nic nie trafia do `~/.claude` ani `~/bin`. Spis: [KATALOG.md](KATALOG.md).
 
 **Izolacja** oznacza, że Claude w projekcie czyta i zapisuje tylko jego pliki. Narzędzia plikowe odmawiają dostępu poza projekt, a polecenia powłoki działają w sandboxie (osobnym, ograniczonym środowisku), który nie widzi katalogu domowego. Narzędzia do budowania działają w kontenerze Podmana bez dostępu do sieci.
 
@@ -14,6 +14,10 @@ Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`
 ## Istniejący projekt
 
 `./dopasuj-projekt <ścieżka>` w terminalu, potem `/dopasuj-projekt` w tamtym projekcie. Szczegóły: [KATALOG.md](KATALOG.md).
+
+## Aktualizacja projektu ze startera
+
+Projekt pamięta, z której wersji startera powstał (`.claude/starter-wersja`). Po zmianach wzoru: `./aktualizuj-projekt <ścieżka>` w terminalu, potem `/aktualizuj-projekt` w tamtym projekcie. Claude pokaże każdą zmianę wzoru i naniesie ją po akceptacji. Projekt bez zapisanej wersji przechodzi raz przez dopasowanie.
 
 ## Porządek w `~/.claude`
 

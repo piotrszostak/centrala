@@ -80,3 +80,11 @@ Odrzucone: hook tylko w projektach bez kontenera (ta sama dziura przez `npm inst
 ## 2026-11-29 – Trzeci przebieg testów: gniazda pulpitu ukryte
 
 Sandbox nie łączy się z szyną D-Bus (`Operation not permitted`), ale widział gniazda ekranu, dźwięku, portfela haseł (`kwallet5.socket`), `gnupg` i Podmana (`libpod`) w `/run/user/<uid>` i `/tmp/.X11-unix`. `denyRead` obejmuje teraz `/run/user` i `/tmp/.X11-unix`: druga warstwa na wypadek, gdyby połączenie z którymś gniazdem jednak przechodziło. Zmienne `GIT_CONFIG_KEY_*` i `CLOUDSDK_PROXY_*` ustawia sam sandbox (poza nim ich nie ma), więc nie są wyciekiem.
+
+## 2026-11-29 – Aktualizacja projektów ze startera
+
+Projekt zapisuje wersję startera (commit) w `.claude/starter-wersja`: `./zaloz-projekt` przy zakładaniu, `/dopasuj-projekt` na koniec dopasowania. `./aktualizuj-projekt <ścieżka>` (terminal) kładzie w `.starter-aktualizacja/` (poza gitem) wzór z wersji projektu i obecny, oba ze wstawionymi znacznikami, oraz listę zmian i historię commitów wzoru. Skill `/aktualizuj-projekt` nanosi każdą zmianę po akceptacji, potem zapisuje nową wersję.
+Powód: poprawki wzoru (izolacja, skille) mają trafiać do założonych projektów; wersja pozwala pokazać tylko to, co zmieniło się we wzorze, zamiast pełnego porównania.
+Wybór użytkownika: wszystkie zmiany przez Claude'a, także w plikach, których projekt nie ruszał; osobny skill zamiast drugiej ścieżki w `/dopasuj-projekt`.
+Odrzucone: podmiana nietkniętych plików przez skrypt; wspólny `/dopasuj-projekt`.
+Założenia: skrypt odmawia, gdy wzór w starterze ma niezacommitowane zmiany (wersja nie opisywałaby treści); `./zaloz-projekt` w takim stanie tylko ostrzega, żeby dało się próbować zmian wzoru. Jedyny plik, który skrypt dokłada sam, to brakujący skill `aktualizuj-projekt`. Projekt bez wersji przechodzi przez `./dopasuj-projekt`; wersji nie zgadujemy.
