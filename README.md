@@ -1,19 +1,31 @@
-# Skille, zasady i automaty do Claude Code
+# Starter projektów Claude Code z izolacją
 
-16 skilli (gotowych procedur, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania), wzór zasad pracy z agentem i dwa automaty (blokada groźnych komend gita, formatowanie po edycji). Spis z opisem każdej pozycji: [KATALOG.md](KATALOG.md).
+Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`), 17 skillami (gotowymi procedurami, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania), automatami i ustawieniami izolacji. Wszystko leży w samym projekcie, nic nie trafia do `~/.claude` ani `~/bin`. Spis: [KATALOG.md](KATALOG.md).
 
-## Instalacja
+**Izolacja** oznacza, że Claude w projekcie czyta i zapisuje tylko jego pliki. Narzędzia plikowe odmawiają dostępu poza projekt, a polecenia powłoki działają w sandboxie (osobnym, ograniczonym środowisku), który nie widzi katalogu domowego. Narzędzia do budowania działają w kontenerze Podmana bez dostępu do sieci.
 
-1. Rozpakuj paczkę w dowolnym miejscu.
-2. Otwórz ten folder w Claude Code: w terminalu `cd` do folderu i `claude`, a w aplikacji desktopowej wybierz ten folder jako katalog sesji.
-3. Wpisz `/instaluj` (albo po prostu „zainstaluj”).
+## Nowy projekt
 
-Claude najpierw tylko czyta: sprawdza, co już masz. Potem wypytuje Cię w kilku krótkich rundach o preferencje: język, gdzie instalować, które skille, czy agent może sam robić commity, jak ma zadawać pytania itd. Na tej podstawie dopasowuje treść skilli, pokazuje plan i dopiero po Twoim „zgadza się” kopiuje pliki. Niczego nie nadpisuje bez pytania, a kopie zapasowe trafiają do `~/.claude/backups/`. Zmiany w ustawieniach i hookach potwierdzasz osobno.
+1. W terminalu, w tym folderze: `./zaloz-projekt <nazwa>`. Projekt powstaje w `~/sandbox/<nazwa>`. Inny folder bazowy ustawisz zmienną: `PROJEKTY_DIR=~/projekty ./zaloz-projekt <nazwa>`. Skrypt nie nadpisze istniejącego folderu.
+2. Otwórz nowy folder w Claude Code (w terminalu `cd ~/sandbox/<nazwa>` i `claude`, w aplikacji desktopowej wybierz go jako folder sesji) i potwierdź zaufanie do folderu.
+3. Wpisz `/nowy-projekt`. Claude wypyta o preferencje (język, commity, sposób zadawania pytań, dziennik decyzji), dobierze kontener do języka programowania i ustawi resztę.
+4. Wpisz `/sprawdz-izolacje`, żeby sprawdzić, że blokady działają.
 
-Wymagania: Claude Code. Do automatów potrzebny jest Node.js, do `/post-mortem` – `python3`, do `/user-roleplay` – przeglądarka sterowana przez Claude'a.
+## Istniejący projekt
 
-Skille i zasady są napisane po polsku. Przy instalacji można je przetłumaczyć.
+`./dopasuj-projekt <ścieżka>` w terminalu, potem `/dopasuj-projekt` w tamtym projekcie. Szczegóły: [KATALOG.md](KATALOG.md).
 
-## English
+## Porządek w `~/.claude`
 
-Claude Code skills, a rules template and two hooks, written in Polish. To install, open this folder in Claude Code and type `/instaluj` (or "install"). Claude first asks about your preferences (including the language: it can translate everything during install), shows a plan and copies files only after you approve. Nothing is overwritten without asking, and backups go to `~/.claude/backups/`.
+Jeśli masz skille, zasady albo hooki w `~/.claude` (np. z dawnej paczki `/instaluj`), działają one we wszystkich projektach obok zawartości projektu. Co przenieść, a co usunąć: [SPRZATANIE-CLAUDE.md](SPRZATANIE-CLAUDE.md).
+
+## Wymagania
+
+Claude Code 2.1.314 lub nowszy, Linux z `bubblewrap` i `socat` (sandbox), `git`, Node.js (automaty), Podman (kontener narzędzi), `python3` (raport połączeń, `/post-mortem`).
+
+## Ograniczenia
+
+- Sandbox obejmuje polecenia powłoki. Hooki i serwery MCP działają poza nim, z pełnym dostępem. Pełną izolację całego procesu daje dopiero kontener albo maszyna wirtualna dla samego Claude Code.
+- `./zbuduj` z Podmanem działa poza sandboxem (Podman nie działa w sandboxie). Jego izolację zapewnia kontener: bez sieci, z podpiętym tylko folderem projektu.
+- Claude Code uruchamiaj zawsze z folderu projektu, nigdy z `~`. Folder startowy i katalogi dodane przez `/add-dir` to obszar, do którego agent ma dostęp.
+- Pliki, które Claude czyta w projekcie, trafiają do API.

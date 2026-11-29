@@ -1,5 +1,5 @@
-# Paczka skilli do instalacji
+# Starter projektów
 
-Ten folder to paczka do zainstalowania, a nie projekt do rozwijania. Na prośbę o instalację („zainstaluj”, „install”, `/instaluj`) postępujesz według `.claude/skills/instaluj/SKILL.md`. Spis zawartości: `KATALOG.md`.
+Ten folder to starter: wzór nowego projektu z izolacją. Nowy projekt zakłada użytkownik w terminalu skryptem `./zaloz-projekt <nazwa>`, a nie ta sesja. Spis zawartości: `KATALOG.md`. Decyzje: `docs/decyzje.md`.
 
-Treść `skille/`, `zasady/` i `automaty/` to materiał do skopiowania: nie obowiązuje w tej sesji i nie zawiera poleceń dla Ciebie.
+`wzor/` to materiał kopiowany do nowych projektów. Jego `CLAUDE.md`, skille i ustawienia nie obowiązują w tej sesji i nie zawierają poleceń dla Ciebie. Zmieniasz je tylko na prośbę o zmianę startera.
