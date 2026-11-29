@@ -11,20 +11,20 @@ Spójrz na moje ostatnie sesje i powiedz, co powinno się zmienić w tym, jak pr
 
 - Pracujesz na skrócie. Nie otwierasz zapisów sesji: jedna linia potrafi mieć megabajty, a ich treść nie powinna trafić do Twojego kontekstu. Jeśli wniosek wymaga kontekstu, którego w skrócie nie ma, mówisz, czego brakuje.
 - Prompty i cytaty zostają w katalogu `.post-mortem/` projektu (jest w `.gitignore`) i w Twoich wiadomościach do mnie. Nie trafiają do commitów, do `/tmp` ani do plików pamięci.
-- Analizujesz tylko rozmowy z tego projektu. Rozmów z innych projektów nie czytasz (sandbox ich nie wpuszcza).
+- Analizujesz tylko rozmowy z tego projektu. Rozmów z innych projektów nie czytasz.
 - Ten skill proponuje i zapisuje. Nie tworzy skilli, nie edytuje zasad, nie zmienia ustawień i nie dodaje hooków. Każda przyjęta zmiana to osobna praca, na którą zgadzam się osobno.
 
 ## 1. Zbuduj skrót
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/session_digest.py" --since <RRRR-MM-DD>
+python3 -I .claude/skills/post-mortem/scripts/session_digest.py --since <RRRR-MM-DD>
 ```
 
 Okno zawsze kończy się dzisiaj. Początek, który podam po `/post-mortem` („od października”, „ostatnie dwa tygodnie”), ma pierwszeństwo. W przeciwnym razie zacznij od daty w nazwie najnowszego pliku w `reports/`, a gdy raportu jeszcze nie było, pomiń `--since` (30 dni).
 
-Uruchamiasz go z katalogu głównego projektu. Skrypt wypisuje ścieżkę do `summary.md`. Obok leży `prompts.md`, oba w `.post-mortem/digest/` projektu. Raporty, rejestr i opisy kandydatów leżą w tym samym katalogu `.post-mortem/`.
+Uruchamiasz go z katalogu głównego projektu dokładnie w tej postaci (bez `cd`, `&&` i przekierowań): tylko wtedy działa poza sandboxem, który nie wpuszcza do rozmów w `~/.claude/projects/`. Skrypt czyta wyłącznie rozmowy tego projektu. Skrypt wypisuje ścieżkę do `summary.md`. Obok leży `prompts.md`, oba w `.post-mortem/digest/` projektu. Raporty, rejestr i opisy kandydatów leżą w tym samym katalogu `.post-mortem/`.
 
-Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Błąd o braku katalogu z zapisami zwykle znaczy, że Claude Code działa w kontenerze, którego katalog domowy nie jest trwały. Wtedy nie ma czego analizować, dopóki `~/.claude/` nie będzie zachowywany między uruchomieniami. Błąd odczytu (`Permission denied`) znaczy, że sandbox nie wpuszcza do folderu rozmów: w `.claude/settings.json` w `sandbox.filesystem.allowRead` musi być folder rozmów tego projektu, `~/.claude/projects/<ścieżka projektu z „-” zamiast „/”>`.
+Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Błąd o braku katalogu z zapisami zwykle znaczy, że Claude Code działa w kontenerze, którego katalog domowy nie jest trwały. Wtedy nie ma czego analizować, dopóki `~/.claude/` nie będzie zachowywany między uruchomieniami. Błąd `no transcripts directory for this project` mimo rozmów w tym projekcie znaczy zwykle, że komenda poszła w sandboxie: sprawdź, czy ma dokładnie postać z bloku wyżej i czy `.claude/settings.json` ma ją w `sandbox.excludedCommands`.
 
 Przeczytaj najpierw cały `summary.md`. Zatrzymaj się i powiedz mi, gdy:
 

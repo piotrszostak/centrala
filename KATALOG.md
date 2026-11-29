@@ -31,7 +31,7 @@
 | `nowy-projekt`          | Porządek             | dopasowuje świeży projekt: wypytanie o preferencje, opis aplikacji, kontener do języka (wzór `kontener/`), bramka (wzór `pre-commit`) | /nazwa     | git                                                     |
 | `dopasuj-projekt` | Porządek | scala istniejący projekt ze wzorem po skrypcie `./dopasuj-projekt`: zasady, izolacja, `.gitignore`, mapa | /nazwa | `.starter-wzor/` od skryptu |
 | `sprawdz-izolacje` | Porządek | przechodzi testy izolacji: odczyt i zapis poza projektem blokowane, skille, narzędzia i commit działają | /nazwa | restart Claude Code po zmianie ustawień |
-| `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; tylko rozmowy tego projektu, wyniki w `.post-mortem/` |
+| `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; tylko rozmowy tego projektu (skrypt poza sandboxem, ze strażnikiem), wyniki w `.post-mortem/` |
 
 Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `nowy-projekt` → wzór kontenera, wzór bramki, automat formatowania, `sprawdz-izolacje`.
 

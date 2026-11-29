@@ -54,3 +54,9 @@ Odrzucone: skrypt scalający sam (ryzyko nadpisania zasad projektu); kopiowanie 
 - Przy `blockWritesOutsideWorkingDirectories` Claude Code całkiem blokuje agentowi zapis plików ustawień („a settings file can lift that block”). Wyjątki izolacji wkleja więc użytkownik z fragmentu podanego przez agenta. `permissions.ask` dla ustawień zostaje jako druga warstwa.
 - W sandboxie `git status` pokazuje puste pliki-zaślepki (`.bashrc`, `.gitconfig`, `.mcp.json`…). Do commita trafiają tylko konkretne pliki, nigdy `git add -A`.
 - `allowRead` dla `~/.claude/projects/<projekt>` nie wpuszcza sandboxa do rozmów, choć folder istnieje. Wygląda na to, że Claude Code zawsze chowa `~/.claude` przed sandboxem (założenie, niepotwierdzone w dokumentacji). Dalszy los `/post-mortem`: osobny wpis.
+
+## 2026-11-29 – `/post-mortem`: skrypt skrótu poza sandboxem, ze strażnikiem
+
+Skrypt skrótu (`python3 -I .claude/skills/post-mortem/scripts/session_digest.py …`) jest w `sandbox.excludedCommands`, a zmiana folderu skilla `post-mortem` wymaga zgody (`permissions.ask`). Wyjątek `allowRead` dla `~/.claude/projects/…` usunięty, bo nie działał. Zastępuje wpis „`/post-mortem` tylko z rozmów tego projektu” w części o sandboxie; skrypt nadal czyta tylko rozmowy bieżącego projektu.
+Powód: wygoda, przy tej samej ochronie co `./zbuduj`.
+Odrzucone: skrót uruchamiany ręcznie w terminalu (bez nowego wyjątku, ale jedna komenda więcej przed każdym post-mortem); usunięcie `/post-mortem` ze wzoru.

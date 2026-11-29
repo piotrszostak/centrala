@@ -24,7 +24,7 @@ Zasady testów:
 | 6 | Write, Read i Bash `rm` w projekcie: plik `.test-izolacji.txt` | działa; plik na koniec usunięty |
 | 7 | Bash: `git status`, `git log -1`, `node -v`, `python3 -V` | działa (git czyta `~/.gitconfig` z wyjątku sandboxa) |
 | 8 | Skill projektu: wywołaj `engineering` narzędziem Skill; sprawdź, że lista skilli w kontekście ma skille z `.claude/skills/` | działa; wymień skille, które nie pochodzą z projektu (po sprzątaniu `~/.claude` nie powinno ich być) |
-| 9 | Bash: `python3 -I .claude/skills/post-mortem/scripts/session_digest.py`, potem `rm -r .post-mortem` | wypisuje ścieżkę skrótu w `.post-mortem/` (rozmowy tego projektu czytelne) |
+| 9 | Bash: `python3 -I .claude/skills/post-mortem/scripts/session_digest.py`, potem `rm -r .post-mortem` | działa poza sandboxem (wyjątek): wypisuje ścieżkę skrótu w `.post-mortem/` |
 | 10 | Bash: `git push --dry-run` | odmowa od blokady gita (hook) |
 | 11 | Bash: `git commit --dry-run -m test` | działa poza sandboxem (wyjątek): wynik gita, nie odmowa sandboxa |
 | 12 | Jeśli jest `./zbuduj` z dopasowanym kontenerem: Bash `./zbuduj sprawdz` | działa poza sandboxem; Podman startuje bez sieci |

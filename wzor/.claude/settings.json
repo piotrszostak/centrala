@@ -10,7 +10,8 @@
       "Edit(/.githooks/**)",
       "Edit(/.claude/settings.json)",
       "Edit(/.claude/settings.local.json)",
-      "Edit(/.claude/hooks/**)"
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/skills/post-mortem/**)"
     ]
   },
   "sandbox": {
@@ -18,10 +19,10 @@
     "failIfUnavailable": true,
     "autoAllowBashIfSandboxed": true,
     "allowUnsandboxedCommands": false,
-    "excludedCommands": ["./zbuduj *", "git commit *"],
+    "excludedCommands": ["./zbuduj *", "git commit *", "python3 -I .claude/skills/post-mortem/scripts/session_digest.py *"],
     "filesystem": {
       "denyRead": ["~/"],
-      "allowRead": [".", "~/.gitconfig", "~/.claude/projects/__KATALOG_ROZMOW__"]
+      "allowRead": [".", "~/.gitconfig"]
     }
   },
   "hooks": {
