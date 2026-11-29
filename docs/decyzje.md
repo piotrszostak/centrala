@@ -156,3 +156,8 @@ Założenia:
 
 Prośba użytkownika po próbie `./zaloz-projekt` na kopii mindmapy: usunąć `./dopasuj-projekt` i skill `/dopasuj-projekt`. Istniejący projekt przechodzi przez `./zaloz-projekt <ścieżka>` i prompt z formularza; zasady scalania (CLAUDE.md, narzędzia i `allowRead`, `.gitignore`, wersja startera) przeszły do `formularz/START.md`, a ustawienia scala `./zabezpiecz-projekt`. Zastępuje wpisy „Dopasowanie istniejącego projektu w dwóch krokach” i punkt 7 pierwszego wpisu. `./aktualizuj-projekt` odsyła projekt bez wersji do `./zaloz-projekt`.
 Założenie: w folderze z kodem `./zaloz-projekt` nie robi commita (uruchomiłby własną bramkę projektu, np. testy Playwrighta); commit robi agent po planie.
+
+## 2026-11-29 – Krótkie zasady globalne
+
+Wybór użytkownika (karta): `~/.claude/CLAUDE.md` skrócony do dwóch linii (po polsku i krótko; w folderze bez zasad projektu propozycja `./zaloz-projekt`), bo globalne zasady wczytują się w każdej sesji, dublują wzór i nadpisywałyby wybory z formularza startu. Pełne zasady rozmowy i pracy z kodem przeszły do `CLAUDE.md` startera (dla sesji w starterze). Gotowe pliki w `skrypty/globalne/`; do `~/.claude` kopiuje je użytkownik (punkt 3 pierwszego wpisu). Odrzucone: usunięcie całkiem (sesje poza projektami bez języka i stylu); zostawienie globalnych i wzór bez zasad rozmowy (formularz nie zmieniłby rozmowy, zasady niewidoczne w kontenerze i edytorze).
+Zastępuje wariant A ze sprzątania (usunięcie `~/.claude/CLAUDE.md` i mapy).

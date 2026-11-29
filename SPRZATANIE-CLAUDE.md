@@ -21,10 +21,10 @@ Ostrzeżenie `Cannot stat: No such file or directory` („nie można odczytać: 
 | Skille z paczki w `~/.claude/skills/` (css-ui, drawing-board, engineering, naprawa, na-telefonie, nie-rozumiem, nowy-projekt, one-by-one, post-mortem, prototyp, przeglad-zasad, przekazanie, terminal-walkthrough, testy-najpierw, user-roleplay, wypytaj) | Usunąć | Są w każdym projekcie ze startera |
 | Hooki `~/.claude/hooks/blokada-gita.js` i `formatuj.js` | Usunąć | Starter ma blokadę gita w `.claude/hooks/` projektu, a formatowania po edycji już nie używa |
 | Wpisy `hooks` w `~/.claude/settings.json` | Usunąć ręcznie (krok 4) | Bez plików hooków dawałyby błędy, z plikami działałyby podwójnie |
-| Zasady z paczki w `~/.claude/CLAUDE.md` | Usunąć | Są w `CLAUDE.md` każdego projektu |
+| Zasady w `~/.claude/CLAUDE.md` | Zastąpić krótką wersją `skrypty/globalne/CLAUDE.md` (komenda niżej) | Są w `CLAUDE.md` każdego projektu; globalne wczytują się zawsze i nadpisywałyby wybory z formularza startu |
 | Własne zasady w `~/.claude/CLAUDE.md` (spoza paczki) | Przenieść do `wzor/CLAUDE.md` startera albo do `CLAUDE.md` konkretnego projektu | Wtedy trafią tylko tam, gdzie mają działać |
 | Własne skille w `~/.claude/skills/` | Przenieść do `wzor/.claude/skills/` startera | Nowe projekty dostaną je razem z resztą |
-| `~/.claude/MOJA-KONFIGURACJA.md` | Usunąć po przeniesieniu wpisów o własnych rzeczach | Opisuje globalną instalację, której już nie będzie |
+| `~/.claude/MOJA-KONFIGURACJA.md` | Zastąpić wersją `skrypty/globalne/MOJA-KONFIGURACJA.md` (komenda niżej) | Opisuje globalną instalację, której już nie ma |
 | `attribution` w `settings.json` | Może zostać | Tylko wyłącza podpis Claude w commitach, niczego nie dubluje |
 | Dane logowania, `projects/` (rozmowy i pamięć), `plugins/`, sesje i historia, `~/.claude.json`, pozostałe klucze `settings.json` | Nie ruszać | To Twoje konto, rozmowy i ustawienia aplikacji, a nie paczka |
 
@@ -65,3 +65,11 @@ W `~/.claude/CLAUDE.md` przenieś własne zasady w wybrane miejsce, a resztę us
 Uruchom Claude Code w pustym folderze, który nie pochodzi ze startera, i wpisz `/`. Na liście nie powinno być skilli z paczki (np. `/wypytaj`, `/naprawa`). W projekcie założonym przez `./zaloz-projekt` powinny być widoczne, każdy raz.
 
 Coś poszło nie tak? Rozpakuj kopię: `tar -xzf ~/claude-kopia-RRRR-MM-DD.tar.gz -C ~`.
+
+## Krótkie zasady globalne
+
+Z folderu startera; stare pliki zostają obok z datą:
+
+```bash
+for f in CLAUDE.md MOJA-KONFIGURACJA.md; do cp -n ~/.claude/$f ~/.claude/$f.kopia-$(date +%F) && cp skrypty/globalne/$f ~/.claude/$f; done
+```
