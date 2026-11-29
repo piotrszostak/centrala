@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Edytor skilli, zasad i uprawnień wzoru i projektów w przeglądarce. Użycie: ./edytor [--baza <folder z projektami>]
+set -euo pipefail
+command -v python3 >/dev/null || { echo "Błąd: brak programu python3." >&2; exit 1; }
+KATALOG="$(dirname "$(realpath "$0")")/skrypty/edytor"
+exec python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import serwer; serwer.main(sys.argv[2:])' "$KATALOG" "$@"

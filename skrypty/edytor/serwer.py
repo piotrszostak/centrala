@@ -1,0 +1,177 @@
+"""Serwer edytora: strona i API tylko pod adresem lokalnym, z jednorazowym hasłem."""
+import difflib
+import hmac
+import json
+import os
+import secrets
+import tempfile
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import miejsca as M
+import skille
+import uprawnienia
+import zasady
+
+RODZAJE = {r.NAZWA: r for r in (skille, zasady, uprawnienia)}
+STRONA = Path(__file__).with_name("strona")
+TYPY = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
+ZMIENNE_CLAUDE = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_AGENT_SDK_VERSION")
+
+
+def uruchomiony_przez_claude(srodowisko=os.environ):
+    return any(srodowisko.get(z) for z in ZMIENNE_CLAUDE)
+
+
+def w_folderze_tymczasowym(sciezka):
+    tmp = Path(tempfile.gettempdir()).resolve()
+    return Path(sciezka).resolve().is_relative_to(tmp)
+
+
+def sprawdz_start(starter, baza, srodowisko=os.environ):
+    """Edytor zmienia ustawienia izolacji, więc Claude Code może go uruchomić tylko na kopiach w folderze tymczasowym."""
+    if uruchomiony_przez_claude(srodowisko) and not (w_folderze_tymczasowym(starter) and w_folderze_tymczasowym(baza)):
+        raise SystemExit("Edytor uruchamiasz sam w terminalu, nie przez Claude Code: inaczej agent mógłby przez niego "
+                         "zmienić własne ograniczenia. (Pod Claude Code działa tylko na kopiach w folderze tymczasowym.)")
+
+
+def roznica(stara, nowa, sciezka):
+    linie = difflib.unified_diff((stara or "").splitlines(True), (nowa or "").splitlines(True),
+                                 f"{sciezka} (było)", f"{sciezka} (będzie)", n=2)
+    return "".join(linie)
+
+
+class Edytor:
+    def __init__(self, starter, baza):
+        self.starter, self.baza = Path(starter), Path(baza)
+        self.haslo = secrets.token_urlsafe(24)
+        self.dziennik = M.Dziennik()
+        self.blokada = threading.Lock()
+
+    def miejsca(self):
+        return M.znajdz(self.starter, self.baza)
+
+    def obsluz(self, metoda, sciezka, zapytanie, dane):
+        """Zwraca (kod, obiekt JSON). Ścieżki: /api/miejsca, /api/<rodzaj>/(macierz|szczegoly|podglad|zapisz), /api/commit."""
+        miejsca = self.miejsca()
+        czesci = sciezka.strip("/").split("/")[1:]
+        if czesci == ["miejsca"] and metoda == "GET":
+            return 200, {"miejsca": [{"id": m.id, "nazwa": m.nazwa, "wzor": m.wzor,
+                                      "niezacommitowane": self.dziennik.stan(m)} for m in miejsca]}
+        if czesci == ["commit"] and metoda == "POST":
+            with self.blokada:
+                skrot = M.zacommituj(M.po_id(miejsca, dane.get("miejsce", "")), self.dziennik)
+            return 200, {"commit": skrot}
+        if len(czesci) != 2 or czesci[0] not in RODZAJE:
+            return 404, {"blad": "Nie ma takiego adresu."}
+        rodzaj, co = RODZAJE[czesci[0]], czesci[1]
+        if co == "macierz" and metoda == "GET":
+            return 200, rodzaj.macierz(miejsca)
+        if co == "szczegoly" and metoda == "GET":
+            return 200, rodzaj.szczegoly(miejsca, zapytanie.get("miejsce", ""), zapytanie.get("id", ""))
+        if co in ("podglad", "zapisz") and metoda == "POST":
+            miejsce = M.po_id(miejsca, dane.get("miejsce", ""))
+            plan = rodzaj.plan(miejsca, miejsce.id, dane.get("akcja", ""), dane.get("dane") or {})
+            if co == "podglad":
+                return 200, {"opis": plan.opis, "poluzowania": plan.poluzowania, "znacznik": M.znacznik(miejsce, plan),
+                             "zmiany": [{"sciezka": z.sciezka, "usuniecie": z.nowa is None,
+                                         "roznica": roznica(miejsce.czytaj(z.sciezka), z.nowa, z.sciezka)}
+                                        for z in plan.zmiany]}
+            with self.blokada:
+                sciezki = M.zapisz(miejsce, plan, dane.get("znacznik", ""), self.dziennik)
+            return 200, {"zapisane": sciezki, "niezacommitowane": self.dziennik.stan(miejsce)}
+        return 404, {"blad": "Nie ma takiego adresu."}
+
+
+def handler(edytor, port):
+    dozwolone_hosty = {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+    class Obsluga(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def _wyslij(self, kod, tresc, typ="application/json; charset=utf-8"):
+            dane = tresc if isinstance(tresc, bytes) else json.dumps(tresc, ensure_ascii=False).encode()
+            self.send_response(kod)
+            self.send_header("Content-Type", typ)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'")
+            self.end_headers()
+            self.wfile.write(dane)
+
+        def _dostep(self):
+            # Host chroni przed podszyciem się innej strony pod adres lokalny; hasło w nagłówku przed resztą.
+            if self.headers.get("Host") not in dozwolone_hosty:
+                return False
+            haslo = self.headers.get("X-Edytor", "")
+            return hmac.compare_digest(haslo.encode(), edytor.haslo.encode())
+
+        def _obsluz(self, metoda):
+            url = urlparse(self.path)
+            if not url.path.startswith("/api/"):
+                if metoda != "GET" or self.headers.get("Host") not in dozwolone_hosty:
+                    return self._wyslij(403, {"blad": "Brak dostępu."})
+                nazwa = "index.html" if url.path in ("/", "") else url.path.lstrip("/")
+                plik = (STRONA / nazwa).resolve()
+                if not plik.is_relative_to(STRONA.resolve()) or not plik.is_file():
+                    return self._wyslij(404, {"blad": "Nie ma takiego pliku."})
+                return self._wyslij(200, plik.read_bytes(), TYPY.get(plik.suffix, "application/octet-stream"))
+            if not self._dostep():
+                return self._wyslij(403, {"blad": "Brak dostępu: otwórz adres z hasłem z terminala."})
+            dane = {}
+            if metoda == "POST":
+                if not self.headers.get("Content-Type", "").startswith("application/json"):
+                    return self._wyslij(415, {"blad": "Oczekuję JSON."})
+                try:
+                    dane = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+                except (ValueError, json.JSONDecodeError):
+                    return self._wyslij(400, {"blad": "Niepoprawny JSON."})
+            zapytanie = {k: v[0] for k, v in parse_qs(url.query).items()}
+            try:
+                kod, wynik = edytor.obsluz(metoda, url.path, zapytanie, dane if isinstance(dane, dict) else {})
+            except M.BladUzytkownika as blad:
+                kod, wynik = 409, {"blad": str(blad)}
+            self._wyslij(kod, wynik)
+
+        def do_GET(self):
+            self._obsluz("GET")
+
+        def do_POST(self):
+            self._obsluz("POST")
+
+    return Obsluga
+
+
+def uruchom(starter, baza, port=0, przegladarka=True, srodowisko=os.environ):
+    sprawdz_start(starter, baza, srodowisko)
+    edytor = Edytor(starter, baza)
+    serwer = ThreadingHTTPServer(("127.0.0.1", port), None)
+    port = serwer.server_address[1]
+    serwer.RequestHandlerClass = handler(edytor, port)
+    adres = f"http://127.0.0.1:{port}/#{edytor.haslo}"
+    return serwer, edytor, adres
+
+
+def main(argv):
+    import argparse
+
+    starter = Path(__file__).resolve().parents[2]
+    p = argparse.ArgumentParser(prog="edytor", description="Edytor skilli, zasad i uprawnień startera i projektów.")
+    p.add_argument("--baza", default=os.environ.get("PROJEKTY_DIR", str(Path.home() / "sandbox")),
+                   help="folder z projektami (domyślnie PROJEKTY_DIR albo ~/sandbox)")
+    p.add_argument("--starter", default=str(starter), help=argparse.SUPPRESS)
+    p.add_argument("--port", type=int, default=0)
+    p.add_argument("--bez-przegladarki", action="store_true")
+    a = p.parse_args(argv)
+    serwer, _, adres = uruchom(a.starter, a.baza, a.port)
+    print(f"Edytor: {adres}\nAdres zawiera jednorazowe hasło: nie udostępniaj go. Zakończenie: Ctrl+C.", flush=True)
+    if not a.bez_przegladarki:
+        webbrowser.open(adres)
+    try:
+        serwer.serve_forever()
+    except KeyboardInterrupt:
+        print("\nEdytor zamknięty. Niezacommitowane zmiany zostały w plikach.")

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edytor skilli, zasad i uprawnień</title>
+<link rel="stylesheet" href="styl.css">
+</head>
+<body>
+<header>
+  <b>Edytor</b>
+  <nav id="zakladki" aria-label="Rodzaj">
+    <button data-rodzaj="skille">Skille</button>
+    <button data-rodzaj="zasady">Zasady</button>
+    <button data-rodzaj="uprawnienia">Uprawnienia</button>
+  </nav>
+  <button id="odswiez" class="maly" title="Wczytaj pliki od nowa">Odśwież</button>
+</header>
+<div id="komunikat" role="status" hidden></div>
+<main>
+  <section id="macierz-sekcja">
+    <div class="przewijanie"><table id="macierz"></table></div>
+    <p class="male" id="legenda"></p>
+  </section>
+  <aside id="panel" hidden></aside>
+</main>
+<footer id="commity"></footer>
+<dialog id="podglad"></dialog>
+<script src="app.js"></script>
+<script src="skille.js"></script>
+<script src="zasady.js"></script>
+<script src="uprawnienia.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+:root {
+  color-scheme: dark;
+  --tlo: #16181c; --karta: #1f2228; --karta2: #262a31; --tekst: #e6e6e6; --szary: #9aa0a8; --linia: #343941;
+  --akcent: #6d9bff; --czerwony: #ff7b72; --zielony: #6fd18a; --zolty: #e3b341;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--tlo); color: var(--tekst); }
+header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 14px; background: #0f1114; border-bottom: 1px solid var(--linia); position: sticky; top: 0; z-index: 2; }
+header b { margin-right: 6px; }
+nav { display: flex; gap: 4px; margin-right: auto; flex-wrap: wrap; }
+button { font: inherit; color: var(--tekst); background: var(--karta2); border: 1px solid var(--linia); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--akcent); }
+button:focus-visible, textarea:focus-visible, input:focus-visible, td.kom:focus-visible { outline: 2px solid var(--akcent); outline-offset: 1px; }
+nav button[aria-current="true"] { border-color: var(--akcent); color: var(--akcent); font-weight: 600; }
+button.glowny { background: var(--akcent); color: #0b1020; border-color: var(--akcent); font-weight: 600; }
+button.maly { padding: 3px 9px; font-size: 13px; }
+button:disabled { opacity: .5; cursor: default; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 40%); gap: 12px; padding: 12px; align-items: start; }
+main:has(#panel[hidden]) { grid-template-columns: 1fr; }
+.przewijanie { overflow-x: auto; border: 1px solid var(--linia); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; background: var(--karta); }
+th, td { border-bottom: 1px solid var(--linia); padding: 8px; text-align: left; vertical-align: top; }
+th { position: sticky; top: 0; background: var(--karta2); font-weight: 600; white-space: nowrap; }
+td.kom { text-align: center; cursor: pointer; white-space: nowrap; }
+td.kom:hover { background: var(--karta2); }
+td.kom.wybrana { box-shadow: inset 0 0 0 2px var(--akcent); }
+.nazwa { font-weight: 600; word-break: break-word; }
+td .male { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+td:first-child { min-width: 180px; }
+.male { color: var(--szary); font-size: 13px; }
+.znacznik { font-size: 12px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+.s-jest, .s-jak-wzor { color: var(--zielony); }
+.s-inny { background: #3a2f12; color: var(--zolty); }
+.s-brak { color: var(--szary); }
+.s-tylko-tutaj { background: #15321f; color: var(--zielony); }
+.s-wylaczony { background: #2b2d33; color: var(--szary); text-decoration: line-through; }
+.s-luz { background: #3d1a18; color: var(--czerwony); }
+aside { background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: 12px; position: sticky; top: 60px; max-height: calc(100vh - 80px); overflow: auto; }
+.naglowek-panelu { justify-content: space-between; margin-top: 0 !important; }
+[hidden] { display: none !important; }
+.rzad { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+textarea, input[type=text] { width: 100%; font: 13px/1.4 ui-monospace, monospace; color: var(--tekst); background: #121418; border: 1px solid var(--linia); border-radius: 6px; padding: 8px; }
+textarea { min-height: 220px; resize: vertical; }
+#komunikat { margin: 10px 12px 0; padding: 8px 12px; border-radius: 6px; background: var(--karta2); }
+#komunikat.blad { background: #3d1a18; color: var(--czerwony); }
+footer { padding: 4px 12px 20px; display: grid; gap: 8px; }
+.commit { background: var(--karta); border: 1px solid var(--zolty); border-radius: 8px; padding: 10px; }
+.commit ul { margin: 6px 0; padding-left: 20px; }
+dialog { background: var(--karta); color: var(--tekst); border: 1px solid var(--linia); border-radius: 10px; max-width: min(760px, 96vw); width: 100%; }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+pre { background: #121418; padding: 8px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+.dodane { color: var(--zielony); } .usuniete { color: var(--czerwony); } .naglowek-roznicy { color: var(--szary); }
+.ostrzezenie { background: #3d1a18; color: var(--czerwony); padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; }
+  aside { position: static; max-height: none; }
+  th, td { padding: 6px; }
+  td:first-child { min-width: 150px; }
+}
