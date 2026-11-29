@@ -25,6 +25,8 @@ td.kom { text-align: center; cursor: pointer; white-space: nowrap; }
 td.kom:hover { background: var(--karta2); }
 td.kom.wybrana { box-shadow: inset 0 0 0 2px var(--akcent); }
 .nazwa { font-weight: 600; word-break: break-word; }
+td .male, aside .male, pre { overflow-wrap: anywhere; }
+select { font: inherit; color: var(--tekst); background: #121418; border: 1px solid var(--linia); border-radius: 6px; padding: 5px; }
 td .male { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 td:first-child { min-width: 180px; }
 .male { color: var(--szary); font-size: 13px; }
@@ -52,7 +54,7 @@ pre { background: #121418; padding: 8px; border-radius: 6px; overflow-x: auto; f
 .dodane { color: var(--zielony); } .usuniete { color: var(--czerwony); } .naglowek-roznicy { color: var(--szary); }
 .ostrzezenie { background: #3d1a18; color: var(--czerwony); padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
 @media (max-width: 760px) {
-  main { grid-template-columns: 1fr; }
+  main { grid-template-columns: minmax(0, 1fr); }
   aside { position: static; max-height: none; }
   th, td { padding: 6px; }
   td:first-child { min-width: 150px; }
