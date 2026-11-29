@@ -1,0 +1,67 @@
+# Sprzątanie `~/.claude` po dawnej paczce `/instaluj`
+
+**Dlaczego:** dawna paczka kopiowała skille, hooki i zasady do `~/.claude`, czyli do wszystkich projektów naraz. Starter wkłada ten sam komplet do każdego nowego projektu. Gdy zostawisz obie kopie, każdy hook (automat uruchamiany przy narzędziu, np. blokada gita) działa dwa razy, na liście po `/` widać skille podwójnie, a zasady z `~/.claude/CLAUDE.md` mieszają się z zasadami projektu.
+
+Te kroki wykonujesz sam, w terminalu i w edytorze. Agent nie robi tego za Ciebie, bo zmienia to konfigurację wszystkich Twoich projektów.
+
+## 1. Kopia zapasowa
+
+Jedna komenda pakuje wszystko, czego dotyczą dalsze kroki, do pliku z dzisiejszą datą w katalogu domowym:
+
+```bash
+tar --ignore-failed-read -czf ~/claude-kopia-$(date +%F).tar.gz -C ~ .claude/skills .claude/hooks .claude/settings.json .claude/CLAUDE.md .claude/MOJA-KONFIGURACJA.md
+```
+
+Ostrzeżenie `Cannot stat: No such file or directory` („nie można odczytać: nie ma takiego pliku”) znaczy tylko, że danej rzeczy nie masz.
+
+## 2. Co zrobić z poszczególnymi rzeczami
+
+| Co | Co zrobić | Dlaczego |
+|---|---|---|
+| Skille z paczki w `~/.claude/skills/` (css-ui, drawing-board, engineering, naprawa, na-telefonie, nie-rozumiem, nowy-projekt, one-by-one, post-mortem, prototyp, przeglad-zasad, przekazanie, terminal-walkthrough, testy-najpierw, user-roleplay, wypytaj) | Usunąć | Są w każdym projekcie ze startera |
+| Hooki `~/.claude/hooks/blokada-gita.js` i `formatuj.js` | Usunąć | Starter ma je w `.claude/hooks/` projektu |
+| Wpisy `hooks` w `~/.claude/settings.json` | Usunąć ręcznie (krok 4) | Bez plików hooków dawałyby błędy, z plikami działałyby podwójnie |
+| Zasady z paczki w `~/.claude/CLAUDE.md` | Usunąć | Są w `CLAUDE.md` każdego projektu |
+| Własne zasady w `~/.claude/CLAUDE.md` (spoza paczki) | Przenieść do `wzor/CLAUDE.md` startera albo do `CLAUDE.md` konkretnego projektu | Wtedy trafią tylko tam, gdzie mają działać |
+| Własne skille w `~/.claude/skills/` | Przenieść do `wzor/.claude/skills/` startera | Nowe projekty dostaną je razem z resztą |
+| `~/.claude/MOJA-KONFIGURACJA.md` | Usunąć po przeniesieniu wpisów o własnych rzeczach | Opisuje globalną instalację, której już nie będzie |
+| `attribution` w `settings.json` | Może zostać | Tylko wyłącza podpis Claude w commitach, niczego nie dubluje |
+| Dane logowania, `projects/` (rozmowy i pamięć), `plugins/`, sesje i historia, `~/.claude.json`, pozostałe klucze `settings.json` | Nie ruszać | To Twoje konto, rozmowy i ustawienia aplikacji, a nie paczka |
+
+## 3. Usuwanie skilli i hooków
+
+Najpierw zobacz, co masz. Jeśli przy instalacji skille dostały inne nazwy (np. po tłumaczeniu), popraw nazwy w następnej komendzie:
+
+```bash
+ls ~/.claude/skills ~/.claude/hooks
+```
+
+Skille z paczki (zapyta raz o potwierdzenie):
+
+```bash
+rm -rI ~/.claude/skills/{css-ui,drawing-board,engineering,naprawa,na-telefonie,nie-rozumiem,nowy-projekt,one-by-one,post-mortem,prototyp,przeglad-zasad,przekazanie,terminal-walkthrough,testy-najpierw,user-roleplay,wypytaj}
+```
+
+Hooki z paczki:
+
+```bash
+rm -i ~/.claude/hooks/blokada-gita.js ~/.claude/hooks/formatuj.js
+```
+
+## 4. `settings.json` – ręcznie, w edytorze
+
+Otwórz `~/.claude/settings.json` i usuń w `hooks` wpis z `blokada-gita.js` (w `PreToolUse`) oraz wpis z `formatuj.js` (w `PostToolUse`). Jeśli po tym `PreToolUse`, `PostToolUse` albo całe `hooks` zostaną puste, usuń też te klucze. Pozostałych kluczy nie ruszaj. Pamiętaj o przecinkach między kluczami. Potem sprawdź, czy plik jest poprawnym JSON-em:
+
+```bash
+python3 -m json.tool ~/.claude/settings.json > /dev/null && echo "settings.json OK"
+```
+
+## 5. `CLAUDE.md` i mapa – ręcznie, w edytorze
+
+W `~/.claude/CLAUDE.md` przenieś własne zasady w wybrane miejsce, a resztę usuń. Pusty plik możesz skasować. Tak samo z `~/.claude/MOJA-KONFIGURACJA.md`.
+
+## 6. Sprawdzenie w nowej sesji
+
+Uruchom Claude Code w pustym folderze, który nie pochodzi ze startera, i wpisz `/`. Na liście nie powinno być skilli z paczki (np. `/wypytaj`, `/naprawa`). W projekcie założonym przez `./zaloz-projekt` powinny być widoczne, każdy raz.
+
+Coś poszło nie tak? Rozpakuj kopię: `tar -xzf ~/claude-kopia-RRRR-MM-DD.tar.gz -C ~`.

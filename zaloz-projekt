@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Zakłada nowy projekt Claude Code ze startera: kopiuje wzor/, wstawia nazwę
+# i ścieżki w miejsce znaczników, zakłada repozytorium git z pierwszym commitem.
+# Użycie: ./zaloz-projekt <nazwa>
+# Folder bazowy: zmienna PROJEKTY_DIR, domyślnie ~/sandbox.
+set -euo pipefail
+
+blad() {
+  printf 'Błąd: %s\n' "$1" >&2
+  exit 1
+}
+
+if [ "$#" -ne 1 ]; then
+  printf 'Użycie: %s <nazwa>\n' "$(basename "$0")" >&2
+  blad "podaj dokładnie jedną nazwę projektu, np. ./zaloz-projekt moja-aplikacja"
+fi
+
+NAZWA="$1"
+case "$NAZWA" in
+  "") blad "nazwa projektu nie może być pusta." ;;
+  */*) blad "nazwa nie może zawierać znaku /: '$NAZWA'." ;;
+  .*) blad "nazwa nie może zaczynać się od kropki: '$NAZWA'." ;;
+  -*) blad "nazwa nie może zaczynać się od myślnika: '$NAZWA'." ;;
+  *[[:space:]]*) blad "nazwa nie może zawierać spacji ani innych białych znaków: '$NAZWA'." ;;
+esac
+
+STARTER="$(dirname "$(realpath "$0")")"
+WZOR="$STARTER/wzor"
+[ -d "$WZOR" ] || blad "nie znaleziono folderu wzoru: $WZOR"
+command -v git >/dev/null || blad "brak programu git."
+command -v python3 >/dev/null || blad "brak programu python3 (potrzebny do wstawienia nazwy i ścieżek)."
+
+BAZA="${PROJEKTY_DIR:-$HOME/sandbox}"
+mkdir -p -- "$BAZA"
+BAZA="$(realpath -- "$BAZA")"
+PROJEKT="$BAZA/$NAZWA"
+
+if [ -e "$PROJEKT" ] || [ -L "$PROJEKT" ]; then
+  blad "$PROJEKT już istnieje. Niczego nie zmieniam. Wybierz inną nazwę."
+fi
+
+# mkdir bez -p kończy się błędem, gdy ktoś założy folder w międzyczasie.
+mkdir -- "$PROJEKT" || blad "nie udało się utworzyć $PROJEKT."
+
+# Gdy kopiowanie albo zamiana znaczników się nie uda, usuwamy tylko to, co sami założyliśmy.
+SKOPIOWANO=0
+posprzataj() {
+  if [ "$SKOPIOWANO" -ne 1 ]; then
+    rm -rf -- "$PROJEKT"
+    printf 'Przerwano. Usunięto niedokończony folder %s.\n' "$PROJEKT" >&2
+  fi
+}
+trap posprzataj EXIT
+
+# Kropka na końcu kopiuje też pliki ukryte; -a zachowuje prawa wykonania.
+cp -a -- "$WZOR/." "$PROJEKT/"
+
+# Claude Code trzyma rozmowy projektu w ~/.claude/projects/<ścieżka z '-' zamiast
+# znaków innych niż litery ASCII i cyfry>. Zamiana działa na bajtach z wartościami
+# przekazanymi przez argumenty, więc znaki specjalne w ścieżce są bezpieczne.
+python3 -I - "$PROJEKT" "$NAZWA" <<'PY'
+import os
+import re
+import sys
+
+projekt, nazwa = sys.argv[1], sys.argv[2]
+katalog_rozmow = re.sub(r"[^A-Za-z0-9]", "-", projekt)
+zamiany = {
+    b"__NAZWA__": nazwa.encode(),
+    b"__FOLDER_PROJEKTU__": projekt.encode(),
+    b"__KATALOG_ROZMOW__": katalog_rozmow.encode(),
+}
+
+for folder, _, pliki in os.walk(projekt):
+    for plik in pliki:
+        sciezka = os.path.join(folder, plik)
+        if os.path.islink(sciezka) or not os.path.isfile(sciezka):
+            continue
+        with open(sciezka, "rb") as f:
+            tresc = f.read()
+        if b"\0" in tresc:  # plik binarny
+            continue
+        nowa = tresc
+        for znacznik, wartosc in zamiany.items():
+            nowa = nowa.replace(znacznik, wartosc)
+        if nowa != tresc:
+            with open(sciezka, "wb") as f:  # zapis w miejscu zachowuje prawa pliku
+                f.write(nowa)
+PY
+
+SKOPIOWANO=1
+trap - EXIT
+
+git -C "$PROJEKT" init -q -b main
+git -C "$PROJEKT" add -A
+
+AUTOR="$(git -C "$PROJEKT" config user.name || true)"
+EMAIL="$(git -C "$PROJEKT" config user.email || true)"
+if [ -n "$AUTOR" ] && [ -n "$EMAIL" ]; then
+  git -C "$PROJEKT" commit -q -m "Start projektu ze startera"
+  COMMIT="Repozytorium git z pierwszym commitem „Start projektu ze startera”."
+else
+  COMMIT="Repozytorium git założone, ale bez commita: brak autora w konfiguracji gita.
+Ustaw go i zrób pierwszy commit:
+  git config --global user.name \"Imię Nazwisko\"
+  git config --global user.email \"adres@example.com\"
+  cd \"$PROJEKT\" && git commit -m \"Start projektu ze startera\""
+fi
+
+cat <<KONIEC
+Projekt gotowy: $PROJEKT
+$COMMIT
+
+Następne kroki:
+  1. Otwórz ten folder w Claude Code (w terminalu: cd "$PROJEKT" && claude,
+     w aplikacji desktopowej wybierz go jako folder sesji).
+  2. Potwierdź zaufanie do folderu.
+  3. Wpisz /nowy-projekt – Claude wypyta o preferencje i ustawi resztę.
+  4. Wpisz /sprawdz-izolacje – sprawdzisz, że blokady działają.
+KONIEC
