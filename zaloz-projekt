@@ -26,6 +26,8 @@ esac
 
 STARTER="$(dirname "$(realpath "$0")")"
 WZOR="$STARTER/wzor"
+# shellcheck source=skrypty/wersja_startera.sh
+. "$STARTER/skrypty/wersja_startera.sh"
 [ -d "$WZOR" ] || blad "nie znaleziono folderu wzoru: $WZOR"
 command -v git >/dev/null || blad "brak programu git."
 command -v python3 >/dev/null || blad "brak programu python3 (potrzebny do wstawienia nazwy i ścieżek)."
@@ -59,6 +61,7 @@ cp -a -- "$WZOR/." "$PROJEKT/"
 # znaków innych niż litery ASCII i cyfry>. Zamiana działa na bajtach z wartościami
 # przekazanymi przez argumenty, więc znaki specjalne w ścieżce są bezpieczne.
 python3 -I "$STARTER/skrypty/wstaw_znaczniki.py" "$PROJEKT" "$PROJEKT" "$NAZWA"
+WERSJA_INFO="$(zapisz_wersje "$PROJEKT/.claude/starter-wersja")"
 
 SKOPIOWANO=1
 trap - EXIT
@@ -84,6 +87,7 @@ fi
 cat <<KONIEC
 Projekt gotowy: $PROJEKT
 $COMMIT
+$WERSJA_INFO
 
 Następne kroki:
   1. Otwórz ten folder w Claude Code (w terminalu: cd "$PROJEKT" && claude,

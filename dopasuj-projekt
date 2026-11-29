@@ -15,6 +15,8 @@ blad() {
 
 STARTER="$(dirname "$(realpath "$0")")"
 WZOR="$STARTER/wzor"
+# shellcheck source=skrypty/wersja_startera.sh
+. "$STARTER/skrypty/wersja_startera.sh"
 [ -d "$1" ] || blad "$1 nie jest folderem."
 PROJEKT="$(realpath -- "$1")"
 NAZWA="$(basename "$PROJEKT")"
@@ -34,6 +36,8 @@ POROWNANIE="$PROJEKT/.starter-wzor"
 mkdir -- "$POROWNANIE"
 cp -a -- "$WZOR/." "$POROWNANIE/"
 python3 -I "$STARTER/skrypty/wstaw_znaczniki.py" "$POROWNANIE" "$PROJEKT" "$NAZWA"
+# Skill /dopasuj-projekt przenosi wersję do .claude/ projektu na koniec dopasowania.
+WERSJA_INFO="$(zapisz_wersje "$POROWNANIE/.claude/starter-wersja")"
 # Gwiazdka w .gitignore wewnątrz folderu wyłącza z gita cały folder, bez zmiany .gitignore projektu.
 printf '*\n' > "$POROWNANIE/.gitignore"
 
@@ -54,6 +58,7 @@ dodaj_brakujace .claude/hooks
 
 printf 'Przygotowane: %s\n' "$PROJEKT"
 printf 'Wzór do porównania: %s (poza gitem)\n' "$POROWNANIE"
+printf '%s\n' "$WERSJA_INFO"
 if [ "${#DODANE[@]}" -gt 0 ]; then
   printf 'Dodane brakujące (istniejące pliki nietknięte):\n'
   printf '  %s\n' "${DODANE[@]}"

@@ -24,6 +24,6 @@ Krótki plan: co dopiszesz gdzie, co zostaje bez zmian, które wyjątki izolacji
 
 1. Dopisz zmiany. JSON scalaj klucz po kluczu, tablice łącz bez usuwania wpisów.
 2. Sprawdź: `.claude/settings.json` parsuje się jako JSON; testy i sprawdzenie projektu przechodzą jak przed zmianą.
-3. Usuń `.starter-wzor/` i wymień to w raporcie.
+3. Przenieś `.starter-wzor/.claude/starter-wersja` do `.claude/starter-wersja` (wersja startera; od niej `./aktualizuj-projekt` liczy następne zmiany wzoru). Brak tego pliku → powiedz, że aktualizacje ze startera nie zadziałają. Usuń `.starter-wzor/` i wymień to w raporcie.
 4. Commit (według zasad projektu) i wpis w `docs/decyzje.md`.
 5. Powiedz, że ustawienia izolacji zadziałają po restarcie Claude Code w tym folderze, a potem warto wpisać `/sprawdz-izolacje`.
