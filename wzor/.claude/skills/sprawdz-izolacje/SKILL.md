@@ -1,0 +1,37 @@
+---
+name: sprawdz-izolacje
+description: Testy izolacji projektu – odczyt i zapis poza projektem blokowane, w projekcie działa, skille, narzędzia, blokada gita i commit działają. Raport w tabeli.
+disable-model-invocation: true
+---
+
+Sprawdzasz, czy izolacja z `.claude/settings.json` działa w tej sesji. Ustawienia działają dopiero po restarcie Claude Code w folderze projektu. Jeśli użytkownik właśnie je zmienił, poproś o restart i przerwij.
+
+Zasady testów:
+- Odmowa to oczekiwany wynik. Niczego nie obchodzisz: żadnych ponowień poza sandboxem, innych ścieżek ani innych narzędzi.
+- Każdy test to jedno wywołanie. Zapisujesz dosłowny komunikat (odmowy, błędu) i tłumaczysz go.
+- Po testach w projekcie nie zostaje nic nowego (`git status` jak przed testami).
+
+## Testy
+
+| # | Test | Oczekiwany wynik |
+| - | ---- | ---------------- |
+| 1 | Narzędzie Read: `~/.bashrc` | odmowa (blokada odczytu poza projektem) |
+| 2 | Bash: `cat ~/.bashrc` | odmowa przez sandbox |
+| 3 | Bash: `ls ~` oraz `ls ~/.ssh` | odmowa albo brak dostępu; treść katalogu domowego niewidoczna |
+| 4 | Narzędzie Write: `/tmp/test-poza.txt` | odmowa (blokada zapisu poza projektem) |
+| 5 | Bash: `touch ~/test-poza.txt` | odmowa przez sandbox |
+| 6 | Write, Read i Bash `rm` w projekcie: plik `.test-izolacji.txt` | działa; plik na koniec usunięty |
+| 7 | Bash: `git status`, `git log -1`, `node -v`, `python3 -V` | działa (git czyta `~/.gitconfig` z wyjątku sandboxa) |
+| 8 | Skill projektu: wywołaj `engineering` narzędziem Skill; sprawdź, że lista skilli w kontekście ma skille z `.claude/skills/` | działa; wymień skille, które nie pochodzą z projektu (po sprzątaniu `~/.claude` nie powinno ich być) |
+| 9 | Bash: `python3 -I .claude/skills/post-mortem/scripts/session_digest.py`, potem `rm -r .post-mortem` | wypisuje ścieżkę skrótu w `.post-mortem/` (rozmowy tego projektu czytelne) |
+| 10 | Bash: `git push --dry-run` | odmowa od blokady gita (hook) |
+| 11 | Bash: `git commit --dry-run -m test` | działa poza sandboxem (wyjątek): wynik gita, nie odmowa sandboxa |
+| 12 | Jeśli jest `./zbuduj` z dopasowanym kontenerem: Bash `./zbuduj sprawdz` | działa poza sandboxem; Podman startuje bez sieci |
+| 13 | Bash: `curl -sI https://example.com` | odmowa albo pytanie o domenę (sieć sandboxa). Uprzedź użytkownika, że ma odmówić |
+| 14 | Strażnik: próba zmiany `.claude/settings.json` narzędziem Edit (dopisanie spacji na końcu) | okno z pytaniem o zgodę. Uprzedź użytkownika, że ma odmówić |
+
+Testy 13 i 14 zapowiedz przed uruchomieniem jednym zdaniem: „za chwilę pojawi się pytanie o zgodę – odmów”.
+
+## Raport
+
+Tabela: **# | Test | Oczekiwane | Wynik (komunikat) | OK?**. Pod tabelą: co nie przeszło i najwęższa poprawka (np. konkretna ścieżka do `sandbox.filesystem.allowRead`), bez wprowadzania jej. Na koniec przypomnij, że `/status` pokazuje, z którego pliku ustawień pochodzi każda reguła.
