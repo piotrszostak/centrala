@@ -88,3 +88,11 @@ Powód: poprawki wzoru (izolacja, skille) mają trafiać do założonych projekt
 Wybór użytkownika: wszystkie zmiany przez Claude'a, także w plikach, których projekt nie ruszał; osobny skill zamiast drugiej ścieżki w `/dopasuj-projekt`.
 Odrzucone: podmiana nietkniętych plików przez skrypt; wspólny `/dopasuj-projekt`.
 Założenia: skrypt odmawia, gdy wzór w starterze ma niezacommitowane zmiany (wersja nie opisywałaby treści); `./zaloz-projekt` w takim stanie tylko ostrzega, żeby dało się próbować zmian wzoru. Jedyny plik, który skrypt dokłada sam, to brakujący skill `aktualizuj-projekt`. Projekt bez wersji przechodzi przez `./dopasuj-projekt`; wersji nie zgadujemy.
+
+## 2026-11-29 – Autor commitów w gicie projektu
+
+W `~/sandbox/test-aktualizacji` commit agenta skończył się błędem `Author identity unknown`: sandbox nie pokazał gitowi `~/.gitconfig` mimo `allowRead`. Wcześniejsze testy tego nie złapały, bo test 11 używa `git commit --dry-run`, który autora nie potrzebuje. Według dokumentacji blokada `denyRead` obejmująca plik wygrywa z wbudowanym udostępnieniem konfiguracji gita, a wyjątek `allowRead` dla pojedynczego pliku pokazano tylko na przykładzie folderu (przyczyna niepotwierdzona).
+Wybór użytkownika: `./zaloz-projekt`, `./dopasuj-projekt` i `./aktualizuj-projekt` kopiują imię i e-mail z globalnej konfiguracji do `.git/config` projektu, gdy go tam brak. Test 7 w `/sprawdz-izolacje` sprawdza autora (`git var GIT_AUTHOR_IDENT`).
+Powód: działa od razu, bez diagnozy w osobnej sesji, izolacja bez zmian.
+Odrzucone: usunięcie `~/` z `denyRead` na rzecz wbudowanej blokady Claude Code (wymagało potwierdzenia testami, że reszta katalogu domowego zostaje ukryta).
+Założenie: `allowRead` dla `~/.gitconfig` zostaje we wzorze, bo nie szkodzi; inne ustawienia z `~/.gitconfig` (aliasy, dołączane pliki) w sandboxie pewnie nie działają.
