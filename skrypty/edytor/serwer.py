@@ -172,8 +172,8 @@ def main(argv):
     p = argparse.ArgumentParser(prog="edytor", description="Edytor skilli, zasad i uprawnień startera i projektów.")
     p.add_argument("--baza", default=os.environ.get("PROJEKTY_DIR", str(Path.home() / "sandbox")),
                    help="folder z projektami (domyślnie PROJEKTY_DIR albo ~/sandbox)")
-    p.add_argument("--lista", default=None,
-                   help=f"lista projektów spoza folderu bazowego (domyślnie <starter>/{M.LISTA})")
+    p.add_argument("--lista", default=os.environ.get("PROJEKTY_LISTA"),
+                   help=f"lista projektów spoza folderu bazowego (domyślnie PROJEKTY_LISTA albo <starter>/{M.LISTA})")
     p.add_argument("--starter", default=str(starter), help=argparse.SUPPRESS)
     p.add_argument("--port", type=int, default=0)
     p.add_argument("--bez-przegladarki", action="store_true")
