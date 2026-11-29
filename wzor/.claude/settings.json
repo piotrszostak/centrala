@@ -4,7 +4,21 @@
   "permissions": {
     "blockReadsOutsideWorkingDirectories": true,
     "blockWritesOutsideWorkingDirectories": true,
+    "deny": [
+      "mcp__terminal__*",
+      "mcp__claude-in-chrome__*",
+      "mcp__computer-use__*",
+      "mcp__remote-devices__*",
+      "mcp__ccd_directory__change_directory",
+      "mcp__ccd_directory__request_directory"
+    ],
     "ask": [
+      "SendMessage",
+      "mcp__ccd_session__start_session",
+      "mcp__ccd_session__hand_off_to_session",
+      "mcp__ccd_session__move_to_cloud",
+      "mcp__ccd_session_mgmt__*",
+      "mcp__scheduled-tasks__*",
       "Edit(/zbuduj)",
       "Edit(/narzedzia/**)",
       "Edit(/.githooks/**)",
@@ -38,7 +52,21 @@
     "filesystem": {
       "denyWrite": ["./zbuduj", "./narzedzia", "./.githooks"],
       "denyRead": ["~/", "/mnt", "/media", "/run/media", "/run/user", "/tmp/.X11-unix"],
-      "allowRead": [".", "~/.gitconfig"]
+      "allowRead": ["."]
+    },
+    "network": {
+      "allowedDomains": [
+        "registry.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org",
+        "crates.io",
+        "index.crates.io",
+        "static.crates.io",
+        "github.com",
+        "api.github.com",
+        "codeload.github.com",
+        "*.githubusercontent.com"
+      ]
     }
   },
   "hooks": {
