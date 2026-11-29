@@ -4,6 +4,7 @@
   "permissions": {
     "blockReadsOutsideWorkingDirectories": true,
     "blockWritesOutsideWorkingDirectories": true,
+    "disableBypassPermissionsMode": "disable",
     "deny": [
       "mcp__terminal__*",
       "mcp__claude-in-chrome__*",
