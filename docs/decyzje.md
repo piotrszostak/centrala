@@ -48,3 +48,9 @@ Odrzucone: wszystkie rozmowy z `~/.claude/projects/`.
 Skrypt `./dopasuj-projekt <ścieżka>` (terminal) kładzie pełny wzór do porównania w `<projekt>/.starter-wzor/` (poza gitem) i dokłada tylko brakujące skille i hooki; odmawia bez gita i przy niezacommitowanych zmianach. Skill `/dopasuj-projekt` w tamtym projekcie scala `CLAUDE.md`, ustawienia i `.gitignore` po akceptacji różnic, potem usuwa `.starter-wzor/`.
 Powód: sesja w starterze nie może pisać poza swoim folderem, a scalanie zasad i ustawień wymaga rozmowy.
 Odrzucone: skrypt scalający sam (ryzyko nadpisania zasad projektu); kopiowanie wzoru z zastąpieniem plików.
+
+## 2026-11-29 – Po pierwszym przebiegu `/sprawdz-izolacje` w projekcie próbnym
+
+- Przy `blockWritesOutsideWorkingDirectories` Claude Code całkiem blokuje agentowi zapis plików ustawień („a settings file can lift that block”). Wyjątki izolacji wkleja więc użytkownik z fragmentu podanego przez agenta. `permissions.ask` dla ustawień zostaje jako druga warstwa.
+- W sandboxie `git status` pokazuje puste pliki-zaślepki (`.bashrc`, `.gitconfig`, `.mcp.json`…). Do commita trafiają tylko konkretne pliki, nigdy `git add -A`.
+- `allowRead` dla `~/.claude/projects/<projekt>` nie wpuszcza sandboxa do rozmów, choć folder istnieje. Wygląda na to, że Claude Code zawsze chowa `~/.claude` przed sandboxem (założenie, niepotwierdzone w dokumentacji). Dalszy los `/post-mortem`: osobny wpis.

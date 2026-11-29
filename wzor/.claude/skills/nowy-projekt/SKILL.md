@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Projekt powstał ze startera (`./zaloz-projekt`) i ma już komplet: zasady w `CLAUDE.md`, skille, automaty i izolację w `.claude/settings.json`. Ten skill dopasowuje go do osoby i do aplikacji. Najpierw rozpoznanie (tylko odczyt), potem wypytanie, potem jeden plan do akceptacji. Każda nowa biblioteka i każde narzędzie systemowe to osobna karta decyzji.
 
-Zmiana `zbuduj`, `narzedzia/`, `.githooks/`, `.claude/settings.json` i `.claude/hooks/` wymaga zgody w oknie Claude Code (strażnik izolacji). Przy zakładaniu to normalne: uprzedź o tym jednym zdaniem przed planem.
+Zmiana `zbuduj`, `narzedzia/`, `.githooks/` i `.claude/hooks/` wymaga zgody w oknie Claude Code (strażnik izolacji). Przy zakładaniu to normalne: uprzedź o tym jednym zdaniem przed planem. Plików ustawień (`.claude/settings.json`) nie możesz zmieniać wcale: każdą potrzebną zmianę podajesz użytkownikowi jako dokładny fragment do wklejenia i przypominasz o restarcie.
 
 ## 1. Rozpoznanie (sam, bez pytania)
 
@@ -36,7 +36,7 @@ Brak kodu → zapytaj krótko, co ma powstać, w czym i na czym ma działać. J�
 
 Karta decyzji:
 - **Kontener Podmana według wzoru** (polecane): narzędzia języka w kontenerze bez sieci, sieć tylko przy pobieraniu, z raportem połączeń i wyłączoną telemetrią. Koszt: pierwsza budowa pobiera obraz i narzędzia (z siecią, za zgodą).
-- **Narzędzia z systemu, w sandboxie**: bez kontenera. Koszt: każda ścieżka narzędzi w katalogu domowym (np. `~/.cargo`, `~/.nvm`) to wyjątek w `sandbox.filesystem.allowRead`, a sieć dla pobierania idzie przez sandbox.
+- **Narzędzia z systemu, w sandboxie**: bez kontenera. Koszt: każda ścieżka narzędzi w katalogu domowym (np. `~/.cargo`, `~/.nvm`) to wyjątek w `sandbox.filesystem.allowRead`, który użytkownik wkleja sam, a sieć dla pobierania idzie przez sandbox.
 - **Później**.
 
 Przy kontenerze: `kontener/zbuduj` z folderu tego skilla do `./zbuduj` (z prawem wykonania), `Containerfile` i `polaczenia.py` do `narzedzia/`, i dopasuj miejsca `# DOPASUJ:` według `kontener/README.md`. Obraz bazowy, pakiety i zmienne telemetrii sprawdź w oficjalnej dokumentacji dla wersji z projektu i powiedz, co sprawdzone. Pierwszą budowę (`./zbuduj odbuduj-narzedzia`) uruchamiasz dopiero po zgodzie, a potem pokazujesz raport połączeń.

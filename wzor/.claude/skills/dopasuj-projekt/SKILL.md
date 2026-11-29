@@ -18,7 +18,7 @@ Dla każdej pary pliku wzoru i projektu zbierz różnice:
 
 ## 2. Plan i akceptacja
 
-Krótki plan: co dopiszesz gdzie, co zostaje bez zmian, które wyjątki izolacji (i co każdy otwiera), co wymaga restartu. Sprzeczności i każdy wyjątek izolacji to osobne karty decyzji. Zmiana `.claude/settings.json` i `.claude/hooks/` wymaga zgody w oknie Claude Code: uprzedź o tym.
+Krótki plan: co dopiszesz gdzie, co zostaje bez zmian, które wyjątki izolacji (i co każdy otwiera), co wymaga restartu. Sprzeczności i każdy wyjątek izolacji to osobne karty decyzji. Zmiana `.claude/hooks/` wymaga zgody w oknie Claude Code: uprzedź o tym. Gdy projekt ma już `blockWritesOutsideWorkingDirectories`, pliku `.claude/settings.json` nie zmienisz wcale: podaj wtedy użytkownikowi gotowy, scalony plik albo fragment do wklejenia.
 
 ## 3. Po akceptacji
 
