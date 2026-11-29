@@ -1,7 +1,7 @@
 // Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
 // Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
 window.STARTER_CATALOG = {
-  "version": "2026-11-29.1",
+  "version": "2026-11-29.2",
   "modes": [
     {
       "id": "always",
@@ -326,7 +326,7 @@ window.STARTER_CATALOG = {
           "benefit": "Krótsze rozmowy i spójne nazwy. Agent nie wymyśla trzech określeń na to samo.",
           "cost": "Trzeba czasem zatwierdzić nowe pojęcie.",
           "starter": null,
-          "agentNotes": "Plik słownika w projekcie i wskazanie go w CLAUDE.md. Nowe pojęcie dopisujesz dopiero po potwierdzeniu przez użytkownika. Zacznij od pojęć, które padły w opisie aplikacji.",
+          "agentNotes": "Plik słownika w projekcie i wskazanie go w CLAUDE.md. Nowe pojęcie dopisujesz dopiero po potwierdzeniu przez użytkownika. Zacznij od pojęć, które padły w opisie aplikacji. Gdy projekt już to ma, zostaje tak, jak działa; sprzeczność z wybranym trybem rozstrzygasz kartą.",
           "references": [
             {
               "label": "Matt Pocock: README, część o wspólnym języku",
@@ -474,7 +474,7 @@ window.STARTER_CATALOG = {
           "benefit": "Agent natychmiast dowiaduje się o pomyłce i sam ją poprawia.",
           "cost": "Dla Ciebie nic. Agent czasem poświęci chwilę na poprawienie typów.",
           "starter": null,
-          "agentNotes": "W nowym projekcie TypeScript z trybem strict. W istniejącym kodzie wprowadzasz sprawdzanie stopniowo: najpierw nowe i zmieniane pliki, a obecne błędy zapisujesz jako stan wyjściowy, którego nie wolno pogarszać. Przejście z JavaScriptu na TypeScript to osobna karta decyzji, tak samo linter i zestaw reguł. Dodaj skrypty sprawdzające do package.json i wpisz je do CLAUDE.md jako obowiązkowe przed uznaniem pracy za skończoną. Poza zapisanym stanem wyjściowym nie wyłączasz reguł i nie dodajesz wyjątków po to, żeby sprawdzenie przeszło.",
+          "agentNotes": "W nowym projekcie TypeScript z trybem strict. W istniejącym kodzie wprowadzasz sprawdzanie stopniowo: najpierw nowe i zmieniane pliki, a obecne błędy zapisujesz jako stan wyjściowy, którego nie wolno pogarszać. Przejście z JavaScriptu na TypeScript to osobna karta decyzji, tak samo linter i zestaw reguł. Dodaj skrypty sprawdzające do package.json i wpisz je do CLAUDE.md jako obowiązkowe przed uznaniem pracy za skończoną. Poza zapisanym stanem wyjściowym nie wyłączasz reguł i nie dodajesz wyjątków po to, żeby sprawdzenie przeszło. Gdy projekt już to ma, zostaje tak, jak działa; sprzeczność z wybranym trybem rozstrzygasz kartą.",
           "references": [
             {
               "label": "TypeScript Handbook",
@@ -514,7 +514,7 @@ window.STARTER_CATALOG = {
           "benefit": "W historii projektu są tylko wersje, które przeszły sprawdzenie.",
           "cost": "Każdy commit trwa od kilku do kilkunastu sekund dłużej.",
           "starter": null,
-          "agentNotes": "Bramka `.githooks/pre-commit` już jest w projekcie i pilnuje sekretów. Przy „zawsze” ustaw w niej `SPRAWDZANE` i `SPRAWDZENIE` tak jak w `/nowy-projekt` (krok 5), gdy projekt ma formatowanie, typy albo testy. Przy „pomiń” zostaje sama ochrona sekretów.",
+          "agentNotes": "Bramka `.githooks/pre-commit` ze wzoru pilnuje sekretów. Gdy projekt ma własny hook, który się od niej różni: różnice słowami i wersja wzoru z komendami projektu w `SPRAWDZANE` i `SPRAWDZENIE`, po zgodzie. Przy „zawsze” ustaw je tak jak w `/nowy-projekt` (krok 5), gdy projekt ma formatowanie, typy albo testy. Przy „pomiń” zostaje sama ochrona sekretów.",
           "references": [
             {
               "label": "Matt Pocock: setup-pre-commit",
@@ -552,7 +552,7 @@ window.STARTER_CATALOG = {
           "benefit": "Pewność, że podstawowe ścieżki działają po każdej większej zmianie.",
           "cost": "Wolniejsze niż testy logiki i wymagają poprawek, gdy zmienia się wygląd.",
           "starter": null,
-          "agentNotes": "Zaproponuj, gdy aplikacja ma pierwszą ścieżkę działającą od początku do końca. Zacznij od 3-5 scenariuszy. Uruchamiaj je przed wydaniem i po większych zmianach, nie przy każdym commicie.",
+          "agentNotes": "Zaproponuj, gdy aplikacja ma pierwszą ścieżkę działającą od początku do końca. Zacznij od 3-5 scenariuszy. Uruchamiaj je przed wydaniem i po większych zmianach, nie przy każdym commicie. Gdy projekt już to ma, zostaje tak, jak działa; sprzeczność z wybranym trybem rozstrzygasz kartą.",
           "references": [
             {
               "label": "Playwright: wprowadzenie",

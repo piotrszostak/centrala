@@ -66,6 +66,7 @@
       `- Izolacja: ${projekt.isolation ? 'włączona' : 'wyłączona'} (isolation: ${Boolean(projekt.isolation)})`,
       `- Kod w folderze przed startem: ${takNie(projekt.hadCode)} (hadCode)`,
       `- Własne CLAUDE.md przed startem: ${takNie(projekt.hadClaudeMd)} (hadClaudeMd)`,
+      `- Projekt był już ze startera: ${takNie(projekt.hadStarter)} (hadStarter)`,
       `- Wersja startera: ${projekt.starterVersion || '(nieznana)'}`,
     ];
   }

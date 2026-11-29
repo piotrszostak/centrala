@@ -10,7 +10,7 @@ Zmiana `zbuduj`, `narzedzia/`, `.githooks/` i `.claude/hooks/` wymaga zgody w ok
 
 ## 1. Rozpoznanie (sam, bez pytania)
 
-Co już jest: kod, język, testy, `package.json` albo odpowiednik, sekcja „Ten projekt” w `CLAUDE.md`, autor w gicie (`git config user.email`; pusty → zapytaj, jakie imię i e-mail wpisać i czy tylko dla tego projektu; nie zgaduj). Wyniku nie zamieniasz w pytania.
+Co już jest: kod, język, testy, `package.json` albo odpowiednik, sekcja „Ten projekt” w `CLAUDE.md`, autor w gicie (`git config user.email`; pusty albo wyglądający na próbny (np. test, example.com) → zapytaj, jakie imię i e-mail wpisać i czy tylko dla tego projektu; nie zgaduj). Wyniku nie zamieniasz w pytania.
 
 ## 2. Wypytanie o preferencje
 

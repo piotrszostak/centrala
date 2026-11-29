@@ -57,7 +57,7 @@ test('sama nazwa zakłada nowy folder w bazie z pełnym wzorem i izolacją', () 
   assert.ok(fs.existsSync(path.join(dir, '.claude/skills/wypytaj/SKILL.md')));
   assert.ok(fs.existsSync(path.join(dir, 'zbuduj')));
   assert.strictEqual(JSON.parse(czytaj(dir, '.claude/settings.json')).sandbox.enabled, true);
-  assert.deepStrictEqual(projektJs(dir), { name: 'nowa-apka', path: dir, isolation: true, hadCode: false, hadClaudeMd: false,
+  assert.deepStrictEqual(projektJs(dir), { name: 'nowa-apka', path: dir, isolation: true, hadCode: false, hadClaudeMd: false, hadStarter: false,
     starterVersion: projektJs(dir).starterVersion });
   assert.ok(fs.existsSync(path.join(dir, '.starter/formularz/katalog.js')));
   assert.strictEqual(czytaj(dir, '.starter/.gitignore'), '*\n');
@@ -89,6 +89,7 @@ test('folder z kodem bez gita: własne pliki nietknięte i poza commitem', () =>
   const pj = projektJs(dir);
   assert.strictEqual(pj.hadCode, true);
   assert.strictEqual(pj.hadClaudeMd, true);
+  assert.strictEqual(pj.hadStarter, false);
   assert.deepStrictEqual(sledzone(dir), []);
   assert.match(r.stdout, /Bez commita: dodane pliki/);
   assert.match(r.stdout, /nie jest w gicie/);

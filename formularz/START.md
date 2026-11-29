@@ -1,6 +1,6 @@
 # Start projektu: instrukcja dla Claude'a
 
-Użytkownik wkleił blok `=== WYBORY STARTU PROJEKTU`. Projekt założył `./zaloz-projekt`: komplet wzoru jest już w projekcie (z niczym nie nadpisanym), a w `.starter/` (poza gitem) leżą formularz, ten plik i pełny wzór do porównania. Dopasowujesz projekt do wyborów: zostawiasz wybrane, resztę wyłączasz tak, żeby dało się ją włączyć w edytorze.
+Użytkownik wkleił blok `=== WYBORY STARTU PROJEKTU`. Projekt założył `./zaloz-projekt`: pliki wzoru, których projekt nie miał, są dopisane, a istniejące zostały bez zmian (różnice: porównanie z `.starter/wzor/`), a w `.starter/` (poza gitem) leżą formularz, ten plik i pełny wzór do porównania. Dopasowujesz projekt do wyborów: zostawiasz wybrane, resztę wyłączasz tak, żeby dało się ją włączyć w edytorze.
 
 ## Zasady prowadzenia
 
@@ -12,7 +12,7 @@ Użytkownik wkleił blok `=== WYBORY STARTU PROJEKTU`. Projekt założył `./zal
 
 ## 1. Rozpoznanie (tylko odczyt)
 
-Co jest w projekcie: kod i język, git (historia, niezacommitowane zmiany), `CLAUDE.md` i `.claude/`, różnice z `.starter/wzor/`. Stan izolacji bierzesz z bloku (`isolation`), a `hadCode` i `hadClaudeMd` mówią, czy projekt miał coś przed startem. Brak danych projektu w bloku: ustal je z plików. Powiedz w trzech zdaniach, co znalazłeś i co dalej.
+Co jest w projekcie: kod i język, git (historia, niezacommitowane zmiany), `CLAUDE.md` i `.claude/`, różnice z `.starter/wzor/`. Stan izolacji bierzesz z bloku (`isolation`), a `hadCode`, `hadClaudeMd` i `hadStarter` mówią, co projekt miał przed startem (`hadStarter`: był już kiedyś ze startera, np. ma mapę konfiguracji). Zasady i skille z `~/.claude/` działają obok projektu: gdy dublują wzór albo są z nim sprzeczne, karta, gdzie mają leżeć (w projekcie działają też w kontenerze i w edytorze), z ostrzeżeniem, że skill osobisty o tej samej nazwie może wygrać z projektowym. Brak danych projektu w bloku: ustal je z plików. Powiedz w trzech zdaniach, co znalazłeś i co dalej.
 
 ## 2. Wybory
 
@@ -30,17 +30,19 @@ Identyfikatory w nawiasach to pola `id` w `.starter/formularz/katalog.js`; tam c
 Z `/nowy-projekt` (`.claude/skills/nowy-projekt/SKILL.md`, a gdy go brak: `.starter/wzor/.claude/skills/nowy-projekt/`) wykonujesz rozpoznanie (1), aplikację (3), kontener (4) i plan reszty (5). Wypytanie o preferencje (2) pomijasz: odpowiedzi są w bloku. Jego zasady dopasowania obowiązują (zmieniasz tylko linie, których dotyczy wybór).
 
 - Projekt miał kod albo własne `CLAUDE.md`: istniejących plików nie nadpisujesz, dopisujesz. Dla każdej pary plik wzoru – plik projektu (porównanie z `.starter/wzor/`) opisujesz różnicę słowami i scalasz po zgodzie; sprzeczności zestawiasz obok siebie, każdą kartą.
-  - `CLAUDE.md`: brakujące linie i sekcje wzoru (zwłaszcza `@HANDOVER.md`, „Granice pracy”, plan i commity); opis aplikacji projektu zostaje.
-  - `.claude/settings.json`: nie scalasz sam. Z izolacją użytkownik uruchamia w terminalu, w folderze startera, `./zabezpiecz-projekt <ścieżka>` (scala ustawienia według stałych reguł, stary plik zostaje obok), potem restart. Hooki projektu wskazujące na `~/.claude/` przestawiasz na kopie w `.claude/hooks/`.
-  - Narzędzia: jak dziś się buduje i testuje. Ścieżka w katalogu domowym, której potrzebują, to kandydat do `sandbox.filesystem.allowRead` (konkretna, nigdy `~/` ani poświadczenia). Projekt z Podmanem albo Dockerem bez `./zbuduj` nie zadziała w sandboksie: karta (wyjątek dla jego skryptu albo wzór kontenera z `/nowy-projekt`).
+  - `hadStarter`: projekt ze starszego startera. Zaczynasz od listy różnic z `.starter/wzor/` jak przy aktualizacji, a własne zmiany projektu (np. zasady, `na-telefonie`) traktujesz jako jego wybór, nie błąd.
+  - `CLAUDE.md`: brakujące linie i sekcje wzoru (zwłaszcza `@HANDOVER.md`, „Granice pracy”, plan i commity). Opis aplikacji umieszczasz pod `## Ten projekt` (zasady wzoru się do niego odwołują), treść zostaje. Ten sam nagłówek `#` z innymi liniami: linie wzoru obok linii projektu, kartą.
+  - `.claude/settings.json`: nie scalasz sam. Z izolacją użytkownik uruchamia w terminalu, w folderze startera, `./zabezpiecz-projekt <ścieżka>` (scala ustawienia według stałych reguł, stary plik zostaje obok), potem restart. Skrypt wypisuje usunięte poluzowania, ale hooków nie przestawia: hook projektu wskazujący na `~/.claude/` kopiujesz do `.claude/hooks/` i podajesz fragment do wklejenia. Po restarcie sprawdzasz, czy przetrwały potrzebne dodatki projektu (np. `env`, domeny, ścieżki), a brakujące podajesz jako fragment do wklejenia.
+  - Narzędzia: jak dziś się buduje i testuje. Ścieżka w katalogu domowym, której potrzebują, to kandydat do `sandbox.filesystem.allowRead` (konkretna, nigdy `~/` ani poświadczenia). Gdy budowanie albo testy wołają Podmana lub Dockera (skrypty w `package.json`, `Makefile`), a projekt nie ma `./zbuduj`, nie zadziała to w sandboksie (Containerfile do uruchamiania samego agenta się nie liczy): karta (wyjątek dla jego skryptu albo wzór kontenera z `/nowy-projekt`).
   - `.gitignore`, `docs/decyzje.md`, `.claude/MOJA-KONFIGURACJA.md`: dopisujesz brakujące linie i wiersze.
-  - `.claude/starter-wersja`: na koniec wersja z `.starter/wzor/.claude/starter-wersja`, bo projekt jest już scalony z tym wzorem (od niej liczy `./aktualizuj-projekt`).
-- Dużo działającego kodu: najpierw uruchamiasz aplikację i istniejące sprawdzenia; nowe sprawdzenia wprowadzasz stopniowo.
+  - `.claude/starter-wersja`: musi równać się wersji z `.starter/wzor/.claude/starter-wersja`, bo projekt jest już scalony z tym wzorem (od niej liczy `./aktualizuj-projekt`); starszą wymieniasz na koniec.
+- Dużo działającego kodu: pierwsza pozycja planu to uruchomienie aplikacji i istniejących sprawdzeń (z instalacją zależności, gdy ich brak); nowe sprawdzenia wprowadzasz stopniowo.
+- Praktyka, którą projekt już ma mocniej niż w wybranym trybie (np. testy w przeglądarce w bramce przy „proponuj”), zostaje; osłabienie tylko kartą.
 - `toolbox` z katalogu proponujesz tylko, gdy wynika z projektu; każdą pozycję osobną kartą, z kosztem.
 
 ## 4. Plan i pisanie
 
-Jeden plan do akceptacji: streszczenie według celu (rozmowa, ochrona pracy, sprawdzanie kodu, aplikacja), potem lista zmian. Osobie bez doświadczenia albo nastawionej na wynik pokazujesz samo streszczenie, listę na życzenie. Zmiana spoza planu wymaga nowej zgody.
+Jeden plan do akceptacji: streszczenie według celu (rozmowa, ochrona pracy, sprawdzanie kodu, aplikacja), potem lista zmian. Osobie bez doświadczenia albo nastawionej na wynik (`experience: none` albo `understanding: result`) pokazujesz samo streszczenie, listę na życzenie. Zmiana spoza planu wymaga nowej zgody.
 
 | Tryb | Skill | Zasada |
 | --- | --- | --- |

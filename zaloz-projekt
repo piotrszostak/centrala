@@ -77,6 +77,9 @@ MIAL_KOD=0
 [ -z "$(find "$PROJEKT" -mindepth 1 -maxdepth 1 ! -name .git -print -quit)" ] || MIAL_KOD=1
 MIAL_CLAUDE_MD=0
 [ ! -e "$PROJEKT/CLAUDE.md" ] || MIAL_CLAUDE_MD=1
+# Projekt ze starszego startera rozpoznajemy po mapie konfiguracji albo zapisanej wersji.
+MIAL_STARTER=0
+[ ! -e "$PROJEKT/.claude/MOJA-KONFIGURACJA.md" ] && [ ! -e "$PROJEKT/.claude/starter-wersja" ] || MIAL_STARTER=1
 
 if [ -z "$IZOLACJA" ]; then
   IZOLACJA=1
@@ -122,11 +125,11 @@ WERSJA_INFO="$(zapisz_wersje "$STAR/wzor/.claude/starter-wersja")"
 
 cp -a -- "$STARTER/formularz" "$STAR/formularz"
 if [ -f "$STAR/formularz/START.md" ]; then mv -- "$STAR/formularz/START.md" "$STAR/START.md"; fi
-python3 -I - "$STAR/formularz/projekt.js" "$NAZWA" "$PROJEKT" "$IZOLACJA" "$MIAL_KOD" "$MIAL_CLAUDE_MD" "$(wersja_startera || true)" <<'PY'
+python3 -I - "$STAR/formularz/projekt.js" "$NAZWA" "$PROJEKT" "$IZOLACJA" "$MIAL_KOD" "$MIAL_CLAUDE_MD" "$MIAL_STARTER" "$(wersja_startera || true)" <<'PY'
 import json, sys
-plik, nazwa, sciezka, izolacja, kod, claude_md, wersja = sys.argv[1:]
+plik, nazwa, sciezka, izolacja, kod, claude_md, starter, wersja = sys.argv[1:]
 dane = {"name": nazwa, "path": sciezka, "isolation": izolacja == "1", "hadCode": kod == "1",
-        "hadClaudeMd": claude_md == "1", "starterVersion": wersja}
+        "hadClaudeMd": claude_md == "1", "hadStarter": starter == "1", "starterVersion": wersja}
 with open(plik, "w", encoding="utf-8") as f:
     f.write("window.STARTER_PROJECT = " + json.dumps(dane, ensure_ascii=False) + ";\n")
 PY
