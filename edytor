@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Edytor skilli, zasad i uprawnień wzoru i projektów w przeglądarce. Użycie: ./edytor [--baza <folder z projektami>]
+# Edytor skilli, zasad i uprawnień wzoru i projektów w przeglądarce. Użycie: ./edytor [--baza <folder z projektami>] [--lista <plik>]
 set -euo pipefail
 command -v python3 >/dev/null || { echo "Błąd: brak programu python3." >&2; exit 1; }
 KATALOG="$(dirname "$(realpath "$0")")/skrypty/edytor"

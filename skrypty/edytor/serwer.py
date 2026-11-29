@@ -31,9 +31,10 @@ def w_folderze_tymczasowym(sciezka):
     return Path(sciezka).resolve().is_relative_to(tmp)
 
 
-def sprawdz_start(starter, baza, srodowisko=os.environ):
+def sprawdz_start(starter, baza, srodowisko=os.environ, lista=None):
     """Edytor zmienia ustawienia izolacji, więc Claude Code może go uruchomić tylko na kopiach w folderze tymczasowym."""
-    if uruchomiony_przez_claude(srodowisko) and not (w_folderze_tymczasowym(starter) and w_folderze_tymczasowym(baza)):
+    lista = M.domyslna_lista(starter) if lista is None else lista
+    if uruchomiony_przez_claude(srodowisko) and not all(map(w_folderze_tymczasowym, (starter, baza, lista))):
         raise SystemExit("Edytor uruchamiasz sam w terminalu, nie przez Claude Code: inaczej agent mógłby przez niego "
                          "zmienić własne ograniczenia. (Pod Claude Code działa tylko na kopiach w folderze tymczasowym.)")
 
@@ -45,22 +46,30 @@ def roznica(stara, nowa, sciezka):
 
 
 class Edytor:
-    def __init__(self, starter, baza):
+    def __init__(self, starter, baza, lista=None):
         self.starter, self.baza = Path(starter), Path(baza)
+        self.lista = M.domyslna_lista(starter) if lista is None else Path(lista)
         self.haslo = secrets.token_urlsafe(24)
         self.dziennik = M.Dziennik()
         self.blokada = threading.Lock()
 
     def miejsca(self):
-        return M.znajdz(self.starter, self.baza)
+        return M.znajdz(self.starter, self.baza, self.lista)
 
     def obsluz(self, metoda, sciezka, zapytanie, dane):
-        """Zwraca (kod, obiekt JSON). Ścieżki: /api/miejsca, /api/<rodzaj>/(macierz|szczegoly|podglad|zapisz), /api/commit."""
-        miejsca = self.miejsca()
+        """Zwraca (kod, obiekt JSON). Ścieżki: /api/miejsca, /api/<rodzaj>/(macierz|szczegoly|podglad|zapisz), /api/commit,
+        /api/lista/usun."""
+        miejsca, wpisy = M.przeglad(self.starter, self.baza, self.lista)
         czesci = sciezka.strip("/").split("/")[1:]
         if czesci == ["miejsca"] and metoda == "GET":
-            return 200, {"miejsca": [{"id": m.id, "nazwa": m.nazwa, "wzor": m.wzor,
-                                      "niezacommitowane": self.dziennik.stan(m)} for m in miejsca]}
+            return 200, {"miejsca": [{"id": m.id, "nazwa": m.nazwa, "wzor": m.wzor, "sciezka": str(m.repo),
+                                      "niezacommitowane": self.dziennik.stan(m)} for m in miejsca],
+                         "lista": {"plik": str(self.lista),
+                                   "wpisy": [{"sciezka": w.sciezka, "stan": w.stan, "miejsce": w.miejsce} for w in wpisy]}}
+        if czesci == ["lista", "usun"] and metoda == "POST":
+            with self.blokada:
+                M.usun_z_listy(self.lista, dane.get("sciezka", ""))
+            return 200, {"usunieta": str(dane.get("sciezka", "")).strip()}
         if czesci == ["commit"] and metoda == "POST":
             with self.blokada:
                 skrot = M.zacommituj(M.po_id(miejsca, dane.get("miejsce", "")), self.dziennik)
@@ -146,9 +155,9 @@ def handler(edytor, port):
     return Obsluga
 
 
-def uruchom(starter, baza, port=0, przegladarka=True, srodowisko=os.environ):
-    sprawdz_start(starter, baza, srodowisko)
-    edytor = Edytor(starter, baza)
+def uruchom(starter, baza, port=0, przegladarka=True, srodowisko=os.environ, lista=None):
+    sprawdz_start(starter, baza, srodowisko, lista)
+    edytor = Edytor(starter, baza, lista)
     serwer = ThreadingHTTPServer(("127.0.0.1", port), None)
     port = serwer.server_address[1]
     serwer.RequestHandlerClass = handler(edytor, port)
@@ -163,11 +172,13 @@ def main(argv):
     p = argparse.ArgumentParser(prog="edytor", description="Edytor skilli, zasad i uprawnień startera i projektów.")
     p.add_argument("--baza", default=os.environ.get("PROJEKTY_DIR", str(Path.home() / "sandbox")),
                    help="folder z projektami (domyślnie PROJEKTY_DIR albo ~/sandbox)")
+    p.add_argument("--lista", default=None,
+                   help=f"lista projektów spoza folderu bazowego (domyślnie <starter>/{M.LISTA})")
     p.add_argument("--starter", default=str(starter), help=argparse.SUPPRESS)
     p.add_argument("--port", type=int, default=0)
     p.add_argument("--bez-przegladarki", action="store_true")
     a = p.parse_args(argv)
-    serwer, _, adres = uruchom(a.starter, a.baza, a.port)
+    serwer, _, adres = uruchom(a.starter, a.baza, a.port, lista=a.lista)
     print(f"Edytor: {adres}\nAdres zawiera jednorazowe hasło: nie udostępniaj go. Zakończenie: Ctrl+C.", flush=True)
     if not a.bez_przegladarki:
         webbrowser.open(adres)

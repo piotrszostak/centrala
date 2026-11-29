@@ -1,7 +1,9 @@
 """Miejsca edytora (wzór startera i projekty), znaczniki wzoru i zapis planu zmian z commitem."""
 import hashlib
+import os
 import re
 import subprocess
+import tempfile
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -9,6 +11,7 @@ from pathlib import Path
 ZNACZNIKI = ("__FOLDER_PROJEKTU__", "__KATALOG_ROZMOW__", "__NAZWA__")
 MAPA = ".claude/MOJA-KONFIGURACJA.md"
 SEKCJA_MAPY = "## Zmiany z edytora"
+LISTA = "projekty.lista"  # w folderze startera: projekty spoza folderu bazowego, jedna ścieżka na linię
 
 
 class BladUzytkownika(Exception):
@@ -53,15 +56,107 @@ class Plan:
     poluzowania: list = field(default_factory=list)  # zdania: co dana zmiana otwiera
 
 
-def znajdz(starter, baza):
-    """Wzór startera, potem projekty z gitem w folderze bazowym (bez samego startera)."""
+@dataclass(frozen=True)
+class WpisListy:
+    sciezka: str  # tekst linii z listy (bez białych znaków na brzegach)
+    stan: str  # projekt | w-bazie | starter | powtorka | brak-folderu | bez-gita | nie-bezwzgledna
+    miejsce: "str | None" = None  # id miejsca, gdy wpis jest w macierzy
+
+
+def domyslna_lista(starter):
+    return Path(starter) / LISTA
+
+
+def czytaj_liste(lista):
+    """Ścieżki z listy projektów: puste linie i linie od # pominięte. Brak pliku: pusta lista."""
+    try:
+        tekst = Path(lista).read_text(encoding="utf-8")
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+    return [linia.strip() for linia in tekst.splitlines() if linia.strip() and not linia.strip().startswith("#")]
+
+
+def _z_gitem(d):
+    return d.is_dir() and (d / ".git").exists()
+
+
+def _krotko(sciezka):
+    dom = str(Path.home())
+    s = str(sciezka)
+    return "~" + s[len(dom):] if s == dom or s.startswith(dom + "/") else s
+
+
+def przeglad(starter, baza, lista=None):
+    """Miejsca (wzór, projekty z folderu bazowego, projekty z listy) i stan każdego wpisu listy.
+
+    Projekt z listy ma id równe ścieżce po realpath: nie zderzy się z nazwą folderu z bazy (bez „/”) ani z „wzor”.
+    Nazwa w kolumnie to nazwa folderu, a przy powtórce nazwy także nazwa folderu nadrzędnego (albo cała jego ścieżka)."""
     starter, baza = Path(starter).resolve(), Path(baza).resolve()
+    lista = domyslna_lista(starter) if lista is None else Path(lista)
     miejsca = [Miejsce("wzor", "Wzór startera", starter, starter / "wzor", True)]
+    widziane = {starter: None}
     if baza.is_dir():
         for d in sorted(baza.iterdir(), key=lambda p: p.name.lower()):
             if d.is_dir() and not d.is_symlink() and (d / ".git").exists() and d.resolve() != starter:
                 miejsca.append(Miejsce(d.name, d.name, d, d))
-    return miejsca
+                widziane[d.resolve()] = d.name
+    wpisy, z_listy = [], []
+    for tekst in czytaj_liste(lista):
+        if not Path(tekst).is_absolute():
+            wpisy.append(WpisListy(tekst, "nie-bezwzgledna"))
+            continue
+        d = Path(tekst).resolve()
+        if d == starter:
+            wpisy.append(WpisListy(tekst, "starter"))
+        elif d in widziane:
+            stan = "powtorka" if any(m.repo == d for m in z_listy) else "w-bazie"
+            wpisy.append(WpisListy(tekst, stan, widziane[d]))
+        elif not d.is_dir():
+            wpisy.append(WpisListy(tekst, "brak-folderu"))
+        elif not _z_gitem(d):
+            wpisy.append(WpisListy(tekst, "bez-gita"))
+        else:
+            z_listy.append(Miejsce(str(d), d.name, d, d))
+            widziane[d] = str(d)
+            wpisy.append(WpisListy(tekst, "projekt", str(d)))
+    nazwy = [m.nazwa for m in miejsca + z_listy]
+    krotkie = [f"{m.nazwa} ({m.repo.parent.name})" for m in z_listy]
+    for m, krotka in zip(z_listy, krotkie):
+        if nazwy.count(m.nazwa) == 1:
+            nazwa = m.nazwa
+        elif krotkie.count(krotka) == 1 and krotka not in nazwy:
+            nazwa = krotka
+        else:
+            nazwa = f"{m.nazwa} ({_krotko(m.repo.parent)})"
+        miejsca.append(Miejsce(m.id, nazwa, m.repo, m.tresc))
+    return miejsca, wpisy
+
+
+def znajdz(starter, baza, lista=None):
+    """Wzór startera, projekty z gitem w folderze bazowym (bez samego startera), potem projekty z listy."""
+    return przeglad(starter, baza, lista)[0]
+
+
+def usun_z_listy(lista, sciezka):
+    """Usuwa z listy linie z tą ścieżką (tylko linie: pliki projektu zostają). Zapis atomowy, reszta bez zmian."""
+    lista = Path(lista)
+    sciezka = str(sciezka).strip()
+    if not sciezka or sciezka.startswith("#") or sciezka not in czytaj_liste(lista):
+        raise BladUzytkownika(f"Tej ścieżki nie ma na liście projektów: {sciezka}")
+    cel = lista.resolve()
+    linie = cel.read_text(encoding="utf-8").splitlines(keepends=True)
+    zostaja = "".join(linia for linia in linie if linia.strip() != sciezka)
+    fd, tymczasowy = tempfile.mkstemp(dir=cel.parent, prefix=f".{cel.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(zostaja)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(tymczasowy, cel.stat().st_mode & 0o7777)
+        os.replace(tymczasowy, cel)
+    except BaseException:
+        Path(tymczasowy).unlink(missing_ok=True)
+        raise
 
 
 def po_id(miejsca, id_):

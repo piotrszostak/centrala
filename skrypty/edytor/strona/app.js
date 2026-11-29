@@ -10,7 +10,7 @@ const Edytor = (() => {
     wylaczony: ['wyłączony', 'wyłączony (do włączenia z powrotem)'],
     luz: ['poluzowanie', 'luźniej niż we wzorze'],
   };
-  const stan = { rodzaj: 'skille', miejsca: [], macierz: { wiersze: [] }, wybrana: null };
+  const stan = { rodzaj: 'skille', miejsca: [], lista: { plik: '', wpisy: [] }, macierz: { wiersze: [] }, wybrana: null };
   const $ = s => document.querySelector(s);
   const el = (tag, wlasciwosci = {}, ...dzieci) => {
     const e = document.createElement(tag);
@@ -61,8 +61,12 @@ const Edytor = (() => {
     try {
       const [m, x] = await Promise.all([api('miejsca'), api(`${stan.rodzaj}/macierz`)]);
       stan.miejsca = m.miejsca;
+      stan.lista = m.lista || { plik: '', wpisy: [] };
       stan.macierz = x;
+      if (stan.wybrana && !stan.miejsca.some(m => m.id === stan.wybrana.miejsce.id)) stan.wybrana = null;
+      $('#panel').hidden = !stan.wybrana;
       rysujMacierz();
+      rysujListe();
       rysujCommity();
       if (stan.wybrana) {
         const { wiersz, miejsce } = stan.wybrana;
@@ -77,7 +81,7 @@ const Edytor = (() => {
   function rysujMacierz() {
     const t = $('#macierz');
     t.replaceChildren(el('tr', {}, el('th', {}, stan.rodzaj[0].toUpperCase() + stan.rodzaj.slice(1)),
-      stan.miejsca.map(m => el('th', { scope: 'col' }, m.nazwa))));
+      stan.miejsca.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, m.nazwa))));
     if (!stan.macierz.wiersze.length) {
       t.append(el('tr', {}, el('td', { colspan: stan.miejsca.length + 1, class: 'male' }, 'Nic tu jeszcze nie ma.')));
     }
@@ -168,6 +172,55 @@ const Edytor = (() => {
     } catch (e) {
       komunikat(e.message, true);
     }
+  }
+
+  // Lista projektów spoza folderu bazowego: wpisy bez projektu na górze, pozostałe pod macierzą; każdy z „Usuń z listy”.
+  const STANY_LISTY = {
+    'brak-folderu': 'Na liście, ale brak folderu:',
+    'bez-gita': 'Na liście, ale folder bez gita:',
+    'nie-bezwzgledna': 'Na liście, ale to nie jest ścieżka bezwzględna:',
+    'w-bazie': 'jest też w folderze bazowym, pokazany raz',
+    powtorka: 'powtórka wcześniejszego wpisu',
+    starter: 'to sam starter, pomijany',
+  };
+  const PROBLEMY = ['brak-folderu', 'bez-gita', 'nie-bezwzgledna'];
+
+  function przyciskUsun(sciezka) {
+    const przycisk = el('button', { class: 'maly' }, 'Usuń z listy');
+    przycisk.addEventListener('click', async () => {
+      if (!confirm(`Usunąć z listy projektów linię:\n${sciezka}\n\nUsuwam tylko linię z ${stan.lista.plik}. Pliki projektu zostają.`)) return;
+      przycisk.disabled = true;
+      try {
+        await api('lista/usun', { sciezka });
+        komunikat(`Usunięte z listy: ${sciezka}. Pliki projektu zostały na miejscu.`);
+        odswiez();
+      } catch (e) {
+        przycisk.disabled = false;
+        komunikat(e.message, true);
+      }
+    });
+    return przycisk;
+  }
+
+  function rysujListe() {
+    const wpisy = stan.lista.wpisy;
+    const problemy = wpisy.filter(w => PROBLEMY.includes(w.stan));
+    const reszta = wpisy.filter(w => !PROBLEMY.includes(w.stan));
+    const p = $('#lista-problemy');
+    p.replaceChildren(...problemy.map(w => el('div', { class: 'ostrzezenie wpis-listy' },
+      el('span', {}, STANY_LISTY[w.stan] + ' ', el('code', {}, w.sciezka)), przyciskUsun(w.sciezka))));
+    p.hidden = !problemy.length;
+    const s = $('#lista-sekcja');
+    const nazwa = id => (stan.miejsca.find(m => m.id === id) || {}).nazwa;
+    s.replaceChildren(
+      el('div', { class: 'nazwa' }, 'Projekty z listy'),
+      el('p', { class: 'male' }, 'Projekty spoza folderu bazowego, z pliku ', el('code', {}, stan.lista.plik),
+        '. „Usuń z listy” usuwa tylko linię z tego pliku, nie pliki projektu.'),
+      el('ul', {}, reszta.map(w => el('li', { class: 'wpis-listy' },
+        el('span', {}, w.stan === 'projekt' ? el('b', {}, nazwa(w.miejsce) + ' ') : null, el('code', {}, w.sciezka),
+          STANY_LISTY[w.stan] ? el('span', { class: 'male' }, ' · ' + STANY_LISTY[w.stan]) : null),
+        przyciskUsun(w.sciezka)))));
+    s.hidden = !reszta.length;
   }
 
   function rysujCommity() {

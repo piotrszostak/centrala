@@ -16,7 +16,7 @@ button.glowny { background: var(--akcent); color: #0b1020; border-color: var(--a
 button.maly { padding: 3px 9px; font-size: 13px; }
 button:disabled { opacity: .5; cursor: default; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 40%); gap: 12px; padding: 12px; align-items: start; }
-main:has(#panel[hidden]) { grid-template-columns: 1fr; }
+main:has(#panel[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .przewijanie { overflow-x: auto; border: 1px solid var(--linia); border-radius: 8px; }
 table { border-collapse: collapse; width: 100%; background: var(--karta); }
 th, td { border-bottom: 1px solid var(--linia); padding: 8px; text-align: left; vertical-align: top; }
@@ -53,6 +53,16 @@ dialog::backdrop { background: rgba(0, 0, 0, .6); }
 pre { background: #121418; padding: 8px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
 .dodane { color: var(--zielony); } .usuniete { color: var(--czerwony); } .naglowek-roznicy { color: var(--szary); }
 .ostrzezenie { background: #3d1a18; color: var(--czerwony); padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
+#lista-problemy { margin: 10px 12px 0; }
+#lista-problemy .ostrzezenie { margin: 0 0 6px; }
+#lista-sekcja { margin-top: 14px; background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: 10px 12px; }
+#lista-sekcja p { margin: 4px 0 8px; }
+#lista-sekcja ul { list-style: none; margin: 0; padding: 0; }
+#lista-sekcja li { padding: 6px 0; border-top: 1px solid var(--linia); }
+.wpis-listy { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.wpis-listy > span { min-width: 0; flex: 1 1 260px; overflow-wrap: anywhere; }
+.wpis-listy > button { flex: none; }
+code { font: 13px ui-monospace, monospace; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   main { grid-template-columns: minmax(0, 1fr); }
   aside { position: static; max-height: none; }

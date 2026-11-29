@@ -257,7 +257,7 @@ def _sprawdz_tekst(tekst):
 def _nazwa_miejsca(m, przyimek=""):
     if m.wzor:
         return {"z": "ze wzoru", "do": "do wzoru"}.get(przyimek, "wzór")
-    return f"{przyimek} {m.id}".strip()
+    return f"{przyimek} {m.nazwa}".strip()
 
 
 def plan(miejsca, miejsce_id, akcja, dane):
