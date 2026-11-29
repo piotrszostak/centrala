@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Condense Claude Code session transcripts into a digest for /post-mortem.
 
-Reads the transcripts of one project (the current directory, or --project) from the
+Reads the transcripts of the project in the current directory from the
 Claude Code directory this session runs with, keeps what the user typed and the
 friction each session recorded, and writes summary.md and prompts.md under
 .post-mortem/digest/ in that project. Prints the summary path.
@@ -28,6 +28,7 @@ PASTED_HEAD_LIMIT = 120
 SHORT_PROMPT_LIMIT = 25
 REPEAT_THRESHOLD = 3
 ERROR_HEAD_LIMIT = 60
+DIGEST_DIRECTORIES = (".post-mortem", "digest")
 ERROR_CLAUSE_MINIMUM = 12
 INTERRUPT_MARKER = "[Request interrupted"
 WORKTREE_MARKER = "/.claude/worktrees/"
@@ -149,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
         if sys.version_info < MINIMUM_PYTHON:
             # Older versions cannot parse the "Z" timestamps in transcripts and would report zero sessions.
             raise DigestError(f"Python {MINIMUM_PYTHON[0]}.{MINIMUM_PYTHON[1]} or newer is required")
-        store = session_store(os.environ, Path.home(), arguments.project.resolve())
+        store = session_store(os.environ, Path.home(), Path.cwd().resolve())
         digest = build_digest(store, arguments.since, date.today())
         summary_path = write_digest(digest)
     except DigestError as error:
@@ -164,8 +165,6 @@ def parse_arguments(argv: list[str] | None) -> argparse.Namespace:
     default_since = date.today() - timedelta(days=DEFAULT_WINDOW_DAYS)
     parser.add_argument("--since", type=date.fromisoformat, default=default_since, metavar="YYYY-MM-DD",
                         help=f"ignore activity before this local date (default: {DEFAULT_WINDOW_DAYS} days ago)")
-    parser.add_argument("--project", type=Path, default=Path.cwd(), metavar="DIR",
-                        help="project whose sessions are analysed (default: current directory)")
     return parser.parse_args(argv)
 
 
@@ -192,21 +191,47 @@ def build_digest(store: SessionStore, since: date, until: date) -> Digest:
 
 
 def write_digest(digest: Digest) -> Path:
-    directory = digest.store.project_dir / ".post-mortem" / "digest"
-    directory.mkdir(parents=True, exist_ok=True)
-    for private_directory in (directory.parent, directory):
-        private_directory.chmod(0o700)
+    # The script runs outside the sandbox, so every step below is taken relative to an open directory and
+    # refuses links: a link planted by the sandboxed agent must not redirect the write outside the project.
     prompts = render_prompts(digest)
-    write_private(directory / "prompts.md", prompts)
-    summary_path = directory / "summary.md"
-    write_private(summary_path, render_summary(digest, prompt_lines=prompts.count("\n")))
-    return summary_path
+    summary = render_summary(digest, prompt_lines=prompts.count("\n"))
+    directory_fd = os.open(digest.store.project_dir, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        for name in DIGEST_DIRECTORIES:
+            parent_fd, directory_fd = directory_fd, open_private_directory(directory_fd, name)
+            os.close(parent_fd)
+        write_private(directory_fd, "prompts.md", prompts)
+        write_private(directory_fd, "summary.md", summary)
+    finally:
+        os.close(directory_fd)
+    return digest.store.project_dir.joinpath(*DIGEST_DIRECTORIES, "summary.md")
 
 
-def write_private(path: Path, text: str) -> None:
-    path.touch(mode=0o600, exist_ok=True)
-    path.chmod(0o600)
-    path.write_text(text, encoding="utf-8")
+def open_private_directory(parent_fd: int, name: str) -> int:
+    try:
+        os.mkdir(name, mode=0o700, dir_fd=parent_fd)
+    except FileExistsError:
+        pass
+    try:
+        directory_fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+    except OSError as error:
+        raise DigestError(f"{name} must be a directory, not a link or a file ({error.strerror})") from error
+    os.fchmod(directory_fd, 0o700)
+    return directory_fd
+
+
+def write_private(directory_fd: int, name: str, text: str) -> None:
+    try:
+        file_fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600, dir_fd=directory_fd)
+    except OSError as error:
+        raise DigestError(f"{name} must be a regular file, not a link ({error.strerror})") from error
+    with os.fdopen(file_fd, "w", encoding="utf-8") as file:
+        # A hard link would let the write land in a file elsewhere, so only a file with one name is overwritten.
+        if os.fstat(file_fd).st_nlink != 1:
+            raise DigestError(f"{name} has other hard links; remove it and run again")
+        os.fchmod(file_fd, 0o600)
+        file.truncate()
+        file.write(text)
 
 
 def transcript_paths(projects_dir: Path, window_start: datetime) -> list[Path]:
