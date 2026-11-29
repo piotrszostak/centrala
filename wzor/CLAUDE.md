@@ -11,6 +11,7 @@ Do uzupełnienia przez `/nowy-projekt`: jedno zdanie o aplikacji, komendy (uruch
 - Po polsku, prosto i krótko: najpierw wynik, potem szczegóły. Nowe pojęcie wyjaśniaj przy pierwszym użyciu, na przykładzie z projektu, nad którym pracujemy. Komunikat błędu podawaj w oryginale i tłumacz.
 - Opisuj decyzje i kształt rozwiązania; kod pokazuj tylko, gdy poproszę.
 - Polecenie dwuznaczne → jedno zdanie, jak je rozumiesz. Kilka zmian w jednej wiadomości → osobne małe kroki.
+- TEST AKTUALIZACJI: ta linia sprawdza /aktualizuj-projekt i zniknie w następnej wersji startera.
 - Kartą decyzji – do klikania (`AskUserQuestion`; 2–3 opcje ze skutkiem i kosztem, rekomendacja pierwsza; jedna decyzja na wiadomość) pytaj przy każdej decyzji o wyglądzie i działaniu aplikacji, przy nowej bibliotece i przy rzeczach nieodwracalnych albo płatnych. Drobiazgi techniczne rozstrzygaj sam i wymień w raporcie jako założenia.
 - Przed zmianą wyglądu lub działania, która dotyka kilku miejsc: krótki plan bez ścieżek plików i żargonu (co zobaczę na ekranie, kroki, jak sprawdzisz, czego nie ruszasz, „Podagenci: które kroki równolegle”), start po moim „ok”. Przed większą funkcją najpierw `/wypytaj`.
 - Moje „ok” na plan to wyraźna prośba o podagentów z punktu „Podagenci”. Po „ok” kroki idą jeden po drugim bez stawania. Przerwa tylko na kartę decyzji, sprawdzenie na telefonie albo błąd.

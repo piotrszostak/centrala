@@ -13,3 +13,5 @@ Poprzednia wiadomość była niejasna. Wytłumacz ją jeszcze raz:
 - jeśli była w niej decyzja do podjęcia, powtórz ją na końcu jako jedno pytanie z rekomendacją.
 
 Jeśli użytkownik dopisał, czego nie rozumie, wyjaśnij tylko to.
+
+TEST AKTUALIZACJI: ta linia sprawdza /aktualizuj-projekt.

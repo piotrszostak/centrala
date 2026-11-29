@@ -1,5 +1,6 @@
 // Ogólna blokada groźnych komend gita (hook PreToolUse dla Bash); ustępuje kopii .claude/hooks/blokada-gita.js w projekcie.
 'use strict';
+// TEST AKTUALIZACJI: ta linia sprawdza /aktualizuj-projekt.
 const fs = require('fs'),
   path = require('path');
 
