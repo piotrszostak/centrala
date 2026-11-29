@@ -1,5 +1,5 @@
 #!/bin/sh
-# Bramka przed commitem (wzór z ~/.claude/skills/nowy-projekt): sekrety, komplet sprawdzanych plików w commicie, pełne sprawdzenie projektu.
+# Bramka przed commitem (wzór ze skilla /nowy-projekt): sekrety, komplet sprawdzanych plików w commicie, pełne sprawdzenie projektu.
 SPRAWDZANE="src tests package.json"
 SPRAWDZENIE="npm run verify"
 staged=$(git diff --cached --name-only --diff-filter=ACMR)
