@@ -26,3 +26,19 @@ Odrzucone: osobne `skille/`, `zasady/`, `automaty/` (stary układ paczki).
 ## 2026-11-29 – `allowRead` bez całego `~/.claude` (założenie)
 
 Handover otwierał w sandboxie odczyt całego `~/.claude`. Starter tego nie robi: w `~/.claude` Claude Code trzyma dane logowania. Skille leżą w projekcie, więc nie trzeba.
+
+## 2026-11-29 – Podman i commit poza sandboxem, ze strażnikiem
+
+Podman nie działa w sandboxie (dokumentacja Claude Code: „sandboxing”). We wzorze `./zbuduj …` i `git commit …` (bramka woła `./zbuduj sprawdz`) są wyjęte spod sandboxa (`sandbox.excludedCommands`). Zmiana `zbuduj`, `narzedzia/`, `.githooks/`, ustawień i hooków Claude wymaga zgody (`permissions.ask`). Innych komend nie da się powtórzyć poza sandboxem (`allowUnsandboxedCommands: false`). Sandbox, który nie wystartuje, zatrzymuje Claude Code (`failIfUnavailable`), zamiast pracować bez niego. Komendy w sandboxie idą bez pytania (`autoAllowBashIfSandboxed`).
+Powód: agent testuje i commituje sam, a wyjąć spod sandboxa da się tylko pliki, których zmianę widzi użytkownik.
+Odrzucone: sam wyjątek bez zgody na zmiany (agent mógłby przepisać skrypt i uruchomić go z pełnym dostępem); brak wyjątku (`./zbuduj` i commity tylko ręcznie).
+
+## 2026-11-29 – Kontener widzi pliki uruchamiane na komputerze tylko do odczytu (założenie)
+
+`zbuduj`, `narzedzia/`, `.githooks/`, `.git/` i `.claude/` są w kontenerze podpięte tylko do odczytu. Inaczej biblioteka z sieci mogłaby w kontenerze przepisać skrypt albo bramkę, które potem działają na komputerze poza sandboxem.
+
+## 2026-11-29 – `/post-mortem` tylko z rozmów tego projektu (założenie)
+
+Sandbox otwiera do odczytu wyłącznie folder rozmów bieżącego projektu w `~/.claude/projects/`, a wyniki trafiają do `.post-mortem/` w projekcie.
+Powód: izolacja; rozmowy z innych projektów to dane spoza projektu.
+Odrzucone: wszystkie rozmowy z `~/.claude/projects/`.

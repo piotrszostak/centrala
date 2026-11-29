@@ -1,0 +1,16 @@
+# Notatka dla następnej sesji i robocze prototypy
+HANDOVER.md
+_prototyp/
+# Raporty połączeń kontenera i wyniki /post-mortem
+.narzedzia/
+.post-mortem/
+# Ustawienia lokalne Claude Code
+.claude/settings.local.json
+# Sekrety
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
