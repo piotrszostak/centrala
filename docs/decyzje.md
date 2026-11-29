@@ -135,3 +135,19 @@ Założenia: edytor odmawia startu z Claude Code (zmienne środowiska Claude Cod
 ## 2026-11-29 – `/post-mortem` w każdym zabezpieczonym projekcie
 
 Prośba użytkownika: `/post-mortem` ma być domyślnie dostępny i sprawny. `./zabezpiecz-projekt` dokłada go zawsze w wersji ze wzoru (starsza kopia jest podmieniana, bo skrypt działa poza sandboxem), z wyjątkiem `sandbox.excludedCommands` dla jego skryptu i z `.post-mortem/` w `.gitignore` (wyniki zawierają prompty użytkownika). Zastępuje założenie „wyjątek tylko, gdy projekt ma skill”.
+
+## 2026-11-29 – Formularz startu projektu
+
+Prośba użytkownika: Claude Code pracuje normalnie, a każdy projekt (folder) zaczyna się od skryptu, który przeprowadza przez preferencje i skille jak dawna paczka (`claude-starter.zip`) i daje prompt dla agenta, jak zacząć i jak rozmawiać. Projektami zarządza się potem edytorem.
+Wybory użytkownika (karty):
+- **Izolacja do wyboru**, domyślnie włączona. Odrzucone: zawsze izolacja; bez izolacji.
+- **Formularz jak w zipie** (strona otwierana z pliku, „Kopiuj prompt”, wklejenie agentowi). Odrzucone: zakładka w edytorze; wypytanie w rozmowie.
+- **Skrypt kładzie, agent dopasowuje:** `./zaloz-projekt <folder>` kopiuje do projektu formularz i komplet wzoru, agent po wklejeniu zostawia wybrane, resztę wyłącza i pisze zasady słowami użytkownika. Odrzucone: agent pisze skille od zera; skrypt składa pliki z gotowych linii.
+- **Katalog: wzór startera plus pomysły z zipa** (pytania o osobę, praktyki spoza wzoru, które agent pisze sam, lista gotowych narzędzi). Zmiana zdania po pierwszym wyborze „tylko starter”. Odrzucone: tylko starter; katalog zipa bez zmian.
+- **Dowolny folder**, także z kodem; skrypt niczego nie nadpisuje, gita zakłada tylko, gdy go brak. Odrzucone: tylko nowy folder w `~/sandbox`.
+- **Lista projektów w starterze** (poza gitem) czytana przez edytor obok `~/sandbox`. Odrzucone: tylko `~/sandbox`.
+Założenia:
+- Katalog w `formularz/katalog.js` (JSON po `window.STARTER_CATALOG =`, bo strona z pliku nie wczyta osobnego JSON-a). Test pilnuje, że każdy skill i każda zasada wzoru należy do dokładnie jednej praktyki albo do części „zawsze” lub „izolacja”.
+- Z praktyk zipa wypadły: punkty powrotu (to małe kroki z commitem), „cofnij zamiast brnąć” (część zasady „Logika”), blokada gita i plik zasad (zawsze w projekcie), uprawnienia agenta (to izolacja). Doszło pytanie o commity (z `/nowy-projekt`).
+- O izolację pyta skrypt w terminalu, a nie formularz: agent w projekcie nie może zmienić `.claude/settings.json`, więc ustawienia muszą być właściwe od początku.
+- Praktyka „pomiń” trafia do wyłączonych w formacie edytora (`.claude/skille-wylaczone/`, `.claude/zasady-wylaczone.md`), więc można ją włączyć w edytorze.

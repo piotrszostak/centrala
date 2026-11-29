@@ -1,0 +1,984 @@
+// Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
+// Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
+window.STARTER_CATALOG = {
+  "version": "2026-11-29.1",
+  "modes": [
+    {
+      "id": "always",
+      "label": "Zawsze",
+      "description": "Działa bez pytania. Agent mówi po fakcie, co zrobił."
+    },
+    {
+      "id": "propose",
+      "label": "Proponuj",
+      "description": "Agent podpowiada w odpowiednim momencie, a Ty decydujesz."
+    },
+    {
+      "id": "skip",
+      "label": "Pomiń",
+      "description": "Nie teraz. Zawsze możesz do tego wrócić."
+    }
+  ],
+  "layers": [
+    {
+      "id": "automation",
+      "label": "Automat",
+      "description": "Uruchamia się samo, nawet gdy agent o tym zapomni."
+    },
+    {
+      "id": "rule",
+      "label": "Zasada",
+      "description": "Krótki zapis w pliku zasad, który agent dostaje na starcie każdej sesji."
+    },
+    {
+      "id": "skill",
+      "label": "Skill",
+      "description": "Procedura, po którą agent sięga w konkretnej sytuacji albo na Twoje hasło."
+    }
+  ],
+  "profileQuestions": [
+    {
+      "id": "experience",
+      "type": "single",
+      "label": "Jakie masz doświadczenie z programowaniem?",
+      "options": [
+        {
+          "value": "none",
+          "label": "Praktycznie żadne"
+        },
+        {
+          "value": "scripts",
+          "label": "Piszę skrypty (Bash, Python)"
+        },
+        {
+          "value": "web",
+          "label": "Robiłem proste strony (HTML, CSS, trochę JavaScriptu)"
+        },
+        {
+          "value": "apps",
+          "label": "Pisałem już aplikacje"
+        }
+      ]
+    },
+    {
+      "id": "understanding",
+      "type": "single",
+      "label": "Ile chcesz rozumieć z tego, co powstaje?",
+      "options": [
+        {
+          "value": "result",
+          "label": "Zależy mi głównie na działającej aplikacji"
+        },
+        {
+          "value": "decisions",
+          "label": "Chcę rozumieć decyzje i ogólny kształt, kod niekoniecznie"
+        },
+        {
+          "value": "learn",
+          "label": "Chcę się przy okazji uczyć programowania"
+        }
+      ]
+    },
+    {
+      "id": "explanationStyle",
+      "type": "single",
+      "level": "advanced",
+      "label": "Jak agent ma Ci tłumaczyć?",
+      "options": [
+        {
+          "value": "short",
+          "label": "Krótko i konkretnie"
+        },
+        {
+          "value": "example",
+          "label": "Na przykładzie z mojej aplikacji"
+        },
+        {
+          "value": "background",
+          "label": "Szerzej, z tłem i odnośnikami"
+        }
+      ]
+    },
+    {
+      "id": "checkIns",
+      "type": "single",
+      "label": "Kiedy agent ma się zatrzymać i zapytać?",
+      "hint": "Rzeczy mechaniczne, takie jak formatowanie czy uruchomienie testów, agent i tak robi sam. Pierwsza odpowiedź oznacza też, że plan do akceptacji i wypytanie przed budowaniem działają tylko na Twoją prośbę, niezależnie od ustawienia w praktykach.",
+      "options": [
+        {
+          "value": "irreversible",
+          "label": "Tylko gdy czegoś nie da się łatwo cofnąć albo kosztuje pieniądze"
+        },
+        {
+          "value": "product",
+          "label": "Przy każdej decyzji o wyglądzie i działaniu aplikacji",
+          "recommended": true,
+          "recommendedReason": "Decyzje o wyglądzie i działaniu należą do Ciebie, a przy drobiazgach technicznych agent nie zawraca Ci głowy."
+        },
+        {
+          "value": "often",
+          "label": "Często, chcę widzieć każdy większy krok"
+        }
+      ]
+    },
+    {
+      "id": "commits",
+      "type": "single",
+      "label": "Kto robi commity (zapisy wersji w gicie)?",
+      "hint": "Commit to punkt, do którego można wrócić. Bramka przed commitem działa przy każdym wariancie.",
+      "options": [
+        {
+          "value": "agent",
+          "label": "Agent sam, po każdym sprawdzonym kroku",
+          "recommended": true,
+          "recommendedReason": "Każdy krok ma punkt powrotu, a Ty nie musisz o tym pamiętać."
+        },
+        {
+          "value": "ask",
+          "label": "Agent pyta przed każdym commitem"
+        },
+        {
+          "value": "none",
+          "label": "Agent nie commituje, robię to sam"
+        }
+      ]
+    },
+    {
+      "id": "expectations",
+      "type": "text",
+      "optional": true,
+      "label": "Czego jeszcze oczekujesz od agenta albo co Cię w pracy z nim irytuje?",
+      "hint": "Nieobowiązkowe. Własnymi słowami, na przykład „nie pokazuj mi kodu” albo „zawsze mów, ile to potrwa”. Claude zamieni to w zasady, które mają pierwszeństwo przed resztą."
+    },
+    {
+      "id": "rulesLanguage",
+      "type": "single",
+      "level": "advanced",
+      "label": "W jakim języku mają być Twoje zasady i skille?",
+      "hint": "Rozmowa zostaje po polsku. Kod, nazwy plików i opisy commitów zwyczajowo pisze się po angielsku; agent zapyta, jeśli wolisz inaczej.",
+      "options": [
+        {
+          "value": "pl",
+          "label": "Po polsku",
+          "recommended": true,
+          "recommendedReason": "Zasady i skille masz znać i umieć zmienić, więc najlepiej, żeby były w języku, w którym myślisz."
+        },
+        {
+          "value": "en",
+          "label": "Po angielsku"
+        }
+      ]
+    },
+    {
+      "id": "surface",
+      "type": "multi",
+      "level": "advanced",
+      "label": "Gdzie uruchamiasz Claude Code?",
+      "options": [
+        {
+          "value": "terminal",
+          "label": "W terminalu"
+        },
+        {
+          "value": "desktop",
+          "label": "W aplikacji desktopowej Claude"
+        },
+        {
+          "value": "vscode",
+          "label": "W VS Code"
+        },
+        {
+          "value": "other",
+          "label": "Gdzie indziej"
+        }
+      ]
+    }
+  ],
+  "always": {
+    "summary": "Te rzeczy są w każdym projekcie ze startera, bez wyboru.",
+    "items": [
+      {
+        "title": "Plik zasad projektu",
+        "summary": "CLAUDE.md z częścią o aplikacji, którą agent uzupełnia na starcie."
+      },
+      {
+        "title": "Blokada groźnych komend gita",
+        "summary": "Automat zatrzymuje push, kasowanie zmian i historii oraz omijanie bramki. Na serwer wysyłasz Ty."
+      },
+      {
+        "title": "Bramka przed commitem",
+        "summary": "Commit z sekretem (kluczem, tokenem) nie przejdzie."
+      },
+      {
+        "title": "Commity bez podpisu Claude'a",
+        "summary": "Bez „Co-Authored-By” i „Generated with Claude Code”."
+      },
+      {
+        "title": "Mapa konfiguracji",
+        "summary": ".claude/MOJA-KONFIGURACJA.md: co gdzie leży i jak to wyłączyć."
+      },
+      {
+        "title": "Skille do obsługi startera",
+        "summary": "/nowy-projekt, /dopasuj-projekt, /aktualizuj-projekt: dopasowanie i aktualizacje ze startera."
+      }
+    ],
+    "skills": [
+      "nowy-projekt",
+      "dopasuj-projekt",
+      "aktualizuj-projekt"
+    ],
+    "rules": [
+      "praca z kodem/dopóki ten projekt wyżej nie jest uzupełniony",
+      "praca z kodem/blokada gita zatrzymuje push kasowanie zmian i historii"
+    ]
+  },
+  "isolation": {
+    "title": "Izolacja",
+    "summary": "Agent nie czyta ani nie zapisuje niczego poza folderem projektu, komendy działają w sandboksie, sieć bez pytania tylko do npm, PyPI, crates.io i GitHuba. Wybierasz ją przy zakładaniu projektu w terminalu.",
+    "skills": [
+      "sprawdz-izolacje"
+    ],
+    "rules": [
+      "granice pracy/pracujesz wyłącznie w folderze tego projektu nie czytasz",
+      "granice pracy/gdy zadanie wymaga pliku spoza projektu zatrzymaj się",
+      "granice pracy/blokady w claude settings json odczyt i zapis",
+      "granice pracy/gdy kontener jest dobrany zbuduj nie jest już",
+      "granice pracy/odmowa z sandboxa albo blokady to informacja a"
+    ]
+  },
+  "practiceGroups": [
+    {
+      "id": "before-code",
+      "title": "Zanim powstanie kod",
+      "intro": "Najdroższe pomyłki powstają, zanim agent napisze pierwszą linijkę: gdy każdy z was wyobraża sobie co innego.",
+      "recommendedReason": "Wypytanie, plan i małe kroki działają zawsze, bo nieporozumienie najtaniej poprawić, zanim powstanie kod. Prototyp i słownik przydają się rzadziej, więc agent je tylko proponuje.",
+      "practices": [
+        {
+          "id": "grilling",
+          "title": "Wypytanie przed budowaniem",
+          "layer": "skill",
+          "recommended": "always",
+          "recommendedReason": "Kilka pytań kosztuje mniej niż przeróbka gotowej funkcji.",
+          "summary": "Przed większą funkcją agent zadaje Ci pytania i do każdego dodaje odpowiedź, którą sam by wybrał. Kończy, gdy nie zostało nic do zgadywania.",
+          "benefit": "Mniej przeróbek w stylu „nie o to mi chodziło”.",
+          "cost": "Kilka minut odpowiadania przed każdą większą rzeczą.",
+          "starter": {
+            "skills": [
+              "wypytaj"
+            ],
+            "rules": []
+          }
+        },
+        {
+          "id": "plain-plan",
+          "title": "Plan prostym językiem do akceptacji",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Plan czyta się minutę, a zmiana kierunku po napisaniu kodu to często godziny.",
+          "summary": "Zanim agent ruszy zmianę dotykającą kilku miejsc, zapisuje krótki plan: co powstanie, co zobaczysz na ekranie, czego nie rusza. Zaczyna po Twoim „ok”.",
+          "benefit": "Widzisz kierunek, zanim powstanie kod, i możesz go tanio zmienić.",
+          "cost": "Jedna dodatkowa wiadomość do przeczytania.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "jak ze mną pracować/przed zmianą wyglądu lub działania która dotyka kilku"
+            ]
+          }
+        },
+        {
+          "id": "prototype",
+          "title": "Prototyp na próbę",
+          "layer": "skill",
+          "recommended": "propose",
+          "recommendedReason": "Przydaje się tylko przy prawdziwej niepewności, a zużywa czas i tokeny, więc lepiej, żeby agent najpierw zapytał.",
+          "summary": "Gdy nie wiesz, jak coś ma wyglądać albo się zachowywać, agent buduje dwa lub trzy warianty do przeklikania. Wybierasz jeden, reszta idzie do kosza.",
+          "benefit": "Decydujesz na podstawie tego, co widzisz, a nie opisu.",
+          "cost": "Czas i tokeny na kod, który z założenia zostanie wyrzucony.",
+          "starter": {
+            "skills": [
+              "prototyp"
+            ],
+            "rules": []
+          }
+        },
+        {
+          "id": "small-steps",
+          "title": "Małe kroki, zawsze działająca aplikacja",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Nic Cię nie kosztuje, a po każdym kroku wiadomo, co działa.",
+          "summary": "Agent dzieli pracę na kroki, po których aplikacja nadal się uruchamia i da się ją obejrzeć. Nie zaczyna trzech rzeczy naraz.",
+          "benefit": "Gdy coś się zepsuje, wiadomo, który krok to zrobił, i łatwo go cofnąć.",
+          "cost": "Duże funkcje powstają w kilku podejściach zamiast jednym.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "praca z kodem/małe kroki"
+            ]
+          }
+        },
+        {
+          "id": "glossary",
+          "title": "Słownik projektu",
+          "layer": "rule",
+          "recommended": "propose",
+          "recommendedReason": "Na początku pojęć jest mało. Agent zaproponuje słownik, gdy zaczną się mylić.",
+          "summary": "Jeden plik z Twoimi pojęciami: czym u Ciebie jest węzeł, gałąź, mapa, szkic. Agent używa tych słów w rozmowie i w nazwach w kodzie.",
+          "benefit": "Krótsze rozmowy i spójne nazwy. Agent nie wymyśla trzech określeń na to samo.",
+          "cost": "Trzeba czasem zatwierdzić nowe pojęcie.",
+          "starter": null,
+          "agentNotes": "Plik słownika w projekcie i wskazanie go w CLAUDE.md. Nowe pojęcie dopisujesz dopiero po potwierdzeniu przez użytkownika. Zacznij od pojęć, które padły w opisie aplikacji.",
+          "references": [
+            {
+              "label": "Matt Pocock: README, część o wspólnym języku",
+              "url": "https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/README.md"
+            }
+          ]
+        },
+        {
+          "id": "decision-log",
+          "title": "Dziennik decyzji",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Agent nie pamięta poprzednich sesji, więc bez zapisu te same pytania wracają.",
+          "summary": "Po każdej ważniejszej decyzji agent dopisuje trzy zdania: co wybraliśmy, dlaczego, co odrzuciliśmy.",
+          "benefit": "Za miesiąc wiesz, skąd się coś wzięło, a agent nie otwiera na nowo zamkniętych tematów.",
+          "cost": "Jeden plik, który powoli rośnie.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "praca z kodem/decyzje o aplikacji dopisujesz do docs decyzje md"
+            ]
+          }
+        },
+        {
+          "id": "drawing-board",
+          "title": "Brief dla agenta od makiet",
+          "layer": "skill",
+          "recommended": "propose",
+          "recommendedReason": "Przydaje się tylko, gdy wygląd projektujesz osobno, na przykład w Claude Design.",
+          "summary": "Agent pisze brief do wklejenia agentowi, który rysuje makiety. Przy przeprojektowaniu spisuje wszystkie funkcje, żeby żadna nie zginęła.",
+          "benefit": "Makiety powstają z pełnej wiedzy o aplikacji, a nie z pamięci.",
+          "cost": "Osobne narzędzie do makiet.",
+          "starter": {
+            "skills": [
+              "drawing-board"
+            ],
+            "rules": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "safety-net",
+      "title": "Siatka bezpieczeństwa",
+      "intro": "Rzeczy, dzięki którym pomyłka agenta albo Twoja kosztuje minutę, a nie tydzień pracy.",
+      "recommendedReason": "Sekrety poza repozytorium, ochrona danych i karty przy nowych bibliotekach działają zawsze, bo pomyłka jest droga i trudna do cofnięcia. Kopię na serwerze agent tylko proponuje.",
+      "practices": [
+        {
+          "id": "secrets",
+          "title": "Sekrety poza repozytorium",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Klucza, który raz trafił do repozytorium, nie da się stamtąd łatwo usunąć.",
+          "summary": "Hasła, klucze i tokeny nigdy nie trafiają do kodu ani do gita. Agent trzyma je w osobnym, ignorowanym pliku.",
+          "benefit": "Nie opublikujesz przypadkiem klucza razem z kodem.",
+          "cost": "Nic, dopóki aplikacja nie korzysta z zewnętrznych usług.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "praca z kodem/sekrety hasła klucze tokeny nigdy w kodzie w"
+            ]
+          }
+        },
+        {
+          "id": "remote-backup",
+          "title": "Kopia w prywatnym repozytorium",
+          "layer": "rule",
+          "recommended": "propose",
+          "recommendedReason": "Wymaga konta i Twojej decyzji, komu powierzasz kod, więc agent nie robi tego sam.",
+          "summary": "Projekt ma kopię na serwerze w prywatnym repozytorium, na przykład na GitHubie, GitLabie albo Codebergu.",
+          "benefit": "Awaria dysku nie kasuje projektu. Możesz pracować z drugiego komputera.",
+          "cost": "Konto w serwisie i decyzja, komu powierzasz kod. Wysyłka zawsze za Twoją zgodą.",
+          "starter": null,
+          "agentNotes": "Karta decyzji z porównaniem serwisów. Konto i logowanie użytkownik zakłada sam. Wysyłka tylko na wyraźną prośbę, zgodnie z ustawieniem blokady komend gita.",
+          "references": [
+            {
+              "label": "Pro Git po polsku",
+              "url": "https://git-scm.com/book/pl/v2"
+            }
+          ]
+        },
+        {
+          "id": "dependency-cards",
+          "title": "Nowa biblioteka tylko po karcie decyzji",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Biblioteka zostaje w aplikacji na lata, więc warto wiedzieć, co się do niej dodaje.",
+          "summary": "Zanim agent doda do projektu cudzą bibliotekę, pokazuje, po co ona jest, jakie są alternatywy (w tym napisanie tego samemu) i czy ktoś ją jeszcze utrzymuje.",
+          "benefit": "Wiesz, z czego składa się Twoja aplikacja. Mniej porzuconych i zbędnych zależności.",
+          "cost": "Krótka decyzja przy każdej nowej bibliotece.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "jak ze mną pracować/nowa biblioteka"
+            ]
+          }
+        },
+        {
+          "id": "user-data",
+          "title": "Ochrona zapisanych danych",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Zepsuty format zapisu potrafi po cichu skasować pracę użytkowników.",
+          "summary": "Format danych, które zapisują użytkownicy (pliki, pamięć przeglądarki, baza), agent zmienia tylko po karcie decyzji, a stare dane dalej się wczytują.",
+          "benefit": "Aktualizacja aplikacji nie gubi niczyich danych.",
+          "cost": "Test ze stałym przykładem danych przy każdej zmianie formatu.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "praca z kodem/format danych zapisanych przez użytkowników pliki pamięć przeglądarki"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quality-checks",
+      "title": "Automatyczna kontrola jakości",
+      "intro": "Agent pisze lepszy kod, gdy coś natychmiast mówi mu, że się pomylił. Te mechanizmy robią to za Ciebie.",
+      "recommendedReason": "Formatowanie, typy, testy i bramka działają bez Twojego udziału i zastępują czytanie kodu. Testy klikające po aplikacji są droższe w utrzymaniu, więc agent je tylko proponuje.",
+      "practices": [
+        {
+          "id": "formatting",
+          "title": "Automatyczne formatowanie",
+          "layer": "automation",
+          "recommended": "always",
+          "recommendedReason": "Działa samo i po pierwszym ustawieniu nie wymaga żadnych decyzji.",
+          "summary": "Narzędzie samo układa kod w jednolity sposób po każdej zmianie.",
+          "benefit": "Czytelne różnice między wersjami i zero dyskusji o wcięciach.",
+          "cost": "Nic po jednorazowym ustawieniu.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "praca z kodem/przed commitem uruchamiasz formatowanie projektu komenda w ten"
+            ]
+          }
+        },
+        {
+          "id": "types-lint",
+          "title": "Typy i linter",
+          "layer": "automation",
+          "recommended": "always",
+          "recommendedReason": "Wyłapuje błędy w kilka sekund, zanim w ogóle je zobaczysz.",
+          "summary": "Sprawdzanie typów i linter wyłapują całą klasę błędów, zanim aplikacja w ogóle się uruchomi.",
+          "benefit": "Agent natychmiast dowiaduje się o pomyłce i sam ją poprawia.",
+          "cost": "Dla Ciebie nic. Agent czasem poświęci chwilę na poprawienie typów.",
+          "starter": null,
+          "agentNotes": "W nowym projekcie TypeScript z trybem strict. W istniejącym kodzie wprowadzasz sprawdzanie stopniowo: najpierw nowe i zmieniane pliki, a obecne błędy zapisujesz jako stan wyjściowy, którego nie wolno pogarszać. Przejście z JavaScriptu na TypeScript to osobna karta decyzji, tak samo linter i zestaw reguł. Dodaj skrypty sprawdzające do package.json i wpisz je do CLAUDE.md jako obowiązkowe przed uznaniem pracy za skończoną. Poza zapisanym stanem wyjściowym nie wyłączasz reguł i nie dodajesz wyjątków po to, żeby sprawdzenie przeszło.",
+          "references": [
+            {
+              "label": "TypeScript Handbook",
+              "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
+            },
+            {
+              "label": "ESLint: pierwsze kroki",
+              "url": "https://eslint.org/docs/latest/use/getting-started"
+            }
+          ]
+        },
+        {
+          "id": "logic-tests",
+          "title": "Testy logiki pisane przed kodem",
+          "layer": "skill",
+          "recommended": "always",
+          "recommendedReason": "Nie czytasz kodu, więc testy są jedynym dowodem, że logika działa i nie psuje się po zmianach.",
+          "summary": "Dla logiki aplikacji (dodanie węzła, przeniesienie gałęzi, cofnij, zapis i odczyt mapy) agent najpierw pisze test opisujący oczekiwane zachowanie, a dopiero potem kod.",
+          "benefit": "Rzeczy raz zrobione nie psują się po cichu przy następnych zmianach.",
+          "cost": "Agent pracuje trochę wolniej i zużywa więcej tokenów.",
+          "starter": {
+            "skills": [
+              "testy-najpierw"
+            ],
+            "rules": [
+              "praca z kodem/logika"
+            ]
+          }
+        },
+        {
+          "id": "pre-commit",
+          "title": "Bramka przed commitem",
+          "layer": "automation",
+          "recommended": "always",
+          "recommendedReason": "Bez bramki sprawdzenia łatwo pominąć. Z bramką zepsuta wersja nie trafia do historii.",
+          "summary": "Formatowanie, typy i testy uruchamiają się same przed każdym zapisem do gita. Zapis z błędami nie przechodzi.",
+          "benefit": "W historii projektu są tylko wersje, które przeszły sprawdzenie.",
+          "cost": "Każdy commit trwa od kilku do kilkunastu sekund dłużej.",
+          "starter": null,
+          "agentNotes": "Bramka `.githooks/pre-commit` już jest w projekcie i pilnuje sekretów. Przy „zawsze” ustaw w niej `SPRAWDZANE` i `SPRAWDZENIE` tak jak w `/nowy-projekt` (krok 5), gdy projekt ma formatowanie, typy albo testy. Przy „pomiń” zostaje sama ochrona sekretów.",
+          "references": [
+            {
+              "label": "Matt Pocock: setup-pre-commit",
+              "url": "https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/misc/setup-pre-commit/SKILL.md"
+            },
+            {
+              "label": "Husky: dokumentacja",
+              "url": "https://typicode.github.io/husky/"
+            }
+          ]
+        },
+        {
+          "id": "see-it-work",
+          "title": "Agent sam ogląda efekt",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Testy nie widzą ekranu. Agent, który sam obejrzał efekt, rzadziej oddaje coś, co nie działa.",
+          "summary": "Zanim agent powie „gotowe”, uruchamia aplikację i sprawdza zmianę w przeglądarce tak, jak zrobiłby to użytkownik.",
+          "benefit": "Rzadziej słyszysz „gotowe”, po czym nic nie działa.",
+          "cost": "Więcej czasu i tokenów na zadanie.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "praca z kodem/zmiana widoczna na ekranie nie jest skończona dopóki"
+            ]
+          }
+        },
+        {
+          "id": "end-to-end-tests",
+          "title": "Testy głównych ścieżek w przeglądarce",
+          "layer": "automation",
+          "recommended": "propose",
+          "recommendedReason": "Mają sens dopiero, gdy aplikacja ma działającą ścieżkę, i wymagają pielęgnacji.",
+          "summary": "Automat klika po aplikacji jak użytkownik: tworzy mapę, dodaje węzły, zapisuje, otwiera ponownie.",
+          "benefit": "Pewność, że podstawowe ścieżki działają po każdej większej zmianie.",
+          "cost": "Wolniejsze niż testy logiki i wymagają poprawek, gdy zmienia się wygląd.",
+          "starter": null,
+          "agentNotes": "Zaproponuj, gdy aplikacja ma pierwszą ścieżkę działającą od początku do końca. Zacznij od 3-5 scenariuszy. Uruchamiaj je przed wydaniem i po większych zmianach, nie przy każdym commicie.",
+          "references": [
+            {
+              "label": "Playwright: wprowadzenie",
+              "url": "https://playwright.dev/docs/intro"
+            }
+          ]
+        },
+        {
+          "id": "independent-review",
+          "title": "Niezależny przegląd większych zmian",
+          "layer": "skill",
+          "recommended": "always",
+          "recommendedReason": "Nie przeglądasz kodu, więc druga para oczu zastępuje Twój przegląd.",
+          "summary": "Po większej zmianie drugi agent, który nie widział rozmowy, czyta samą zmianę i szuka błędów oraz zbędnych komplikacji.",
+          "benefit": "Druga para oczu łapie to, co autor przeoczył. Kod wolniej zarasta.",
+          "cost": "Dodatkowe tokeny przy większych zmianach.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "praca z kodem/po zmianie w więcej niż jednym pliku logiki"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "code-style",
+      "title": "Zasady pisania kodu",
+      "intro": "Kod, którego nie czytasz, też musi być porządny, bo agent wraca do niego w każdej sesji.",
+      "recommendedReason": "Skille włączają się same tylko przy pisaniu kodu i ustępują konwencjom projektu.",
+      "practices": [
+        {
+          "id": "engineering",
+          "title": "Porządny kod",
+          "layer": "skill",
+          "recommended": "always",
+          "recommendedReason": "Czytelny kod to mniej błędów przy każdej kolejnej zmianie.",
+          "summary": "Opisowe nazwy, oszczędne komentarze, podział na odpowiedzialności, ponowne użycie zamiast kopii. Konwencje projektu wygrywają.",
+          "benefit": "Kod łatwiej zmienić za miesiąc.",
+          "cost": "Brak.",
+          "starter": {
+            "skills": [
+              "engineering"
+            ],
+            "rules": []
+          }
+        },
+        {
+          "id": "css-ui",
+          "title": "Porządny interfejs",
+          "layer": "skill",
+          "recommended": "always",
+          "recommendedReason": "Dostępność i stany interfejsu łatwo pominąć, a trudno dorobić później.",
+          "summary": "Układ w CSS, kolory i odstępy jako tokeny, stany przycisków i pól, dostępność: nazwy, fokus, błędy formularzy.",
+          "benefit": "Interfejs działa też z klawiatury i czytnikiem ekranu.",
+          "cost": "Brak w projekcie bez ekranu.",
+          "starter": {
+            "skills": [
+              "css-ui"
+            ],
+            "rules": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "app-research",
+      "title": "Badanie działającej aplikacji",
+      "intro": "Testy i przeglądarka na komputerze nie pokażą wszystkiego: dotyku, płynności ani tego, czy ktoś obcy zrozumie ekran.",
+      "recommendedReason": "Obie praktyki kosztują czas, więc agent je proponuje, gdy aplikacja ma już ekran.",
+      "practices": [
+        {
+          "id": "user-roleplay",
+          "title": "Symulowani użytkownicy",
+          "layer": "skill",
+          "recommended": "propose",
+          "recommendedReason": "Przydaje się, gdy aplikacja ma działającą ścieżkę od początku do końca.",
+          "summary": "Kilka różnych person przechodzi aplikację po zrzutach ekranu, każda osobno. Na koniec raport: gdzie się gubią.",
+          "benefit": "Widzisz aplikację oczami kogoś, kto jej nie zna.",
+          "cost": "Dużo tokenów na jeden przebieg.",
+          "starter": {
+            "skills": [
+              "user-roleplay"
+            ],
+            "rules": []
+          }
+        },
+        {
+          "id": "on-phone",
+          "title": "Sprawdzenie na telefonie",
+          "layer": "skill",
+          "recommended": "propose",
+          "recommendedReason": "Potrzebne tylko w aplikacji, której używa się na telefonie.",
+          "summary": "Agent prowadzi Cię przez sprawdzenie dotyku i płynności na prawdziwym telefonie.",
+          "benefit": "Wychodzą błędy, których nie pokaże przeglądarka na komputerze.",
+          "cost": "Telefon i serwer podglądu w sieci domowej.",
+          "starter": {
+            "skills": [
+              "na-telefonie"
+            ],
+            "rules": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "communication",
+      "title": "Jak agent z Tobą rozmawia",
+      "intro": "Decyzje o aplikacji podejmujesz Ty. Agent ma je podać tak, żeby dało się je podjąć.",
+      "recommendedReason": "Karty decyzji, prosty język i uczciwy raport sprawiają, że decydujesz Ty, a nie agent. Tryb nauki zabiera czas, więc włącza się na życzenie.",
+      "practices": [
+        {
+          "id": "decision-cards",
+          "title": "Karty decyzji",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "To Twoja aplikacja. Bez kart agent po cichu podejmuje decyzje, które potem trudno odkręcić.",
+          "summary": "Przy decyzji o wyglądzie, działaniu albo technologii agent pokazuje dwie lub trzy opcje, skutek każdej, jej koszt i swoją rekomendację. Jedna decyzja na wiadomość.",
+          "benefit": "Wybierasz świadomie, a agent nie decyduje za Ciebie o produkcie.",
+          "cost": "Więcej krótkich pytań w trakcie pracy.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "jak ze mną pracować/kartą decyzji do klikania askuserquestion 2 3 opcje"
+            ]
+          }
+        },
+        {
+          "id": "plain-language",
+          "title": "Prosty język",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Decyzję można podjąć tylko wtedy, gdy rozumie się, czego dotyczy.",
+          "summary": "Agent wyjaśnia nowe pojęcie przy pierwszym użyciu, najlepiej na przykładzie z Twojej aplikacji, i nie zasypuje Cię żargonem.",
+          "benefit": "Rozumiesz, co się dzieje, bez szukania każdego słowa.",
+          "cost": "Odpowiedzi bywają odrobinę dłuższe.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "jak ze mną pracować/po polsku prosto i krótko",
+              "jak ze mną pracować/opisuj decyzje i kształt rozwiązania kod pokazuj tylko",
+              "jak ze mną pracować/polecenie dwuznaczne jedno zdanie jak je rozumiesz kilka"
+            ]
+          }
+        },
+        {
+          "id": "honest-report",
+          "title": "Uczciwy raport po zadaniu",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Nic nie kosztuje, a od razu widać, czemu można ufać.",
+          "summary": "Każde zadanie kończy się trzema punktami: co zrobiłem, jak to sprawdziłem, czego nie sprawdziłem.",
+          "benefit": "Wiesz, na ile możesz ufać słowu „gotowe”.",
+          "cost": "Nic.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "jak ze mną pracować/koniec zadania",
+              "jak ze mną pracować/pod koniec kroku usuwasz własne pliki robocze szkice"
+            ]
+          }
+        },
+        {
+          "id": "proactive-hints",
+          "title": "Podpowiedzi przy okazji",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Dobre praktyki poznajesz w chwili, gdy są potrzebne, a nic nie dzieje się bez Twojej zgody.",
+          "summary": "Na końcu zadania agent może dodać jedną lub dwie podpowiedzi: dobrą praktykę, której Ci brakuje, albo rzecz wartą zrobienia w następnej kolejności.",
+          "benefit": "Poznajesz dobre praktyki dokładnie wtedy, gdy są Ci potrzebne.",
+          "cost": "Czasem podpowiedź będzie nietrafiona.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "jak ze mną pracować/na koniec najwyżej dwie podpowiedzi każda z jednym",
+              "jak ze mną pracować/zaproponuj w porę"
+            ]
+          }
+        },
+        {
+          "id": "re-explain",
+          "title": "Hasło „czekaj, nie rozumiem”",
+          "layer": "skill",
+          "recommended": "always",
+          "recommendedReason": "Nic nie kosztuje, dopóki go nie użyjesz.",
+          "summary": "Krótka komenda, po której agent tłumaczy ostatnią wiadomość jeszcze raz: prościej, z kontekstem i na przykładzie.",
+          "benefit": "Jedno słowo zamiast opisywania, czego nie rozumiesz.",
+          "cost": "Nic.",
+          "starter": {
+            "skills": [
+              "nie-rozumiem"
+            ],
+            "rules": []
+          }
+        },
+        {
+          "id": "learning-mode",
+          "title": "Tryb nauki",
+          "layer": "skill",
+          "recommended": "propose",
+          "recommendedReason": "Zabiera czas i tokeny, więc ma sens tylko wtedy, gdy chcesz się uczyć.",
+          "summary": "Na Twoją prośbę agent przygotowuje krótkie lekcje o tym, co właśnie powstaje w Twoim projekcie, i pamięta, czego już się nauczyłeś.",
+          "benefit": "Uczysz się na własnej aplikacji, a nie na abstrakcyjnych przykładach.",
+          "cost": "Czas na lekcje i sporo tokenów. Osobny folder z materiałami.",
+          "starter": null,
+          "agentNotes": "Skill wywoływany przez użytkownika. Źródło jest rozbudowane (lekcje HTML, zapis postępów, lista zasobów). Zacznij od małej wersji: cel nauki, jedna krótka lekcja powiązana z bieżącą pracą, zapis tego, co opanowane. Rozbudowuj dopiero, gdy użytkownik z tego korzysta.",
+          "references": [
+            {
+              "label": "Matt Pocock: teach",
+              "url": "https://github.com/mattpocock/skills/blob/abeeaf95660ba9e8b7c753eb38f441ca707a8823/skills/productivity/teach/SKILL.md"
+            }
+          ]
+        },
+        {
+          "id": "one-by-one",
+          "title": "Po jednym na raz",
+          "layer": "skill",
+          "recommended": "always",
+          "recommendedReason": "Długa lista naraz łatwo przytłacza, a skill włącza się tylko przy dłuższych wynikach.",
+          "summary": "Dłuższy wynik albo problem agent podaje po jednym elemencie na wiadomość i czeka na Twoją odpowiedź.",
+          "benefit": "Każdą rzecz rozumiesz, zanim przyjdzie następna.",
+          "cost": "Więcej wiadomości.",
+          "starter": {
+            "skills": [
+              "one-by-one"
+            ],
+            "rules": []
+          }
+        },
+        {
+          "id": "terminal-walkthrough",
+          "title": "Komendy w terminalu krok po kroku",
+          "layer": "skill",
+          "recommended": "always",
+          "recommendedReason": "Zmiany w systemie robisz Ty, więc każda komenda powinna być sprawdzona, zanim pójdzie następna.",
+          "summary": "Gdy coś trzeba zmienić w systemie poza projektem, agent podaje jedną sprawdzoną komendę, Ty ją uruchamiasz i wklejasz wynik.",
+          "benefit": "Wiesz, co robi każda komenda, a błąd wychodzi od razu.",
+          "cost": "Wolniej niż jeden długi skrypt.",
+          "starter": {
+            "skills": [
+              "terminal-walkthrough"
+            ],
+            "rules": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent-work",
+      "title": "Jak agent rozkłada pracę",
+      "intro": "Większe zadania idą szybciej i taniej, gdy agent dzieli je sam i oszczędza kontekst.",
+      "recommendedReason": "Obie praktyki działają bez Twojego udziału i nie zmieniają tego, co widzisz.",
+      "practices": [
+        {
+          "id": "subagents",
+          "title": "Podagenci dla niezależnych części",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Niezależne części idą równolegle, a główna rozmowa zostaje krótka.",
+          "summary": "Plan ma punkt „które kroki równolegle”. Twoje „ok” na plan oznacza zgodę, żeby te kroki zrobili osobni podagenci.",
+          "benefit": "Większe zadania kończą się szybciej.",
+          "cost": "Więcej zużytych tokenów naraz.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "jak ze mną pracować/moje ok na plan to wyraźna prośba o",
+              "jak ze mną pracować/zadanie z kilkoma niezależnymi problemami"
+            ]
+          }
+        },
+        {
+          "id": "tokens",
+          "title": "Oszczędne czytanie",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Mniej czytania to dłuższe sesje bez utraty wątku.",
+          "summary": "Agent szuka w plikach i czyta fragmenty, testuje jeden obszar w trakcie, a całość przed commitem. Zrzuty ekranu tylko przy zmianach wyglądu.",
+          "benefit": "Dłuższe sesje i mniejsze koszty.",
+          "cost": "Brak.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "jak ze mną pracować/tokeny"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "when-broken",
+      "title": "Gdy coś nie działa",
+      "intro": "Zgadywanie przy błędach to najszybszy sposób na zepsucie kolejnych rzeczy.",
+      "recommendedReason": "Naprawa metodą działa zawsze, bo zgadywanie przy błędach psuje kolejne rzeczy.",
+      "practices": [
+        {
+          "id": "debugging",
+          "title": "Naprawa metodą, nie zgadywaniem",
+          "layer": "skill",
+          "recommended": "always",
+          "recommendedReason": "Zgadywanie przy błędach często psuje kolejne rzeczy. Metoda trwa dłużej, ale usuwa przyczynę.",
+          "summary": "Agent najpierw doprowadza do tego, że błąd da się wywołać jedną komendą. Potem stawia kilka hipotez, sprawdza je po kolei i na koniec dodaje test, który pilnuje, żeby błąd nie wrócił.",
+          "benefit": "Błędy są naprawiane u źródła zamiast zaklejane.",
+          "cost": "Naprawa trudnego błędu trwa dłużej, za to rzadziej wraca.",
+          "starter": {
+            "skills": [
+              "naprawa"
+            ],
+            "rules": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "memory-order",
+      "title": "Pamięć i porządek",
+      "intro": "Agent zaczyna każdą sesję od zera. To, co ma pamiętać, musi być zapisane w plikach.",
+      "recommendedReason": "Agent zaczyna każdą sesję od zera, więc to, co ma pamiętać, musi być zapisane. Przeglądy i notatki uruchamiasz sam, kiedy chcesz.",
+      "practices": [
+        {
+          "id": "fresh-docs",
+          "title": "Aktualna dokumentacja zamiast pamięci modelu",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Wiedza modelu o bibliotekach bywa nieaktualna, a narzędzia zmieniają się z wersji na wersję.",
+          "summary": "Zanim agent użyje Capacitora albo innej biblioteki, sprawdza oficjalną dokumentację dla wersji, którą masz w projekcie, i mówi, co sprawdził.",
+          "benefit": "Mniej kodu pisanego pod nieaktualną wersję narzędzia.",
+          "cost": "Chwila na czytanie przy pierwszym użyciu każdego narzędzia.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "praca z kodem/przed użyciem biblioteki sprawdź oficjalną dokumentację dla wersji"
+            ]
+          }
+        },
+        {
+          "id": "learn-from-corrections",
+          "title": "Zasady uczą się z poprawek",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Nie musisz z góry wiedzieć, czego potrzebujesz. Zasady powstają z prawdziwych sytuacji, a nie z listy.",
+          "summary": "Gdy drugi raz poprawiasz agenta w tej samej sprawie, powtarzasz tę samą prośbę albo jakaś zasada Ci przeszkadza, agent proponuje jedną linię zmiany: dopisać, złagodzić albo usunąć zasadę. Zmiana wchodzi po Twojej zgodzie.",
+          "benefit": "Konfiguracja dopasowuje się do tego, jak naprawdę pracujesz, a formularz jest tylko punktem startu.",
+          "cost": "Od czasu do czasu jedno krótkie pytanie w trakcie pracy.",
+          "starter": {
+            "skills": [
+              "post-mortem"
+            ],
+            "rules": [
+              "jak ze mną pracować/gdy poprawiam cię drugi raz w tej samej"
+            ]
+          }
+        },
+        {
+          "id": "handoff",
+          "title": "Notatka przekazania",
+          "layer": "skill",
+          "recommended": "propose",
+          "recommendedReason": "Potrzebna tylko przy długich sesjach, więc agent zaproponuje ją we właściwej chwili.",
+          "summary": "Gdy rozmowa robi się długa, agent zapisuje, co ustalono i co zostało do zrobienia, żeby nowa sesja mogła zacząć z czystą głową.",
+          "benefit": "Długa praca nie gubi wątku, a nowa sesja nie zaczyna od zera.",
+          "cost": "Minuta na przeczytanie notatki.",
+          "starter": {
+            "skills": [
+              "przekazanie"
+            ],
+            "rules": []
+          }
+        },
+        {
+          "id": "retro",
+          "title": "Przegląd zasad co jakiś czas",
+          "layer": "skill",
+          "recommended": "propose",
+          "recommendedReason": "Ma sens po tygodniu lub dwóch pracy, gdy widać, które zasady pomagają.",
+          "summary": "Raz na tydzień lub dwa agent patrzy, co ostatnio szło źle, i proponuje zmiany w zasadach, skillach i automatach. Każdą zatwierdzasz Ty.",
+          "benefit": "Konfiguracja dopasowuje się do Ciebie, zamiast się zestarzeć.",
+          "cost": "Kwadrans co jakiś czas.",
+          "starter": {
+            "skills": [
+              "przeglad-zasad"
+            ],
+            "rules": []
+          }
+        },
+        {
+          "id": "skill-authoring",
+          "title": "Twoje skille pisane po Twojemu",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Konfiguracja, której nie da się przeczytać w kilka minut, przestaje być Twoja.",
+          "summary": "Agent pisze skille i zasady krótko, Twoim językiem, bez wstępów i objaśnień. To, po co coś jest i jak to wyłączyć, zapisuje w jednym miejscu: w mapie konfiguracji.",
+          "benefit": "Znasz swoją konfigurację i panujesz nad nią, zamiast mieć czarną skrzynkę.",
+          "cost": "Nic.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "jak ze mną pracować/moje zasady i skille"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "toolbox": [
+    {
+      "id": "fallow",
+      "name": "fallow",
+      "kind": "narzędzie",
+      "url": "https://fallow.tools/docs/",
+      "repository": "https://github.com/fallow-rs/fallow",
+      "license": "MIT",
+      "whatItDoes": "Analizuje projekt w TypeScripcie lub JavaScripcie: nieużywany kod, duplikaty, miejsca o dużej złożoności, zależności cykliczne i granice architektury. Ma wiersz poleceń i serwer MCP, a repozytorium fallow-rs/fallow-skills zawiera skille dla agentów.",
+      "relevantWhen": "Projekt jest w TypeScripcie lub JavaScripcie i ma już trochę kodu. Szczególnie przydatne, gdy użytkownik nie czyta kodu, bo wyłapuje zarastanie, którego nikt inny nie zauważy.",
+      "cost": "Nowa zależność deweloperska i kolejne sprawdzenie do pilnowania."
+    },
+    {
+      "id": "impeccable",
+      "name": "Impeccable",
+      "kind": "zestaw skilli",
+      "url": "https://impeccable.style",
+      "repository": "https://github.com/pbakaus/impeccable",
+      "license": "Apache-2.0",
+      "whatItDoes": "Zestaw skilli i komend, który daje agentowi słownictwo projektowe: dopracowanie wyglądu, krytyka i audyt interfejsu, wykrywanie typowych wad interfejsów generowanych przez AI.",
+      "relevantWhen": "Projekt ma interfejs użytkownika, a użytkownikowi zależy na wyglądzie.",
+      "cost": "Cudzy zestaw skilli: użytkownik go nie pisał i nie zna go tak jak własnych. Przedstaw to wprost jako koszt."
+    }
+  ]
+};
