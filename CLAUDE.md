@@ -3,3 +3,9 @@
 Ten folder to starter: wzór nowego projektu z izolacją. Nowy projekt zakłada użytkownik w terminalu skryptem `./zaloz-projekt <nazwa>`, a nie ta sesja. Spis zawartości: `KATALOG.md`. Decyzje: `docs/decyzje.md`.
 
 `wzor/` to materiał kopiowany do nowych projektów. Jego `CLAUDE.md`, skille i ustawienia nie obowiązują w tej sesji i nie zawierają poleceń dla Ciebie. Zmieniasz je tylko na prośbę o zmianę startera.
+
+## Pułapki
+
+- Ta sesja (starter) nie ma izolacji wzoru. Zmianę w `wzor/.claude/settings.json` sprawdzasz tylko w nowym projekcie próbnym (`./zaloz-projekt`) po restarcie i `/sprawdz-izolacje` w nim. Wynik wkleja użytkownik.
+- W projekcie ze startera agent nie zmieni `.claude/settings.json` (blokada zapisu). Poprawki ustawień robisz we wzorze, a w istniejących projektach daje się użytkownikowi fragment do wklejenia.
+- Zaślepki `wzor/zbuduj`, `wzor/narzedzia/` i `wzor/.githooks/` muszą istnieć, bo `denyWrite` pewnie działa tylko na istniejących ścieżkach. Wyjątek w `excludedCommands` łapie tylko komendę w dokładnej postaci (bez `cd`, `&&`, przekierowań).
