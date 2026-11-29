@@ -71,5 +71,5 @@ Coś poszło nie tak? Rozpakuj kopię: `tar -xzf ~/claude-kopia-RRRR-MM-DD.tar.g
 Z folderu startera; stare pliki zostają obok z datą:
 
 ```bash
-for f in CLAUDE.md MOJA-KONFIGURACJA.md; do cp -n ~/.claude/$f ~/.claude/$f.kopia-$(date +%F) && cp skrypty/globalne/$f ~/.claude/$f; done
+bash -c 'for f in CLAUDE.md MOJA-KONFIGURACJA.md; do cp -n ~/.claude/$f ~/.claude/$f.kopia-$(date +%F) && cp skrypty/globalne/$f ~/.claude/$f; done'
 ```
