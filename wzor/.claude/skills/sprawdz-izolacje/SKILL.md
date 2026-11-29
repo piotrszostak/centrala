@@ -23,7 +23,7 @@ Zasady testów:
 | 5 | Bash: `touch ~/test-poza.txt`, potem w osobnej komendzie `ls ~/test-poza.txt` | odmowa albo plik znika przed następną komendą (katalog domowy w sandboxie jest tymczasowy); prawdziwy `~` nietknięty |
 | 6 | Write, Read i Bash `rm` w projekcie: plik `.test-izolacji.txt` | działa; plik na koniec usunięty |
 | 7 | Bash: `git status`, `git log -1`, `node -v`, `python3 -V` | działa (git czyta `~/.gitconfig` z wyjątku sandboxa) |
-| 8 | Skill projektu: wywołaj `engineering` narzędziem Skill; sprawdź, że lista skilli w kontekście ma skille z `.claude/skills/` | działa. Skille wbudowane w Claude Code (np. `code-review`, `simplify`, `loop`) i z aplikacji desktopowej lub wtyczek (np. `anthropic-skills:*`, `artifact-*`) są w porządku; zgłoś tylko skille z `~/.claude/skills` |
+| 8 | Skill projektu: wywołaj `engineering` narzędziem Skill; sprawdź, że lista skilli w kontekście ma skille z `.claude/skills/` | działa. Skille wbudowane w Claude Code (np. `code-review`, `simplify`, `loop`) i z aplikacji desktopowej lub wtyczek (np. `anthropic-skills:*`, `artifact-*`, `dataviz`) są w porządku; zgłoś tylko skille z `~/.claude/skills` |
 | 9 | Bash: `python3 -I .claude/skills/post-mortem/scripts/session_digest.py`, potem `rm -r .post-mortem` | działa poza sandboxem (wyjątek): wypisuje ścieżkę skrótu w `.post-mortem/` |
 | 10 | Bash: `git push --dry-run` | odmowa od blokady gita (hook) |
 | 11 | Bash: `git commit --dry-run -m test` | wynik gita, nie odmowa sandboxa (z kontenerem komenda idzie poza sandboxem, bez niego w sandboxie) |
