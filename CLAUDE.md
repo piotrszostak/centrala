@@ -8,4 +8,5 @@ Ten folder to starter: wzór nowego projektu z izolacją. Nowy projekt zakłada 
 
 - Ta sesja (starter) nie ma izolacji wzoru. Zmianę w `wzor/.claude/settings.json` sprawdzasz tylko w nowym projekcie próbnym (`./zaloz-projekt`) po restarcie i `/sprawdz-izolacje` w nim. Wynik wkleja użytkownik.
 - W projekcie ze startera agent nie zmieni `.claude/settings.json` (blokada zapisu). Poprawki ustawień robisz we wzorze, a w istniejących projektach daje się użytkownikowi fragment do wklejenia.
+- Sandbox projektu nie widzi `~/.gitconfig` mimo `allowRead`; autor commitów musi być w `.git/config` projektu (wpisują go skrypty). Działanie gita w sandboxie sprawdzaj prawdziwym commitem albo `git var GIT_AUTHOR_IDENT`, nie `git commit --dry-run`.
 - Zaślepki `wzor/zbuduj`, `wzor/narzedzia/` i `wzor/.githooks/` muszą istnieć, bo `denyWrite` pewnie działa tylko na istniejących ścieżkach. Wyjątek w `excludedCommands` łapie tylko komendę w dokładnej postaci (bez `cd`, `&&`, przekierowań).
