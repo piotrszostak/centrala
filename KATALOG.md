@@ -21,7 +21,7 @@
 | `przekazanie`           | Porządek             | notatka `HANDOVER.md` dla następnej sesji                                                                | /nazwa     | git                                                     |
 | `przeglad-zasad`        | Porządek             | przegląd zasad, skilli i automatów, aktualizacja mapy konfiguracji                                       | /nazwa     | mapa `MOJA-KONFIGURACJA.md`                             |
 | `nowy-projekt`          | Porządek             | zakłada w projekcie `CLAUDE.md`, bramkę przed commitem (wzór `pre-commit`), `.gitignore`, dziennik decyzji | /nazwa     | git                                                     |
-| `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; wyniki w `~/.claude/post-mortem/`            |
+| `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; tylko rozmowy tego projektu, wyniki w `.post-mortem/` |
 
 Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `nowy-projekt` → automat formatowania i wzór bramki.
 

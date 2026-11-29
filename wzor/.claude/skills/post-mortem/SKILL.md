@@ -10,7 +10,8 @@ Spójrz na moje ostatnie sesje i powiedz, co powinno się zmienić w tym, jak pr
 ## Ograniczenia
 
 - Pracujesz na skrócie. Nie otwierasz zapisów sesji: jedna linia potrafi mieć megabajty, a ich treść nie powinna trafić do Twojego kontekstu. Jeśli wniosek wymaga kontekstu, którego w skrócie nie ma, mówisz, czego brakuje.
-- Prompty i cytaty zostają w katalogu `post-mortem/` wewnątrz katalogu Claude Code i w Twoich wiadomościach do mnie. Nie trafiają do repozytorium, do `/tmp` ani do plików pamięci.
+- Prompty i cytaty zostają w katalogu `.post-mortem/` projektu (jest w `.gitignore`) i w Twoich wiadomościach do mnie. Nie trafiają do commitów, do `/tmp` ani do plików pamięci.
+- Analizujesz tylko rozmowy z tego projektu. Rozmów z innych projektów nie czytasz (sandbox ich nie wpuszcza).
 - Ten skill proponuje i zapisuje. Nie tworzy skilli, nie edytuje zasad, nie zmienia ustawień i nie dodaje hooków. Każda przyjęta zmiana to osobna praca, na którą zgadzam się osobno.
 
 ## 1. Zbuduj skrót
@@ -21,23 +22,22 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/session_digest.py" --since <RRRR-MM-DD>
 
 Okno zawsze kończy się dzisiaj. Początek, który podam po `/post-mortem` („od października”, „ostatnie dwa tygodnie”), ma pierwszeństwo. W przeciwnym razie zacznij od daty w nazwie najnowszego pliku w `reports/`, a gdy raportu jeszcze nie było, pomiń `--since` (30 dni).
 
-Skrypt wypisuje ścieżkę do `summary.md`. Obok leży `prompts.md`, oba w `post-mortem/digest/` w katalogu Claude Code (zwykle `~/.claude/`). Raporty, rejestr i opisy kandydatów leżą w tym samym katalogu `post-mortem/`.
+Uruchamiasz go z katalogu głównego projektu. Skrypt wypisuje ścieżkę do `summary.md`. Obok leży `prompts.md`, oba w `.post-mortem/digest/` projektu. Raporty, rejestr i opisy kandydatów leżą w tym samym katalogu `.post-mortem/`.
 
-Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Błąd o braku katalogu z zapisami zwykle znaczy, że Claude Code działa w kontenerze, którego katalog domowy nie jest trwały. Wtedy nie ma czego analizować, dopóki `~/.claude/` nie będzie zachowywany między uruchomieniami.
+Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Błąd o braku katalogu z zapisami zwykle znaczy, że Claude Code działa w kontenerze, którego katalog domowy nie jest trwały. Wtedy nie ma czego analizować, dopóki `~/.claude/` nie będzie zachowywany między uruchomieniami. Błąd odczytu (`Permission denied`) znaczy, że sandbox nie wpuszcza do folderu rozmów: w `.claude/settings.json` w `sandbox.filesystem.allowRead` musi być folder rozmów tego projektu, `~/.claude/projects/<ścieżka projektu z „-” zamiast „/”>`.
 
 Przeczytaj najpierw cały `summary.md`. Zatrzymaj się i powiedz mi, gdy:
 
 - linia `Not read` pokazuje rekordy podobne do promptów bez znacznika pochodzenia albo więcej niż kilka linii nie do odczytania: format zapisów pewnie się zmienił i promptów brakuje;
 - w oknie jest mniej niż około pięciu sesji z wpisanymi promptami: zaproponuj szersze okno zamiast naciągać skąpe dowody.
 
-Skrót obejmuje tylko sesje Claude Code z tego katalogu. Claude Code domyślnie usuwa zapisy starsze niż 30 dni, więc dalej wstecz zwykle nie sięgniesz.
+Skrót obejmuje tylko sesje Claude Code z tego projektu. Claude Code domyślnie usuwa zapisy starsze niż 30 dni, więc dalej wstecz zwykle nie sięgniesz.
 
 ## 2. Przeczytaj to, co już wiadomo
 
 - `ledger.md`: każdy wcześniejszy wniosek i mój werdykt. Przy pierwszym uruchomieniu nie ma rejestru ani `reports/`: uznaj rejestr za pusty i utwórz oba przy zapisie raportu.
-- Istniejące skille: lista skilli w Twoim kontekście oraz `name` i `description` każdego `SKILL.md` w `.claude/skills/` projektu i w `~/.claude/skills/`. Skill wymieniony w podsumowaniu, którego nie ma w żadnym z tych miejsc, został usunięty albo należał do innego projektu.
-- Obowiązujące zasady: `CLAUDE.md` projektu i `~/.claude/CLAUDE.md`, jeśli istnieje. Zasada, która jest zapisana, a mimo to nie jest przestrzegana, to tarcie, a nie brakująca zasada.
-- Jeśli w katalogu Claude Code jest `usage-data/report.html` (zapisuje go `/insights`) z datą z okna, przejrzyj jego część o tarciu jako drugą opinię. Nie polegaj na nim.
+- Istniejące skille: lista skilli w Twoim kontekście oraz `name` i `description` każdego `SKILL.md` w `.claude/skills/` projektu. Skill wymieniony w podsumowaniu, którego tam nie ma, został usunięty.
+- Obowiązujące zasady: `CLAUDE.md` projektu. Zasada, która jest zapisana, a mimo to nie jest przestrzegana, to tarcie, a nie brakująca zasada.
 
 Gdy zasada albo skill doszły w trakcie okna, liczy się przeciw nim tylko to, co działo się po tej dacie. Datę daje historia gita.
 
@@ -62,7 +62,7 @@ Potem zdecyduj, czego wymaga powtórzenie:
 
 - **Nowy skill**: procedura albo format wyniku, o który proszę w konkretnym momencie, zapowiadany rozpoznawalnymi frazami.
 - **Niezaładowany skill**: skill już to obsługuje, ale się nie załadował. Zwykle proszę słowami, których nie ma w jego opisie: zaproponuj frazy do dopisania, w moim brzmieniu. Jeśli słowa tam są, a skill i tak się nie załadował, powiedz to: opis potrzebuje wyraźniejszego sygnału.
-- **Zasada**: reguła, która ma obowiązywać zawsze, bez proszenia. Jedno zdanie do `CLAUDE.md` projektu albo do `~/.claude/CLAUDE.md`, gdy dotyczy wszystkich projektów.
+- **Zasada**: reguła, która ma obowiązywać zawsze, bez proszenia. Jedno zdanie do `CLAUDE.md` projektu. Gdy dotyczy wszystkich projektów, dodatkowo zaznacz, że warto ją dopisać do wzoru w starterze.
 - **Automat**: coś deterministycznego, na przykład reguła uprawnień, hook, opcja powłoki albo skrypt.
 - **Nic**: jednorazowa sprawa albo rzecz już załatwiona. Pomiń.
 

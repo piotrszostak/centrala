@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Condense Claude Code session transcripts into a digest for /post-mortem.
 
-Reads the transcripts in the Claude Code directory this session runs with, keeps
-what the user typed and the friction each session recorded, and writes summary.md
-and prompts.md under post-mortem/digest/ in that directory. Prints the summary path.
+Reads the transcripts of one project (the current directory, or --project) from the
+Claude Code directory this session runs with, keeps what the user typed and the
+friction each session recorded, and writes summary.md and prompts.md under
+.post-mortem/digest/ in that project. Prints the summary path.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import os
 import re
 import sys
@@ -53,9 +55,15 @@ class DigestError(Exception):
 
 @dataclass(frozen=True)
 class SessionStore:
-    """The Claude Code directory whose sessions are analysed. The digest is written inside it."""
+    """One project's sessions in the Claude Code directory. The digest is written inside the project."""
     home: Path
     config_dir: Path
+    project_dir: Path
+
+    @property
+    def transcripts_dir(self) -> Path:
+        # Claude Code names a project's transcript folder after its path, every other character a "-".
+        return self.config_dir / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(self.project_dir))
 
 
 @dataclass(frozen=True)
@@ -141,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
         if sys.version_info < MINIMUM_PYTHON:
             # Older versions cannot parse the "Z" timestamps in transcripts and would report zero sessions.
             raise DigestError(f"Python {MINIMUM_PYTHON[0]}.{MINIMUM_PYTHON[1]} or newer is required")
-        store = session_store(os.environ, Path.home())
+        store = session_store(os.environ, Path.home(), arguments.project.resolve())
         digest = build_digest(store, arguments.since, date.today())
         summary_path = write_digest(digest)
     except DigestError as error:
@@ -156,19 +164,21 @@ def parse_arguments(argv: list[str] | None) -> argparse.Namespace:
     default_since = date.today() - timedelta(days=DEFAULT_WINDOW_DAYS)
     parser.add_argument("--since", type=date.fromisoformat, default=default_since, metavar="YYYY-MM-DD",
                         help=f"ignore activity before this local date (default: {DEFAULT_WINDOW_DAYS} days ago)")
+    parser.add_argument("--project", type=Path, default=Path.cwd(), metavar="DIR",
+                        help="project whose sessions are analysed (default: current directory)")
     return parser.parse_args(argv)
 
 
-def session_store(environ: Mapping[str, str], home: Path) -> SessionStore:
-    """Return the Claude Code directory this session runs with: CLAUDE_CONFIG_DIR, or ~/.claude without it."""
+def session_store(environ: Mapping[str, str], home: Path, project_dir: Path) -> SessionStore:
+    """Return the project's sessions in the Claude Code directory: CLAUDE_CONFIG_DIR, or ~/.claude without it."""
     config_dir = Path(os.path.normpath(environ.get("CLAUDE_CONFIG_DIR") or home / ".claude"))
-    return SessionStore(home, config_dir)
+    return SessionStore(home, config_dir, project_dir)
 
 
 def build_digest(store: SessionStore, since: date, until: date) -> Digest:
-    projects_dir = store.config_dir / "projects"
+    projects_dir = store.transcripts_dir
     if not projects_dir.is_dir():
-        raise DigestError(f"no transcripts directory at {projects_dir}")
+        raise DigestError(f"no transcripts directory for this project at {projects_dir}")
     window_start = datetime.combine(since, time.min).astimezone()
     sessions: list[Session] = []
     seen_records: set[str] = set()
@@ -182,7 +192,7 @@ def build_digest(store: SessionStore, since: date, until: date) -> Digest:
 
 
 def write_digest(digest: Digest) -> Path:
-    directory = digest.store.config_dir / "post-mortem" / "digest"
+    directory = digest.store.project_dir / ".post-mortem" / "digest"
     directory.mkdir(parents=True, exist_ok=True)
     for private_directory in (directory.parent, directory):
         private_directory.chmod(0o700)
@@ -203,7 +213,7 @@ def transcript_paths(projects_dir: Path, window_start: datetime) -> list[Path]:
     """Top-level session transcripts touched inside the window; subagent transcripts are not included."""
     earliest = window_start.timestamp()
     return sorted(
-        path for path in projects_dir.glob("*/*.jsonl")
+        path for path in projects_dir.glob("*.jsonl")
         if ".orphaned-" not in path.name and path.stat().st_mtime >= earliest
     )
 
@@ -472,7 +482,7 @@ def totals(digest: Digest, prompt_lines: int, tool_errors: list[Ranked], denials
            manual_approvals: list[Ranked]) -> list[str]:
     sessions = digest.sessions
     prompts = [prompt for session in sessions for prompt in session.prompts]
-    store = display_path(digest.store.config_dir / "projects", digest.store.home)
+    store = display_path(digest.store.transcripts_dir, digest.store.home)
     return [
         f"- Source: top-level Claude Code sessions in `{store}`",
         f"- Sessions: {len(sessions)} analysed, {sum(1 for session in sessions if session.prompts)} of them with "
