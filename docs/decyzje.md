@@ -166,3 +166,7 @@ Zastępuje wariant A ze sprzątania (usunięcie `~/.claude/CLAUDE.md` i mapy).
 
 Pierwszy projekt z kodem i kontenerem przeszedł przez `./zaloz-projekt` i formularz (agent zostawił izolację, choć formularz mówił „wyłączona”, bo projekt miał ją mocniej). `/sprawdz-izolacje`: wszystkie 26 testów, w tym po raz pierwszy test 12 (`./zbuduj sprawdz` w Podmanie z `--network=none`, kod 0). Test 13 bez pytania, odmowa pośrednika (`blocked-by-allowlist`), jak w trybie auto.
 Po raporcie agenta: próba zatrzymania bramki w osobnym repozytorium utknęła na blokadzie gita (zmiana `core.hooksPath`). `/nowy-projekt` (krok 6) opisuje teraz próbę w samym projekcie: plik z udawanym tokenem, `git add`, `git commit`, `git restore --staged`, `rm`; test `testy/proba-bramki.test.js` pilnuje, że blokada przepuszcza każdą z tych komend. (założenie)
+
+## 2026-11-29 – Powrót pełnych zasad globalnych
+
+Prośba użytkownika („napsuło mi to wszystko”): cofnięte tylko `~/.claude` – pełny `CLAUDE.md` i stara mapa wróciły z kopii `*.kopia-2026-11-29`, krótkie wersje leżą obok jako `*.krotka-2026-11-29`. Starter, budżet i mindmapa bez zmian (wybór kartą). Zastępuje wpis „Krótkie zasady globalne”; `skrypty/globalne/` i komenda w `SPRZATANIE-CLAUDE.md` zostają jako nieużywana możliwość.
