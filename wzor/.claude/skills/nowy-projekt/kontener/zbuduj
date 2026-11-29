@@ -23,6 +23,7 @@ ZMIENNE_OFFLINE=()
 # nazwa to podkatalog w $CACHE, np. Rust: (cargo:/cache/cargo) i ENV CARGO_HOME=/cache/cargo.
 # HOME kontenera ($CACHE/home) jest podpięty zawsze, więc ~/.npm i ~/.cache/pip już są.
 KATALOGI_CACHE=()
+PUNKTY_MONTOWANIA=()
 
 main() {
     KOMENDA="${1:-}"
@@ -138,21 +139,47 @@ w_kontenerze() {
         mkdir -p "$CACHE/${wpis%%:*}"
         katalogi+=(-v "$CACHE/${wpis%%:*}:${wpis#*:}")
     done
-    # Pliki, które komputer uruchamia potem poza kontenerem (ten skrypt, raport połączeń,
-    # bramka, ustawienia gita i Claude), kontener widzi tylko do odczytu.
+    # Pliki, które komputer uruchamia albo wczytuje potem poza kontenerem, kontener widzi
+    # tylko do odczytu: ten skrypt, raport połączeń, bramka, ustawienia gita, instrukcje
+    # Claude (CLAUDE.md wczytuje @HANDOVER.md), serwery MCP z .mcp.json (działają poza
+    # piaskownicą Claude Code), ustawienia edytorów i direnv (.envrc).
     local tylko_odczyt=() sciezka
-    for sciezka in zbuduj narzedzia .githooks .git .claude; do
-        [[ -e "$sciezka" ]] && tylko_odczyt+=(-v "$PWD/$sciezka:/projekt/$sciezka:ro")
+    PUNKTY_MONTOWANIA=()
+    for sciezka in zbuduj narzedzia .githooks .git .claude CLAUDE.md HANDOVER.md .mcp.json .vscode .idea .envrc; do
+        if [[ -e "$sciezka" ]]; then
+            tylko_odczyt+=(-v "$PWD/$sciezka:/projekt/$sciezka:ro")
+        else
+            # Brakującego pliku kontener nie może utworzyć: w jego miejscu jest /dev/null.
+            # Kompromis: Podman zakłada wtedy na hoście pusty plik jako punkt montowania
+            # (właściciel spoza konta, prawa 0700). Leży w projekcie tylko w trakcie komendy.
+            tylko_odczyt+=(-v "/dev/null:/projekt/$sciezka:ro")
+            PUNKTY_MONTOWANIA+=("$sciezka")
+        fi
     done
+    trap usun_punkty_montowania EXIT
     wylacz_telemetrie
     local terminal=()
     [[ -t 0 ]] && terminal=(-it)
+    # Bez uprawnień roota w kontenerze i bez ich zdobywania (setuid, np. sudo).
+    local kod=0
     podman_projektu run --rm "${terminal[@]}" "${opcje[@]}" --userns=keep-id \
+        --cap-drop=all --security-opt=no-new-privileges \
         -v "$PWD:/projekt" -w /projekt "${tylko_odczyt[@]}" \
         -v "$CACHE/home:/cache/home" -e HOME=/cache/home \
         "${katalogi[@]}" \
         "${ZMIENNE_TELEMETRII[@]}" \
-        "$OBRAZ" "$@"
+        "$OBRAZ" "$@" || kod=$?
+    usun_punkty_montowania
+    return "$kod"
+}
+
+# Usuwa puste pliki, które Podman założył jako punkty montowania /dev/null.
+usun_punkty_montowania() {
+    local sciezka
+    for sciezka in "${PUNKTY_MONTOWANIA[@]}"; do
+        [[ -f "$sciezka" && ! -L "$sciezka" && ! -s "$sciezka" ]] && rm -f -- "$sciezka"
+    done
+    PUNKTY_MONTOWANIA=()
 }
 
 # Narzędzia zbierają statystyki i same sprawdzają aktualizacje w sieci.
