@@ -32,8 +32,7 @@
         { "name": "NPM_TOKEN", "mode": "deny" },
         { "name": "AWS_ACCESS_KEY_ID", "mode": "deny" },
         { "name": "AWS_SECRET_ACCESS_KEY", "mode": "deny" },
-        { "name": "AWS_SESSION_TOKEN", "mode": "deny" },
-        { "name": "TEST_AKTUALIZACJI_TOKEN", "mode": "deny" }
+        { "name": "AWS_SESSION_TOKEN", "mode": "deny" }
       ]
     },
     "filesystem": {
