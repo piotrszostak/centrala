@@ -113,27 +113,46 @@ function commands(src) {
 
 const WRAPPERS = new Set(['sudo', 'env', 'command', 'builtin', 'exec', 'nohup', 'time', 'nice', 'timeout', 'stdbuf']);
 for (const w of ['xargs', 'then', 'do', 'else', 'elif', 'if', 'while', 'until', '{', '!']) WRAPPERS.add(w);
+// Krótkie opcje wrapperów z osobnym argumentem (sudo -u root git …).
+const WRAP_ARG = { sudo: 'ugCDhprtU', env: 'uC', exec: 'a', time: 'fo', nice: 'n', timeout: 'sk', xargs: 'IdEaLnPs' };
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash']);
+const DECLARE = new Set(['export', 'declare', 'typeset', 'local', 'readonly']);
 const flag = (a, ...names) => a.some(x => names.includes(x));
 const short = (a, letter) => a.some(x => /^-[A-Za-z]+$/.test(x) && x.includes(letter));
+// --name albo jego skrót (git przyjmuje jednoznaczne skróty długich opcji) z co najmniej min znakami
+const long = (x, name, min) => {
+  const m = /^--([^=]+)/.exec(x);
+  return !!m && m[1].length >= min && name.startsWith(m[1]);
+};
 
-function skipsGate(a) {
+// Opcje git commit: krótkie rozbite z grup (-aF → -a, -F), długie bez wartości; argumenty opcji pominięte.
+function commitOpts(a) {
+  const out = [];
   for (let k = 0; k < a.length; k++) {
     const x = a[k];
     if (x === '--') break;
-    if (x === '--no-verify') return true;
-    if (/^--(message|file|author|date|template|reuse-message|reedit-message|fixup|squash|trailer|cleanup)$/.test(x))
-      k++;
-    else if (/^-[A-Za-z]/.test(x))
+    if (x.startsWith('--')) {
+      out.push(x);
+      if (/^--(message|file|author|date|template|reuse-message|reedit-message|fixup|squash|trailer|cleanup)$/.test(x)) k++;
+    } else if (/^-[A-Za-z]/.test(x))
       for (let j = 1; j < x.length; j++) {
-        if (x[j] === 'n') return true;
+        out.push('-' + x[j]);
         if ('mFcCtSu'.includes(x[j])) {
           if (j === x.length - 1 && 'mFcCt'.includes(x[j])) k++;
           break;
         }
       }
   }
-  return false;
+  return out;
+}
+
+function commitReason(a) {
+  const o = commitOpts(a);
+  if (o.some(x => x === '-n' || long(x, 'no-verify', 4)))
+    return 'commit z pominięciem bramki (--no-verify) może zrobić tylko użytkownik';
+  if (o.some(x => x === '-F' || x === '-t' || long(x, 'file', 3) || long(x, 'template', 2)))
+    return 'commit z treścią albo szablonem z pliku (-F, --template) może wczytać plik spoza projektu';
+  return '';
 }
 
 function gitReason(argv) {
@@ -141,15 +160,20 @@ function gitReason(argv) {
   let k = 0;
   for (; k < argv.length; k++) {
     const x = argv[k];
-    if (x === '-c') cfg.push(argv[++k] || '');
+    if (x === '-c' || x === '--config-env') cfg.push(argv[++k] || '');
     else if (x.startsWith('--config-env=')) cfg.push(x.slice(13));
-    else if (['-C', '--git-dir', '--work-tree', '--namespace', '--config-env'].includes(x)) k++;
+    else if (['-C', '--git-dir', '--work-tree', '--namespace'].includes(x)) k++;
     else if (!x.startsWith('-')) break;
   }
   const sub = argv[k],
-    a = argv.slice(k + 1);
+    a = argv.slice(k + 1),
+    opts = a.slice(0, a.includes('--') ? a.indexOf('--') : a.length);
   if (cfg.some(c => /^core\.hookspath/i.test(c)))
     return 'zmiana core.hooksPath w komendzie omija bramkę przed commitem';
+  if (cfg.some(c => /^alias\./i.test(c))) return 'alias w komendzie omija listę blokad';
+  if (cfg.some(c => /^include(if)?\./i.test(c))) return 'dołączanie konfiguracji w komendzie może wyłączyć bramkę';
+  if (opts.some(x => long(x, 'pathspec-from-file', 10)))
+    return '--pathspec-from-file może wczytać plik spoza projektu';
   switch (sub) {
     case 'push':
       return 'wysyłkę na serwer (git push) robi użytkownik';
@@ -159,14 +183,29 @@ function gitReason(argv) {
       return (flag(a, '--force') || short(a, 'f')) && !(flag(a, '--dry-run') || short(a, 'n'))
         ? 'git clean -f kasuje pliki spoza gita'
         : '';
-    case 'checkout':
-      return (a.includes('--') && a.indexOf('--') < a.length - 1) || flag(a, '.', '-f', '--force')
+    case 'checkout': {
+      // argumenty pozycyjne bez nazw gałęzi z -b/-B/--orphan; dwa i więcej to commit i pliki
+      let pos = 0;
+      for (let j = 0; j < opts.length; j++)
+        if (['-b', '-B', '--orphan'].includes(opts[j])) j++;
+        else if (!opts[j].startsWith('-')) pos++;
+      return (a.includes('--') && a.indexOf('--') < a.length - 1) ||
+        pos > 1 ||
+        flag(a, '.', '--force') ||
+        short(opts, 'f')
         ? 'git checkout z plikami albo z -f kasuje niezapisane zmiany'
         : '';
+    }
     case 'restore':
       return (flag(a, '--staged') || short(a, 'S')) && !(flag(a, '--worktree') || short(a, 'W'))
         ? ''
         : 'git restore kasuje niezapisane zmiany w plikach';
+    case 'rm':
+      return flag(opts, '--force') || short(opts, 'f') ? 'git rm -f kasuje niezapisane zmiany' : '';
+    case 'worktree':
+      return a[0] === 'remove' && (flag(a, '--force') || short(a, 'f'))
+        ? 'git worktree remove --force kasuje niezapisane zmiany'
+        : '';
     case 'switch':
       return flag(a, '-f', '--force', '--discard-changes', '-C', '--force-create')
         ? 'git switch z wymuszeniem kasuje zmiany albo nadpisuje gałąź'
@@ -178,7 +217,7 @@ function gitReason(argv) {
     case 'stash':
       return ['drop', 'clear'].includes(a[0]) ? 'git stash drop/clear kasuje odłożone zmiany' : '';
     case 'commit':
-      return skipsGate(a) ? 'commit z pominięciem bramki (--no-verify) może zrobić tylko użytkownik' : '';
+      return commitReason(a);
     case 'rebase':
       return flag(a, '--abort', '--quit', '--continue', '--skip', '--show-current-patch', '--edit-todo')
         ? ''
@@ -197,34 +236,69 @@ function gitReason(argv) {
       const unset = a.some(x => /^(--)?(unset|unset-all)$/.test(x));
       if ((flag(a, '--remove-section', 'remove-section') && a.includes('core')) || (i >= 0 && unset))
         return 'wyłączenie bramki przed commitem';
+      const al = a.findIndex(x => /^(alias|include|includeif)\./i.test(x));
+      if (al >= 0 && a[al + 1] !== undefined) return 'alias albo dołączona konfiguracja omija listę blokad';
       return i >= 0 && a[i + 1] !== undefined && a[i + 1] !== '.githooks' ? 'wyłączenie bramki przed commitem' : '';
     }
   }
   return '';
 }
 
-function check(src, depth = 0) {
-  if (depth > 3) return '';
-  for (const argv of commands(src)) {
-    let k = 0;
-    while (k < argv.length) {
-      if (/^[A-Za-z_]\w*=/.test(argv[k])) k++;
-      else if (WRAPPERS.has(argv[k])) {
-        k++;
-        while (k < argv.length && /^(-.*|\d+(\.\d+)?[smhd]?)$/.test(argv[k])) k++;
-      } else break;
-    }
-    const exe = (argv[k] || '').split('/').pop(),
-      rest = argv.slice(k + 1);
-    let r = '';
-    if (SHELLS.has(exe)) {
-      const c = rest.findIndex(x => /^-[a-z]*c[a-z]*$/.test(x));
-      if (c >= 0 && rest[c + 1] !== undefined) r = check(rest[c + 1], depth + 1);
-    } else if (exe === 'eval') r = check(rest.join(' '), depth + 1);
-    else if (exe === 'git') r = gitReason(rest);
-    if (r) return r;
+// Przechodzi przez wszystkie komendy (także w sh -c, eval, find -exec) i woła visit(exe, argumenty, ustawiane zmienne).
+function walk(src, depth, visit) {
+  if (depth > 3) return;
+  for (const argv of commands(src)) run(argv, depth, visit);
+}
+
+function run(argv, depth, visit) {
+  if (depth > 3) return;
+  const vars = [];
+  let k = 0;
+  while (k < argv.length) {
+    const m = /^([A-Za-z_]\w*)=/.exec(argv[k]);
+    if (m) {
+      vars.push(m[1]);
+      k++;
+    } else if (WRAPPERS.has(argv[k])) {
+      const w = argv[k++];
+      while (k < argv.length && /^(-.*|\d+(\.\d+)?[smhd]?)$/.test(argv[k])) {
+        const x = argv[k++];
+        if (w === 'env' && /^(-S|--split-string)/.test(x))
+          walk(x.replace(/^(-S|--split-string=?)/, '') || argv[k++] || '', depth + 1, visit);
+        else if (/^-[A-Za-z]$/.test(x) && (WRAP_ARG[w] || '').includes(x[1])) k++;
+      }
+    } else break;
   }
-  return '';
+  const exe = (argv[k] || '').split('/').pop(),
+    rest = argv.slice(k + 1);
+  if (DECLARE.has(exe)) for (const x of rest) if (/^[A-Za-z_]\w*(=|$)/.test(x)) vars.push(x.split('=')[0]);
+  visit(exe, rest, vars);
+  if (SHELLS.has(exe)) {
+    const c = rest.findIndex(x => /^-[a-z]*c[a-z]*$/.test(x));
+    if (c >= 0 && rest[c + 1] !== undefined) walk(rest[c + 1], depth + 1, visit);
+  } else if (exe === 'eval') walk(rest.join(' '), depth + 1, visit);
+  else if (exe === 'find')
+    for (let j = 0; j < rest.length; j++)
+      if (['-exec', '-execdir', '-ok', '-okdir'].includes(rest[j])) {
+        const e = rest.findIndex((x, n) => n > j && (x === ';' || x === '+'));
+        run(rest.slice(j + 1, e < 0 ? rest.length : e), depth + 1, visit);
+        if (e > j) j = e;
+      }
+}
+
+function check(src) {
+  let reason = '',
+    git = false,
+    gitVars = false;
+  walk(src, 0, (exe, rest, vars) => {
+    if (vars.some(v => v.startsWith('GIT_'))) gitVars = true;
+    if (exe === 'git') {
+      git = true;
+      reason = reason || gitReason(rest);
+    }
+  });
+  if (reason) return reason;
+  return git && gitVars ? 'zmienne GIT_* przed komendą mogą wyłączyć bramkę albo przekierować gita' : '';
 }
 
 let input = '';
