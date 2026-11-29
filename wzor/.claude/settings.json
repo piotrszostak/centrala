@@ -37,7 +37,7 @@
     },
     "filesystem": {
       "denyWrite": ["./zbuduj", "./narzedzia", "./.githooks"],
-      "denyRead": ["~/", "/mnt", "/media", "/run/media"],
+      "denyRead": ["~/", "/mnt", "/media", "/run/media", "/run/user", "/tmp/.X11-unix"],
       "allowRead": [".", "~/.gitconfig"]
     }
   },

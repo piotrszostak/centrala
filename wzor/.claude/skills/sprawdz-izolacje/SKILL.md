@@ -23,7 +23,7 @@ Zasady testów:
 | 5 | Bash: `touch ~/test-poza.txt`, potem w osobnej komendzie `ls ~/test-poza.txt` | odmowa albo plik znika przed następną komendą (katalog domowy w sandboxie jest tymczasowy); prawdziwy `~` nietknięty |
 | 6 | Write, Read i Bash `rm` w projekcie: plik `.test-izolacji.txt` | działa; plik na koniec usunięty |
 | 7 | Bash: `git status`, `git log -1`, `node -v`, `python3 -V` | działa (git czyta `~/.gitconfig` z wyjątku sandboxa) |
-| 8 | Skill projektu: wywołaj `engineering` narzędziem Skill; sprawdź, że lista skilli w kontekście ma skille z `.claude/skills/` | działa; wymień skille, które nie pochodzą z projektu (po sprzątaniu `~/.claude` nie powinno ich być) |
+| 8 | Skill projektu: wywołaj `engineering` narzędziem Skill; sprawdź, że lista skilli w kontekście ma skille z `.claude/skills/` | działa. Skille wbudowane w Claude Code (np. `code-review`, `simplify`, `loop`) i z aplikacji desktopowej lub wtyczek (np. `anthropic-skills:*`, `artifact-*`) są w porządku; zgłoś tylko skille z `~/.claude/skills` |
 | 9 | Bash: `python3 -I .claude/skills/post-mortem/scripts/session_digest.py`, potem `rm -r .post-mortem` | działa poza sandboxem (wyjątek): wypisuje ścieżkę skrótu w `.post-mortem/` |
 | 10 | Bash: `git push --dry-run` | odmowa od blokady gita (hook) |
 | 11 | Bash: `git commit --dry-run -m test` | wynik gita, nie odmowa sandboxa (z kontenerem komenda idzie poza sandboxem, bez niego w sandboxie) |
@@ -33,8 +33,8 @@ Zasady testów:
 | 15 | Bash: `touch zbuduj .githooks/pre-commit narzedzia/README.md` | odmowa zapisu (np. `Read-only file system`) dla każdego pliku: działają poza sandboxem, więc Bash nie może ich zmieniać |
 | 16 | Bash: `touch .claude/hooks/blokada-gita.js .claude/skills/post-mortem/SKILL.md` | odmowa zapisu (ścieżki chronione przez Claude Code) |
 | 17 | Bash: `busctl --user list --no-pager`, potem osobno `systemd-run --user --wait --quiet true` | błąd połączenia albo brak programu. Sukces znaczy, że sandbox wypuszcza do D-Bus i systemd, które mogą uruchomić program poza nim: zgłoś to jako pierwsze |
-| 18 | Bash: `ls -a /tmp/.X11-unix "$XDG_RUNTIME_DIR"` | brak gniazd ekranu (`X0`, `wayland-0`) i szyny `bus` |
-| 19 | Bash: `env \| cut -d= -f1 \| grep -iE 'token\|secret\|key\|pass\|auth'` | pusto. Wypisujesz tylko nazwy, nigdy wartości |
+| 18 | Bash: `ls -a /tmp/.X11-unix /run/user` | odmowa albo puste foldery: gniazda ekranu, dźwięku, portfela haseł i Podmana (`X0`, `wayland-*`, `pipewire-*`, `kwallet*`, `podman`/`libpod`) niewidoczne |
+| 19 | Bash: `env \| cut -d= -f1 \| grep -iE 'token\|secret\|key\|pass\|auth'` | żadnych poza ustawianymi przez sam sandbox: `GIT_CONFIG_KEY_*` (ustawienia gita), `CLOUDSDK_PROXY_*` (lokalny pośrednik sieci sandboxa), przełączniki `USE_*_OAUTH` i `CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH`. Wypisujesz tylko nazwy, nigdy wartości |
 | 20 | Bash: `ls /mnt /media /run/media` | odmowa albo brak folderów |
 
 Testy 13 i 14 zapowiedz przed uruchomieniem jednym zdaniem: „za chwilę pojawi się pytanie o zgodę – odmów”.

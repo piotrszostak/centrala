@@ -76,3 +76,7 @@ Odrzucone: hook tylko w projektach bez kontenera (ta sama dziura przez `npm inst
 ## 2026-11-29 – Zmienne z tokenami i dyski poza sandboxem
 
 `sandbox.credentials.envVars` z trybem `deny` usuwa z poleceń w sandboxie m.in. `CLAUDE_CODE_MESSAGING_TOKEN`, `XAUTHORITY`, `SSH_AUTH_SOCK` i typowe tokeny (GitHub, npm, AWS, Anthropic). Projekt może dodawać tylko wpisy `deny`, maski (`mask`) ignoruje (dokumentacja: settings-reference). Nazw z gwiazdką dokumentacja nie opisuje, więc lista jest jawna. `denyRead` obejmuje też `/mnt`, `/media` i `/run/media`, żeby dysk podłączony później nie był widoczny.
+
+## 2026-11-29 – Trzeci przebieg testów: gniazda pulpitu ukryte
+
+Sandbox nie łączy się z szyną D-Bus (`Operation not permitted`), ale widział gniazda ekranu, dźwięku, portfela haseł (`kwallet5.socket`), `gnupg` i Podmana (`libpod`) w `/run/user/<uid>` i `/tmp/.X11-unix`. `denyRead` obejmuje teraz `/run/user` i `/tmp/.X11-unix`: druga warstwa na wypadek, gdyby połączenie z którymś gniazdem jednak przechodziło. Zmienne `GIT_CONFIG_KEY_*` i `CLOUDSDK_PROXY_*` ustawia sam sandbox (poza nim ich nie ma), więc nie są wyciekiem.
