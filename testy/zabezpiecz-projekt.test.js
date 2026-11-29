@@ -139,6 +139,25 @@ test('stary post-mortem w projekcie: podmieniony na wersję ze wzoru, wyjątek z
   ]);
 });
 
+test('projekt z kontenerem: wyjątki ./zbuduj i git commit zostają, inne znikają', () => {
+  const stare = { sandbox: { excludedCommands: ['./zbuduj *', 'git commit *', 'docker *'] } };
+  const dir = projekt({ zbuduj: '#!/bin/sh\n', '.claude/settings.json': JSON.stringify(stare) });
+  const r = uruchom(dir);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  const s = ustawienia(dir);
+  assert.deepStrictEqual(s.sandbox.excludedCommands, [
+    'python3 -I .claude/skills/post-mortem/scripts/session_digest.py *', './zbuduj *', 'git commit *']);
+  assert.ok(s.sandbox.filesystem.denyWrite.includes('./zbuduj'));
+  assert.match(r.stdout, /docker \*/);
+  assert.doesNotMatch(r.stdout, /wyjątek od sandboxa: \.\/zbuduj/);
+});
+
+test('bez zbuduj wyjątki kontenera znikają', () => {
+  const dir = projekt({ '.claude/settings.json': JSON.stringify({ sandbox: { excludedCommands: ['./zbuduj *', 'git commit *'] } }) });
+  assert.strictEqual(uruchom(dir).status, 0);
+  assert.deepStrictEqual(ustawienia(dir).sandbox.excludedCommands, ['python3 -I .claude/skills/post-mortem/scripts/session_digest.py *']);
+});
+
 test('odmowy: bez gita, z niezacommitowanymi zmianami, katalog domowy', () => {
   const bezGita = fs.mkdtempSync(path.join(os.tmpdir(), 'zabezpiecz-'));
   let r = uruchom(bezGita);

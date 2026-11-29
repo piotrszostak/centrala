@@ -9,6 +9,8 @@ import os
 import sys
 
 HOOK = "blokada-gita.js"
+# Wyjątki przewidziane przez starter dla projektu z ./zbuduj (chronionym przez denyWrite); zostają, gdy już są.
+KONTENER = ("./zbuduj *", "git commit *")
 
 
 def unia(stare, nowe):
@@ -54,7 +56,9 @@ def scal(wzor, projekt, folder_hookow, post_mortem, istniejace):
     sb["allowUnsandboxedCommands"] = False
     sb.setdefault("autoAllowBashIfSandboxed", wsb["autoAllowBashIfSandboxed"])
 
-    dozwolone = wsb["excludedCommands"] if post_mortem else []
+    dozwolone = list(wsb["excludedCommands"]) if post_mortem else []
+    if "./zbuduj" in istniejace:  # kontener startera: Podman i bramka z kontenerem nie działają w sandboxie
+        dozwolone += [k for k in KONTENER if k in sb.get("excludedCommands", [])]
     for komenda in sb.get("excludedCommands", []):
         if komenda not in dozwolone:
             zglos(f"Usunięty wyjątek od sandboxa: {komenda} (działał poza sandboxem z pełnym dostępem; "
