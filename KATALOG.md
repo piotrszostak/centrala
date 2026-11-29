@@ -4,13 +4,15 @@
 
 | Skrypt | Co robi |
 | ------ | ------- |
-| `./zaloz-projekt <nazwa>` | kopiuje `wzor/` do `${PROJEKTY_DIR:-~/sandbox}/<nazwa>`, wstawia nazwę i ścieżki, zakłada gita z pierwszym commitem; istniejącego folderu nie rusza |
+| `./zaloz-projekt <folder> [--izolacja \| --bez-izolacji]` | przygotowuje folder (nowy albo z kodem; sama nazwa to folder w `${PROJEKTY_DIR:-~/sandbox}`): pyta o izolację, dokłada brakujące pliki wzoru bez nadpisywania, kładzie w `.starter/` (poza gitem) formularz startu, instrukcję dla agenta i wzór do porównania, zakłada gita, gdy go brak, commituje dodane pliki i dopisuje projekt do `projekty.lista`; otwiera formularz w przeglądarce |
+| `formularz/` | formularz startu (z pliku, bez serwera): pytania o osobę i praktyki z `katalog.js` (skille i zasady wzoru plus pomysły z dawnej paczki), „Kopiuj prompt” dla agenta; `START.md` to instrukcja dla agenta w projekcie |
 | `./dopasuj-projekt <ścieżka>` | w istniejącym projekcie (z gitem, bez niezacommitowanych zmian) kładzie wzór do porównania w `.starter-wzor/` i dokłada brakujące skille i hooki; niczego nie nadpisuje; po dopasowaniu projekt ma wersję startera |
 | `./aktualizuj-projekt <ścieżka>` | dopisuje autora commitów do gita projektu, gdy go brak; w projekcie z zapisaną wersją startera (`.claude/starter-wersja`, z gitem, bez niezacommitowanych zmian) kładzie w `.starter-aktualizacja/` wzór z wersji projektu, obecny wzór i listę zmian wzoru od tamtej pory; projektu nie zmienia (dokłada tylko brakujący skill `aktualizuj-projekt`) |
 | `./zabezpiecz-projekt <ścieżka>` | nakłada na dowolny projekt (z gitem, bez niezacommitowanych zmian) samą warstwę uprawnień: ustawienia izolacji (istniejące scala, poluzowania usuwa i wymienia, stary plik zostaje obok), blokadę gita, bramkę przed commitem (własnej bramki projektu nie podmienia), `/sprawdz-izolacje` oraz `/post-mortem` w wersji ze wzoru z wyjątkiem dla jego skryptu i `.post-mortem/` w `.gitignore`; zasad i innych skilli nie dokłada |
 | `./edytor [--baza <folder>]` | strona w przeglądarce (tylko adres lokalny, hasło w adresie z terminala): macierz skilli, zasad i uprawnień wzoru i projektów; edycja, wyłączanie, kopiowanie w obie strony, podgląd różnicy, zbiorczy commit; nie uruchomi go Claude Code |
 | `python3 -I -m unittest discover -s testy/edytor` | testy edytora |
-| `node --test testy/` | testy blokady gita, bramki i `./zabezpiecz-projekt` (w folderze startera) |
+| `node --test testy/` | testy blokady gita, bramki, `./zabezpiecz-projekt`, `./zaloz-projekt` i promptu formularza (w folderze startera) |
+| `python3 -I -m unittest discover -s testy/formularz` | test katalogu formularza: każdy skill i każda zasada wzoru ma dokładnie jedną praktykę |
 | `SPRZATANIE-CLAUDE.md` | instrukcja: co z `~/.claude` przenieść, a co usunąć po dawnej paczce |
 
 „Włącza się”: **sam** – Claude sięga po skill, gdy pasuje do zadania; **/nazwa** – tylko na wywołanie (`disable-model-invocation: true`).

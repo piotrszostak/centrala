@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Start projektu</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Przejdź do treści</a>
+
+    <div class="layout">
+      <nav class="step-nav" aria-label="Kroki formularza">
+        <p class="step-nav__title">Start projektu</p>
+        <ol class="step-nav__list" id="step-links"></ol>
+        <p class="step-nav__counts" id="nav-counts"></p>
+      </nav>
+
+      <main id="main">
+        <noscript>
+          <p class="notice notice--error">Ten formularz wymaga włączonego JavaScriptu w przeglądarce.</p>
+        </noscript>
+        <p class="notice notice--error" id="load-error" hidden>
+          Nie udało się wczytać katalogu (plik katalog.js albo prompt.js). Sprawdź, czy folder formularza jest kompletny.
+        </p>
+
+        <section class="project card" id="project" aria-label="Projekt"></section>
+
+        <p class="step-progress" id="step-progress"></p>
+
+        <form id="starter-form" novalidate>
+          <section class="view" data-view="start">
+            <h1 tabindex="-1">Jak agent ma pracować w tym projekcie</h1>
+            <p class="lead">
+              Wybierz, jak Claude ma z Tobą rozmawiać i czego pilnować. Na końcu skopiujesz prompt i wkleisz go
+              w nowej rozmowie z Claude Code w folderze projektu.
+            </p>
+
+            <ol class="steps">
+              <li>Przechodzisz kilka krótkich kroków. Polecane ustawienia są już zaznaczone.</li>
+              <li>W ostatnim kroku klikasz „Kopiuj prompt” i wklejasz go w Claude Code otwartym w folderze projektu.</li>
+              <li>Claude pokazuje plan i zmienia pliki dopiero po Twojej zgodzie.</li>
+            </ol>
+
+            <fieldset class="question">
+              <legend class="field-label">Którą ścieżką chcesz iść?</legend>
+              <div class="path-options">
+                <label class="path-option">
+                  <input type="radio" name="setting:path" value="quick" />
+                  <span class="path-option__title">Szybka</span>
+                  <span class="path-option__text">
+                    Kilka pytań i polecane ustawienia przyjmowane całymi sekcjami. Szczegóły otwierasz tylko
+                    tam, gdzie Cię ciekawią.
+                  </span>
+                </label>
+                <label class="path-option">
+                  <input type="radio" name="setting:path" value="full" />
+                  <span class="path-option__title">Pełna</span>
+                  <span class="path-option__text">Wszystkie pytania i każda praktyka osobno, sekcja po sekcji.</span>
+                </label>
+              </div>
+              <p class="hint">
+                Ścieżkę możesz zmienić w każdej chwili, wracając do tego kroku. Dotychczasowe wybory zostają.
+              </p>
+            </fieldset>
+
+            <p class="notice">
+              Strona działa z dysku i nic nie wysyła w sieć. Odpowiedzi zapisują się tylko w tej przeglądarce,
+              więc możesz przerwać i wrócić.
+            </p>
+          </section>
+
+          <section class="view" data-view="about-you" hidden>
+            <h1 tabindex="-1">O Tobie</h1>
+            <p class="view__intro">
+              Od tego zależy, jak agent będzie z Tobą rozmawiał. Każde pytanie możesz pominąć, wtedy Claude
+              dopyta w rozmowie o to, co niezbędne.
+            </p>
+            <div id="profile-questions"></div>
+          </section>
+
+          <section class="view" data-view="practices" hidden>
+            <h1 tabindex="-1">Praktyki</h1>
+            <p class="view__intro">
+              Sekcje z polecanymi ustawieniami. Możesz przyjąć je tak, jak są, i iść dalej. „Dostosuj” otwiera
+              karty jednej sekcji, a „Pomiń sekcję” wyłącza ją w całości. Najedź na „polecane”, żeby zobaczyć
+              powód.
+            </p>
+            <dl class="definition-list" id="mode-list"></dl>
+            <div class="card-list" id="practice-group-rows"></div>
+
+            <h2 class="section-title">Bez wyboru</h2>
+            <div class="card-list">
+              <article class="card card--fixed" id="always-box"></article>
+              <article class="card card--fixed" id="isolation-box"></article>
+            </div>
+
+            <p class="notice">
+              Zasad o samej aplikacji tutaj nie ma. Claude zaproponuje je w rozmowie, gdy obejrzy Twój projekt.
+            </p>
+            <details class="disclosure">
+              <summary>Co znaczą etykiety Automat, Zasada i Skill na kartach</summary>
+              <p>To trzy sposoby, w jakie agent trzyma się ustaleń, od najpewniejszego:</p>
+              <dl class="definition-list" id="layer-list"></dl>
+            </details>
+          </section>
+
+          <div id="practice-group-views"></div>
+
+          <section class="view" data-view="summary" hidden>
+            <h1 tabindex="-1">Podsumowanie</h1>
+            <p id="summary-counts"></p>
+            <div id="summary-missing"></div>
+
+            <ol class="steps">
+              <li>Kliknij „Kopiuj prompt”.</li>
+              <li id="summary-open">Otwórz Claude Code w folderze projektu.</li>
+              <li>Wklej prompt jako pierwszą wiadomość w nowej rozmowie.</li>
+            </ol>
+
+            <label class="field-label" for="export-text">Prompt do wklejenia</label>
+            <textarea id="export-text" class="export-text" readonly rows="16"></textarea>
+
+            <div class="actions">
+              <button type="button" class="button button--primary" id="copy-button">Kopiuj prompt</button>
+              <button type="button" class="button button--quiet" id="reset-button">Zacznij od nowa</button>
+            </div>
+          </section>
+
+          <div class="step-actions">
+            <a class="button" id="previous-step" href="#start">Wstecz</a>
+            <a class="button button--primary" id="next-step" href="#about-you">Dalej</a>
+          </div>
+          <p class="action-status" id="action-status" role="status"></p>
+        </form>
+      </main>
+    </div>
+
+    <script src="katalog.js"></script>
+    <script src="projekt.js"></script>
+    <script src="prompt.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

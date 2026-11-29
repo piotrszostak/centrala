@@ -52,7 +52,7 @@ window.STARTER_CATALOG = {
         },
         {
           "value": "web",
-          "label": "Robiłem proste strony (HTML, CSS, trochę JavaScriptu)"
+          "label": "Mam za sobą proste strony (HTML, CSS, trochę JavaScriptu)"
         },
         {
           "value": "apps",

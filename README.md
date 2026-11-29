@@ -6,14 +6,16 @@ Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`
 
 ## Nowy projekt
 
-1. W terminalu, w tym folderze: `./zaloz-projekt <nazwa>`. Projekt powstaje w `~/sandbox/<nazwa>`. Inny folder bazowy ustawisz zmienną: `PROJEKTY_DIR=~/projekty ./zaloz-projekt <nazwa>`. Skrypt nie nadpisze istniejącego folderu.
-2. Otwórz nowy folder w Claude Code (w terminalu `cd ~/sandbox/<nazwa>` i `claude`, w aplikacji desktopowej wybierz go jako folder sesji) i potwierdź zaufanie do folderu.
-3. Wpisz `/nowy-projekt`. Claude wypyta o preferencje (język, commity, sposób zadawania pytań, dziennik decyzji), dobierze kontener do języka programowania i ustawi resztę.
-4. Wpisz `/sprawdz-izolacje`, żeby sprawdzić, że blokady działają.
+1. Załóż folder albo weź istniejący, także z kodem, w dowolnym miejscu. W terminalu, w tym folderze: `./zaloz-projekt <folder>`. Sama nazwa, bez `/`, zakłada folder w `~/sandbox/` (inny folder bazowy ustawisz zmienną `PROJEKTY_DIR`). Skrypt zapyta o izolację. Niczego nie nadpisuje: Twoje pliki zostają, a wersja ze wzoru leży obok do porównania w `.starter/wzor/`. Gita zakłada tylko wtedy, gdy go nie ma.
+2. Skrypt otworzy w przeglądarce formularz startu. Odpowiadasz na kilka pytań o sobie i wybierasz praktyki: zawsze, proponuj albo pomiń. Ścieżka szybka przyjmuje polecane ustawienia całymi sekcjami. Na końcu klikasz „Kopiuj prompt”.
+3. Otwórz folder w Claude Code (w terminalu `cd <folder>` i `claude`, w aplikacji desktopowej wybierz go jako folder sesji), potwierdź zaufanie i wklej prompt. Claude obejrzy projekt i pokaże jeden plan. Po Twoim „ok” zostawi wybrane skille, resztę wyłączy (włączysz ją w edytorze), zapisze zasady Twoimi słowami, opisze aplikację i usunie `.starter/`.
+4. Z izolacją: restart Claude Code w projekcie i `/sprawdz-izolacje`, żeby sprawdzić, że blokady działają.
+
+Projekt trafia na listę edytora (`projekty.lista` w starterze, poza gitem).
 
 ## Istniejący projekt
 
-`./dopasuj-projekt <ścieżka>` w terminalu, potem `/dopasuj-projekt` w tamtym projekcie. Szczegóły: [KATALOG.md](KATALOG.md).
+Najprościej tak samo: `./zaloz-projekt <ścieżka>`. Starsza droga to `./dopasuj-projekt <ścieżka>` w terminalu, potem `/dopasuj-projekt` w tamtym projekcie. Szczegóły: [KATALOG.md](KATALOG.md).
 
 ## Same uprawnienia dla dowolnego projektu
 
@@ -21,7 +23,7 @@ Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`
 
 ## Edytor skilli, zasad i uprawnień
 
-`./edytor` w terminalu otwiera w przeglądarce stronę z tabelą: wiersze to skille, zasady z `CLAUDE.md` albo ustawienia izolacji, a kolumny to wzór startera i projekty z `~/sandbox`. Od razu widać, gdzie czegoś brakuje albo co różni się od wzoru. Kliknięcie komórki pozwala edytować, wyłączyć albo skopiować element do innego miejsca, także z projektu do wzoru. „Zapisz” pokazuje najpierw różnicę (poluzowanie uprawnień na czerwono) i zapisuje pliki, a „Zacommituj zmiany” robi jeden commit na repozytorium.
+`./edytor` w terminalu otwiera w przeglądarce stronę z tabelą: wiersze to skille, zasady z `CLAUDE.md` albo ustawienia izolacji, a kolumny to wzór startera, projekty z `~/sandbox` i projekty z listy (`projekty.lista`). Od razu widać, gdzie czegoś brakuje albo co różni się od wzoru. Kliknięcie komórki pozwala edytować, wyłączyć albo skopiować element do innego miejsca, także z projektu do wzoru. „Zapisz” pokazuje najpierw różnicę (poluzowanie uprawnień na czerwono) i zapisuje pliki, a „Zacommituj zmiany” robi jeden commit na repozytorium.
 
 Prawdą są pliki każdego miejsca: edytor nie ma własnej bazy, czyta pliki przy każdym widoku. Działa tylko na Twoim komputerze, z jednorazowym hasłem w adresie wypisanym w terminalu. Claude Code nie może go uruchomić, bo edytor zmienia ustawienia izolacji. Zmiany działają w nowej sesji Claude Code w danym projekcie.
 
