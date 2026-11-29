@@ -219,12 +219,11 @@ window.STARTER_CATALOG = {
       },
       {
         "title": "Skille do obsługi startera",
-        "summary": "/nowy-projekt, /dopasuj-projekt, /aktualizuj-projekt: dopasowanie i aktualizacje ze startera."
+        "summary": "/nowy-projekt i /aktualizuj-projekt: opis aplikacji na starcie i aktualizacje ze startera."
       }
     ],
     "skills": [
       "nowy-projekt",
-      "dopasuj-projekt",
       "aktualizuj-projekt"
     ],
     "rules": [

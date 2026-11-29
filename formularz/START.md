@@ -29,7 +29,13 @@ Identyfikatory w nawiasach to pola `id` w `.starter/formularz/katalog.js`; tam c
 
 Z `/nowy-projekt` (`.claude/skills/nowy-projekt/SKILL.md`, a gdy go brak: `.starter/wzor/.claude/skills/nowy-projekt/`) wykonujesz rozpoznanie (1), aplikację (3), kontener (4) i plan reszty (5). Wypytanie o preferencje (2) pomijasz: odpowiedzi są w bloku. Jego zasady dopasowania obowiązują (zmieniasz tylko linie, których dotyczy wybór).
 
-- Projekt miał kod albo własne `CLAUDE.md`: istniejących plików nie nadpisujesz. Różnicę z `.starter/wzor/` opisujesz słowami i scalasz po zgodzie, jak w `/dopasuj-projekt`. Dużo działającego kodu: najpierw uruchamiasz aplikację i istniejące sprawdzenia, sprawdzenia wprowadzasz stopniowo.
+- Projekt miał kod albo własne `CLAUDE.md`: istniejących plików nie nadpisujesz, dopisujesz. Dla każdej pary plik wzoru – plik projektu (porównanie z `.starter/wzor/`) opisujesz różnicę słowami i scalasz po zgodzie; sprzeczności zestawiasz obok siebie, każdą kartą.
+  - `CLAUDE.md`: brakujące linie i sekcje wzoru (zwłaszcza `@HANDOVER.md`, „Granice pracy”, plan i commity); opis aplikacji projektu zostaje.
+  - `.claude/settings.json`: nie scalasz sam. Z izolacją użytkownik uruchamia w terminalu, w folderze startera, `./zabezpiecz-projekt <ścieżka>` (scala ustawienia według stałych reguł, stary plik zostaje obok), potem restart. Hooki projektu wskazujące na `~/.claude/` przestawiasz na kopie w `.claude/hooks/`.
+  - Narzędzia: jak dziś się buduje i testuje. Ścieżka w katalogu domowym, której potrzebują, to kandydat do `sandbox.filesystem.allowRead` (konkretna, nigdy `~/` ani poświadczenia). Projekt z Podmanem albo Dockerem bez `./zbuduj` nie zadziała w sandboksie: karta (wyjątek dla jego skryptu albo wzór kontenera z `/nowy-projekt`).
+  - `.gitignore`, `docs/decyzje.md`, `.claude/MOJA-KONFIGURACJA.md`: dopisujesz brakujące linie i wiersze.
+  - `.claude/starter-wersja`: na koniec wersja z `.starter/wzor/.claude/starter-wersja`, bo projekt jest już scalony z tym wzorem (od niej liczy `./aktualizuj-projekt`).
+- Dużo działającego kodu: najpierw uruchamiasz aplikację i istniejące sprawdzenia; nowe sprawdzenia wprowadzasz stopniowo.
 - `toolbox` z katalogu proponujesz tylko, gdy wynika z projektu; każdą pozycję osobną kartą, z kosztem.
 
 ## 4. Plan i pisanie

@@ -38,7 +38,7 @@ fi
 zapisz_autora "$PROJEKT" || true
 
 PLIK_WERSJI="$PROJEKT/.claude/starter-wersja"
-[ -f "$PLIK_WERSJI" ] || blad "$PROJEKT nie ma zapisanej wersji startera (.claude/starter-wersja). Projekt sprzed zapisywania wersji przejdź raz przez ./dopasuj-projekt i /dopasuj-projekt."
+[ -f "$PLIK_WERSJI" ] || blad "$PROJEKT nie ma zapisanej wersji startera (.claude/starter-wersja). Projekt sprzed zapisywania wersji przejdź raz przez ./zaloz-projekt <ścieżka> i wklejenie promptu z formularza."
 STARA="$(head -n 1 -- "$PLIK_WERSJI")"
 NOWA="$(wersja_startera)" || blad "starter nie jest repozytorium gita, więc nie da się policzyć zmian wzoru."
 if wzor_zmieniony; then
@@ -48,7 +48,7 @@ case "$STARA" in
   *[!0-9a-f]* | "") blad "$PLIK_WERSJI nie zawiera numeru commita: '$STARA'." ;;
 esac
 git -C "$STARTER" cat-file -e "$STARA^{commit}" 2>/dev/null \
-  || blad "starter nie zna wersji ${STARA:0:7} z projektu (inna kopia startera?). Przejdź projekt przez ./dopasuj-projekt."
+  || blad "starter nie zna wersji ${STARA:0:7} z projektu (inna kopia startera?). Przejdź projekt raz przez ./zaloz-projekt <ścieżka>."
 git -C "$STARTER" merge-base --is-ancestor "$STARA" "$NOWA" \
   || blad "wersja ${STARA:0:7} z projektu nie jest wcześniejsza od obecnej ${NOWA:0:7} startera."
 
@@ -59,7 +59,7 @@ fi
 
 AKTUALIZACJA="$PROJEKT/.starter-aktualizacja"
 [ ! -e "$AKTUALIZACJA" ] || blad "$AKTUALIZACJA już istnieje: poprzednia aktualizacja nie została dokończona. Dokończ ją (/aktualizuj-projekt) albo usuń ten folder."
-[ ! -e "$PROJEKT/.starter-wzor" ] || blad "$PROJEKT/.starter-wzor istnieje: najpierw dokończ dopasowanie (/dopasuj-projekt)."
+[ ! -e "$PROJEKT/.starter" ] || blad "$PROJEKT/.starter istnieje: najpierw dokończ start projektu (prompt z formularza w Claude Code) albo usuń ten folder."
 
 # Gdy coś się nie uda, usuwamy tylko to, co sami założyliśmy.
 GOTOWE=0

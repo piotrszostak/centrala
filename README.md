@@ -1,6 +1,6 @@
 # Starter projektów Claude Code z izolacją
 
-Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`), 19 skillami (gotowymi procedurami, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania), blokadą gita, bramką przed commitem i ustawieniami izolacji. Wszystko leży w samym projekcie, nic nie trafia do `~/.claude` ani `~/bin`. Spis: [KATALOG.md](KATALOG.md).
+Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`), 18 skillami (gotowymi procedurami, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania), blokadą gita, bramką przed commitem i ustawieniami izolacji. Wszystko leży w samym projekcie, nic nie trafia do `~/.claude` ani `~/bin`. Spis: [KATALOG.md](KATALOG.md).
 
 **Izolacja** oznacza, że Claude w projekcie czyta i zapisuje tylko jego pliki. Narzędzia plikowe odmawiają dostępu poza projekt, a polecenia powłoki działają w sandboxie (osobnym, ograniczonym środowisku), który nie widzi katalogu domowego. Narzędzia do budowania działają w kontenerze Podmana bez dostępu do sieci.
 
@@ -15,7 +15,7 @@ Projekt trafia na listę edytora (`projekty.lista` w starterze, poza gitem).
 
 ## Istniejący projekt
 
-Najprościej tak samo: `./zaloz-projekt <ścieżka>`. Starsza droga to `./dopasuj-projekt <ścieżka>` w terminalu, potem `/dopasuj-projekt` w tamtym projekcie. Szczegóły: [KATALOG.md](KATALOG.md).
+Tak samo: `./zaloz-projekt <ścieżka>`. Twoje pliki zostają, a agent po wklejeniu promptu scala je ze wzorem po Twojej zgodzie. Własne ustawienia izolacji scala `./zabezpiecz-projekt <ścieżka>`. W folderze z kodem skrypt nie robi commita (uruchomiłby bramkę projektu); commituje agent po planie.
 
 ## Same uprawnienia dla dowolnego projektu
 
