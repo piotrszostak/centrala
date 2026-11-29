@@ -75,7 +75,7 @@ def przenies_tekst(tekst, z, do):
     """Treść z jednego miejsca do drugiego: znaczniki wzoru zamieniane na wartości projektu i z powrotem."""
     if z.wzor == do.wzor and (z.wzor or z.tresc == do.tresc):
         return tekst
-    if not z.wzor:  # wartości projektu źródłowego → znaczniki
+    if not z.wzor:  # wartości projektu źródłowego → znaczniki (nazwa tylko jako osobne słowo; widać to w podglądzie)
         for znak, wartosc in z.znaczniki().items():
             if znak == "__NAZWA__":
                 tekst = re.sub(rf"(?<![\w-]){re.escape(wartosc)}(?![\w-])", znak, tekst)
@@ -114,7 +114,7 @@ def _bezpieczna(miejsce, sciezka):
 
 def _wpis_w_mapie(miejsce, opis):
     tekst = miejsce.czytaj(MAPA)
-    if tekst is None:
+    if tekst is None or miejsce.wzor:  # mapa wzoru trafia do nowych projektów; historię wzoru pokazuje git
         return None
     linia = f"- {date.today().isoformat()}: {opis}"
     if SEKCJA_MAPY in tekst:

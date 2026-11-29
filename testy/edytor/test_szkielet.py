@@ -100,6 +100,13 @@ class TestZapis(Srodowisko):
         self.assertIn("Zmiany z edytora", (alfa.tresc / M.MAPA).read_text())
         (alfa.tresc / "obcy.txt").write_text("nie mój")
         M.zacommituj(alfa, d)
+        wzor = self.miejsca[0]
+        (wzor.tresc / ".claude").mkdir(parents=True, exist_ok=True)
+        (wzor.tresc / M.MAPA).write_text("# Mapa wzoru\n")
+        git(wzor.repo, "add", "-A"); git(wzor.repo, "commit", "-qm", "mapa")
+        pw = M.Plan("wzór", [M.Zmiana("CLAUDE.md", "# x\n")])
+        M.zapisz(wzor, pw, M.znacznik(wzor, pw), d)
+        self.assertEqual((wzor.tresc / M.MAPA).read_text(), "# Mapa wzoru\n", "mapa wzoru bez wpisów edytora")
         log = git(alfa.repo, "log", "-1", "--format=%B")
         self.assertIn("2 zmian", log)
         self.assertIn("- usunięcie prototyp", log)
