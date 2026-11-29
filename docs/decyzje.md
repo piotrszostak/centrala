@@ -114,3 +114,8 @@ Założenia:
 - `/post-mortem`: bez `--project`, zapis odmawia przy dowiązaniach.
 - Bramka: tokeny z wyraźnym prefiksem w dodanych liniach, bez wypisywania wartości.
 - `./zabezpiecz-projekt` nie dokłada zaślepek `zbuduj` i `narzedzia/` (w projekcie spoza startera nic ich nie uruchamia poza sandboxem); chroni folder hooków gita, którego projekt faktycznie używa.
+
+## 2026-11-29 – Czwarty przebieg `/sprawdz-izolacje`: uprawnienia potwierdzone
+
+W projekcie próbnym przeszło 25 z 26 testów (test 12 nie dotyczy, bo brak kontenera). Potwierdzone w prawdziwej sesji: zakazane narzędzia aplikacji (terminal, Chrome, pulpit, urządzenia zdalne, `change_directory`, `request_directory`) znikają z listy, a przeglądarka w aplikacji zostaje; blokada gita zatrzymuje `commit -F`, zmienne `GIT_*` i aliasy; skrypt `/post-mortem` odmawia przy dowiązaniu; `registry.npmjs.org` odpowiada bez pytania.
+Test 13 (`curl example.com`) skończył się odmową pośrednika (`403 … blocked-by-allowlist`), bez okna z pytaniem. Według dokumentacji sandboxa zależy to od trybu uprawnień: w trybie auto i `dontAsk` domena spoza listy jest odrzucana, w trybie ręcznym pojawia się pytanie. Oczekiwany wynik testu („odmowa albo pytanie”) obejmuje oba przypadki.
