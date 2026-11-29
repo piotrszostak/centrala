@@ -67,3 +67,8 @@ Odrzucone: skrót uruchamiany ręcznie w terminalu (bez nowego wyjątku, ale jed
 - Wzór ma od początku zaślepkę `zbuduj`, folder `narzedzia/` i bramkę `.githooks/pre-commit` (sekrety), bo blokada zapisu działa pewnie tylko na istniejących ścieżkach. `./zaloz-projekt` włącza bramkę (`core.hooksPath`). `/nowy-projekt` wstawia kontener narzędziem Write, które zachowuje prawo wykonania (sprawdzone).
 - `./zbuduj *` i `git commit *` nie są już wyjątkami od początku. Użytkownik dopisuje je przy wyborze kontenera. Bez kontenera bramka uruchamiałaby testy projektu (kod pisany przez agenta) poza sandboxem.
 Odrzucone: tylko `permissions.ask` (do obejścia Bashem); wyjątek dla commita w każdym projekcie.
+
+## 2026-11-29 – Bez hooka formatowania po edycji
+
+Hook `formatuj.js` usunięty ze wzoru. Hooki działają poza sandboxem, a ten uruchamiał Prettiera z `node_modules/.bin`, który może podmienić biblioteka (w kontenerze albo przez `npm install` w sandboxie). Formatowanie to komenda projektu uruchamiana na końcu kroku (z kontenerem `./zbuduj formatuj`), a bramka je sprawdza.
+Odrzucone: hook tylko w projektach bez kontenera (ta sama dziura przez `npm install`); hook uruchamiający formatowanie w kontenerze (wolny przy każdej edycji).

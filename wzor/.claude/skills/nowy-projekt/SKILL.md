@@ -45,7 +45,7 @@ Przy kontenerze: treść `kontener/zbuduj` z folderu tego skilla zapisz narzędz
 
 Pomiń to, co projekt już ma. Istniejących plików nie nadpisujesz, tylko pokazujesz różnicę.
 - `CLAUDE.md`, sekcja „Ten projekt”: jedno zdanie o aplikacji, komendy (uruchom, testuj jeden plik, sprawdź wszystko, zbuduj; z kontenerem przez `./zbuduj`), mapa katalogów, zasady i pułapki tej aplikacji.
-- Formatowanie (np. Prettier), typy i testy: karty decyzji. Automat formatowania sam zadziała, gdy projekt ma konfigurację Prettiera.
+- Formatowanie (np. Prettier), typy i testy: karty decyzji. Formatowanie to komenda projektu (z kontenerem `./zbuduj formatuj`), którą agent uruchamia na końcu kroku, a bramka sprawdza je w `SPRAWDZENIE`. Automatu formatującego po każdej edycji nie ma: hook działa poza sandboxem i uruchamiałby program z `node_modules`, który mogła podmienić biblioteka.
 - Bramka przed commitem: `.githooks/pre-commit` już działa (od założenia pilnuje sekretów). Ustaw w nim narzędziem Edit `SPRAWDZANE` i `SPRAWDZENIE` (z kontenerem `./zbuduj sprawdz`).
 - Aplikacja z ekranem: `.claude/launch.json` dla panelu podglądu, z `"autoVerify": false`.
 - Dane zapisywane przez użytkowników: test ze stałym przykładem pliku albo zapisu.

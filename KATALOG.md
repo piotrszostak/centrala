@@ -33,7 +33,7 @@
 | `sprawdz-izolacje` | Porządek | przechodzi testy izolacji: odczyt i zapis poza projektem blokowane, skille, narzędzia i commit działają | /nazwa | restart Claude Code po zmianie ustawień |
 | `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; tylko rozmowy tego projektu (skrypt poza sandboxem, ze strażnikiem), wyniki w `.post-mortem/` |
 
-Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `nowy-projekt` → wzór kontenera, wzór bramki, automat formatowania, `sprawdz-izolacje`.
+Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `nowy-projekt` → wzór kontenera, bramka w `.githooks/`, `sprawdz-izolacje`.
 
 ## Zasady (`wzor/CLAUDE.md`)
 
@@ -44,5 +44,4 @@ Wzór `CLAUDE.md` nowego projektu: „Jak ze mną pracować” (styl rozmowy, ka
 | Co                     | Plik                         | Co robi                                                                                                                              | Wymaga          |
 | ---------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
 | Blokada gita           | `blokada-gita.js`            | zatrzymuje komendy: `push`, `reset --hard`, kasowanie zmian, `branch -D`, `rebase`, omijanie bramki (`--no-verify`)                  | Node.js         |
-| Formatowanie po edycji | `formatuj.js`                | Prettier na pliku zmienionym przez Claude'a, tylko w projektach z konfiguracją Prettiera, bez Markdowna                              | Node.js, Prettier w projekcie |
 | Bez podpisu Claude     | `.claude/settings.json`, klucz `attribution` | commity i opisy PR bez `Co-Authored-By: Claude` i „Generated with Claude Code”                                       | —               |

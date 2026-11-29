@@ -12,7 +12,6 @@ Założony ze startera. Następny przegląd (`/przeglad-zasad`): do ustawienia p
 | Wyjątki spod sandboxa | `.claude/settings.json`, `sandbox.excludedCommands` | skrypt skrótu `/post-mortem` (rozmowy w `~/.claude`), a z kontenerem także `./zbuduj …` i `git commit …` (Podman) działają poza sandboxem | usuń wpis |
 | Strażnik wyjątku | `.claude/settings.json`, `permissions.ask` i `sandbox.filesystem.denyWrite` | Bash nie zmieni `zbuduj`, `narzedzia/`, `.githooks/` (a `.claude/hooks` i `.claude/skills` chroni sam Claude Code); Edit i Write pytają o zgodę; plików ustawień agent nie zmienia wcale, zmieniasz je sam | usuń wpis |
 | Blokada gita | `.claude/hooks/blokada-gita.js` | zatrzymuje `push`, kasowanie zmian i historii, omijanie bramki | usuń wpis `PreToolUse` w ustawieniach |
-| Formatowanie po edycji | `.claude/hooks/formatuj.js` | Prettier na zmienionym pliku, gdy projekt ma jego konfigurację | usuń wpis `PostToolUse` w ustawieniach |
 | Bez podpisu Claude | `.claude/settings.json`, `attribution` | commity i PR bez `Co-Authored-By` | usuń klucz |
 | Bramka przed commitem | `.githooks/pre-commit`, włączona przez `./zaloz-projekt` | od początku zatrzymuje sekrety; sprawdzanie kodu ustawia `/nowy-projekt` | `git config --unset core.hooksPath` |
 | Dziennik decyzji | `docs/decyzje.md` | decyzje o aplikacji z powodem i odrzuconymi opcjami | — |

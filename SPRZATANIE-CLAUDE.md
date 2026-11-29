@@ -19,7 +19,7 @@ Ostrzeżenie `Cannot stat: No such file or directory` („nie można odczytać: 
 | Co | Co zrobić | Dlaczego |
 |---|---|---|
 | Skille z paczki w `~/.claude/skills/` (css-ui, drawing-board, engineering, naprawa, na-telefonie, nie-rozumiem, nowy-projekt, one-by-one, post-mortem, prototyp, przeglad-zasad, przekazanie, terminal-walkthrough, testy-najpierw, user-roleplay, wypytaj) | Usunąć | Są w każdym projekcie ze startera |
-| Hooki `~/.claude/hooks/blokada-gita.js` i `formatuj.js` | Usunąć | Starter ma je w `.claude/hooks/` projektu |
+| Hooki `~/.claude/hooks/blokada-gita.js` i `formatuj.js` | Usunąć | Starter ma blokadę gita w `.claude/hooks/` projektu, a formatowania po edycji już nie używa |
 | Wpisy `hooks` w `~/.claude/settings.json` | Usunąć ręcznie (krok 4) | Bez plików hooków dawałyby błędy, z plikami działałyby podwójnie |
 | Zasady z paczki w `~/.claude/CLAUDE.md` | Usunąć | Są w `CLAUDE.md` każdego projektu |
 | Własne zasady w `~/.claude/CLAUDE.md` (spoza paczki) | Przenieść do `wzor/CLAUDE.md` startera albo do `CLAUDE.md` konkretnego projektu | Wtedy trafią tylko tam, gdzie mają działać |
