@@ -58,35 +58,7 @@ cp -a -- "$WZOR/." "$PROJEKT/"
 # Claude Code trzyma rozmowy projektu w ~/.claude/projects/<ścieżka z '-' zamiast
 # znaków innych niż litery ASCII i cyfry>. Zamiana działa na bajtach z wartościami
 # przekazanymi przez argumenty, więc znaki specjalne w ścieżce są bezpieczne.
-python3 -I - "$PROJEKT" "$NAZWA" <<'PY'
-import os
-import re
-import sys
-
-projekt, nazwa = sys.argv[1], sys.argv[2]
-katalog_rozmow = re.sub(r"[^A-Za-z0-9]", "-", projekt)
-zamiany = {
-    b"__NAZWA__": nazwa.encode(),
-    b"__FOLDER_PROJEKTU__": projekt.encode(),
-    b"__KATALOG_ROZMOW__": katalog_rozmow.encode(),
-}
-
-for folder, _, pliki in os.walk(projekt):
-    for plik in pliki:
-        sciezka = os.path.join(folder, plik)
-        if os.path.islink(sciezka) or not os.path.isfile(sciezka):
-            continue
-        with open(sciezka, "rb") as f:
-            tresc = f.read()
-        if b"\0" in tresc:  # plik binarny
-            continue
-        nowa = tresc
-        for znacznik, wartosc in zamiany.items():
-            nowa = nowa.replace(znacznik, wartosc)
-        if nowa != tresc:
-            with open(sciezka, "wb") as f:  # zapis w miejscu zachowuje prawa pliku
-                f.write(nowa)
-PY
+python3 -I "$STARTER/skrypty/wstaw_znaczniki.py" "$PROJEKT" "$PROJEKT" "$NAZWA"
 
 SKOPIOWANO=1
 trap - EXIT

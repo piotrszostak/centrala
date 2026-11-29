@@ -1,5 +1,13 @@
 # Katalog startera
 
+## Skrypty startera (uruchamiasz w terminalu)
+
+| Skrypt | Co robi |
+| ------ | ------- |
+| `./zaloz-projekt <nazwa>` | kopiuje `wzor/` do `${PROJEKTY_DIR:-~/sandbox}/<nazwa>`, wstawia nazwę i ścieżki, zakłada gita z pierwszym commitem; istniejącego folderu nie rusza |
+| `./dopasuj-projekt <ścieżka>` | w istniejącym projekcie (z gitem, bez niezacommitowanych zmian) kładzie wzór do porównania w `.starter-wzor/` i dokłada brakujące skille i hooki; niczego nie nadpisuje |
+| `SPRZATANIE-CLAUDE.md` | instrukcja: co z `~/.claude` przenieść, a co usunąć po dawnej paczce |
+
 „Włącza się”: **sam** – Claude sięga po skill, gdy pasuje do zadania; **/nazwa** – tylko na wywołanie (`disable-model-invocation: true`).
 
 ## Skille (`wzor/.claude/skills/`)
@@ -21,6 +29,8 @@
 | `przekazanie`           | Porządek             | notatka `HANDOVER.md` dla następnej sesji                                                                | /nazwa     | git                                                     |
 | `przeglad-zasad`        | Porządek             | przegląd zasad, skilli i automatów, aktualizacja mapy konfiguracji                                       | /nazwa     | mapa `MOJA-KONFIGURACJA.md`                             |
 | `nowy-projekt`          | Porządek             | dopasowuje świeży projekt: wypytanie o preferencje, opis aplikacji, kontener do języka (wzór `kontener/`), bramka (wzór `pre-commit`) | /nazwa     | git                                                     |
+| `dopasuj-projekt` | Porządek | scala istniejący projekt ze wzorem po skrypcie `./dopasuj-projekt`: zasady, izolacja, `.gitignore`, mapa | /nazwa | `.starter-wzor/` od skryptu |
+| `sprawdz-izolacje` | Porządek | przechodzi testy izolacji: odczyt i zapis poza projektem blokowane, skille, narzędzia i commit działają | /nazwa | restart Claude Code po zmianie ustawień |
 | `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; tylko rozmowy tego projektu, wyniki w `.post-mortem/` |
 
 Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `nowy-projekt` → wzór kontenera, wzór bramki, automat formatowania, `sprawdz-izolacje`.

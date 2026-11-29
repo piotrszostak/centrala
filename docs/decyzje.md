@@ -42,3 +42,9 @@ Odrzucone: sam wyjątek bez zgody na zmiany (agent mógłby przepisać skrypt i 
 Sandbox otwiera do odczytu wyłącznie folder rozmów bieżącego projektu w `~/.claude/projects/`, a wyniki trafiają do `.post-mortem/` w projekcie.
 Powód: izolacja; rozmowy z innych projektów to dane spoza projektu.
 Odrzucone: wszystkie rozmowy z `~/.claude/projects/`.
+
+## 2026-11-29 – Dopasowanie istniejącego projektu w dwóch krokach (założenie)
+
+Skrypt `./dopasuj-projekt <ścieżka>` (terminal) kładzie pełny wzór do porównania w `<projekt>/.starter-wzor/` (poza gitem) i dokłada tylko brakujące skille i hooki; odmawia bez gita i przy niezacommitowanych zmianach. Skill `/dopasuj-projekt` w tamtym projekcie scala `CLAUDE.md`, ustawienia i `.gitignore` po akceptacji różnic, potem usuwa `.starter-wzor/`.
+Powód: sesja w starterze nie może pisać poza swoim folderem, a scalanie zasad i ustawień wymaga rozmowy.
+Odrzucone: skrypt scalający sam (ryzyko nadpisania zasad projektu); kopiowanie wzoru z zastąpieniem plików.
