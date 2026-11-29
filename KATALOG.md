@@ -8,6 +8,8 @@
 | `./dopasuj-projekt <ścieżka>` | w istniejącym projekcie (z gitem, bez niezacommitowanych zmian) kładzie wzór do porównania w `.starter-wzor/` i dokłada brakujące skille i hooki; niczego nie nadpisuje; po dopasowaniu projekt ma wersję startera |
 | `./aktualizuj-projekt <ścieżka>` | dopisuje autora commitów do gita projektu, gdy go brak; w projekcie z zapisaną wersją startera (`.claude/starter-wersja`, z gitem, bez niezacommitowanych zmian) kładzie w `.starter-aktualizacja/` wzór z wersji projektu, obecny wzór i listę zmian wzoru od tamtej pory; projektu nie zmienia (dokłada tylko brakujący skill `aktualizuj-projekt`) |
 | `./zabezpiecz-projekt <ścieżka>` | nakłada na dowolny projekt (z gitem, bez niezacommitowanych zmian) samą warstwę uprawnień: ustawienia izolacji (istniejące scala, poluzowania usuwa i wymienia, stary plik zostaje obok), blokadę gita, bramkę przed commitem (własnej bramki projektu nie podmienia) i `/sprawdz-izolacje`; zasad i innych skilli nie dokłada |
+| `./edytor [--baza <folder>]` | strona w przeglądarce (tylko adres lokalny, hasło w adresie z terminala): macierz skilli, zasad i uprawnień wzoru i projektów; edycja, wyłączanie, kopiowanie w obie strony, podgląd różnicy, zbiorczy commit; nie uruchomi go Claude Code |
+| `python3 -I -m unittest discover -s testy/edytor` | testy edytora |
 | `node --test testy/` | testy blokady gita, bramki i `./zabezpiecz-projekt` (w folderze startera) |
 | `SPRZATANIE-CLAUDE.md` | instrukcja: co z `~/.claude` przenieść, a co usunąć po dawnej paczce |
 

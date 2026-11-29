@@ -19,6 +19,12 @@ Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`
 
 `./zabezpiecz-projekt <ścieżka>` w terminalu nakłada na projekt (także założony inaczej niż ze startera) samą warstwę uprawnień, bez zasad i skilli startera. Claude dalej edytuje, testuje, commituje, łączy się z rejestrami pakietów (npm, PyPI, crates.io, GitHub) i używa przeglądarki w aplikacji. Nie może: czytać ani pisać poza projektem, uruchamiać komend poza sandboxem, używać Twojego panelu terminala, Chrome'a ani pulpitu, przenosić sesji do innego folderu ani włączyć trybu bez pytań. Nowa sesja, zadanie cykliczne i wiadomość do innej sesji wymagają Twojej zgody. Istniejące ustawienia projektu zostają, a poluzowania skrypt usuwa i wymienia. Potem restart Claude Code w projekcie i `/sprawdz-izolacje`.
 
+## Edytor skilli, zasad i uprawnień
+
+`./edytor` w terminalu otwiera w przeglądarce stronę z tabelą: wiersze to skille, zasady z `CLAUDE.md` albo ustawienia izolacji, a kolumny to wzór startera i projekty z `~/sandbox`. Od razu widać, gdzie czegoś brakuje albo co różni się od wzoru. Kliknięcie komórki pozwala edytować, wyłączyć albo skopiować element do innego miejsca, także z projektu do wzoru. „Zapisz” pokazuje najpierw różnicę (poluzowanie uprawnień na czerwono) i zapisuje pliki, a „Zacommituj zmiany” robi jeden commit na repozytorium.
+
+Prawdą są pliki każdego miejsca: edytor nie ma własnej bazy, czyta pliki przy każdym widoku. Działa tylko na Twoim komputerze, z jednorazowym hasłem w adresie wypisanym w terminalu. Claude Code nie może go uruchomić, bo edytor zmienia ustawienia izolacji. Zmiany działają w nowej sesji Claude Code w danym projekcie.
+
 ## Aktualizacja projektu ze startera
 
 Projekt pamięta, z której wersji startera powstał (`.claude/starter-wersja`). Po zmianach wzoru: `./aktualizuj-projekt <ścieżka>` w terminalu, potem `/aktualizuj-projekt` w tamtym projekcie. Claude pokaże każdą zmianę wzoru i naniesie ją po akceptacji. Projekt bez zapisanej wersji przechodzi raz przez dopasowanie.
