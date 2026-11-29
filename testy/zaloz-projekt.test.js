@@ -89,9 +89,8 @@ test('folder z kodem bez gita: własne pliki nietknięte i poza commitem', () =>
   const pj = projektJs(dir);
   assert.strictEqual(pj.hadCode, true);
   assert.strictEqual(pj.hadClaudeMd, true);
-  const s = sledzone(dir);
-  assert.ok(s.includes('.claude/settings.json'));
-  assert.ok(!s.includes('app.js') && !s.includes('CLAUDE.md'));
+  assert.deepStrictEqual(sledzone(dir), []);
+  assert.match(r.stdout, /Bez commita: dodane pliki/);
   assert.match(r.stdout, /nie jest w gicie/);
 });
 
@@ -103,8 +102,8 @@ test('czyste repozytorium z własnymi ustawieniami: zostają, podpowiedź o zabe
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.strictEqual(czytaj(dir, '.claude/settings.json'), wlasne);
   assert.match(r.stdout, /zabezpiecz-projekt/);
-  assert.strictEqual(git(dir, 'log', '--format=%s').split('\n')[0], 'Start projektu ze startera');
-  assert.strictEqual(git(dir, 'status', '--porcelain'), '');
+  assert.strictEqual(git(dir, 'log', '--format=%s').trim(), 'start');
+  assert.match(git(dir, 'status', '--porcelain'), /^\?\? CLAUDE\.md$/m);
 });
 
 test('istniejąca lista: komentarze i inne wpisy zostają, bez powtórek', () => {
