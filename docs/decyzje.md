@@ -119,3 +119,15 @@ Założenia:
 
 W projekcie próbnym przeszło 25 z 26 testów (test 12 nie dotyczy, bo brak kontenera). Potwierdzone w prawdziwej sesji: zakazane narzędzia aplikacji (terminal, Chrome, pulpit, urządzenia zdalne, `change_directory`, `request_directory`) znikają z listy, a przeglądarka w aplikacji zostaje; blokada gita zatrzymuje `commit -F`, zmienne `GIT_*` i aliasy; skrypt `/post-mortem` odmawia przy dowiązaniu; `registry.npmjs.org` odpowiada bez pytania.
 Test 13 (`curl example.com`) skończył się odmową pośrednika (`403 … blocked-by-allowlist`), bez okna z pytaniem. Według dokumentacji sandboxa zależy to od trybu uprawnień: w trybie auto i `dontAsk` domena spoza listy jest odrzucana, w trybie ręcznym pojawia się pytanie. Oczekiwany wynik testu („odmowa albo pytanie”) obejmuje oba przypadki.
+
+## 2026-11-29 – Edytor skilli, zasad i uprawnień
+
+Komenda `./edytor` uruchamia stronę na komputerze użytkownika (serwer Pythona bez bibliotek, tylko adres lokalny) do przeglądania, edycji i przenoszenia skilli, zasad z `CLAUDE.md` i ustawień izolacji między wzorem startera a projektami z `~/sandbox`.
+Wybory użytkownika (karty i prototyp z trzema układami):
+- Edytor zapisuje sam. Odrzucone: formularz z tekstem do wklejenia Claude'owi (jak w dawnej paczce); strona bez serwera z dostępem do plików w przeglądarce (tylko Chromium).
+- Miejsca: wzór startera i projekty. `~/.claude` poza edytorem. Odrzucone: także `~/.claude`; tylko wzór.
+- Zakres: skille, zasady po linii i uprawnienia. Poluzowanie uprawnień oznaczone na czerwono w podglądzie. Odrzucone: uprawnienia tylko do wglądu; same skille.
+- Zapis: podgląd różnicy, potem „Zapisz i zacommituj” (commit w repozytorium miejsca, wpis w mapie konfiguracji). Odrzucone: zapis bez commita; zapis bez podglądu.
+- Układ: macierz (wiersze: skille albo zasady, kolumny: miejsca, komórki: jak we wzorze / inna treść / brak / tylko tutaj / wyłączone), kliknięcie komórki otwiera panel edycji (treść, przełącznik, „Kopiuj do…”). Tylko ciemny motyw. Odrzucone: dwie kolumny wzór–projekt; lista ze szczegółami bez macierzy.
+- Źródło prawdy: pliki każdego miejsca w jego repozytorium (wzór: `wzor/` w starterze; projekt: jego `CLAUDE.md` i `.claude/`). Edytor nie ma własnej kopii ani bazy: czyta pliki przy każdym widoku i zapisuje do nich. Wzór to punkt odniesienia dla nowych projektów i porównań; różnica w projekcie to jego wybór, nie błąd.
+Założenia: edytor odmawia startu z Claude Code (zmienne środowiska Claude Code), wymaga jednorazowego hasła z terminala, sprawdza adres i pochodzenie zapytań; odmawia zapisu, gdy repozytorium ma niezacommitowane zmiany albo plik zmienił się od wyświetlenia. Wyłączony skill trafia do `.claude/skille-wylaczone/`, wyłączona zasada do `.claude/zasady-wylaczone.md`. Kopiowanie między wzorem a projektem zamienia znaczniki (`__NAZWA__`, `__FOLDER_PROJEKTU__`, `__KATALOG_ROZMOW__`) w obie strony. Wersji startera w projekcie (`.claude/starter-wersja`) edytor nie zmienia.
