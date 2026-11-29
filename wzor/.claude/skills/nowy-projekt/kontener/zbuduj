@@ -26,7 +26,8 @@ KATALOGI_CACHE=()
 
 main() {
     KOMENDA="${1:-}"
-    [[ -d .githooks ]] && git config core.hooksPath .githooks
+    # Bramkę w .githooks/ włącza ./zaloz-projekt; tu tylko na wypadek projektu założonego inaczej.
+    [[ -x .githooks/pre-commit ]] && git config core.hooksPath .githooks
     # DOPASUJ: komendy sprawdzenia, testów, formatowania i pobierania dla języka
     # projektu (przykłady w README wzoru), np. Node.js:
     #   sprawdz) bez_sieci bash -c 'npm run lint && npm test' ;;

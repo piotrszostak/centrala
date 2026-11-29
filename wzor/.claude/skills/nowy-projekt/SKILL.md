@@ -39,14 +39,14 @@ Karta decyzji:
 - **Narzędzia z systemu, w sandboxie**: bez kontenera. Koszt: każda ścieżka narzędzi w katalogu domowym (np. `~/.cargo`, `~/.nvm`) to wyjątek w `sandbox.filesystem.allowRead`, który użytkownik wkleja sam, a sieć dla pobierania idzie przez sandbox.
 - **Później**.
 
-Przy kontenerze: `kontener/zbuduj` z folderu tego skilla do `./zbuduj` (z prawem wykonania), `Containerfile` i `polaczenia.py` do `narzedzia/`, i dopasuj miejsca `# DOPASUJ:` według `kontener/README.md`. Obraz bazowy, pakiety i zmienne telemetrii sprawdź w oficjalnej dokumentacji dla wersji z projektu i powiedz, co sprawdzone. Pierwszą budowę (`./zbuduj odbuduj-narzedzia`) uruchamiasz dopiero po zgodzie, a potem pokazujesz raport połączeń.
+Przy kontenerze: treść `kontener/zbuduj` z folderu tego skilla zapisz narzędziem Write w miejsce zaślepki `./zbuduj` (Write zachowuje prawo wykonania), `Containerfile` i `polaczenia.py` zapisz Write do `narzedzia/`, i dopasuj miejsca `# DOPASUJ:` według `kontener/README.md`. Bash tych plików nie zmieni (`sandbox.filesystem.denyWrite`), więc nie używaj `cp` ani `chmod`. Potem podaj użytkownikowi fragment do wklejenia w `.claude/settings.json`: `"./zbuduj *"` i `"git commit *"` w `sandbox.excludedCommands` (Podman i bramka z kontenerem nie działają w sandboxie), i poproś o restart. Bez kontenera tych wyjątków nie ma: commit i bramka działają w sandboxie. Obraz bazowy, pakiety i zmienne telemetrii sprawdź w oficjalnej dokumentacji dla wersji z projektu i powiedz, co sprawdzone. Pierwszą budowę (`./zbuduj odbuduj-narzedzia`) uruchamiasz dopiero po zgodzie, a potem pokazujesz raport połączeń.
 
 ## 5. Plan reszty
 
 Pomiń to, co projekt już ma. Istniejących plików nie nadpisujesz, tylko pokazujesz różnicę.
 - `CLAUDE.md`, sekcja „Ten projekt”: jedno zdanie o aplikacji, komendy (uruchom, testuj jeden plik, sprawdź wszystko, zbuduj; z kontenerem przez `./zbuduj`), mapa katalogów, zasady i pułapki tej aplikacji.
 - Formatowanie (np. Prettier), typy i testy: karty decyzji. Automat formatowania sam zadziała, gdy projekt ma konfigurację Prettiera.
-- Bramka przed commitem: `pre-commit` z folderu tego skilla do `.githooks/pre-commit`, z dopasowanymi `SPRAWDZANE` i `SPRAWDZENIE` (z kontenerem `./zbuduj sprawdz`), `chmod +x`, `git config core.hooksPath .githooks` (z kontenerem robi to `./zbuduj`, bez niego np. skrypt `prepare` w `package.json`).
+- Bramka przed commitem: `.githooks/pre-commit` już działa (od założenia pilnuje sekretów). Ustaw w nim narzędziem Edit `SPRAWDZANE` i `SPRAWDZENIE` (z kontenerem `./zbuduj sprawdz`).
 - Aplikacja z ekranem: `.claude/launch.json` dla panelu podglądu, z `"autoVerify": false`.
 - Dane zapisywane przez użytkowników: test ze stałym przykładem pliku albo zapisu.
 - `.claude/MOJA-KONFIGURACJA.md`: data dziś, przegląd za miesiąc, wiersze dla tego, co doszło.

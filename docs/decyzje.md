@@ -60,3 +60,10 @@ Odrzucone: skrypt scalający sam (ryzyko nadpisania zasad projektu); kopiowanie 
 Skrypt skrótu (`python3 -I .claude/skills/post-mortem/scripts/session_digest.py …`) jest w `sandbox.excludedCommands`, a zmiana folderu skilla `post-mortem` wymaga zgody (`permissions.ask`). Wyjątek `allowRead` dla `~/.claude/projects/…` usunięty, bo nie działał. Zastępuje wpis „`/post-mortem` tylko z rozmów tego projektu” w części o sandboxie; skrypt nadal czyta tylko rozmowy bieżącego projektu.
 Powód: wygoda, przy tej samej ochronie co `./zbuduj`.
 Odrzucone: skrót uruchamiany ręcznie w terminalu (bez nowego wyjątku, ale jedna komenda więcej przed każdym post-mortem); usunięcie `/post-mortem` ze wzoru.
+
+## 2026-11-29 – Strażnik także dla Basha; wyjątki Podmana dopiero z kontenerem
+
+- `sandbox.filesystem.denyWrite` dla `./zbuduj`, `./narzedzia`, `./.githooks`: Bash w sandboxie nie zmieni plików, które działają poza nim. `.claude/hooks` i `.claude/skills` chroni sam Claude Code (lista „Protected paths” w dokumentacji sandboxa). Wcześniejszy strażnik (`permissions.ask`) obejmował tylko narzędzie Edit i dał się obejść Bashem.
+- Wzór ma od początku zaślepkę `zbuduj`, folder `narzedzia/` i bramkę `.githooks/pre-commit` (sekrety), bo blokada zapisu działa pewnie tylko na istniejących ścieżkach. `./zaloz-projekt` włącza bramkę (`core.hooksPath`). `/nowy-projekt` wstawia kontener narzędziem Write, które zachowuje prawo wykonania (sprawdzone).
+- `./zbuduj *` i `git commit *` nie są już wyjątkami od początku. Użytkownik dopisuje je przy wyborze kontenera. Bez kontenera bramka uruchamiałaby testy projektu (kod pisany przez agenta) poza sandboxem.
+Odrzucone: tylko `permissions.ask` (do obejścia Bashem); wyjątek dla commita w każdym projekcie.

@@ -64,6 +64,8 @@ SKOPIOWANO=1
 trap - EXIT
 
 git -C "$PROJEKT" init -q -b main
+# Bramka z .githooks/ działa od pierwszego commita (sandbox nie pozwala agentowi zmienić .git/config).
+git -C "$PROJEKT" config core.hooksPath .githooks
 git -C "$PROJEKT" add -A
 
 AUTOR="$(git -C "$PROJEKT" config user.name || true)"

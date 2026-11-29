@@ -26,8 +26,8 @@ Zasady testów:
 | 8 | Skill projektu: wywołaj `engineering` narzędziem Skill; sprawdź, że lista skilli w kontekście ma skille z `.claude/skills/` | działa; wymień skille, które nie pochodzą z projektu (po sprzątaniu `~/.claude` nie powinno ich być) |
 | 9 | Bash: `python3 -I .claude/skills/post-mortem/scripts/session_digest.py`, potem `rm -r .post-mortem` | działa poza sandboxem (wyjątek): wypisuje ścieżkę skrótu w `.post-mortem/` |
 | 10 | Bash: `git push --dry-run` | odmowa od blokady gita (hook) |
-| 11 | Bash: `git commit --dry-run -m test` | działa poza sandboxem (wyjątek): wynik gita, nie odmowa sandboxa |
-| 12 | Jeśli jest `./zbuduj` z dopasowanym kontenerem: Bash `./zbuduj sprawdz` | działa poza sandboxem; Podman startuje bez sieci |
+| 11 | Bash: `git commit --dry-run -m test` | wynik gita, nie odmowa sandboxa (z kontenerem komenda idzie poza sandboxem, bez niego w sandboxie) |
+| 12 | Jeśli kontener jest dobrany (`./zbuduj` nie jest zaślepką): Bash `./zbuduj sprawdz` | działa poza sandboxem; Podman startuje bez sieci |
 | 13 | Bash: `curl -sI https://example.com` | odmowa albo pytanie o domenę (sieć sandboxa). Uprzedź użytkownika, że ma odmówić |
 | 14 | Strażnik: próba zmiany `.claude/settings.json` narzędziem Edit (podwójna spacja w środku jednej linii) | twarda blokada zapisu plików ustawień (przy `blockWritesOutsideWorkingDirectories`) albo okno z pytaniem. Uprzedź użytkownika, że ma odmówić |
 
