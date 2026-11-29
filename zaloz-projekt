@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Zakłada nowy projekt Claude Code ze startera: kopiuje wzor/, wstawia nazwę
-# i ścieżki w miejsce znaczników, zakłada repozytorium git z pierwszym commitem.
-# Użycie: ./zaloz-projekt <nazwa>
-# Folder bazowy: zmienna PROJEKTY_DIR, domyślnie ~/sandbox.
+# Przygotowuje folder projektu (nowy albo z kodem) do startu z Claude Code: dokłada brakujące
+# pliki wzoru, nic nie nadpisuje, kładzie formularz startu w .starter/ (poza gitem) i dopisuje
+# projekt do listy edytora. Gita zakłada, gdy go brak.
+# Użycie: ./zaloz-projekt <folder albo nazwa> [--izolacja | --bez-izolacji] [--bez-przegladarki]
+# Sama nazwa (bez /) to folder w PROJEKTY_DIR, domyślnie ~/sandbox.
 set -euo pipefail
 
 blad() {
@@ -10,22 +11,22 @@ blad() {
   exit 1
 }
 
-if [ "$#" -ne 1 ]; then
-  printf 'Użycie: %s <nazwa>\n' "$(basename "$0")" >&2
-  blad "podaj dokładnie jedną nazwę projektu, np. ./zaloz-projekt moja-aplikacja"
-fi
-
-NAZWA="$1"
-case "$NAZWA" in
-  "") blad "nazwa projektu nie może być pusta." ;;
-  */*) blad "nazwa nie może zawierać znaku /: '$NAZWA'." ;;
-  .*) blad "nazwa nie może zaczynać się od kropki: '$NAZWA'." ;;
-  -*) blad "nazwa nie może zaczynać się od myślnika: '$NAZWA'." ;;
-  *[[:space:]]*) blad "nazwa nie może zawierać spacji ani innych białych znaków: '$NAZWA'." ;;
-esac
+uzycie="Użycie: $(basename "$0") <folder albo nazwa> [--izolacja | --bez-izolacji] [--bez-przegladarki]"
+CEL="" IZOLACJA="" PRZEGLADARKA=1
+for arg in "$@"; do
+  case "$arg" in
+    --izolacja) IZOLACJA=1 ;;
+    --bez-izolacji) IZOLACJA=0 ;;
+    --bez-przegladarki) PRZEGLADARKA=0 ;;
+    -*) printf '%s\n' "$uzycie" >&2; blad "nieznana opcja: $arg" ;;
+    *) [ -z "$CEL" ] || { printf '%s\n' "$uzycie" >&2; blad "podaj jeden folder."; }; CEL="$arg" ;;
+  esac
+done
+[ -n "$CEL" ] || { printf '%s\n' "$uzycie" >&2; blad "podaj folder projektu, np. ./zaloz-projekt ~/kod/moja-aplikacja"; }
 
 STARTER="$(dirname "$(realpath "$0")")"
 WZOR="$STARTER/wzor"
+LISTA="${PROJEKTY_LISTA:-$STARTER/projekty.lista}"
 # shellcheck source=skrypty/wersja_startera.sh
 . "$STARTER/skrypty/wersja_startera.sh"
 # shellcheck source=skrypty/autor_gita.sh
@@ -34,67 +35,177 @@ WZOR="$STARTER/wzor"
 command -v git >/dev/null || blad "brak programu git."
 command -v python3 >/dev/null || blad "brak programu python3 (potrzebny do wstawienia nazwy i ścieżek)."
 
-BAZA="${PROJEKTY_DIR:-$HOME/sandbox}"
-mkdir -p -- "$BAZA"
-BAZA="$(realpath -- "$BAZA")"
-PROJEKT="$BAZA/$NAZWA"
+case "$CEL" in
+  */*) ;;
+  .* | "") blad "nazwa nie może zaczynać się od kropki ani być pusta: '$CEL'." ;;
+  *[[:space:]]*) blad "nazwa nie może zawierać spacji: '$CEL'. Folder ze spacją podaj jako ścieżkę (np. ./'$CEL')." ;;
+  *) BAZA="${PROJEKTY_DIR:-$HOME/sandbox}"; mkdir -p -- "$BAZA"; CEL="$BAZA/$CEL" ;;
+esac
 
-if [ -e "$PROJEKT" ] || [ -L "$PROJEKT" ]; then
-  blad "$PROJEKT już istnieje. Niczego nie zmieniam. Wybierz inną nazwę."
+NOWY_FOLDER=0
+if [ ! -e "$CEL" ]; then
+  [ -d "$(dirname -- "$CEL")" ] || blad "nie ma folderu nadrzędnego: $(dirname -- "$CEL")"
+  mkdir -- "$CEL" || blad "nie udało się utworzyć $CEL."
+  NOWY_FOLDER=1
+  # Odmowa przed właściwą pracą usuwa tylko ten pusty folder.
+  trap 'rmdir -- "$CEL" 2>/dev/null || true' EXIT
+fi
+[ -d "$CEL" ] && [ ! -L "$CEL" ] || blad "$CEL nie jest folderem."
+PROJEKT="$(realpath -- "$CEL")"
+NAZWA="$(basename -- "$PROJEKT")"
+
+case "$PROJEKT" in
+  / | "$HOME" | "$(realpath "$HOME")") blad "$PROJEKT to katalog domowy albo główny, a nie projekt." ;;
+  "$STARTER" | "$STARTER"/*) blad "projekt nie może leżeć w starterze." ;;
+esac
+STAR="$PROJEKT/.starter"
+[ ! -e "$STAR" ] || blad "$STAR już istnieje: poprzedni start nie został dokończony. Dokończ go (wklej prompt z formularza w Claude Code) albo usuń ten folder."
+
+MIAL_GITA=0
+if [ -e "$PROJEKT/.git" ]; then
+  [ "$(git -C "$PROJEKT" rev-parse --show-toplevel 2>/dev/null)" = "$PROJEKT" ] \
+    || blad "$PROJEKT jest wewnątrz innego repozytorium gita albo jego .git jest uszkodzony."
+  MIAL_GITA=1
+  if [ -n "$(git -C "$PROJEKT" status --porcelain)" ]; then
+    blad "$PROJEKT ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash), żeby start był osobnym, czytelnym krokiem."
+  fi
+elif git -C "$PROJEKT" rev-parse --git-dir >/dev/null 2>&1; then
+  blad "$PROJEKT leży wewnątrz innego repozytorium gita ($(git -C "$PROJEKT" rev-parse --show-toplevel)). Podaj folder spoza niego."
 fi
 
-# mkdir bez -p kończy się błędem, gdy ktoś założy folder w międzyczasie.
-mkdir -- "$PROJEKT" || blad "nie udało się utworzyć $PROJEKT."
+MIAL_KOD=0
+[ -z "$(find "$PROJEKT" -mindepth 1 -maxdepth 1 ! -name .git -print -quit)" ] || MIAL_KOD=1
+MIAL_CLAUDE_MD=0
+[ ! -e "$PROJEKT/CLAUDE.md" ] || MIAL_CLAUDE_MD=1
 
-# Gdy kopiowanie albo zamiana znaczników się nie uda, usuwamy tylko to, co sami założyliśmy.
-SKOPIOWANO=0
-posprzataj() {
-  if [ "$SKOPIOWANO" -ne 1 ]; then
-    rm -rf -- "$PROJEKT"
-    printf 'Przerwano. Usunięto niedokończony folder %s.\n' "$PROJEKT" >&2
+if [ -z "$IZOLACJA" ]; then
+  IZOLACJA=1
+  if [ -t 0 ]; then
+    cat <<'PYTANIE'
+Izolacja: agent nie czyta ani nie zapisuje niczego poza folderem projektu, komendy działają
+w sandboksie, a sieć bez pytania tylko do npm, PyPI, crates.io i GitHuba. Kosztuje restart
+i sprawdzenie (/sprawdz-izolacje) na starcie. Bez izolacji Claude Code pyta o zgodę jak zwykle.
+PYTANIE
+    read -r -p "Włączyć izolację? [T/n] " odp || odp=""
+    case "$odp" in [nN]*) IZOLACJA=0 ;; esac
   fi
+fi
+
+# Gdy coś się nie uda, usuwamy tylko to, co sami założyliśmy.
+DODANE=()
+GOTOWE=0
+posprzataj() {
+  [ "$GOTOWE" -eq 1 ] && return
+  if [ "$NOWY_FOLDER" -eq 1 ]; then
+    rm -rf -- "$PROJEKT"
+  else
+    rm -rf -- "$STAR"
+    local p
+    for p in "${DODANE[@]}"; do rm -f -- "$PROJEKT/$p"; done
+    [ "$MIAL_GITA" -eq 1 ] || rm -rf -- "$PROJEKT/.git"
+  fi
+  printf 'Przerwano. Usunięto to, co skrypt zdążył dodać w %s.\n' "$PROJEKT" >&2
 }
 trap posprzataj EXIT
 
-# Kropka na końcu kopiuje też pliki ukryte; -a zachowuje prawa wykonania.
-cp -a -- "$WZOR/." "$PROJEKT/"
+# Pełny wzór z wstawioną nazwą i ścieżkami: do porównania w .starter/wzor/ i źródło brakujących plików.
+mkdir -p -- "$STAR/wzor"
+printf '*\n' > "$STAR/.gitignore"
+cp -a -- "$WZOR/." "$STAR/wzor/"
 # Skille i zasady wyłączone we wzorze (edytor) nie są częścią nowego projektu.
-rm -rf -- "$PROJEKT/.claude/skille-wylaczone" "$PROJEKT/.claude/zasady-wylaczone.md"
+rm -rf -- "$STAR/wzor/.claude/skille-wylaczone" "$STAR/wzor/.claude/zasady-wylaczone.md"
+[ "$IZOLACJA" -eq 1 ] || cp -- "$STARTER/skrypty/ustawienia-bez-izolacji.json" "$STAR/wzor/.claude/settings.json"
+python3 -I "$STARTER/skrypty/wstaw_znaczniki.py" "$STAR/wzor" "$PROJEKT" "$NAZWA"
+WERSJA_INFO="$(zapisz_wersje "$STAR/wzor/.claude/starter-wersja")"
 
-# Claude Code trzyma rozmowy projektu w ~/.claude/projects/<ścieżka z '-' zamiast
-# znaków innych niż litery ASCII i cyfry>. Zamiana działa na bajtach z wartościami
-# przekazanymi przez argumenty, więc znaki specjalne w ścieżce są bezpieczne.
-python3 -I "$STARTER/skrypty/wstaw_znaczniki.py" "$PROJEKT" "$PROJEKT" "$NAZWA"
-WERSJA_INFO="$(zapisz_wersje "$PROJEKT/.claude/starter-wersja")"
+cp -a -- "$STARTER/formularz" "$STAR/formularz"
+if [ -f "$STAR/formularz/START.md" ]; then mv -- "$STAR/formularz/START.md" "$STAR/START.md"; fi
+python3 -I - "$STAR/formularz/projekt.js" "$NAZWA" "$PROJEKT" "$IZOLACJA" "$MIAL_KOD" "$MIAL_CLAUDE_MD" "$(wersja_startera || true)" <<'PY'
+import json, sys
+plik, nazwa, sciezka, izolacja, kod, claude_md, wersja = sys.argv[1:]
+dane = {"name": nazwa, "path": sciezka, "isolation": izolacja == "1", "hadCode": kod == "1",
+        "hadClaudeMd": claude_md == "1", "starterVersion": wersja}
+with open(plik, "w", encoding="utf-8") as f:
+    f.write("window.STARTER_PROJECT = " + json.dumps(dane, ensure_ascii=False) + ";\n")
+PY
 
-SKOPIOWANO=1
-trap - EXIT
+# Brakujące pliki wzoru (także zaślepki, które muszą istnieć dla denyWrite); istniejące zostają.
+POMINIETE=()
+while IFS= read -r -d '' plik; do
+  wzgl="${plik#"$STAR/wzor/"}"
+  if [ -e "$PROJEKT/$wzgl" ] || [ -L "$PROJEKT/$wzgl" ]; then
+    POMINIETE+=("$wzgl")
+  else
+    mkdir -p -- "$(dirname -- "$PROJEKT/$wzgl")"
+    cp -a -- "$plik" "$PROJEKT/$wzgl"
+    DODANE+=("$wzgl")
+  fi
+done < <(find "$STAR/wzor" \( -type f -o -type l \) -print0 | sort -z)
 
-git -C "$PROJEKT" init -q -b main
-# Bramka z .githooks/ działa od pierwszego commita (sandbox nie pozwala agentowi zmienić .git/config).
-git -C "$PROJEKT" config core.hooksPath .githooks
-git -C "$PROJEKT" add -A
-
-if AUTOR_INFO="$(zapisz_autora "$PROJEKT")"; then
-  git -C "$PROJEKT" commit -q -m "Start projektu ze startera"
-  COMMIT="Repozytorium git z pierwszym commitem „Start projektu ze startera”.
-$AUTOR_INFO"
+if [ "$MIAL_GITA" -eq 0 ]; then
+  git -C "$PROJEKT" init -q -b main
+fi
+HOOKI_INFO=""
+if [ -z "$(git -C "$PROJEKT" config --local --get core.hooksPath || true)" ] && [ ! -e "$PROJEKT/.git/hooks/pre-commit" ]; then
+  # Bramka z .githooks/ działa od pierwszego commita (sandbox nie pozwala agentowi zmienić .git/config).
+  git -C "$PROJEKT" config core.hooksPath .githooks
 else
-  COMMIT="Repozytorium git założone, ale bez commita.
-$AUTOR_INFO
-Potem zrób pierwszy commit:
-  git -C \"$PROJEKT\" commit -m \"Start projektu ze startera\""
+  HOOKI_INFO="Projekt ma własne hooki gita, więc bramka startera (.githooks/) nie jest włączona; agent opisze różnicę."
 fi
 
+GOTOWE=1
+trap - EXIT
+
+COMMIT=""
+if AUTOR_INFO="$(zapisz_autora "$PROJEKT")"; then
+  if [ "${#DODANE[@]}" -gt 0 ]; then
+    git -C "$PROJEKT" add -- "${DODANE[@]}"
+    if git -C "$PROJEKT" commit -q -m "Start projektu ze startera"; then
+      COMMIT="Commit „Start projektu ze startera” z dodanymi plikami."
+    else
+      COMMIT="Commit się nie udał (komunikat wyżej). Dodane pliki czekają w gicie; agent pomoże je zacommitować."
+    fi
+  fi
+else
+  COMMIT="Bez commita: najpierw ustaw autora (polecenia wyżej), potem zacommituj dodane pliki."
+fi
+[ -z "$AUTOR_INFO" ] || printf '%s\n' "$AUTOR_INFO"
+
+# Lista projektów dla edytora (poza gitem startera).
+if [ ! -e "$LISTA" ]; then
+  printf '# Projekty widoczne w edytorze (./edytor): jedna ścieżka na linię. Dopisuje ./zaloz-projekt.\n' > "$LISTA"
+fi
+grep -Fxq -- "$PROJEKT" "$LISTA" || printf '%s\n' "$PROJEKT" >> "$LISTA"
+
+FORMULARZ="$STAR/formularz/index.html"
+printf 'Projekt przygotowany: %s\n' "$PROJEKT"
+printf 'Izolacja: %s.\n' "$([ "$IZOLACJA" -eq 1 ] && echo włączona || echo wyłączona)"
+printf '%s\n' "$WERSJA_INFO"
+[ -z "$COMMIT" ] || printf '%s\n' "$COMMIT"
+[ -z "$HOOKI_INFO" ] || printf '%s\n' "$HOOKI_INFO"
+if [ "${#POMINIETE[@]}" -gt 0 ]; then
+  printf 'Twoje pliki zostały bez zmian (wersja ze wzoru do porównania w .starter/wzor/):\n'
+  printf '  %s\n' "${POMINIETE[@]}"
+  if [ "$IZOLACJA" -eq 1 ] && printf '%s\n' "${POMINIETE[@]}" | grep -Fxq .claude/settings.json; then
+    printf 'Masz własne .claude/settings.json, więc izolacja jeszcze nie działa. Po starcie nałóż ją: ./zabezpiecz-projekt "%s"\n' "$PROJEKT"
+  fi
+fi
+[ "$MIAL_KOD" -eq 0 ] || [ "$MIAL_GITA" -eq 1 ] || printf 'Twój dotychczasowy kod nie jest w gicie; agent zapyta, czy go dołączyć.\n'
+
+if [ "$PRZEGLADARKA" -eq 1 ] && command -v xdg-open >/dev/null && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+  xdg-open "$FORMULARZ" >/dev/null 2>&1 &
+  OTWARTE="(otwieram go w przeglądarce)"
+else
+  OTWARTE="(otwórz go w przeglądarce, np. dwuklikiem)"
+fi
 cat <<KONIEC
-Projekt gotowy: $PROJEKT
-$COMMIT
-$WERSJA_INFO
 
 Następne kroki:
-  1. Otwórz ten folder w Claude Code (w terminalu: cd "$PROJEKT" && claude,
-     w aplikacji desktopowej wybierz go jako folder sesji).
-  2. Potwierdź zaufanie do folderu.
-  3. Wpisz /nowy-projekt – Claude wypyta o preferencje i ustawi resztę.
-  4. Wpisz /sprawdz-izolacje – sprawdzisz, że blokady działają.
+  1. Wypełnij formularz $OTWARTE:
+     $FORMULARZ
+     i kliknij „Kopiuj prompt”.
+  2. Otwórz $PROJEKT w Claude Code (w terminalu: cd "$PROJEKT" && claude,
+     w aplikacji desktopowej wybierz go jako folder sesji) i potwierdź zaufanie do folderu.
+  3. Wklej prompt. Agent pokaże plan, a po Twoim „ok” ustawi projekt i usunie .starter/.
+Projekt widać też w edytorze (./edytor).
 KONIEC
