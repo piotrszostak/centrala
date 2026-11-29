@@ -58,6 +58,8 @@ trap posprzataj EXIT
 
 # Kropka na końcu kopiuje też pliki ukryte; -a zachowuje prawa wykonania.
 cp -a -- "$WZOR/." "$PROJEKT/"
+# Skille i zasady wyłączone we wzorze (edytor) nie są częścią nowego projektu.
+rm -rf -- "$PROJEKT/.claude/skille-wylaczone" "$PROJEKT/.claude/zasady-wylaczone.md"
 
 # Claude Code trzyma rozmowy projektu w ~/.claude/projects/<ścieżka z '-' zamiast
 # znaków innych niż litery ASCII i cyfry>. Zamiana działa na bajtach z wartościami
