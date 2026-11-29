@@ -72,3 +72,7 @@ Odrzucone: tylko `permissions.ask` (do obejścia Bashem); wyjątek dla commita w
 
 Hook `formatuj.js` usunięty ze wzoru. Hooki działają poza sandboxem, a ten uruchamiał Prettiera z `node_modules/.bin`, który może podmienić biblioteka (w kontenerze albo przez `npm install` w sandboxie). Formatowanie to komenda projektu uruchamiana na końcu kroku (z kontenerem `./zbuduj formatuj`), a bramka je sprawdza.
 Odrzucone: hook tylko w projektach bez kontenera (ta sama dziura przez `npm install`); hook uruchamiający formatowanie w kontenerze (wolny przy każdej edycji).
+
+## 2026-11-29 – Zmienne z tokenami i dyski poza sandboxem
+
+`sandbox.credentials.envVars` z trybem `deny` usuwa z poleceń w sandboxie m.in. `CLAUDE_CODE_MESSAGING_TOKEN`, `XAUTHORITY`, `SSH_AUTH_SOCK` i typowe tokeny (GitHub, npm, AWS, Anthropic). Projekt może dodawać tylko wpisy `deny`, maski (`mask`) ignoruje (dokumentacja: settings-reference). Nazw z gwiazdką dokumentacja nie opisuje, więc lista jest jawna. `denyRead` obejmuje też `/mnt`, `/media` i `/run/media`, żeby dysk podłączony później nie był widoczny.

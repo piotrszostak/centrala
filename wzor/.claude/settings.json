@@ -20,9 +20,24 @@
     "autoAllowBashIfSandboxed": true,
     "allowUnsandboxedCommands": false,
     "excludedCommands": ["python3 -I .claude/skills/post-mortem/scripts/session_digest.py *"],
+    "credentials": {
+      "envVars": [
+        { "name": "CLAUDE_CODE_MESSAGING_TOKEN", "mode": "deny" },
+        { "name": "XAUTHORITY", "mode": "deny" },
+        { "name": "ICEAUTHORITY", "mode": "deny" },
+        { "name": "SSH_AUTH_SOCK", "mode": "deny" },
+        { "name": "GITHUB_TOKEN", "mode": "deny" },
+        { "name": "GH_TOKEN", "mode": "deny" },
+        { "name": "ANTHROPIC_API_KEY", "mode": "deny" },
+        { "name": "NPM_TOKEN", "mode": "deny" },
+        { "name": "AWS_ACCESS_KEY_ID", "mode": "deny" },
+        { "name": "AWS_SECRET_ACCESS_KEY", "mode": "deny" },
+        { "name": "AWS_SESSION_TOKEN", "mode": "deny" }
+      ]
+    },
     "filesystem": {
       "denyWrite": ["./zbuduj", "./narzedzia", "./.githooks"],
-      "denyRead": ["~/"],
+      "denyRead": ["~/", "/mnt", "/media", "/run/media"],
       "allowRead": [".", "~/.gitconfig"]
     }
   },
