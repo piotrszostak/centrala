@@ -50,7 +50,12 @@ test('pusty projekt dostaje pełną warstwę uprawnień', () => {
   assert.ok(s.sandbox.network.allowedDomains.includes('registry.npmjs.org'));
   assert.ok(s.sandbox.filesystem.denyWrite.includes('./.githooks'));
   assert.ok(JSON.stringify(s.hooks).includes('blokada-gita.js'));
-  assert.ok(!('excludedCommands' in s.sandbox), 'bez skilla post-mortem nie ma wyjątku');
+  assert.deepStrictEqual(s.sandbox.excludedCommands, ['python3 -I .claude/skills/post-mortem/scripts/session_digest.py *']);
+  for (const plik of ['SKILL.md', 'scripts/session_digest.py'])
+    assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/skills/post-mortem', plik), 'utf8'),
+      fs.readFileSync(path.join(STARTER, 'wzor/.claude/skills/post-mortem', plik), 'utf8'));
+  assert.ok(!fs.existsSync(path.join(dir, '.claude/skills/post-mortem/scripts/__pycache__')));
+  assert.match(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8'), /^\.post-mortem\/$/m);
   assert.ok(fs.existsSync(path.join(dir, '.claude', 'hooks', 'blokada-gita.js')));
   assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'sprawdz-izolacje', 'SKILL.md')));
   assert.ok(fs.statSync(path.join(dir, '.githooks', 'pre-commit')).mode & 0o100);
@@ -88,7 +93,7 @@ test('istniejące ustawienia: zostają, poluzowania usunięte, kopia obok', () =
   assert.ok(!('enableAllProjectMcpServers' in s));
   assert.strictEqual(s.sandbox.enabled, true);
   assert.strictEqual(s.sandbox.allowUnsandboxedCommands, false);
-  assert.ok(!('excludedCommands' in s.sandbox));
+  assert.deepStrictEqual(s.sandbox.excludedCommands, ['python3 -I .claude/skills/post-mortem/scripts/session_digest.py *']);
   assert.deepStrictEqual(s.sandbox.filesystem.allowRead, ['.', './dane']);
   assert.ok(!('allowWrite' in s.sandbox.filesystem));
   assert.ok(!s.sandbox.network.allowedDomains.includes('*'));
@@ -125,9 +130,10 @@ test('własna bramka projektu zostaje, a jej folder jest chroniony', () => {
   assert.match(r.stdout, /\.husky/);
 });
 
-test('skill post-mortem w projekcie: wyjątek dla jego skryptu', () => {
+test('stary post-mortem w projekcie: podmieniony na wersję ze wzoru, wyjątek zostaje', () => {
   const dir = projekt({ '.claude/skills/post-mortem/scripts/session_digest.py': 'print(1)\n' });
   assert.strictEqual(uruchom(dir).status, 0);
+  assert.notStrictEqual(fs.readFileSync(path.join(dir, '.claude/skills/post-mortem/scripts/session_digest.py'), 'utf8'), 'print(1)\n');
   assert.deepStrictEqual(ustawienia(dir).sandbox.excludedCommands, [
     'python3 -I .claude/skills/post-mortem/scripts/session_digest.py *',
   ]);
