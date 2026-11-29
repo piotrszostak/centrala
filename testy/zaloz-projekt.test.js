@@ -98,11 +98,12 @@ test('folder z kodem bez gita: własne pliki nietknięte i poza commitem', () =>
 test('czyste repozytorium z własnymi ustawieniami: zostają, podpowiedź o zabezpieczeniu', () => {
   const { tmp, env } = srodowisko();
   const wlasne = '{"permissions":{"allow":["Bash(npm test)"]}}\n';
-  const dir = folderZPlikami(tmp, 'repo', { 'README.md': 'x\n', '.claude/settings.json': wlasne }, true);
+  const dir = folderZPlikami(tmp, 'repo', { 'README.md': 'x\n', '.claude/settings.json': wlasne, '.claude/MOJA-KONFIGURACJA.md': 'mapa\n' }, true);
   const r = uruchom(env, dir, '--izolacja');
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.strictEqual(czytaj(dir, '.claude/settings.json'), wlasne);
   assert.match(r.stdout, /zabezpiecz-projekt/);
+  assert.strictEqual(projektJs(dir).hadStarter, true);
   assert.strictEqual(git(dir, 'log', '--format=%s').trim(), 'start');
   assert.match(git(dir, 'status', '--porcelain'), /^\?\? CLAUDE\.md$/m);
 });
