@@ -194,6 +194,7 @@ const Edytor = (() => {
     if (!haslo) komunikat('Brak hasła w adresie: otwórz adres wypisany w terminalu przez ./edytor.', true);
     document.querySelectorAll('#zakladki button').forEach(b => b.addEventListener('click', () => {
       stan.rodzaj = b.dataset.rodzaj;
+      komunikat('');
       zamknijPanel();
       odswiez();
     }));

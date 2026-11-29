@@ -68,11 +68,12 @@
       return;
     }
     const stan = wiersz.komorki[miejsce.id];
-    kontener.append(
+    kontener.append(...[
       wiersz.opis ? el('p', { class: 'male' }, wiersz.opis) : null,
       stan === 'luz' ? el('div', { class: 'ostrzezenie' }, znak('luz'), ' Tutaj luźniej niż we wzorze.') : null,
       el('div', { class: 'male' }, `Obecnie w ${s.plik}, klucz ${s.sciezka}:`),
-      el('pre', {}, s.obecny ? pokaz(s.wartosc) : `brak${s.domyslnie ? ` (domyślnie: ${s.domyslnie})` : ''}`));
+      el('pre', {}, s.obecny ? pokaz(s.wartosc) : `brak${s.domyslnie ? ` (domyślnie: ${s.domyslnie})` : ''}`),
+    ].filter(Boolean));
     if (s.typ === 'przelacznik') kontener.append(przelacznik(s, miejsce));
     else if (s.typ === 'lista') kontener.append(...lista(s, miejsce));
     else kontener.append(el('p', { class: 'male' }, `Tego ustawienia edytor nie zmienia: popraw je w pliku ${s.plik}.`));
