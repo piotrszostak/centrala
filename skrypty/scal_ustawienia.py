@@ -5,6 +5,7 @@ Wypisuje raport (po jednym zdaniu w linii) na standardowe wyjście. Kod 2: zepsu
 """
 import copy
 import json
+import os
 import sys
 
 HOOK = "blokada-gita.js"
@@ -17,7 +18,9 @@ def unia(stare, nowe):
 
 
 def poza_projektem(sciezka):
-    return sciezka.startswith(("~", "/", ".."))
+    if sciezka.startswith(("~", "/")) or "$" in sciezka:
+        return True
+    return os.path.normpath(sciezka).split(os.sep)[0] == ".."
 
 
 def scal(wzor, projekt, folder_hookow, post_mortem, istniejace):

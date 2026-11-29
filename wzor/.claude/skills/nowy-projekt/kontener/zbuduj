@@ -177,7 +177,7 @@ w_kontenerze() {
 usun_punkty_montowania() {
     local sciezka
     for sciezka in "${PUNKTY_MONTOWANIA[@]}"; do
-        [[ -f "$sciezka" && ! -L "$sciezka" && ! -s "$sciezka" ]] && rm -f -- "$sciezka"
+        if [[ -f "$sciezka" && ! -L "$sciezka" && ! -s "$sciezka" ]]; then rm -f -- "$sciezka"; fi
     done
     PUNKTY_MONTOWANIA=()
 }

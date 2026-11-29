@@ -71,7 +71,7 @@ test('istniejące ustawienia: zostają, poluzowania usunięte, kopia obok', () =
       enabled: false,
       allowUnsandboxedCommands: true,
       excludedCommands: ['docker *'],
-      filesystem: { allowRead: ['~/.ssh', './dane'], allowWrite: ['/tmp/x'] },
+      filesystem: { allowRead: ['~/.ssh', './dane', './x/../../', '$HOME/a'], allowWrite: ['/tmp/x'] },
       network: { allowedDomains: ['*', 'example.com'] },
     },
     hooks: { PostToolUse: [{ matcher: 'Edit', hooks: [{ type: 'command', command: 'echo ok' }] }] },
@@ -97,7 +97,7 @@ test('istniejące ustawienia: zostają, poluzowania usunięte, kopia obok', () =
   assert.ok(JSON.stringify(s.hooks.PreToolUse).includes('blokada-gita.js'));
   const kopia = path.join(dir, '.claude', 'settings.json.przed-zabezpieczeniem');
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(kopia, 'utf8')), stare);
-  for (const slowo of ['defaultMode', 'enableAllProjectMcpServers', 'docker *', '~/.ssh', '/tmp/x', '"*"'])
+  for (const slowo of ['./x/../../', '$HOME/a', 'defaultMode', 'enableAllProjectMcpServers', 'docker *', '~/.ssh', '/tmp/x', '"*"'])
     assert.ok(r.stdout.includes(slowo), `raport wymienia usunięte: ${slowo}\n${r.stdout}`);
 });
 
