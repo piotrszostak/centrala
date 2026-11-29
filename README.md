@@ -15,6 +15,10 @@ Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`
 
 `./dopasuj-projekt <ścieżka>` w terminalu, potem `/dopasuj-projekt` w tamtym projekcie. Szczegóły: [KATALOG.md](KATALOG.md).
 
+## Same uprawnienia dla dowolnego projektu
+
+`./zabezpiecz-projekt <ścieżka>` w terminalu nakłada na projekt (także założony inaczej niż ze startera) samą warstwę uprawnień, bez zasad i skilli startera. Claude dalej edytuje, testuje, commituje, łączy się z rejestrami pakietów (npm, PyPI, crates.io, GitHub) i używa przeglądarki w aplikacji. Nie może: czytać ani pisać poza projektem, uruchamiać komend poza sandboxem, używać Twojego panelu terminala, Chrome'a ani pulpitu, przenosić sesji do innego folderu ani włączyć trybu bez pytań. Nowa sesja, zadanie cykliczne i wiadomość do innej sesji wymagają Twojej zgody. Istniejące ustawienia projektu zostają, a poluzowania skrypt usuwa i wymienia. Potem restart Claude Code w projekcie i `/sprawdz-izolacje`.
+
 ## Aktualizacja projektu ze startera
 
 Projekt pamięta, z której wersji startera powstał (`.claude/starter-wersja`). Po zmianach wzoru: `./aktualizuj-projekt <ścieżka>` w terminalu, potem `/aktualizuj-projekt` w tamtym projekcie. Claude pokaże każdą zmianę wzoru i naniesie ją po akceptacji. Projekt bez zapisanej wersji przechodzi raz przez dopasowanie.
@@ -29,7 +33,8 @@ Claude Code 2.1.314 lub nowszy, Linux z `bubblewrap` i `socat` (sandbox), `git`,
 
 ## Ograniczenia
 
-- Sandbox obejmuje polecenia powłoki. Hooki i serwery MCP działają poza nim, z pełnym dostępem. Pełną izolację całego procesu daje dopiero kontener albo maszyna wirtualna dla samego Claude Code.
+- Sandbox obejmuje polecenia powłoki. Hooki i serwery MCP działają poza nim, z pełnym dostępem. Narzędzia aplikacji desktopowej, które sięgają poza projekt (terminal, Chrome, pulpit, zmiana folderu), są zakazane w ustawieniach; serwery MCP dodane przez Ciebie działają dalej, więc dodawaj tylko te, którym ufasz.
+- Blokada gita rozpoznaje komendy po treści: chroni przed pomyłką, ale nie przed agentem, który obejdzie ją innym interpreterem albo usunie `.git`. Kopią historii jest Twój push na serwer. Pełną izolację całego procesu daje dopiero kontener albo maszyna wirtualna dla samego Claude Code.
 - `./zbuduj` z Podmanem działa poza sandboxem (Podman nie działa w sandboxie). Jego izolację zapewnia kontener: bez sieci, z podpiętym tylko folderem projektu.
 - Claude Code uruchamiaj zawsze z folderu projektu, nigdy z `~`. Folder startowy i katalogi dodane przez `/add-dir` to obszar, do którego agent ma dostęp.
 - Pliki, które Claude czyta w projekcie, trafiają do API.

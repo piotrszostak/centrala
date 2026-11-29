@@ -96,3 +96,21 @@ Wybór użytkownika: `./zaloz-projekt`, `./dopasuj-projekt` i `./aktualizuj-proj
 Powód: działa od razu, bez diagnozy w osobnej sesji, izolacja bez zmian.
 Odrzucone: usunięcie `~/` z `denyRead` na rzecz wbudowanej blokady Claude Code (wymagało potwierdzenia testami, że reszta katalogu domowego zostaje ukryta).
 Założenie: `allowRead` dla `~/.gitconfig` zostaje we wzorze, bo nie szkodzi; inne ustawienia z `~/.gitconfig` (aliasy, dołączane pliki) w sandboxie pewnie nie działają.
+
+## 2026-11-29 – Rozsądne uprawnienia i `./zabezpiecz-projekt`
+
+Po przeglądzie obostrzeń (7 dziur) i porównaniu z dawną paczką (`claude-starter.zip`, praktyka „uprawnienia agenta” tylko jako propozycja listy).
+Wybory użytkownika:
+- **Forma:** poprawki we wzorze plus nowy skrypt `./zabezpiecz-projekt <ścieżka>` z samą warstwą uprawnień dla dowolnego projektu. Odrzucone: tylko wzór (działa tylko dla projektów ze startera); osobny skrypt w paczce (dwie kopie ustawień).
+- **Narzędzia aplikacji desktopowej:** zostaje tylko przeglądarka w aplikacji. Zakazane (`permissions.deny`): panel terminala, Chrome, pulpit, urządzenia zdalne, zmiana folderu sesji. Odrzucone: Chrome za pytaniem (jedno kliknięcie daje dostęp do kont); wszystko za pytaniem (zgoda na terminal to pełny dostęp).
+- **Sieć sandboxa:** npm, PyPI, crates.io i GitHub bez pytania (`sandbox.network.allowedDomains`), o resztę pytanie. Odrzucone: pytanie o każdą domenę; brak sieci. Ryzyko przyjęte: złośliwa biblioteka może wysłać pliki projektu do tych serwisów.
+- **Istniejące ustawienia:** skrypt scala sam według stałych reguł (`skrypty/scal_ustawienia.py`), kopia starego pliku obok, raport usuniętych poluzowań. Wcześniej odrzucone scalanie skryptem dotyczyło tekstu `CLAUDE.md`, tu scalany jest JSON. Odrzucone: dwa kroki z Claude'em; odmowa.
+Założenia:
+- Za zgodą (`permissions.ask`): `SendMessage`, start i przekazanie sesji, przeniesienie do chmury, zarządzanie sesjami, zadania cykliczne – mogą przenieść pracę poza izolację projektu.
+- `permissions.disableBypassPermissionsMode: "disable"` we wzorze: tryb bez pytań przepuszczałby połączenia sandboxa z każdą domeną (dokumentacja: działa z każdego poziomu ustawień).
+- Usunięty `allowRead` dla `~/.gitconfig` (nie działał; autor commitów jest w `.git/config`). Zastępuje założenie z wpisu „Autor commitów w gicie projektu”.
+- Blokada gita: odmowa dla `commit -F/--template`, ustawiania zmiennych `GIT_*` w komendzie z gitem (także `GIT_PAGER=cat git log`; zamiast tego `git --no-pager`), aliasów i `include.*` w `-c`, `checkout <commit> <plik>`, `rm -f`, `worktree remove -f`, `find -exec git`. Chroni przed pomyłką, nie przed uporem.
+- Kontener: `CLAUDE.md`, `HANDOVER.md`, `.mcp.json`, `.vscode`, `.idea`, `.envrc` tylko do odczytu (brakujące zasłania `/dev/null`; Podman zostawia na czas komendy pusty plik, potem skrypt go usuwa); `--cap-drop=all`, `no-new-privileges`. Formatter z zapisem całego folderu musi pomijać `CLAUDE.md` i `HANDOVER.md`.
+- `/post-mortem`: bez `--project`, zapis odmawia przy dowiązaniach.
+- Bramka: tokeny z wyraźnym prefiksem w dodanych liniach, bez wypisywania wartości.
+- `./zabezpiecz-projekt` nie dokłada zaślepek `zbuduj` i `narzedzia/` (w projekcie spoza startera nic ich nie uruchamia poza sandboxem); chroni folder hooków gita, którego projekt faktycznie używa.

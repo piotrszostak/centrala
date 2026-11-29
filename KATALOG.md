@@ -7,6 +7,8 @@
 | `./zaloz-projekt <nazwa>` | kopiuje `wzor/` do `${PROJEKTY_DIR:-~/sandbox}/<nazwa>`, wstawia nazwę i ścieżki, zakłada gita z pierwszym commitem; istniejącego folderu nie rusza |
 | `./dopasuj-projekt <ścieżka>` | w istniejącym projekcie (z gitem, bez niezacommitowanych zmian) kładzie wzór do porównania w `.starter-wzor/` i dokłada brakujące skille i hooki; niczego nie nadpisuje; po dopasowaniu projekt ma wersję startera |
 | `./aktualizuj-projekt <ścieżka>` | dopisuje autora commitów do gita projektu, gdy go brak; w projekcie z zapisaną wersją startera (`.claude/starter-wersja`, z gitem, bez niezacommitowanych zmian) kładzie w `.starter-aktualizacja/` wzór z wersji projektu, obecny wzór i listę zmian wzoru od tamtej pory; projektu nie zmienia (dokłada tylko brakujący skill `aktualizuj-projekt`) |
+| `./zabezpiecz-projekt <ścieżka>` | nakłada na dowolny projekt (z gitem, bez niezacommitowanych zmian) samą warstwę uprawnień: ustawienia izolacji (istniejące scala, poluzowania usuwa i wymienia, stary plik zostaje obok), blokadę gita, bramkę przed commitem (własnej bramki projektu nie podmienia) i `/sprawdz-izolacje`; zasad i innych skilli nie dokłada |
+| `node --test testy/` | testy blokady gita, bramki i `./zabezpiecz-projekt` (w folderze startera) |
 | `SPRZATANIE-CLAUDE.md` | instrukcja: co z `~/.claude` przenieść, a co usunąć po dawnej paczce |
 
 „Włącza się”: **sam** – Claude sięga po skill, gdy pasuje do zadania; **/nazwa** – tylko na wywołanie (`disable-model-invocation: true`).
@@ -45,5 +47,5 @@ Wzór `CLAUDE.md` nowego projektu: „Jak ze mną pracować” (styl rozmowy, ka
 
 | Co                     | Plik                         | Co robi                                                                                                                              | Wymaga          |
 | ---------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
-| Blokada gita           | `blokada-gita.js`            | zatrzymuje komendy: `push`, `reset --hard`, kasowanie zmian, `branch -D`, `rebase`, omijanie bramki (`--no-verify`)                  | Node.js         |
+| Blokada gita           | `blokada-gita.js`            | zatrzymuje komendy: `push`, `reset --hard`, kasowanie zmian, `branch -D`, `rebase`, omijanie bramki (`--no-verify`, zmienne `GIT_*`, aliasy), commit wczytujący plik (`-F`, `--template`); chroni przed pomyłką, nie przed uporem (inny interpreter, `rm -rf .git`) | Node.js         |
 | Bez podpisu Claude     | `.claude/settings.json`, klucz `attribution` | commity i opisy PR bez `Co-Authored-By: Claude` i „Generated with Claude Code”                                       | —               |
