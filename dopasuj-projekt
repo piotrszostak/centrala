@@ -17,6 +17,8 @@ STARTER="$(dirname "$(realpath "$0")")"
 WZOR="$STARTER/wzor"
 # shellcheck source=skrypty/wersja_startera.sh
 . "$STARTER/skrypty/wersja_startera.sh"
+# shellcheck source=skrypty/autor_gita.sh
+. "$STARTER/skrypty/autor_gita.sh"
 [ -d "$1" ] || blad "$1 nie jest folderem."
 PROJEKT="$(realpath -- "$1")"
 NAZWA="$(basename "$PROJEKT")"
@@ -57,6 +59,7 @@ dodaj_brakujace .claude/skills
 dodaj_brakujace .claude/hooks
 
 printf 'Przygotowane: %s\n' "$PROJEKT"
+zapisz_autora "$PROJEKT" || true
 printf 'Wzór do porównania: %s (poza gitem)\n' "$POROWNANIE"
 printf '%s\n' "$WERSJA_INFO"
 if [ "${#DODANE[@]}" -gt 0 ]; then

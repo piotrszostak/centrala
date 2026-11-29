@@ -28,6 +28,8 @@ STARTER="$(dirname "$(realpath "$0")")"
 WZOR="$STARTER/wzor"
 # shellcheck source=skrypty/wersja_startera.sh
 . "$STARTER/skrypty/wersja_startera.sh"
+# shellcheck source=skrypty/autor_gita.sh
+. "$STARTER/skrypty/autor_gita.sh"
 [ -d "$WZOR" ] || blad "nie znaleziono folderu wzoru: $WZOR"
 command -v git >/dev/null || blad "brak programu git."
 command -v python3 >/dev/null || blad "brak programu python3 (potrzebny do wstawienia nazwy i ścieżek)."
@@ -71,17 +73,15 @@ git -C "$PROJEKT" init -q -b main
 git -C "$PROJEKT" config core.hooksPath .githooks
 git -C "$PROJEKT" add -A
 
-AUTOR="$(git -C "$PROJEKT" config user.name || true)"
-EMAIL="$(git -C "$PROJEKT" config user.email || true)"
-if [ -n "$AUTOR" ] && [ -n "$EMAIL" ]; then
+if AUTOR_INFO="$(zapisz_autora "$PROJEKT")"; then
   git -C "$PROJEKT" commit -q -m "Start projektu ze startera"
-  COMMIT="Repozytorium git z pierwszym commitem „Start projektu ze startera”."
+  COMMIT="Repozytorium git z pierwszym commitem „Start projektu ze startera”.
+$AUTOR_INFO"
 else
-  COMMIT="Repozytorium git założone, ale bez commita: brak autora w konfiguracji gita.
-Ustaw go i zrób pierwszy commit:
-  git config --global user.name \"Imię Nazwisko\"
-  git config --global user.email \"adres@example.com\"
-  cd \"$PROJEKT\" && git commit -m \"Start projektu ze startera\""
+  COMMIT="Repozytorium git założone, ale bez commita.
+$AUTOR_INFO
+Potem zrób pierwszy commit:
+  git -C \"$PROJEKT\" commit -m \"Start projektu ze startera\""
 fi
 
 cat <<KONIEC

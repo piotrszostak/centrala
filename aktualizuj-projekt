@@ -16,6 +16,8 @@ blad() {
 STARTER="$(dirname "$(realpath "$0")")"
 # shellcheck source=skrypty/wersja_startera.sh
 . "$STARTER/skrypty/wersja_startera.sh"
+# shellcheck source=skrypty/autor_gita.sh
+. "$STARTER/skrypty/autor_gita.sh"
 command -v git >/dev/null || blad "brak programu git."
 command -v python3 >/dev/null || blad "brak programu python3 (potrzebny do wstawienia nazwy i ścieżek)."
 
@@ -31,6 +33,9 @@ esac
 if [ -n "$(git -C "$PROJEKT" status --porcelain)" ]; then
   blad "$PROJEKT ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash), żeby aktualizacja była osobnym, czytelnym krokiem."
 fi
+
+# Także przy odmowie niżej: starsze projekty dostają autora, zanim agent spróbuje commita.
+zapisz_autora "$PROJEKT" || true
 
 PLIK_WERSJI="$PROJEKT/.claude/starter-wersja"
 [ -f "$PLIK_WERSJI" ] || blad "$PROJEKT nie ma zapisanej wersji startera (.claude/starter-wersja). Projekt sprzed zapisywania wersji przejdź raz przez ./dopasuj-projekt i /dopasuj-projekt."
