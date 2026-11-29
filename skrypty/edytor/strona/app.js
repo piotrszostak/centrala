@@ -157,9 +157,9 @@ const Edytor = (() => {
       });
       d.replaceChildren(
         el('div', { class: 'nazwa' }, 'Podgląd: ' + p.opis),
-        p.poluzowania.map(t => el('div', { class: 'ostrzezenie' }, 'Poluzowanie: ' + t)),
-        p.zmiany.map(z => el('div', {}, el('div', { class: 'male' }, z.usuniecie ? `usunięcie: ${z.sciezka}` : z.sciezka),
-          el('pre', {}, kolorujRoznice(z.roznica || '(bez zmian w treści)')))),
+        ...p.poluzowania.map(t => el('div', { class: 'ostrzezenie' }, 'Poluzowanie: ' + t)),
+        ...p.zmiany.map(z => el('div', {}, el('div', { class: 'male' }, z.usuniecie ? `usunięcie: ${z.sciezka}` : z.sciezka),
+          el('pre', {}, ...kolorujRoznice(z.roznica || '(bez zmian w treści)')))),
         el('div', { class: 'blad-zapisu ostrzezenie', hidden: true }),
         el('div', { class: 'rzad' }, przycisk, el('button', { onclick: () => d.close() }, 'Anuluj')));
       const blad = d.querySelector('.blad-zapisu');
