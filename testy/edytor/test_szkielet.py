@@ -115,6 +115,20 @@ class TestZapis(Srodowisko):
         with self.assertRaises(M.BladUzytkownika):
             M.zacommituj(alfa, d)
 
+    def test_commit_po_utworzeniu_i_usunieciu_pliku(self):
+        alfa, d = self.miejsca[1], M.Dziennik()
+        for plan in (M.Plan("nowy", [M.Zmiana(".claude/skills/nowy/SKILL.md", "x\n")]),
+                     M.Plan("usunięcie nowy", [M.Zmiana(".claude/skills/nowy/SKILL.md", None)])):
+            M.zapisz(alfa, plan, M.znacznik(alfa, plan), d)
+        M.zacommituj(alfa, d)
+        self.assertEqual(git(alfa.repo, "status", "--porcelain"), "")
+        self.assertIn("usunięcie nowy", git(alfa.repo, "log", "-1", "--format=%B"))
+
+    def test_zmiana_nazwy_w_statusie(self):
+        alfa = self.miejsca[1]
+        git(alfa.repo, "mv", ".claude/skills/wlasny/SKILL.md", ".claude/skills/wlasny/INNY.md")
+        self.assertEqual(M._zmienione(alfa.repo), {".claude/skills/wlasny/INNY.md", ".claude/skills/wlasny/SKILL.md"})
+
     def test_odmowa_przy_obcych_zmianach_w_tym_pliku(self):
         alfa = self.miejsca[1]
         (alfa.tresc / ".claude/skills/wlasny/SKILL.md").write_text("zmiana z sesji\n")

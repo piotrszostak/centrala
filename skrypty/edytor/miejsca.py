@@ -141,11 +141,13 @@ class Dziennik:
 def _zmienione(repo):
     """Ścieżki z niezacommitowanymi zmianami (względem repozytorium)."""
     r = _git(repo, "-c", "core.quotePath=false", "status", "--porcelain", "-uall", "-z")
-    wynik = set()
-    for wpis in r.stdout.split("\0"):
+    wynik, wpisy = set(), iter(r.stdout.split("\0"))
+    for wpis in wpisy:
         if len(wpis) > 3:
             wynik.add(wpis[3:])
-    return wynik
+            if wpis[0] in "RC":  # zmiana nazwy: następny token to stara ścieżka, bez stanu
+                wynik.add(next(wpisy, ""))
+    return wynik - {""}
 
 
 def zapisz(miejsce, plan, oczekiwany, dziennik):
@@ -185,7 +187,12 @@ def zacommituj(miejsce, dziennik):
     wpisy = dziennik.wpisy.get(miejsce.id, [])
     if not wpisy:
         raise BladUzytkownika("W tym miejscu nie ma zmian z edytora do zacommitowania.")
-    sciezki = sorted(dziennik.sciezki(miejsce))
+    # Plik utworzony i usunięty przed commitem nie istnieje ani nie jest śledzony: git by go odrzucił.
+    sledzone = set(_git(miejsce.repo, "ls-files", "-z", "--", *dziennik.sciezki(miejsce)).stdout.split("\0"))
+    sciezki = sorted(s for s in dziennik.sciezki(miejsce) if s in sledzone or (miejsce.repo / s).exists())
+    if not sciezki:
+        del dziennik.wpisy[miejsce.id]
+        raise BladUzytkownika("Zmiany z edytora wzajemnie się zniosły: nie ma czego commitować.")
     r = _git(miejsce.repo, "add", "-A", "--", *sciezki)
     if r.returncode == 0:
         tytul = f"Edytor: {wpisy[0][0]}" if len(wpisy) == 1 else f"Edytor: {len(wpisy)} zmian skilli, zasad i uprawnień"
