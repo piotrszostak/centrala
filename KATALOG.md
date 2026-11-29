@@ -10,7 +10,7 @@
 | `./zabezpiecz-projekt <ścieżka>` | nakłada na dowolny projekt (z gitem, bez niezacommitowanych zmian) samą warstwę uprawnień: ustawienia izolacji (istniejące scala, poluzowania usuwa i wymienia, stary plik zostaje obok), blokadę gita, bramkę przed commitem (własnej bramki projektu nie podmienia), `/sprawdz-izolacje` oraz `/post-mortem` w wersji ze wzoru z wyjątkiem dla jego skryptu i `.post-mortem/` w `.gitignore`; zasad i innych skilli nie dokłada |
 | `./edytor [--baza <folder>]` | strona w przeglądarce (tylko adres lokalny, hasło w adresie z terminala): macierz skilli, zasad i uprawnień wzoru i projektów; edycja, wyłączanie, kopiowanie w obie strony, podgląd różnicy, zbiorczy commit; nie uruchomi go Claude Code |
 | `python3 -I -m unittest discover -s testy/edytor` | testy edytora |
-| `node --test testy/` | testy blokady gita, bramki, `./zabezpiecz-projekt`, `./zaloz-projekt` i promptu formularza (w folderze startera) |
+| `node --test testy/` | testy blokady gita, bramki (także próby bramki z `/nowy-projekt`), `./zabezpiecz-projekt`, `./zaloz-projekt` i promptu formularza (w folderze startera) |
 | `python3 -I -m unittest discover -s testy/formularz` | test katalogu formularza: każdy skill i każda zasada wzoru ma dokładnie jedną praktykę |
 | `SPRZATANIE-CLAUDE.md` | instrukcja: co z `~/.claude` przenieść, a co usunąć po dawnej paczce |
 

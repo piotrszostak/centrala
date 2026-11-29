@@ -161,3 +161,8 @@ Założenie: w folderze z kodem `./zaloz-projekt` nie robi commita (uruchomiłby
 
 Wybór użytkownika (karta): `~/.claude/CLAUDE.md` skrócony do dwóch linii (po polsku i krótko; w folderze bez zasad projektu propozycja `./zaloz-projekt`), bo globalne zasady wczytują się w każdej sesji, dublują wzór i nadpisywałyby wybory z formularza startu. Pełne zasady rozmowy i pracy z kodem przeszły do `CLAUDE.md` startera (dla sesji w starterze). Gotowe pliki w `skrypty/globalne/`; do `~/.claude` kopiuje je użytkownik (punkt 3 pierwszego wpisu). Odrzucone: usunięcie całkiem (sesje poza projektami bez języka i stylu); zostawienie globalnych i wzór bez zasad rozmowy (formularz nie zmieniłby rozmowy, zasady niewidoczne w kontenerze i edytorze).
 Zastępuje wariant A ze sprzątania (usunięcie `~/.claude/CLAUDE.md` i mapy).
+
+## 2026-11-29 – Budżet po starcie: `/sprawdz-izolacje` 26 z 26
+
+Pierwszy projekt z kodem i kontenerem przeszedł przez `./zaloz-projekt` i formularz (agent zostawił izolację, choć formularz mówił „wyłączona”, bo projekt miał ją mocniej). `/sprawdz-izolacje`: wszystkie 26 testów, w tym po raz pierwszy test 12 (`./zbuduj sprawdz` w Podmanie z `--network=none`, kod 0). Test 13 bez pytania, odmowa pośrednika (`blocked-by-allowlist`), jak w trybie auto.
+Po raporcie agenta: próba zatrzymania bramki w osobnym repozytorium utknęła na blokadzie gita (zmiana `core.hooksPath`). `/nowy-projekt` (krok 6) opisuje teraz próbę w samym projekcie: plik z udawanym tokenem, `git add`, `git commit`, `git restore --staged`, `rm`; test `testy/proba-bramki.test.js` pilnuje, że blokada przepuszcza każdą z tych komend. (założenie)

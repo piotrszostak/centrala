@@ -59,7 +59,7 @@ Jeden plan do akceptacji: streszczenie według celu (rozmowa, ochrona pracy, spr
 
 ## 5. Sprawdzenie i koniec
 
-1. Sprawdź każdy mechanizm (bramka: jeden commit zatrzymany, jeden przepuszczony; testy i formatowanie, jeśli są) i powiedz, czego nie dało się sprawdzić.
+1. Sprawdź każdy mechanizm (bramka: jeden commit zatrzymany sposobem z `/nowy-projekt`, krok 6, jeden przepuszczony; testy i formatowanie, jeśli są) i powiedz, czego nie dało się sprawdzić.
 2. `.claude/MOJA-KONFIGURACJA.md`: co doszło, co wyłączone i jak to włączyć (edytor), termin przeglądu, jeśli wybrany. Wpis w `docs/decyzje.md`: wybory z formularza i odrzucone.
 3. Commit przez bramkę według `commits`: konkretne pliki (`git add <pliki>`), nigdy `git add -A`. Niezacommitowany kod użytkownika sprzed startu: karta, czy go dołączyć. Przy `none` podajesz listę plików do commita.
 4. Usuń `.starter/` i powiedz to. Przy izolacji zaproponuj restart Claude Code i `/sprawdz-izolacje`.
