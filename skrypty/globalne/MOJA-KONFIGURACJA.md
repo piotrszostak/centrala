@@ -7,3 +7,4 @@ Zasady i automaty są w projektach (ze startera: `/home/ps/sandbox/claude-skille
 | Zasady ogólne | `~/.claude/CLAUDE.md` | po polsku, krótko; w folderze bez zasad projektu propozycja `./zaloz-projekt` | usuń linię |
 | Bez podpisu Claude | `attribution` w `~/.claude/settings.json` | commity i opisy PR bez `Co-Authored-By` i „Generated with Claude Code” | usuń klucz |
 | Ogólne skille | `~/.claude/skills/` (źródło: `skrypty/globalne/skills/` startera) | procedury wspólne dla projektów; aktualizuje je `./zainstaluj-globalne` | w projekcie: `skillOverrides` (`off`); wszędzie: usuń folder |
+| Odczyt dla sandboxa | `sandbox.filesystem.allowRead` w `~/.claude/settings.json` | projekty z izolacją czytają w Bashu `~/.claude/skills` i `~/.claude/projects` (`/post-mortem`); dopisuje `./zainstaluj-globalne` | usuń wpisy (`/post-mortem` przestanie działać w projektach) |

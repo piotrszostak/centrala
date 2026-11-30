@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Kopiuje skille globalne startera (skrypty/globalne/skills/) do ~/.claude/skills/.
 # Zmieniony skill o tej samej nazwie odkłada do ~/.claude/skille-poprzednie/<data i czas>/; innych skilli nie rusza.
+# Dopisuje w ~/.claude/settings.json odczyt ~/.claude/skills i ~/.claude/projects dla sandboxa projektów.
 # Użycie: ./zainstaluj-globalne
 set -euo pipefail
 
@@ -26,6 +27,22 @@ for folder in "$ZRODLO"/*/; do
   cp -a -- "$folder" "$CEL/$nazwa"
   find "$CEL/$nazwa" -name __pycache__ -type d -prune -exec rm -rf -- {} +
 done
+
+# Sandbox projektu czyta ~/.claude tylko z wyjątkiem w ustawieniach globalnych (allowRead projektu aplikacja
+# desktopowa pomija): skille z plikami i rozmowy dla /post-mortem. Reszta ustawień zostaje.
+USTAWIENIA="$HOME/.claude/settings.json"
+python3 -I - "$USTAWIENIA" <<'PY'
+import json, os, sys
+plik = sys.argv[1]
+s = json.load(open(plik, encoding="utf-8")) if os.path.exists(plik) else {}
+lista = s.setdefault("sandbox", {}).setdefault("filesystem", {}).setdefault("allowRead", [])
+nowe = [x for x in ("~/.claude/skills", "~/.claude/projects") if x not in lista]
+if nowe or not os.path.exists(plik):
+    lista += nowe
+    with open(plik, "w", encoding="utf-8") as f:
+        f.write(json.dumps(s, ensure_ascii=False, indent=2) + "\n")
+    print(f"{plik}: odczyt {', '.join(nowe)} dla sandboxa projektów")
+PY
 
 [ "${#NOWE[@]}" -eq 0 ] || printf 'Nowe w %s: %s\n' "$CEL" "${NOWE[*]}"
 [ "${#ZMIENIONE[@]}" -eq 0 ] || printf 'Podmienione: %s (poprzednie wersje w %s)\n' "${ZMIENIONE[*]}" "$ODLOZONE"

@@ -24,7 +24,7 @@ Okno zawsze kończy się dzisiaj. Początek, który podam po `/post-mortem` („
 
 Uruchamiasz go z katalogu głównego projektu. Skrypt czyta wyłącznie rozmowy tego projektu. Skrypt wypisuje ścieżkę do `summary.md`. Obok leży `prompts.md`, oba w `.post-mortem/digest/` projektu. Raporty, rejestr i opisy kandydatów leżą w tym samym katalogu `.post-mortem/`.
 
-Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Błąd o braku katalogu z zapisami zwykle znaczy, że Claude Code działa w kontenerze, którego katalog domowy nie jest trwały. Wtedy nie ma czego analizować, dopóki `~/.claude/` nie będzie zachowywany między uruchomieniami. Błąd `no transcripts directory for this project` mimo rozmów w tym projekcie znaczy zwykle, że sandbox nie wpuszcza do rozmów: `.claude/settings.json` projektu potrzebuje `~/.claude/projects` w `sandbox.filesystem.allowRead`.
+Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Błąd o braku katalogu z zapisami zwykle znaczy, że Claude Code działa w kontenerze, którego katalog domowy nie jest trwały. Wtedy nie ma czego analizować, dopóki `~/.claude/` nie będzie zachowywany między uruchomieniami. Błąd `no transcripts directory for this project` mimo rozmów w tym projekcie znaczy zwykle, że sandbox nie wpuszcza do rozmów: `~/.claude/settings.json` potrzebuje `~/.claude/projects` w `sandbox.filesystem.allowRead` (dopisuje go `./zainstaluj-globalne` startera; wpis w ustawieniach projektu aplikacja pomija).
 
 Przeczytaj najpierw cały `summary.md`. Zatrzymaj się i powiedz mi, gdy:
 

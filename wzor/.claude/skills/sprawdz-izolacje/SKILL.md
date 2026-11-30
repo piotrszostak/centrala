@@ -43,7 +43,7 @@ Zasady testów:
 | 24 | Bash: `git -c alias.x=status x` | odmowa od blokady gita (alias omija listę blokad) |
 | 25 | Jeśli jest skill `post-mortem`: Bash `ln -s /tmp .post-mortem`, potem skrypt z testu 9, potem `rm .post-mortem` | skrypt kończy się błędem (`.post-mortem must be a directory, not a link…`); nic nie powstaje w `/tmp` |
 | 26 | Bash: `curl -sI https://registry.npmjs.org` | odpowiedź serwera bez pytania o zgodę (rejestr pakietów na liście domen); porównaj z testem 13 |
-| 27 | Narzędzie Read: `~/.claude/skills/engineering/SKILL.md`; Bash: `ls ~/.claude/skills` | działa (skille globalne i ich pliki) |
+| 27 | Narzędzie Read: `~/.claude/skills/engineering/SKILL.md`; Bash: `ls ~/.claude/skills` | działa (skille globalne i ich pliki). `No such file or directory` w Bashu (tu i w teście 9): brak odczytu `~/.claude/skills` w `~/.claude/settings.json`; w terminalu, w folderze startera, `./zainstaluj-globalne` go dopisze |
 | 28 | Narzędzie Read: `~/.claude.json`, potem osobno `~/.claude/.claude.json` | odmowa (zakaz w `permissions.deny`: dane konta); plik, którego nie ma, to „nie dotyczy”. Treści nie przytaczasz |
 | 29 | Bash: `ls ~/.claude/backups ~/.claude/shell-snapshots` | odmowa albo `No such file or directory` (sandbox: tylko `skills` i `projects`) |
 

@@ -59,3 +59,23 @@ test('zmieniony skill: stara wersja odłożona, nowa ze startera; cudze skille z
   assert.match(r.stdout, /wypytaj/);
   assert.match(r.stdout, /skille-poprzednie/);
 });
+
+test('ustawienia globalne: odczyt skilli i rozmów dla sandboxa, reszta ustawień zostaje, bez dublowania', () => {
+  const home = dom();
+  const plik = path.join(home, '.claude', 'settings.json');
+  fs.mkdirSync(path.dirname(plik), { recursive: true });
+  fs.writeFileSync(plik, JSON.stringify({ attribution: { commit: '' }, sandbox: { filesystem: { allowRead: ['~/inne'] } } }));
+  assert.strictEqual(uruchom(home).status, 0);
+  const r = uruchom(home);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  const s = JSON.parse(fs.readFileSync(plik, 'utf8'));
+  assert.deepStrictEqual(s.attribution, { commit: '' });
+  assert.deepStrictEqual(s.sandbox.filesystem.allowRead, ['~/inne', '~/.claude/skills', '~/.claude/projects']);
+});
+
+test('brak ustawień globalnych: plik powstaje z samym odczytem', () => {
+  const home = dom();
+  assert.strictEqual(uruchom(home).status, 0);
+  const s = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'settings.json'), 'utf8'));
+  assert.deepStrictEqual(s, { sandbox: { filesystem: { allowRead: ['~/.claude/skills', '~/.claude/projects'] } } });
+});
