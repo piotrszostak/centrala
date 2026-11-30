@@ -34,6 +34,8 @@ function uruchom(dir) {
   return spawnSync(SKRYPT, [dir], { encoding: 'utf8' });
 }
 
+// Skille globalne i zapisy rozmów (dla /post-mortem) czytane z ~/.claude.
+const SKILLE_I_ROZMOWY = ['~/.claude/skills', '~/.claude/projects'];
 const ustawienia = dir => JSON.parse(fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8'));
 
 test('pusty projekt dostaje pełną warstwę uprawnień', () => {
@@ -50,11 +52,11 @@ test('pusty projekt dostaje pełną warstwę uprawnień', () => {
   assert.ok(s.sandbox.network.allowedDomains.includes('registry.npmjs.org'));
   assert.ok(s.sandbox.filesystem.denyWrite.includes('./.githooks'));
   assert.ok(JSON.stringify(s.hooks).includes('blokada-gita.js'));
-  assert.deepStrictEqual(s.sandbox.excludedCommands, ['python3 -I .claude/skills/post-mortem/scripts/session_digest.py *']);
-  for (const plik of ['SKILL.md', 'scripts/session_digest.py'])
-    assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/skills/post-mortem', plik), 'utf8'),
-      fs.readFileSync(path.join(STARTER, 'wzor/.claude/skills/post-mortem', plik), 'utf8'));
-  assert.ok(!fs.existsSync(path.join(dir, '.claude/skills/post-mortem/scripts/__pycache__')));
+  assert.ok(!('excludedCommands' in s.sandbox), 'bez wyjątków od sandboxa');
+  assert.deepStrictEqual(s.sandbox.filesystem.allowRead, ['.', ...SKILLE_I_ROZMOWY]);
+  assert.ok(s.permissions.deny.includes('Read(~/.claude/backups/**)'), 'dane konta w ~/.claude zablokowane');
+  assert.ok(!JSON.stringify(s.permissions.ask).includes('post-mortem'));
+  assert.ok(!fs.existsSync(path.join(dir, '.claude/skills/post-mortem')), '/post-mortem jest w ~/.claude, nie w projekcie');
   assert.match(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8'), /^\.post-mortem\/$/m);
   assert.ok(fs.existsSync(path.join(dir, '.claude', 'hooks', 'blokada-gita.js')));
   assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'sprawdz-izolacje', 'SKILL.md')));
@@ -93,8 +95,8 @@ test('istniejące ustawienia: zostają, poluzowania usunięte, kopia obok', () =
   assert.ok(!('enableAllProjectMcpServers' in s));
   assert.strictEqual(s.sandbox.enabled, true);
   assert.strictEqual(s.sandbox.allowUnsandboxedCommands, false);
-  assert.deepStrictEqual(s.sandbox.excludedCommands, ['python3 -I .claude/skills/post-mortem/scripts/session_digest.py *']);
-  assert.deepStrictEqual(s.sandbox.filesystem.allowRead, ['.', './dane']);
+  assert.ok(!('excludedCommands' in s.sandbox));
+  assert.deepStrictEqual(s.sandbox.filesystem.allowRead, ['.', ...SKILLE_I_ROZMOWY, './dane']);
   assert.ok(!('allowWrite' in s.sandbox.filesystem));
   assert.ok(!s.sandbox.network.allowedDomains.includes('*'));
   assert.ok(s.sandbox.network.allowedDomains.includes('example.com'));
@@ -116,6 +118,7 @@ test('drugie uruchomienie niczego nie dubluje', () => {
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.strictEqual(fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8'), przed);
   assert.strictEqual(git(dir, 'status', '--porcelain'), '');
+  assert.doesNotMatch(r.stdout, /allowRead/, 'ścieżki wzoru nie są zgłaszane jako usunięte');
 });
 
 test('własna bramka projektu zostaje, a jej folder jest chroniony', () => {
@@ -130,13 +133,16 @@ test('własna bramka projektu zostaje, a jej folder jest chroniony', () => {
   assert.match(r.stdout, /\.husky/);
 });
 
-test('stary post-mortem w projekcie: podmieniony na wersję ze wzoru, wyjątek zostaje', () => {
-  const dir = projekt({ '.claude/skills/post-mortem/scripts/session_digest.py': 'print(1)\n' });
-  assert.strictEqual(uruchom(dir).status, 0);
-  assert.notStrictEqual(fs.readFileSync(path.join(dir, '.claude/skills/post-mortem/scripts/session_digest.py'), 'utf8'), 'print(1)\n');
-  assert.deepStrictEqual(ustawienia(dir).sandbox.excludedCommands, [
-    'python3 -I .claude/skills/post-mortem/scripts/session_digest.py *',
-  ]);
+test('stary post-mortem w projekcie: jego wyjątek od sandboxa znika, raport wskazuje ~/.claude', () => {
+  const dir = projekt({
+    '.claude/skills/post-mortem/scripts/session_digest.py': 'print(1)\n',
+    '.claude/settings.json': JSON.stringify({ sandbox: { excludedCommands: ['python3 -I .claude/skills/post-mortem/scripts/session_digest.py *'] } }),
+  });
+  const r = uruchom(dir);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.ok(!('excludedCommands' in ustawienia(dir).sandbox));
+  assert.match(r.stdout, /session_digest/);
+  assert.match(r.stdout, /~\/\.claude\/skills/);
 });
 
 test('projekt z kontenerem: wyjątki ./zbuduj i git commit zostają, inne znikają', () => {
@@ -145,8 +151,7 @@ test('projekt z kontenerem: wyjątki ./zbuduj i git commit zostają, inne znikaj
   const r = uruchom(dir);
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   const s = ustawienia(dir);
-  assert.deepStrictEqual(s.sandbox.excludedCommands, [
-    'python3 -I .claude/skills/post-mortem/scripts/session_digest.py *', './zbuduj *', 'git commit *']);
+  assert.deepStrictEqual(s.sandbox.excludedCommands, ['./zbuduj *', 'git commit *']);
   assert.ok(s.sandbox.filesystem.denyWrite.includes('./zbuduj'));
   assert.match(r.stdout, /docker \*/);
   assert.doesNotMatch(r.stdout, /wyjątek od sandboxa: \.\/zbuduj/);
@@ -155,7 +160,7 @@ test('projekt z kontenerem: wyjątki ./zbuduj i git commit zostają, inne znikaj
 test('bez zbuduj wyjątki kontenera znikają', () => {
   const dir = projekt({ '.claude/settings.json': JSON.stringify({ sandbox: { excludedCommands: ['./zbuduj *', 'git commit *'] } }) });
   assert.strictEqual(uruchom(dir).status, 0);
-  assert.deepStrictEqual(ustawienia(dir).sandbox.excludedCommands, ['python3 -I .claude/skills/post-mortem/scripts/session_digest.py *']);
+  assert.ok(!('excludedCommands' in ustawienia(dir).sandbox));
 });
 
 test('odmowy: bez gita, z niezacommitowanymi zmianami, katalog domowy', () => {

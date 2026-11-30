@@ -17,14 +17,14 @@ Spójrz na moje ostatnie sesje i powiedz, co powinno się zmienić w tym, jak pr
 ## 1. Zbuduj skrót
 
 ```bash
-python3 -I .claude/skills/post-mortem/scripts/session_digest.py --since <RRRR-MM-DD>
+python3 -I ~/.claude/skills/post-mortem/scripts/session_digest.py --since <RRRR-MM-DD>
 ```
 
 Okno zawsze kończy się dzisiaj. Początek, który podam po `/post-mortem` („od października”, „ostatnie dwa tygodnie”), ma pierwszeństwo. W przeciwnym razie zacznij od daty w nazwie najnowszego pliku w `reports/`, a gdy raportu jeszcze nie było, pomiń `--since` (30 dni).
 
-Uruchamiasz go z katalogu głównego projektu dokładnie w tej postaci (bez `cd`, `&&` i przekierowań): tylko wtedy działa poza sandboxem, który nie wpuszcza do rozmów w `~/.claude/projects/`. Skrypt czyta wyłącznie rozmowy tego projektu. Skrypt wypisuje ścieżkę do `summary.md`. Obok leży `prompts.md`, oba w `.post-mortem/digest/` projektu. Raporty, rejestr i opisy kandydatów leżą w tym samym katalogu `.post-mortem/`.
+Uruchamiasz go z katalogu głównego projektu. Skrypt czyta wyłącznie rozmowy tego projektu. Skrypt wypisuje ścieżkę do `summary.md`. Obok leży `prompts.md`, oba w `.post-mortem/digest/` projektu. Raporty, rejestr i opisy kandydatów leżą w tym samym katalogu `.post-mortem/`.
 
-Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Błąd o braku katalogu z zapisami zwykle znaczy, że Claude Code działa w kontenerze, którego katalog domowy nie jest trwały. Wtedy nie ma czego analizować, dopóki `~/.claude/` nie będzie zachowywany między uruchomieniami. Błąd `no transcripts directory for this project` mimo rozmów w tym projekcie znaczy zwykle, że komenda poszła w sandboxie: sprawdź, czy ma dokładnie postać z bloku wyżej i czy `.claude/settings.json` ma ją w `sandbox.excludedCommands`.
+Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Błąd o braku katalogu z zapisami zwykle znaczy, że Claude Code działa w kontenerze, którego katalog domowy nie jest trwały. Wtedy nie ma czego analizować, dopóki `~/.claude/` nie będzie zachowywany między uruchomieniami. Błąd `no transcripts directory for this project` mimo rozmów w tym projekcie znaczy zwykle, że sandbox nie wpuszcza do rozmów: `.claude/settings.json` projektu potrzebuje `~/.claude/projects` w `sandbox.filesystem.allowRead`.
 
 Przeczytaj najpierw cały `summary.md`. Zatrzymaj się i powiedz mi, gdy:
 
@@ -36,7 +36,7 @@ Skrót obejmuje tylko sesje Claude Code z tego projektu. Claude Code domyślnie 
 ## 2. Przeczytaj to, co już wiadomo
 
 - `ledger.md`: każdy wcześniejszy wniosek i mój werdykt. Przy pierwszym uruchomieniu nie ma rejestru ani `reports/`: uznaj rejestr za pusty i utwórz oba przy zapisie raportu.
-- Istniejące skille: lista skilli w Twoim kontekście oraz `name` i `description` każdego `SKILL.md` w `.claude/skills/` projektu. Skill wymieniony w podsumowaniu, którego tam nie ma, został usunięty.
+- Istniejące skille: lista skilli w Twoim kontekście oraz `name` i `description` każdego `SKILL.md` w `.claude/skills/` projektu i w `~/.claude/skills/`. Skill wymieniony w podsumowaniu, którego tam nie ma, został usunięty.
 - Obowiązujące zasady: `CLAUDE.md` projektu. Zasada, która jest zapisana, a mimo to nie jest przestrzegana, to tarcie, a nie brakująca zasada.
 
 Gdy zasada albo skill doszły w trakcie okna, liczy się przeciw nim tylko to, co działo się po tej dacie. Datę daje historia gita.

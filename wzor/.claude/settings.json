@@ -11,7 +11,21 @@
       "mcp__computer-use__*",
       "mcp__remote-devices__*",
       "mcp__ccd_directory__change_directory",
-      "mcp__ccd_directory__request_directory"
+      "mcp__ccd_directory__request_directory",
+      "Read(~/.claude.json)",
+      "Read(~/.claude/.claude.json)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.claude/backups/**)",
+      "Read(~/.claude/sessions/**)",
+      "Read(~/.claude/session-env/**)",
+      "Read(~/.claude/shell-snapshots/**)",
+      "Read(~/.claude/file-history/**)",
+      "Read(~/.claude/ssh/**)",
+      "Read(~/.claude/daemon/**)",
+      "Read(~/.claude/bridge-spawn/**)",
+      "Read(~/.claude/child-logs/**)",
+      "Read(~/.claude/seed-admin/**)",
+      "Read(~/.claude/spares/**)"
     ],
     "ask": [
       "SendMessage",
@@ -25,8 +39,7 @@
       "Edit(/.githooks/**)",
       "Edit(/.claude/settings.json)",
       "Edit(/.claude/settings.local.json)",
-      "Edit(/.claude/hooks/**)",
-      "Edit(/.claude/skills/post-mortem/**)"
+      "Edit(/.claude/hooks/**)"
     ]
   },
   "sandbox": {
@@ -34,7 +47,6 @@
     "failIfUnavailable": true,
     "autoAllowBashIfSandboxed": true,
     "allowUnsandboxedCommands": false,
-    "excludedCommands": ["python3 -I .claude/skills/post-mortem/scripts/session_digest.py *"],
     "credentials": {
       "envVars": [
         { "name": "CLAUDE_CODE_MESSAGING_TOKEN", "mode": "deny" },
@@ -53,7 +65,7 @@
     "filesystem": {
       "denyWrite": ["./zbuduj", "./narzedzia", "./.githooks"],
       "denyRead": ["~/", "/mnt", "/media", "/run/media", "/run/user", "/tmp/.X11-unix"],
-      "allowRead": ["."]
+      "allowRead": [".", "~/.claude/skills", "~/.claude/projects"]
     },
     "network": {
       "allowedDomains": [

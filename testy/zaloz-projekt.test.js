@@ -54,7 +54,8 @@ test('sama nazwa zakłada nowy folder w bazie z pełnym wzorem i izolacją', () 
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   const dir = path.join(tmp, 'baza', 'nowa-apka');
   assert.match(czytaj(dir, 'CLAUDE.md'), /^# nowa-apka$/m);
-  assert.ok(fs.existsSync(path.join(dir, '.claude/skills/wypytaj/SKILL.md')));
+  assert.ok(fs.existsSync(path.join(dir, '.claude/skills/sprawdz-izolacje/SKILL.md')));
+  assert.ok(!fs.existsSync(path.join(dir, '.claude/skills/wypytaj')), 'ogólne skille są w ~/.claude/skills');
   assert.ok(fs.existsSync(path.join(dir, 'zbuduj')));
   assert.strictEqual(JSON.parse(czytaj(dir, '.claude/settings.json')).sandbox.enabled, true);
   assert.deepStrictEqual(projektJs(dir), { name: 'nowa-apka', path: dir, isolation: true, hadCode: false, hadClaudeMd: false, hadStarter: false,

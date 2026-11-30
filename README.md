@@ -1,6 +1,6 @@
 # Starter projektów Claude Code z izolacją
 
-Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`), 18 skillami (gotowymi procedurami, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania), blokadą gita, bramką przed commitem i ustawieniami izolacji. Wszystko leży w samym projekcie, nic nie trafia do `~/.claude` ani `~/bin`. Spis: [KATALOG.md](KATALOG.md).
+Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`), skillami (gotowymi procedurami, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania: 15 ogólnych w `~/.claude/skills`, wspólnych dla projektów i kopiowanych tam przez `./zainstaluj-globalne`, oraz 3 do obsługi startera w projekcie), blokadą gita, bramką przed commitem i ustawieniami izolacji. Wszystko leży w samym projekcie, nic nie trafia do `~/.claude` ani `~/bin`. Spis: [KATALOG.md](KATALOG.md).
 
 **Izolacja** oznacza, że Claude w projekcie czyta i zapisuje tylko jego pliki. Narzędzia plikowe odmawiają dostępu poza projekt, a polecenia powłoki działają w sandboxie (osobnym, ograniczonym środowisku), który nie widzi katalogu domowego. Narzędzia do budowania działają w kontenerze Podmana bez dostępu do sieci.
 

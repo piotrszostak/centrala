@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Kopiuje skille globalne startera (skrypty/globalne/skills/) do ~/.claude/skills/.
+# Zmieniony skill o tej samej nazwie odkłada do ~/.claude/skille-poprzednie/<data i czas>/; innych skilli nie rusza.
+# Użycie: ./zainstaluj-globalne
+set -euo pipefail
+
+STARTER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ZRODLO="$STARTER/skrypty/globalne/skills"
+CEL="$HOME/.claude/skills"
+ODLOZONE="$HOME/.claude/skille-poprzednie/$(date +%F-%H%M%S)"
+
+mkdir -p -- "$CEL"
+NOWE=() ZMIENIONE=() BEZ_ZMIAN=()
+for folder in "$ZRODLO"/*/; do
+  nazwa="$(basename -- "$folder")"
+  if [ ! -e "$CEL/$nazwa" ]; then
+    NOWE+=("$nazwa")
+  elif diff -rq -x __pycache__ -- "$folder" "$CEL/$nazwa" >/dev/null 2>&1; then
+    BEZ_ZMIAN+=("$nazwa")
+    continue
+  else
+    mkdir -p -- "$ODLOZONE"
+    mv -- "$CEL/$nazwa" "$ODLOZONE/$nazwa"
+    ZMIENIONE+=("$nazwa")
+  fi
+  cp -a -- "$folder" "$CEL/$nazwa"
+  find "$CEL/$nazwa" -name __pycache__ -type d -prune -exec rm -rf -- {} +
+done
+
+[ "${#NOWE[@]}" -eq 0 ] || printf 'Nowe w %s: %s\n' "$CEL" "${NOWE[*]}"
+[ "${#ZMIENIONE[@]}" -eq 0 ] || printf 'Podmienione: %s (poprzednie wersje w %s)\n' "${ZMIENIONE[*]}" "$ODLOZONE"
+[ "${#BEZ_ZMIAN[@]}" -eq 0 ] || printf 'Już aktualne, bez zmian: %s\n' "${BEZ_ZMIAN[*]}"
+echo "Nowa sesja Claude Code zobaczy zmiany."

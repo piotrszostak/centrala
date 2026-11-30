@@ -2,7 +2,7 @@
 # Nakłada na dowolny projekt warstwę uprawnień startera: blokadę odczytu i zapisu poza
 # projektem, sandbox dla Basha, zakaz narzędzi aplikacji działających poza sandboxem,
 # blokadę groźnych komend gita i bramkę przed commitem. Zasad i skilli startera nie dokłada
-# (poza /sprawdz-izolacje i /post-mortem). Istniejące ustawienia scala: zostają, poluzowania znikają z opisem.
+# (poza /sprawdz-izolacje). Istniejące ustawienia scala: zostają, poluzowania znikają z opisem.
 # Użycie: ./zabezpiecz-projekt <ścieżka do projektu>
 set -euo pipefail
 
@@ -57,14 +57,12 @@ ISTNIEJACE=()
 for sciezka in ./zbuduj ./narzedzia; do
   [ -e "$PROJEKT/$sciezka" ] && ISTNIEJACE+=("$sciezka")
 done
-# /post-mortem dokładamy zawsze (niżej), więc jego skrypt zawsze ma wyjątek od sandboxa.
-POST_MORTEM=1
 WYNIK="$(mktemp)"
 trap 'rm -f "$WYNIK"' EXIT
 ZRODLO=-
 [ -e "$USTAWIENIA" ] && ZRODLO="$USTAWIENIA"
 if ! RAPORT="$(python3 -I "$STARTER/skrypty/scal_ustawienia.py" "$WZOR/.claude/settings.json" "$ZRODLO" "$WYNIK" \
-  "$FOLDER_HOOKOW" "$POST_MORTEM" "${ISTNIEJACE[@]}")"; then
+  "$FOLDER_HOOKOW" "${ISTNIEJACE[@]}")"; then
   blad "nie udało się scalić $USTAWIENIA (komunikat wyżej). Niczego nie zmieniono."
 fi
 if [ "$FOLDER_HOOKOW" = "./.githooks" ]; then
@@ -95,9 +93,6 @@ dodaj_plik() {
   fi
 }
 dodaj_plik "$WZOR/.claude/hooks/blokada-gita.js" .claude/hooks/blokada-gita.js "blokada groźnych komend gita"
-# /post-mortem zawsze w wersji ze wzoru: jego skrypt działa poza sandboxem, więc stara wersja to ryzyko.
-dodaj_plik "$WZOR/.claude/skills/post-mortem/SKILL.md" .claude/skills/post-mortem/SKILL.md "skill /post-mortem"
-dodaj_plik "$WZOR/.claude/skills/post-mortem/scripts/session_digest.py" .claude/skills/post-mortem/scripts/session_digest.py "skrypt skrótu rozmów dla /post-mortem"
 if [ ! -e "$PROJEKT/.claude/skills/sprawdz-izolacje" ]; then
   dodaj_plik "$WZOR/.claude/skills/sprawdz-izolacje/SKILL.md" .claude/skills/sprawdz-izolacje/SKILL.md "test izolacji /sprawdz-izolacje"
 fi

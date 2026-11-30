@@ -12,7 +12,7 @@ Użytkownik wkleił blok `=== WYBORY STARTU PROJEKTU`. Projekt założył `./zal
 
 ## 1. Rozpoznanie (tylko odczyt)
 
-Co jest w projekcie: kod i język, git (historia, niezacommitowane zmiany), `CLAUDE.md` i `.claude/`, różnice z `.starter/wzor/`. Stan izolacji bierzesz z bloku (`isolation`), a `hadCode`, `hadClaudeMd` i `hadStarter` mówią, co projekt miał przed startem (`hadStarter`: był już kiedyś ze startera, np. ma mapę konfiguracji). Zasady i skille z `~/.claude/` działają obok projektu: gdy dublują wzór albo są z nim sprzeczne, karta, gdzie mają leżeć (w projekcie działają też w kontenerze i w edytorze), z ostrzeżeniem, że skill osobisty o tej samej nazwie może wygrać z projektowym. Brak danych projektu w bloku: ustal je z plików. Powiedz w trzech zdaniach, co znalazłeś i co dalej.
+Co jest w projekcie: kod i język, git (historia, niezacommitowane zmiany), `CLAUDE.md` i `.claude/`, różnice z `.starter/wzor/`. Stan izolacji bierzesz z bloku (`isolation`), a `hadCode`, `hadClaudeMd` i `hadStarter` mówią, co projekt miał przed startem (`hadStarter`: był już kiedyś ze startera, np. ma mapę konfiguracji). Ogólne skille startera są w `~/.claude/skills/` (wspólne dla wszystkich projektów; skill osobisty wygrywa z projektowym o tej samej nazwie), w projekcie zostają tylko skille obsługi startera z `.starter/wzor/.claude/skills/`. Kopie ogólnych skilli w `.claude/skills/` projektu przenosisz do `.claude/skille-wylaczone/` (w planie, z różnicami, gdy treść jest inna niż w `~/.claude/skills/`). Brak `~/.claude/skills/`: powiedz, że w terminalu, w folderze startera, trzeba uruchomić `./zainstaluj-globalne`. Zasady z `~/.claude/CLAUDE.md` działają obok projektu: gdy są sprzeczne z wzorem, karta, która wersja zostaje. Brak danych projektu w bloku: ustal je z plików. Powiedz w trzech zdaniach, co znalazłeś i co dalej.
 
 ## 2. Wybory
 
@@ -47,12 +47,13 @@ Jeden plan do akceptacji: streszczenie według celu (rozmowa, ochrona pracy, spr
 | Tryb | Skill | Zasada |
 | --- | --- | --- |
 | Zawsze | zostaje | zostaje |
-| Proponuj | zostaje z `disable-model-invocation: true`, a zasada „Zaproponuj w porę” mówi, kiedy go zaproponować | jedna linia: kiedy ją zaproponować (najlepiej pozycja w „Zaproponuj w porę”) |
-| Pomiń | `.claude/skille-wylaczone/<nazwa>/` (cały folder) | `.claude/zasady-wylaczone.md` |
+| Proponuj | skill projektu: zostaje z `disable-model-invocation: true`; skill z `~/.claude/skills/`: `"<nazwa>": "user-invocable-only"` w `skillOverrides` w `.claude/settings.json`. W obu przypadkach zasada „Zaproponuj w porę” mówi, kiedy go zaproponować | jedna linia: kiedy ją zaproponować (najlepiej pozycja w „Zaproponuj w porę”) |
+| Pomiń | skill projektu: `.claude/skille-wylaczone/<nazwa>/` (cały folder); skill z `~/.claude/skills/`: `"<nazwa>": "off"` w `skillOverrides` | `.claude/zasady-wylaczone.md` |
 
-- Przeredagowanie według profilu: język (`rulesLanguage`), commity (`commits`: linia w `CLAUDE.md` i w skillach `naprawa`, `przekazanie`, `terminal-walkthrough`), tłumaczenie, kiedy pytać. Początek punktu do dwukropka zostaje, bo po nim edytor rozpoznaje zasadę. Nazwy skilli zostają.
+- Przeredagowanie według profilu: język (`rulesLanguage`), commity (`commits`: linia w `CLAUDE.md`; skille w `~/.claude/skills/` są wspólne dla projektów, więc ich nie przerabiasz), tłumaczenie, kiedy pytać. Początek punktu do dwukropka zostaje, bo po nim edytor rozpoznaje zasadę. Nazwy skilli zostają.
 - Wyłączona zasada trafia do `.claude/zasady-wylaczone.md` słowo w słowo jak we wzorze, jako punkt `- ` pod tym samym nagłówkiem `#` co w `CLAUDE.md`; tak czyta ją edytor.
 - Odwołania do wyłączonych skilli i zasad w pozostałych plikach usuwasz albo zmieniasz na warunkowe.
+- `skillOverrides` dla skilli z `~/.claude/skills/` zbierasz w jeden fragment `.claude/settings.json` do wklejenia przez użytkownika (jak każdą zmianę ustawień), z przypomnieniem o restarcie; po restarcie lista `/` ich nie pokazuje (`off`) albo pokazuje tylko użytkownikowi (`user-invocable-only`).
 - Praktyki z `starter: null` piszesz sam według `agentNotes`, krótko; przy „Proponuj” to sam opis w „Zaproponuj w porę”, przy „Pomiń” nic.
 - Bez izolacji: zasady z `isolation.rules` i skill `sprawdz-izolacje` idą do wyłączonych, a wzmianki o sandboksie i zaślepkach w innych zasadach usuwasz.
 - Plik zawiera tylko linie zmieniające zachowanie agenta. Objaśnienia dla człowieka są tylko w mapie.

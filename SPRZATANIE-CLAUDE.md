@@ -1,6 +1,6 @@
 # Sprzątanie `~/.claude` po dawnej paczce `/instaluj`
 
-**Dlaczego:** dawna paczka kopiowała skille, hooki i zasady do `~/.claude`, czyli do wszystkich projektów naraz. Starter wkłada ten sam komplet do każdego nowego projektu. Gdy zostawisz obie kopie, każdy hook (automat uruchamiany przy narzędziu, np. blokada gita) działa dwa razy, na liście po `/` widać skille podwójnie, a zasady z `~/.claude/CLAUDE.md` mieszają się z zasadami projektu.
+**Dlaczego:** dawna paczka kopiowała skille, hooki i zasady do `~/.claude`, czyli do wszystkich projektów naraz. Od 2026-11-30 ogólne skille startera też są w `~/.claude/skills` (kopiuje je `./zainstaluj-globalne`), ale hooki i zasady pracy są w projektach. Gdy zostawisz stare hooki, każdy (automat uruchamiany przy narzędziu, np. blokada gita) działa dwa razy, a zasady z `~/.claude/CLAUDE.md` mieszają się z zasadami projektu.
 
 Te kroki wykonujesz sam, w terminalu i w edytorze. Agent nie robi tego za Ciebie, bo zmienia to konfigurację wszystkich Twoich projektów.
 
@@ -18,12 +18,12 @@ Ostrzeżenie `Cannot stat: No such file or directory` („nie można odczytać: 
 
 | Co | Co zrobić | Dlaczego |
 |---|---|---|
-| Skille z paczki w `~/.claude/skills/` (css-ui, drawing-board, engineering, naprawa, na-telefonie, nie-rozumiem, nowy-projekt, one-by-one, post-mortem, prototyp, przeglad-zasad, przekazanie, terminal-walkthrough, testy-najpierw, user-roleplay, wypytaj) | Usunąć | Są w każdym projekcie ze startera |
+| Skille z paczki w `~/.claude/skills/` | Zastąpić aktualnymi: `./zainstaluj-globalne` (stare wersje odłoży do `~/.claude/skille-poprzednie/`); `nowy-projekt` usunąć | Ogólne skille startera żyją w `~/.claude/skills`; `nowy-projekt` jest tylko w projektach |
 | Hooki `~/.claude/hooks/blokada-gita.js` i `formatuj.js` | Usunąć | Starter ma blokadę gita w `.claude/hooks/` projektu, a formatowania po edycji już nie używa |
 | Wpisy `hooks` w `~/.claude/settings.json` | Usunąć ręcznie (krok 4) | Bez plików hooków dawałyby błędy, z plikami działałyby podwójnie |
 | Zasady w `~/.claude/CLAUDE.md` | Zastąpić krótką wersją `skrypty/globalne/CLAUDE.md` (komenda niżej) | Są w `CLAUDE.md` każdego projektu; globalne wczytują się zawsze i nadpisywałyby wybory z formularza startu |
 | Własne zasady w `~/.claude/CLAUDE.md` (spoza paczki) | Przenieść do `wzor/CLAUDE.md` startera albo do `CLAUDE.md` konkretnego projektu | Wtedy trafią tylko tam, gdzie mają działać |
-| Własne skille w `~/.claude/skills/` | Przenieść do `wzor/.claude/skills/` startera | Nowe projekty dostaną je razem z resztą |
+| Własne skille w `~/.claude/skills/` | Zostają albo trafiają do `skrypty/globalne/skills/` startera | Wtedy `./zainstaluj-globalne` przeniesie je na inny komputer |
 | `~/.claude/MOJA-KONFIGURACJA.md` | Zastąpić wersją `skrypty/globalne/MOJA-KONFIGURACJA.md` (komenda niżej) | Opisuje globalną instalację, której już nie ma |
 | `attribution` w `settings.json` | Może zostać | Tylko wyłącza podpis Claude w commitach, niczego nie dubluje |
 | Dane logowania, `projects/` (rozmowy i pamięć), `plugins/`, sesje i historia, `~/.claude.json`, pozostałe klucze `settings.json` | Nie ruszać | To Twoje konto, rozmowy i ustawienia aplikacji, a nie paczka |
@@ -36,10 +36,14 @@ Najpierw zobacz, co masz. Jeśli przy instalacji skille dostały inne nazwy (np.
 ls ~/.claude/skills ~/.claude/hooks
 ```
 
-Skille z paczki (zapyta raz o potwierdzenie):
+Skille: aktualne wersje ze startera (w folderze startera), potem stary `nowy-projekt` (zapyta o potwierdzenie):
 
 ```bash
-rm -rI ~/.claude/skills/{css-ui,drawing-board,engineering,naprawa,na-telefonie,nie-rozumiem,nowy-projekt,one-by-one,post-mortem,prototyp,przeglad-zasad,przekazanie,terminal-walkthrough,testy-najpierw,user-roleplay,wypytaj}
+./zainstaluj-globalne
+```
+
+```bash
+rm -rI ~/.claude/skills/nowy-projekt
 ```
 
 Hooki z paczki:
@@ -62,7 +66,7 @@ W `~/.claude/CLAUDE.md` przenieś własne zasady w wybrane miejsce, a resztę us
 
 ## 6. Sprawdzenie w nowej sesji
 
-Uruchom Claude Code w pustym folderze, który nie pochodzi ze startera, i wpisz `/`. Na liście nie powinno być skilli z paczki (np. `/wypytaj`, `/naprawa`). W projekcie założonym przez `./zaloz-projekt` powinny być widoczne, każdy raz.
+Uruchom Claude Code w pustym folderze, który nie pochodzi ze startera, i wpisz `/`. Na liście są ogólne skille (np. `/wypytaj`, `/naprawa`), każdy raz, bez `/nowy-projekt`. W projekcie założonym przez `./zaloz-projekt` dochodzą `/nowy-projekt`, `/aktualizuj-projekt` i `/sprawdz-izolacje`.
 
 Coś poszło nie tak? Rozpakuj kopię: `tar -xzf ~/claude-kopia-RRRR-MM-DD.tar.gz -C ~`.
 

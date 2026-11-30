@@ -1,4 +1,4 @@
-"""Katalog formularza: każdy skill i każda zasada wzoru należy do dokładnie jednej praktyki, a odwołania istnieją."""
+"""Katalog formularza: każdy skill startera (wzoru i globalny) i każda zasada wzoru należy do dokładnie jednej praktyki."""
 import json
 import sys
 import unittest
@@ -11,6 +11,7 @@ sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
 import zasady as Z  # noqa: E402
 
 WZOR = STARTER / "wzor"
+GLOBALNE = STARTER / "skrypty" / "globalne" / "skills"
 POMIJANE = {"__nazwa__", "ten projekt"}
 
 
@@ -30,8 +31,12 @@ def zasady_wzoru():
     return wynik
 
 
-def skille_wzoru():
-    return sorted(p.parent.name for p in (WZOR / ".claude" / "skills").glob("*/SKILL.md"))
+def skille_startera():
+    """Skille kopiowane do projektu (wzór) i do ~/.claude/skills (globalne); nazwy nie mogą się powtarzać."""
+    wzor = [p.parent.name for p in (WZOR / ".claude" / "skills").glob("*/SKILL.md")]
+    globalne = [p.parent.name for p in GLOBALNE.glob("*/SKILL.md")]
+    assert not set(wzor) & set(globalne), set(wzor) & set(globalne)
+    return sorted(wzor + globalne)
 
 
 def odwolania(katalog, rodzaj):
@@ -50,7 +55,7 @@ class TestKatalog(unittest.TestCase):
 
     def test_kazdy_skill_wzoru_raz(self):
         licznik = Counter(odwolania(self.k, "skills"))
-        self.assertEqual(sorted(licznik), skille_wzoru())
+        self.assertEqual(sorted(licznik), skille_startera())
         self.assertEqual([s for s, n in licznik.items() if n > 1], [])
 
     def test_kazda_zasada_wzoru_raz(self):

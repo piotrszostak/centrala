@@ -119,7 +119,7 @@ class TestMacierz(Srodowisko):
         s["permissions"]["deny"].remove("mcp__terminal__*")
         s["permissions"]["deny"].append("WebFetch")
         s["permissions"]["allow"] = ["Bash(npm test)"]
-        s["sandbox"]["excludedCommands"].append("docker *")
+        s["sandbox"].setdefault("excludedCommands", []).append("docker *")
         s["sandbox"]["credentials"]["envVars"][0]["mode"] = "allow"
         s["hooks"]["PreToolUse"] = []
         s["nowy"] = {"x": 1}
@@ -143,8 +143,7 @@ class TestMacierz(Srodowisko):
         self.assertEqual(w["sandbox.enabled"]["komorki"]["alfa"], "luz")
         self.assertEqual(w["permissions.defaultMode"]["komorki"]["alfa"], "brak")
         self.assertEqual(w["sandbox.network.allowedDomains|pypi.org"]["komorki"]["alfa"], "brak")
-        self.assertEqual(w["sandbox.excludedCommands|" + WZOR["sandbox"]["excludedCommands"][0]]["komorki"]["alfa"],
-                         "brak")
+        self.assertEqual(w["sandbox.filesystem.allowRead|~/.claude/skills"]["komorki"]["alfa"], "brak")
 
     def test_denywrite_dla_nieistniejacej_sciezki_to_brak(self):
         s = kopia()

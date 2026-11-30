@@ -7,16 +7,19 @@
 | `./zaloz-projekt <folder> [--izolacja \| --bez-izolacji]` | przygotowuje folder (nowy albo z kodem; sama nazwa to folder w `${PROJEKTY_DIR:-~/sandbox}`): pyta o izolację, dokłada brakujące pliki wzoru bez nadpisywania, kładzie w `.starter/` (poza gitem) formularz startu, instrukcję dla agenta i wzór do porównania, zakłada gita, gdy go brak, commituje dodane pliki i dopisuje projekt do `projekty.lista`; otwiera formularz w przeglądarce |
 | `formularz/` | formularz startu (z pliku, bez serwera): pytania o osobę i praktyki z `katalog.js` (skille i zasady wzoru plus pomysły z dawnej paczki), „Kopiuj prompt” dla agenta; `START.md` to instrukcja dla agenta w projekcie |
 | `./aktualizuj-projekt <ścieżka>` | dopisuje autora commitów do gita projektu, gdy go brak; w projekcie z zapisaną wersją startera (`.claude/starter-wersja`, z gitem, bez niezacommitowanych zmian) kładzie w `.starter-aktualizacja/` wzór z wersji projektu, obecny wzór i listę zmian wzoru od tamtej pory; projektu nie zmienia (dokłada tylko brakujący skill `aktualizuj-projekt`) |
-| `./zabezpiecz-projekt <ścieżka>` | nakłada na dowolny projekt (z gitem, bez niezacommitowanych zmian) samą warstwę uprawnień: ustawienia izolacji (istniejące scala, poluzowania usuwa i wymienia, stary plik zostaje obok), blokadę gita, bramkę przed commitem (własnej bramki projektu nie podmienia), `/sprawdz-izolacje` oraz `/post-mortem` w wersji ze wzoru z wyjątkiem dla jego skryptu i `.post-mortem/` w `.gitignore`; zasad i innych skilli nie dokłada |
+| `./zabezpiecz-projekt <ścieżka>` | nakłada na dowolny projekt (z gitem, bez niezacommitowanych zmian) samą warstwę uprawnień: ustawienia izolacji (istniejące scala, poluzowania usuwa i wymienia, stary plik zostaje obok), blokadę gita, bramkę przed commitem (własnej bramki projektu nie podmienia), `/sprawdz-izolacje`, odczyt `~/.claude/skills` i `~/.claude/projects` (skille globalne, `/post-mortem`) i `.post-mortem/` w `.gitignore`; usuwa stary wyjątek skryptu `/post-mortem`; zasad i innych skilli nie dokłada |
+| `./zainstaluj-globalne` | kopiuje skille globalne (`skrypty/globalne/skills/`) do `~/.claude/skills/`; zmieniony skill o tej samej nazwie odkłada do `~/.claude/skille-poprzednie/<data>/`, innych skilli nie rusza |
 | `./edytor [--baza <folder>]` | strona w przeglądarce (tylko adres lokalny, hasło w adresie z terminala): macierz skilli, zasad i uprawnień wzoru i projektów; edycja, wyłączanie, kopiowanie w obie strony, podgląd różnicy, zbiorczy commit; nie uruchomi go Claude Code |
 | `python3 -I -m unittest discover -s testy/edytor` | testy edytora |
-| `node --test testy/` | testy blokady gita, bramki (także próby bramki z `/nowy-projekt`), `./zabezpiecz-projekt`, `./zaloz-projekt` i promptu formularza (w folderze startera) |
-| `python3 -I -m unittest discover -s testy/formularz` | test katalogu formularza: każdy skill i każda zasada wzoru ma dokładnie jedną praktykę |
+| `node --test testy/` | testy blokady gita, bramki (także próby bramki z `/nowy-projekt`), `./zabezpiecz-projekt`, `./zaloz-projekt`, `./zainstaluj-globalne` i promptu formularza (w folderze startera) |
+| `python3 -I -m unittest discover -s testy/formularz` | test katalogu formularza: każdy skill startera (wzoru i globalny) i każda zasada wzoru ma dokładnie jedną praktykę |
 | `SPRZATANIE-CLAUDE.md` | instrukcja: co z `~/.claude` przenieść, a co usunąć po dawnej paczce |
 
 „Włącza się”: **sam** – Claude sięga po skill, gdy pasuje do zadania; **/nazwa** – tylko na wywołanie (`disable-model-invocation: true`).
 
-## Skille (`wzor/.claude/skills/`)
+## Skille
+
+Ogólne (wszystkie poza trzema skillami obsługi startera) leżą w `skrypty/globalne/skills/` i działają z `~/.claude/skills/` we wszystkich projektach; projekt wyłącza je u siebie przez `skillOverrides` (`off` albo `user-invocable-only`). Skille obsługi startera (`nowy-projekt`, `aktualizuj-projekt`, `sprawdz-izolacje`) są w `wzor/.claude/skills/`.
 
 | Skill                   | Grupa                | Co robi                                                                                                  | Włącza się | Wymaga                                                  |
 | ----------------------- | -------------------- | -------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------- |
@@ -37,7 +40,7 @@
 | `nowy-projekt`          | Porządek             | dopasowuje świeży projekt: wypytanie o preferencje, opis aplikacji, kontener do języka (wzór `kontener/`), bramka (`.githooks/pre-commit`) | /nazwa     | git                                                     |
 | `aktualizuj-projekt` | Porządek | nanosi zmiany wzoru od wersji projektu po skrypcie `./aktualizuj-projekt`: każda zmiana do akceptacji, ustawienia do wklejenia | /nazwa | `.starter-aktualizacja/` od skryptu |
 | `sprawdz-izolacje` | Porządek | przechodzi testy izolacji: odczyt i zapis poza projektem blokowane, skille, narzędzia i commit działają | /nazwa | restart Claude Code po zmianie ustawień |
-| `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; tylko rozmowy tego projektu (skrypt poza sandboxem, ze strażnikiem), wyniki w `.post-mortem/` |
+| `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; tylko rozmowy tego projektu (skrypt w sandboxie z odczytem `~/.claude/projects`), wyniki w `.post-mortem/` |
 
 Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `nowy-projekt` → wzór kontenera, bramka w `.githooks/`, `sprawdz-izolacje`.
 

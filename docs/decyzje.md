@@ -170,3 +170,15 @@ Po raporcie agenta: próba zatrzymania bramki w osobnym repozytorium utknęła n
 ## 2026-11-29 – Powrót pełnych zasad globalnych
 
 Prośba użytkownika („napsuło mi to wszystko”): cofnięte tylko `~/.claude` – pełny `CLAUDE.md` i stara mapa wróciły z kopii `*.kopia-2026-11-29`, krótkie wersje leżą obok jako `*.krotka-2026-11-29`. Starter, budżet i mindmapa bez zmian (wybór kartą). Zastępuje wpis „Krótkie zasady globalne”; `skrypty/globalne/` i komenda w `SPRZATANIE-CLAUDE.md` zostają jako nieużywana możliwość.
+
+## 2026-11-30 – Ogólne skille w `~/.claude/skills`
+
+Prośba użytkownika: skille aktualne i w `~/.claude/skills/`, projekty korzystają z `~/.claude`; podwójne działanie blokowane po stronie projektu. Wybory kartami (`/wypytaj`), potem pauza w rozwoju startera do wyraźnego wskazania użytkownika. Zastępuje punkt 1 pierwszego wpisu („nic nie trafia do `~/.claude`”), wpisy „`allowRead` bez całego `~/.claude`” i „`/post-mortem` tylko z rozmów tego projektu” w części o odczycie oraz wpis „`/post-mortem` w każdym zabezpieczonym projekcie”.
+
+- **Gdzie:** 15 ogólnych skilli (z `post-mortem`) w `~/.claude/skills/`; źródło w starterze `skrypty/globalne/skills/`, kopiuje skrypt. W projektach zostają `nowy-projekt`, `aktualizuj-projekt`, `sprawdz-izolacje`. Globalna zasada proponuje `./zaloz-projekt` (nie `/nowy-projekt`). Odrzucone: wszystko globalnie (skille startera widoczne tam, gdzie nie działają); `nowy-projekt` także globalnie (dwie wersje pod jedną nazwą).
+- **Pierwszeństwo:** skill osobisty wygrywa z projektowym o tej samej nazwie (dokumentacja Claude Code), więc projekt nie trzyma kopii ogólnych skilli. Próba w `proba-globalnych` (z izolacją): skille z `~/.claude` widoczne i uruchamiane.
+- **Wybór w projekcie:** `skillOverrides` w `.claude/settings.json` projektu: „Pomiń” = `off` (znika z listy `/` i z listy agenta), „Proponuj” = `user-invocable-only` (tylko na hasło użytkownika). Potwierdzone próbą. Skille globalne nie są przerabiane pod projekt; styl commitów i podobne tylko w `CLAUDE.md` projektu.
+- **Odczyt:** agent w projekcie może czytać `~/.claude/skills/` i `~/.claude/projects/` (dodatkowe pliki skilli, zapisy rozmów dla `/post-mortem`); reszta katalogu domowego, w tym dane konta w `~/.claude`, zablokowana. Odrzucone: całe `~/.claude`.
+- **Luka:** próba pokazała, że narzędzie Read czytało pliki z `~/.claude` mimo `blockReadsOutsideWorkingDirectories`; pilnowało tego tylko zdanie w `CLAUDE.md`. Blokada odczytu poza projektem dla Read w ustawieniach wzoru, sprawdzona próbą.
+- **Edytor:** na razie bez zmian; skille globalne nie są w jego macierzy.
+- **Budżet i mindmapa:** kopie ogólnych skilli przeniesione do `.claude/skille-wylaczone/` (do przywrócenia), bez commita w ich repozytoriach. (założenie)

@@ -1,5 +1,5 @@
 # Scala .claude/settings.json projektu z warstwą uprawnień wzoru; wywołuje go ./zabezpiecz-projekt.
-"""Użycie: scal_ustawienia.py WZOR PROJEKT_JSON|- WYNIK FOLDER_HOOKOW POST_MORTEM(0/1) ISTNIEJACE_SCIEZKI...
+"""Użycie: scal_ustawienia.py WZOR PROJEKT_JSON|- WYNIK FOLDER_HOOKOW ISTNIEJACE_SCIEZKI...
 
 Wypisuje raport (po jednym zdaniu w linii) na standardowe wyjście. Kod 2: zepsuty JSON projektu.
 """
@@ -25,7 +25,7 @@ def poza_projektem(sciezka):
     return os.path.normpath(sciezka).split(os.sep)[0] == ".."
 
 
-def scal(wzor, projekt, folder_hookow, post_mortem, istniejace):
+def scal(wzor, projekt, folder_hookow, istniejace):
     raport = []
     zglos = raport.append if projekt is not None else (lambda _: None)
     out = copy.deepcopy(projekt if projekt is not None else wzor)
@@ -56,11 +56,14 @@ def scal(wzor, projekt, folder_hookow, post_mortem, istniejace):
     sb["allowUnsandboxedCommands"] = False
     sb.setdefault("autoAllowBashIfSandboxed", wsb["autoAllowBashIfSandboxed"])
 
-    dozwolone = list(wsb["excludedCommands"]) if post_mortem else []
+    dozwolone = []
     if "./zbuduj" in istniejace:  # kontener startera: Podman i bramka z kontenerem nie działają w sandboxie
         dozwolone += [k for k in KONTENER if k in sb.get("excludedCommands", [])]
     for komenda in sb.get("excludedCommands", []):
-        if komenda not in dozwolone:
+        if "post-mortem/scripts/session_digest.py" in komenda:
+            zglos(f"Usunięty wyjątek od sandboxa: {komenda} (/post-mortem jest w ~/.claude/skills "
+                  "i działa w sandboxie, który czyta ~/.claude/projects).")
+        elif komenda not in dozwolone:
             zglos(f"Usunięty wyjątek od sandboxa: {komenda} (działał poza sandboxem z pełnym dostępem; "
                   "dopisz go świadomie, jeśli jest potrzebny).")
     if dozwolone:
@@ -85,12 +88,12 @@ def scal(wzor, projekt, folder_hookow, post_mortem, istniejace):
     for klucz in ("allowRead", "allowWrite"):
         zostaja = []
         for sciezka in fs.get(klucz, []):
-            if poza_projektem(sciezka):
+            if poza_projektem(sciezka) and sciezka not in wfs.get(klucz, []):
                 zglos(f"Usunięte sandbox.filesystem.{klucz}: {sciezka} (poza projektem).")
             else:
                 zostaja.append(sciezka)
-        if klucz == "allowRead":
-            zostaja = unia(["."], zostaja)
+        if klucz == "allowRead":  # projekt oraz skille i rozmowy z ~/.claude (wzór)
+            zostaja = unia(wfs["allowRead"], zostaja)
         if zostaja:
             fs[klucz] = zostaja
         else:
@@ -147,7 +150,7 @@ def zwiezle(wartosc, wciecie=0):
 
 
 def main(argv):
-    sciezka_wzoru, sciezka_projektu, wynik, folder_hookow, post_mortem, *istniejace = argv
+    sciezka_wzoru, sciezka_projektu, wynik, folder_hookow, *istniejace = argv
     with open(sciezka_wzoru, encoding="utf-8") as plik:
         wzor = json.load(plik)
     projekt = None
@@ -161,7 +164,7 @@ def main(argv):
         if not isinstance(projekt, dict):
             print(f"{sciezka_projektu} nie zawiera obiektu JSON.", file=sys.stderr)
             return 2
-    out, raport = scal(wzor, projekt, folder_hookow, post_mortem == "1", set(istniejace))
+    out, raport = scal(wzor, projekt, folder_hookow, set(istniejace))
     with open(wynik, "w", encoding="utf-8") as plik:
         plik.write(zwiezle(out) + "\n")
     for linia in raport:
