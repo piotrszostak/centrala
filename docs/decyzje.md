@@ -183,3 +183,11 @@ Prośba użytkownika: skille aktualne i w `~/.claude/skills/`, projekty korzysta
 - **Odczyt dla sandboxa w ustawieniach globalnych:** próba w `proba-globalnych` (aplikacja desktopowa): `allowRead` z `~/.claude/...` w ustawieniach projektu nie działa, Bash nie widział `~/.claude/skills` (skrypt `/post-mortem`: `[Errno 2] No such file or directory`), także po restarcie. Wpis w `~/.claude/settings.json` działa (testy 9, 25, 27 przeszły). Dopisuje go `./zainstaluj-globalne`; wpisy w ustawieniach projektu zostają (nieszkodliwe, może działać w CLI). Wybór użytkownika (karta). Odrzucone: wyjątek `excludedCommands` dla skryptu z nową ścieżką.
 - **Edytor:** na razie bez zmian; skille globalne nie są w jego macierzy.
 - **Budżet i mindmapa:** kopie ogólnych skilli przeniesione do `.claude/skille-wylaczone/` (do przywrócenia), bez commita w ich repozytoriach. (założenie)
+
+## 2026-11-30 – „Dalej” bez karty
+
+Z `/post-mortem` w mindmapie (kandydat `staje-miedzy-krokami`): użytkownik rusza agenta krótkim „dalej” / „kontynuuj” (8 razy w 7 sesjach), a na „dalej” na starcie dostał kartę wyboru z sekcji „Dalej (do wyboru z użytkownikiem)” w `HANDOVER.md`. Brzmienie zaakceptowane kartą.
+
+- **Zasada:** nowa linia w `~/.claude/CLAUDE.md` („Jak ze mną pracować”): „dalej” / „kontynuuj” = następny krok przyjętego planu albo rekomendowany z `HANDOVER.md`, bez karty; przyjęty plan do końca, stop tylko przy decyzji wymagającej karty. Zapisana tylko w `~/.claude` (pełne zasady wróciły tam 2026-11-29); `skrypty/globalne/CLAUDE.md`, `CLAUDE.md` startera i wzór bez zmian. (założenie)
+- **Skill `przekazanie`:** nowy punkt „Dalej”: jeden krok „(rekomendowany)”, pod nim alternatywy; „W toku” bez „następnego kroku”. Zainstalowany `./zainstaluj-globalne`. Katalog formularza bez zmian (opis „Notatka przekazania” dalej trafny).
+- Odrzucone: tylko zasada bez skilla (notatka dalej mogłaby dawać listę bez rekomendacji).
