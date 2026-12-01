@@ -198,3 +198,11 @@ Zmiana zrobiona w sesji projektu wprost w `~/.claude/skills/css-ui/` (szkic ui-m
 
 - **Skill:** opis obejmuje ekrany, nawigację i animacje na telefonie i komputerze; nowa część „Telefon i komputer” (decyzje projektu wygrywają, ta sama treść i funkcje, myszka/dotyk po wskaźniku, cele 44 px, animacja przesunięcia i przezroczystości, „ogranicz ruch”).
 - Katalog formularza i `KATALOG.md`: dopisek do opisu `css-ui`. (założenie)
+
+## 2026-12-01 – Domyślne wyjątki od sandboxa z projektu budżetu
+
+Prośba użytkownika: ustawienia projektu budżetu jako domyślne. Budżet miał ponad wzór wyjątki `sandbox.excludedCommands` (`git merge *`, `git worktree remove *`, `git worktree prune`, `git config --remove-section *`, `adb *`) i dwa wpisy tylko dla siebie. Wybór użytkownika (karta): „Git i adb”.
+
+- **Wzór:** te pięć komend w `sandbox.excludedCommands`. `scal_ustawienia.py` dokłada je każdemu projektowi i ich nie usuwa; inne wyjątki dalej usuwa (poza `./zbuduj *` i `git commit *` przy kontenerze). Zmienia wcześniejsze „inne komendy nie wyjdą poza sandbox”.
+- Odrzucone: tylko komendy gita (bez `adb`); wszystko z budżetu (`Edit(narzedzia/zrzut.sh)`, pytanie przy skillu `post-mortem` – w nowych projektach martwe wpisy).
+- Nie sprawdzone w nowym projekcie próbnym (`./zaloz-projekt` + `/sprawdz-izolacje`); wymaga tego pułapka startera. (założenie)

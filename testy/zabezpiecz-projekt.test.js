@@ -36,6 +36,8 @@ function uruchom(dir) {
 
 // Skille globalne i zapisy rozmów (dla /post-mortem) czytane z ~/.claude.
 const SKILLE_I_ROZMOWY = ['~/.claude/skills', '~/.claude/projects'];
+// Domyślne wyjątki od sandboxa ze wzoru (scalanie i sprzątanie gałęzi roboczych, telefon przez adb).
+const DOMYSLNE_WYJATKI = ['git merge *', 'git worktree remove *', 'git worktree prune', 'git config --remove-section *', 'adb *'];
 const ustawienia = dir => JSON.parse(fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8'));
 
 test('pusty projekt dostaje pełną warstwę uprawnień', () => {
@@ -52,7 +54,7 @@ test('pusty projekt dostaje pełną warstwę uprawnień', () => {
   assert.ok(s.sandbox.network.allowedDomains.includes('registry.npmjs.org'));
   assert.ok(s.sandbox.filesystem.denyWrite.includes('./.githooks'));
   assert.ok(JSON.stringify(s.hooks).includes('blokada-gita.js'));
-  assert.ok(!('excludedCommands' in s.sandbox), 'bez wyjątków od sandboxa');
+  assert.deepStrictEqual(s.sandbox.excludedCommands, DOMYSLNE_WYJATKI, 'tylko domyślne wyjątki od sandboxa');
   assert.deepStrictEqual(s.sandbox.filesystem.allowRead, ['.', ...SKILLE_I_ROZMOWY]);
   assert.ok(s.permissions.deny.includes('Read(~/.claude/backups/**)'), 'dane konta w ~/.claude zablokowane');
   assert.ok(!JSON.stringify(s.permissions.ask).includes('post-mortem'));
@@ -95,7 +97,7 @@ test('istniejące ustawienia: zostają, poluzowania usunięte, kopia obok', () =
   assert.ok(!('enableAllProjectMcpServers' in s));
   assert.strictEqual(s.sandbox.enabled, true);
   assert.strictEqual(s.sandbox.allowUnsandboxedCommands, false);
-  assert.ok(!('excludedCommands' in s.sandbox));
+  assert.deepStrictEqual(s.sandbox.excludedCommands, DOMYSLNE_WYJATKI);
   assert.deepStrictEqual(s.sandbox.filesystem.allowRead, ['.', ...SKILLE_I_ROZMOWY, './dane']);
   assert.ok(!('allowWrite' in s.sandbox.filesystem));
   assert.ok(!s.sandbox.network.allowedDomains.includes('*'));
@@ -140,7 +142,7 @@ test('stary post-mortem w projekcie: jego wyjątek od sandboxa znika, raport wsk
   });
   const r = uruchom(dir);
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
-  assert.ok(!('excludedCommands' in ustawienia(dir).sandbox));
+  assert.deepStrictEqual(ustawienia(dir).sandbox.excludedCommands, DOMYSLNE_WYJATKI);
   assert.match(r.stdout, /session_digest/);
   assert.match(r.stdout, /~\/\.claude\/skills/);
 });
@@ -151,7 +153,7 @@ test('projekt z kontenerem: wyjątki ./zbuduj i git commit zostają, inne znikaj
   const r = uruchom(dir);
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   const s = ustawienia(dir);
-  assert.deepStrictEqual(s.sandbox.excludedCommands, ['./zbuduj *', 'git commit *']);
+  assert.deepStrictEqual(s.sandbox.excludedCommands, ['./zbuduj *', 'git commit *', ...DOMYSLNE_WYJATKI]);
   assert.ok(s.sandbox.filesystem.denyWrite.includes('./zbuduj'));
   assert.match(r.stdout, /docker \*/);
   assert.doesNotMatch(r.stdout, /wyjątek od sandboxa: \.\/zbuduj/);
@@ -160,7 +162,15 @@ test('projekt z kontenerem: wyjątki ./zbuduj i git commit zostają, inne znikaj
 test('bez zbuduj wyjątki kontenera znikają', () => {
   const dir = projekt({ '.claude/settings.json': JSON.stringify({ sandbox: { excludedCommands: ['./zbuduj *', 'git commit *'] } }) });
   assert.strictEqual(uruchom(dir).status, 0);
-  assert.ok(!('excludedCommands' in ustawienia(dir).sandbox));
+  assert.deepStrictEqual(ustawienia(dir).sandbox.excludedCommands, DOMYSLNE_WYJATKI);
+});
+
+test('domyślne wyjątki nie dublują się przy ponownym uruchomieniu i nie trafiają do raportu', () => {
+  const dir = projekt({ '.claude/settings.json': JSON.stringify({ sandbox: { excludedCommands: ['adb *', 'git merge *'] } }) });
+  const r = uruchom(dir);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.deepStrictEqual(ustawienia(dir).sandbox.excludedCommands, ['adb *', 'git merge *', 'git worktree remove *', 'git worktree prune', 'git config --remove-section *']);
+  assert.doesNotMatch(r.stdout, /wyjątek od sandboxa/);
 });
 
 test('odmowy: bez gita, z niezacommitowanymi zmianami, katalog domowy', () => {

@@ -56,9 +56,10 @@ def scal(wzor, projekt, folder_hookow, istniejace):
     sb["allowUnsandboxedCommands"] = False
     sb.setdefault("autoAllowBashIfSandboxed", wsb["autoAllowBashIfSandboxed"])
 
-    dozwolone = []
-    if "./zbuduj" in istniejace:  # kontener startera: Podman i bramka z kontenerem nie działają w sandboxie
-        dozwolone += [k for k in KONTENER if k in sb.get("excludedCommands", [])]
+    domyslne = wsb.get("excludedCommands", [])  # wzór: scalanie i sprzątanie gałęzi roboczych, adb
+    kontener = KONTENER if "./zbuduj" in istniejace else ()  # Podman i bramka z kontenerem nie działają w sandboxie
+    dozwolone = [k for k in sb.get("excludedCommands", []) if k in kontener or k in domyslne]
+    dozwolone = unia(dozwolone, domyslne)
     for komenda in sb.get("excludedCommands", []):
         if "post-mortem/scripts/session_digest.py" in komenda:
             zglos(f"Usunięty wyjątek od sandboxa: {komenda} (/post-mortem jest w ~/.claude/skills "
