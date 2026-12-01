@@ -225,7 +225,7 @@ Prośba użytkownika: własne odpowiedzi tam, gdzie ma to sens. Wybór (karta): 
 - Zapis w przeglądarce: nowa część `answerNotes`; stare zapisy wczytują się z pustymi dopiskami (test na stałym przykładzie). Wersja katalogu bez zmian, żeby zapisy nie przepadły. (założenie)
 - `.claude/launch.json` startera: lokalny serwer formularza do podglądu (z pliku podgląd nie ładuje stylów ani skryptów). (założenie)
 
-## 2026-12-01 Prompt formularza: pominięte pytania dodatkowe i jedna zasada o drobiazgach
+## 2026-12-01 – Prompt formularza: pominięte pytania dodatkowe i jedna zasada o drobiazgach
 
 Powód: w prompcie z próbnego projektu pytania dodatkowe (zwinięte na ścieżce szybkiej) miały „(brak odpowiedzi)” jak pominięte pytania zwykłe, a zdanie „drobiazgi techniczne rozstrzygasz sam” stało dwa razy.
 
