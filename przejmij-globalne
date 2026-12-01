@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Odwrotność ./zainstaluj-globalne: przejmuje do startera (skrypty/globalne/skills/) skille zmienione albo dodane
+# w ~/.claude/skills/, np. w sesji innego projektu. Pokazuje różnice, pyta i robi commit w starterze.
+# Skilli usuniętych z ~/.claude nie usuwa ze startera. Działa z dowolnego folderu (dowiązanie w ~/.local/bin).
+# Użycie: przejmij-globalne
+set -euo pipefail
+
+STARTER="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+ZRODLO="$STARTER/skrypty/globalne/skills"
+WZGLEDNE="skrypty/globalne/skills"
+CEL="$HOME/.claude/skills"
+
+tak() {  # pytanie z odpowiedzią domyślną „nie”; brak wejścia to „nie”
+  local odp=""
+  printf '%s [t/N] ' "$1"
+  read -r odp || true
+  echo
+  [[ "$odp" =~ ^[tTyY] ]]
+}
+
+if [ -n "$(git -C "$STARTER" status --porcelain -- "$WZGLEDNE")" ]; then
+  echo "Starter ma niezacommitowane zmiany w $WZGLEDNE. Najpierw je zacommituj albo odłóż, potem uruchom ponownie." >&2
+  git -C "$STARTER" status --short -- "$WZGLEDNE" >&2
+  exit 1
+fi
+
+ZMIENIONE=() NOWE=()
+for folder in "$CEL"/*/; do
+  [ -f "$folder/SKILL.md" ] || continue
+  nazwa="$(basename -- "$folder")"
+  if [ ! -e "$ZRODLO/$nazwa" ]; then
+    NOWE+=("$nazwa")
+  elif ! diff -rq -x __pycache__ -- "$ZRODLO/$nazwa" "$folder" >/dev/null 2>&1; then
+    ZMIENIONE+=("$nazwa")
+  fi
+done
+
+if [ "${#ZMIENIONE[@]}" -eq 0 ] && [ "${#NOWE[@]}" -eq 0 ]; then
+  echo "Już zgodne: ~/.claude/skills i starter mają te same skille."
+  exit 0
+fi
+
+PRZEJETE=()
+kopiuj() {
+  rm -rf -- "${ZRODLO:?}/$1"
+  cp -a -- "$CEL/$1" "$ZRODLO/$1"
+  find "$ZRODLO/$1" -name __pycache__ -type d -prune -exec rm -rf -- {} +
+  PRZEJETE+=("$1")
+}
+
+if [ "${#ZMIENIONE[@]}" -gt 0 ]; then
+  for nazwa in "${ZMIENIONE[@]}"; do
+    echo "=== Zmieniony: $nazwa (- starter, + ~/.claude)"
+    diff -ru -x __pycache__ --label "starter/$nazwa" --label "~/.claude/$nazwa" -- "$ZRODLO/$nazwa" "$CEL/$nazwa" || true
+    echo
+  done
+  if tak "Przejąć do startera zmienione: ${ZMIENIONE[*]}?"; then
+    for nazwa in "${ZMIENIONE[@]}"; do kopiuj "$nazwa"; done
+  fi
+fi
+
+if [ "${#NOWE[@]}" -gt 0 ]; then
+  for nazwa in "${NOWE[@]}"; do
+    echo "=== Nowy skill (nie ma go w starterze): $nazwa"
+    (cd "$CEL/$nazwa" && find . -path ./__pycache__ -prune -o -type f -print | sed 's|^\./|  |' | sort)
+    if tak "Dodać $nazwa do startera?"; then kopiuj "$nazwa"; fi
+  done
+fi
+
+if [ "${#PRZEJETE[@]}" -eq 0 ]; then
+  echo "Nic nie przejęte; starter bez zmian."
+  exit 0
+fi
+
+# Każdy skill startera musi mieć wpis w katalogu formularza (test katalogu); bez niego nie ma commita.
+if ! (cd "$STARTER" && python3 -m unittest -q testy.formularz.test_katalog 2>/dev/null); then
+  echo "Skopiowane do $WZGLEDNE: ${PRZEJETE[*]}, ale bez commita: test katalogu formularza nie przechodzi." >&2
+  echo "Dopisz nowy skill do formularz/katalog.js i KATALOG.md (np. w sesji startera), potem zacommituj." >&2
+  exit 1
+fi
+
+for nazwa in "${PRZEJETE[@]}"; do git -C "$STARTER" add -A -- "$WZGLEDNE/$nazwa"; done
+git -C "$STARTER" commit -q -m "Globalne skille z ~/.claude: ${PRZEJETE[*]}" -- "${PRZEJETE[@]/#/$WZGLEDNE/}"
+echo "Przejęte do startera i zacommitowane: ${PRZEJETE[*]} ($(git -C "$STARTER" log -1 --format=%h))."
+echo "Opis w formularz/katalog.js i KATALOG.md sprawdź przy okazji w sesji startera, jeśli skill zmienił zakres."

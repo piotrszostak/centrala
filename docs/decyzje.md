@@ -206,3 +206,12 @@ Prośba użytkownika: ustawienia projektu budżetu jako domyślne. Budżet miał
 - **Wzór:** te pięć komend w `sandbox.excludedCommands`. `scal_ustawienia.py` dokłada je każdemu projektowi i ich nie usuwa; inne wyjątki dalej usuwa (poza `./zbuduj *` i `git commit *` przy kontenerze). Zmienia wcześniejsze „inne komendy nie wyjdą poza sandbox”.
 - Odrzucone: tylko komendy gita (bez `adb`); wszystko z budżetu (`Edit(narzedzia/zrzut.sh)`, pytanie przy skillu `post-mortem` – w nowych projektach martwe wpisy).
 - Nie sprawdzone w nowym projekcie próbnym (`./zaloz-projekt` + `/sprawdz-izolacje`); wymaga tego pułapka startera. (założenie)
+
+## 2026-12-01 – Komenda zwrotna `przejmij-globalne`
+
+Prośba użytkownika: aktualizacje ogólnych skilli łatwo i z dowolnego projektu. Wybór (karta): jedna komenda zwrotna.
+
+- **Komenda:** `przejmij-globalne` (w starterze, dowiązanie `~/.local/bin/przejmij-globalne` zakłada `./zainstaluj-globalne`). Porównuje `~/.claude/skills` ze `skrypty/globalne/skills`, pokazuje różnice, pyta raz o zmienione i osobno o każdy nowy (domyślnie „nie”), kopiuje bez `__pycache__` i robi commit tylko tych folderów.
+- **Granice:** stop, gdy źródło skilli w starterze ma niezacommitowane zmiany; nowy skill bez wpisu w katalogu formularza zostaje skopiowany bez commita (test katalogu); skilli usuniętych z `~/.claude` nie usuwa; `~/.claude/CLAUDE.md` poza zakresem (instalacja go nie kopiuje). (założenie)
+- **Agent w projekcie:** mapy (`~/.claude/MOJA-KONFIGURACJA.md`, `skrypty/globalne/MOJA-KONFIGURACJA.md`) mówią, by po zmianie ogólnego skilla podać użytkownikowi `przejmij-globalne`. Izolacja projektów bez zmian.
+- Odrzucone: skill `/do-startera` prowadzący agenta (więcej pracy, ten sam efekt); zapis do startera z projektów (osłabia izolację).

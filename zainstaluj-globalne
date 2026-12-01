@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Kopiuje skille globalne startera (skrypty/globalne/skills/) do ~/.claude/skills/.
 # Zmieniony skill o tej samej nazwie odkłada do ~/.claude/skille-poprzednie/<data i czas>/; innych skilli nie rusza.
+# Zakłada dowiązanie ~/.local/bin/przejmij-globalne (komenda zwrotna, z dowolnego folderu).
 # Dopisuje w ~/.claude/settings.json odczyt ~/.claude/skills i ~/.claude/projects dla sandboxa projektów.
 # Użycie: ./zainstaluj-globalne
 set -euo pipefail
@@ -43,6 +44,15 @@ if nowe or not os.path.exists(plik):
         f.write(json.dumps(s, ensure_ascii=False, indent=2) + "\n")
     print(f"{plik}: odczyt {', '.join(nowe)} dla sandboxa projektów")
 PY
+
+# Komenda zwrotna z dowolnego folderu: zmiany skilli z ~/.claude do startera.
+BIN="$HOME/.local/bin"
+mkdir -p -- "$BIN"
+if [ "$(readlink -- "$BIN/przejmij-globalne" 2>/dev/null)" != "$STARTER/przejmij-globalne" ]; then
+  ln -sfn -- "$STARTER/przejmij-globalne" "$BIN/przejmij-globalne"
+  echo "Komenda przejmij-globalne: $BIN/przejmij-globalne"
+fi
+case ":$PATH:" in *":$BIN:"*) ;; *) echo "Uwaga: $BIN nie jest w PATH; dopisz go, żeby przejmij-globalne działało z każdego folderu." ;; esac
 
 [ "${#NOWE[@]}" -eq 0 ] || printf 'Nowe w %s: %s\n' "$CEL" "${NOWE[*]}"
 [ "${#ZMIENIONE[@]}" -eq 0 ] || printf 'Podmienione: %s (poprzednie wersje w %s)\n' "${ZMIENIONE[*]}" "$ODLOZONE"

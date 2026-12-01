@@ -79,3 +79,14 @@ test('brak ustawień globalnych: plik powstaje z samym odczytem', () => {
   const s = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'settings.json'), 'utf8'));
   assert.deepStrictEqual(s, { sandbox: { filesystem: { allowRead: ['~/.claude/skills', '~/.claude/projects'] } } });
 });
+
+test('dowiązanie komendy zwrotnej w ~/.local/bin, bez komunikatu przy drugim uruchomieniu', () => {
+  const home = dom();
+  const r1 = uruchom(home);
+  assert.strictEqual(r1.status, 0, r1.stderr + r1.stdout);
+  const link = path.join(home, '.local', 'bin', 'przejmij-globalne');
+  assert.strictEqual(fs.readlinkSync(link), path.join(STARTER, 'przejmij-globalne'));
+  assert.match(r1.stdout, /przejmij-globalne/);
+  const r2 = uruchom(home);
+  assert.doesNotMatch(r2.stdout, /Komenda przejmij-globalne/);
+});
