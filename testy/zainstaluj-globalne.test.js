@@ -15,9 +15,14 @@ function dom() {
   return fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'globalne-')));
 }
 
-function uruchom(home) {
-  return spawnSync(SKRYPT, [], { encoding: 'utf8', env: { ...process.env, HOME: home } });
+// Odpowiedź na pytanie o zasady ogólne idzie na wejście; domyślnie Enter (zostaw).
+function uruchom(home, wejscie = '') {
+  return spawnSync(SKRYPT, [], { encoding: 'utf8', input: wejscie, env: { ...process.env, HOME: home } });
 }
+
+const KROTKA = path.join(STARTER, 'skrypty', 'globalne', 'CLAUDE.md');
+const PELNA = path.join(STARTER, 'skrypty', 'globalne', 'osobiste', 'CLAUDE.md');
+const czytaj = plik => fs.readFileSync(plik, 'utf8');
 
 const skille = () => fs.readdirSync(ZRODLO).sort();
 
@@ -89,4 +94,46 @@ test('dowiązanie komendy zwrotnej w ~/.local/bin, bez komunikatu przy drugim ur
   assert.match(r1.stdout, /przejmij-globalne/);
   const r2 = uruchom(home);
   assert.doesNotMatch(r2.stdout, /Komenda przejmij-globalne/);
+});
+
+test('zasady ogólne: 1 wgrywa krótką, 2 pełną, a poprzednie odkłada obok', () => {
+  const home = dom();
+  const zasady = path.join(home, '.claude', 'CLAUDE.md');
+  fs.mkdirSync(path.dirname(zasady), { recursive: true });
+  fs.writeFileSync(zasady, 'moje stare\n');
+  const r1 = uruchom(home, '1\n');
+  assert.strictEqual(r1.status, 0, r1.stderr + r1.stdout);
+  assert.strictEqual(czytaj(zasady), czytaj(KROTKA));
+  const odlozone = path.join(home, '.claude', 'skille-poprzednie');
+  const [folder] = fs.readdirSync(odlozone);
+  assert.strictEqual(czytaj(path.join(odlozone, folder, 'CLAUDE.md')), 'moje stare\n');
+  assert.match(r1.stdout, /CLAUDE\.md/);
+  const r2 = uruchom(home, '2\n');
+  assert.strictEqual(r2.status, 0, r2.stderr + r2.stdout);
+  assert.strictEqual(czytaj(zasady), czytaj(PELNA));
+});
+
+test('zasady ogólne: Enter albo brak odpowiedzi zostawia obecne, takie same niczego nie odkładają', () => {
+  const home = dom();
+  const zasady = path.join(home, '.claude', 'CLAUDE.md');
+  fs.mkdirSync(path.dirname(zasady), { recursive: true });
+  fs.writeFileSync(zasady, 'moje\n');
+  assert.strictEqual(uruchom(home, '\n').status, 0);
+  assert.strictEqual(uruchom(home).status, 0);
+  assert.strictEqual(czytaj(zasady), 'moje\n');
+  const pusty = dom();
+  assert.strictEqual(uruchom(pusty).status, 0);
+  assert.ok(!fs.existsSync(path.join(pusty, '.claude', 'CLAUDE.md')));
+  fs.copyFileSync(KROTKA, zasady);
+  const r = uruchom(home, '1\n');
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'skille-poprzednie')));
+  assert.match(r.stdout, /CLAUDE\.md.*bez zmian/);
+});
+
+test('zasady ogólne: zła odpowiedź niczego nie zmienia i kończy błędem', () => {
+  const home = dom();
+  const r = uruchom(home, 'x\n');
+  assert.notStrictEqual(r.status, 0);
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'CLAUDE.md')));
 });

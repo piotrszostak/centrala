@@ -232,3 +232,10 @@ Powód: w prompcie z próbnego projektu pytania dodatkowe (zwinięte na ścieżc
 - Pominięte pytanie dodatkowe: „(pominięte; pytanie dodatkowe…)”; `START.md` każe przyjąć zachowanie domyślne i nie dopytywać. Zwykłe pytanie zostaje „(brak odpowiedzi)”.
 - Zasada o drobiazgach raz: w linii o pytaniu, a gdy jej tam nie ma, przy linii o kodzie. Wersja katalogu bez zmian (to tylko tekst promptu). (założenie)
 - Odrzucone na razie: usuwanie pustych sekcji („(nic)”, „(brak)”) – nieszkodliwe, a pokazują agentowi, że sekcja jest pusta. (założenie)
+
+## 2026-12-01 – `zainstaluj-globalne` wgrywa też zasady ogólne
+
+Powód: nowy komputer jedną komendą zamiast dwóch (skille skryptem, `CLAUDE.md` ręcznie).
+
+- Wybór użytkownika (karta): skrypt pyta przy uruchomieniu – 1 krótka wersja dla innych, 2 pełna osobista, Enter albo brak odpowiedzi zostawia obecne. Odrzucone: zawsze krótka z przełącznikiem `--osobiste`; zawsze pełna (oddany starter wgrałby cudzemu Twoje zasady).
+- Pytanie na samym początku: zła odpowiedź kończy skrypt błędem, zanim cokolwiek zmieni. Poprzednie `~/.claude/CLAUDE.md` odłożone do `~/.claude/skille-poprzednie/<data>/`, jak skille; ta sama treść – nic nie odkłada. (założenie)

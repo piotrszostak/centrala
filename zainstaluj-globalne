@@ -2,6 +2,8 @@
 # Kopiuje skille globalne startera (skrypty/globalne/skills/) do ~/.claude/skills/.
 # Zmieniony skill o tej samej nazwie odkłada do ~/.claude/skille-poprzednie/<data i czas>/; innych skilli nie rusza.
 # Zakłada dowiązanie ~/.local/bin/przejmij-globalne (komenda zwrotna, z dowolnego folderu).
+# Pyta, którą wersję zasad ogólnych wgrać do ~/.claude/CLAUDE.md (krótka dla innych albo pełna osobista);
+# Enter albo brak odpowiedzi zostawia obecne, poprzednie zasady odkłada obok skilli.
 # Dopisuje w ~/.claude/settings.json odczyt ~/.claude/skills i ~/.claude/projects dla sandboxa projektów.
 # Użycie: ./zainstaluj-globalne
 set -euo pipefail
@@ -10,6 +12,19 @@ STARTER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ZRODLO="$STARTER/skrypty/globalne/skills"
 CEL="$HOME/.claude/skills"
 ODLOZONE="$HOME/.claude/skille-poprzednie/$(date +%F-%H%M%S)"
+
+# Pytanie na początku: zła odpowiedź kończy skrypt, zanim cokolwiek zmieni.
+ZASADY="$HOME/.claude/CLAUDE.md"
+echo "Zasady ogólne do $ZASADY: 1 – krótka wersja dla innych, 2 – Twoja pełna (osobiste), Enter – zostaw obecne."
+WYBOR=""
+read -r -p "Wybór [1/2/Enter]: " WYBOR || true
+echo
+case "$WYBOR" in
+  1) ZASADY_ZRODLO="$STARTER/skrypty/globalne/CLAUDE.md" ZASADY_NAZWA="krótka" ;;
+  2) ZASADY_ZRODLO="$STARTER/skrypty/globalne/osobiste/CLAUDE.md" ZASADY_NAZWA="pełna" ;;
+  "") ZASADY_ZRODLO="" ;;
+  *) echo "Nieznany wybór „$WYBOR”: nic nie zmieniono. Wpisz 1, 2 albo naciśnij Enter." >&2; exit 1 ;;
+esac
 
 mkdir -p -- "$CEL"
 NOWE=() ZMIENIONE=() BEZ_ZMIAN=()
@@ -28,6 +43,21 @@ for folder in "$ZRODLO"/*/; do
   cp -a -- "$folder" "$CEL/$nazwa"
   find "$CEL/$nazwa" -name __pycache__ -type d -prune -exec rm -rf -- {} +
 done
+
+ZASADY_WYNIK="CLAUDE.md: zostawione bez zmian (nie wybrano wersji)."
+if [ -n "$ZASADY_ZRODLO" ]; then
+  if [ -e "$ZASADY" ] && cmp -s -- "$ZASADY_ZRODLO" "$ZASADY"; then
+    ZASADY_WYNIK="CLAUDE.md: już ta wersja, bez zmian."
+  else
+    ZASADY_WYNIK="CLAUDE.md: wgrana wersja $ZASADY_NAZWA."
+    if [ -e "$ZASADY" ]; then
+      mkdir -p -- "$ODLOZONE"
+      mv -- "$ZASADY" "$ODLOZONE/CLAUDE.md"
+      ZASADY_WYNIK="$ZASADY_WYNIK Poprzednie zasady w $ODLOZONE/CLAUDE.md"
+    fi
+    cp -- "$ZASADY_ZRODLO" "$ZASADY"
+  fi
+fi
 
 # Sandbox projektu czyta ~/.claude tylko z wyjątkiem w ustawieniach globalnych (allowRead projektu aplikacja
 # desktopowa pomija): skille z plikami i rozmowy dla /post-mortem. Reszta ustawień zostaje.
@@ -57,4 +87,5 @@ case ":$PATH:" in *":$BIN:"*) ;; *) echo "Uwaga: $BIN nie jest w PATH; dopisz go
 [ "${#NOWE[@]}" -eq 0 ] || printf 'Nowe w %s: %s\n' "$CEL" "${NOWE[*]}"
 [ "${#ZMIENIONE[@]}" -eq 0 ] || printf 'Podmienione: %s (poprzednie wersje w %s)\n' "${ZMIENIONE[*]}" "$ODLOZONE"
 [ "${#BEZ_ZMIAN[@]}" -eq 0 ] || printf 'Już aktualne, bez zmian: %s\n' "${BEZ_ZMIAN[*]}"
+echo "$ZASADY_WYNIK"
 echo "Nowa sesja Claude Code zobaczy zmiany."
