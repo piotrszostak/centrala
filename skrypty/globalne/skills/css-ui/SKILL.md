@@ -1,6 +1,6 @@
 ---
 name: css-ui
-description: Stosuj do układu w CSS, podziału odpowiedzialności za style i zachowania dostępnego interfejsu, z zachowaniem systemu projektowego projektu i obsługiwanych platform.
+description: Stosuj do układu w CSS, podziału odpowiedzialności za style i zachowania dostępnego interfejsu, z zachowaniem systemu projektowego projektu i obsługiwanych platform – także do ekranów, nawigacji i animacji, które mają działać spójnie na telefonie i komputerze.
 ---
 
 # Zasady CSS i interfejsu
@@ -14,6 +14,16 @@ Tam, gdzie projekt zostawia sposób stylowania otwarty, wolisz pliki `.module.cs
 ## Układ wynikający z treści
 
 Dla zwykłych układów wolisz rozmiary i zawijanie wynikające z treści i dostępnego miejsca. Zapytań media i container używasz przy faktycznych zmianach kompozycji. Uzasadnione lokalne przewijanie w dwóch wymiarach i stała geometria pozostają poprawne.
+
+## Telefon i komputer
+
+- Decyzje projektu (np. `docs/decyzje.md`) wygrywają z tym rozdziałem; to punkt wyjścia tylko tam, gdzie projekt czegoś nie ustalił. Ustalonej nawigacji, progów szerokości ani czasów animacji nie przerabiasz pod te wskazówki.
+- Ta sama treść i te same funkcje na obu; zmienia się układ. Komputer dostaje dodatki (najechanie myszką, skróty, przeciąganie), ale każda funkcja ma też drogę bez nich.
+- Zaczynasz od wąskiego ekranu. Progi szerokości bierzesz z projektu; nowy dodajesz tylko przy prawdziwej zmianie kompozycji.
+- Myszkę i dotyk rozróżniasz po wskaźniku (`@media (hover: hover)`, `(pointer: coarse)`), nie po szerokości.
+- Cele do kliknięcia i dotknięcia mają co najmniej 44 px.
+- Animujesz przesunięcie i przezroczystość, nie rozmiar ani położenie w układzie. Czasy i krzywe bierzesz z tokenów projektu; bez nich: na komputerze krócej niż na telefonie, podświetlenie po najechaniu krótsze niż przejścia.
+- Systemowe „ogranicz ruch” (`prefers-reduced-motion`) obsługujesz od początku, a kliknięcie w trakcie animacji ją płynnie zatrzymuje albo odwraca, bez przeskoku.
 
 ## Właściwości logiczne
 

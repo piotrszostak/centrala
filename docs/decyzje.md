@@ -191,3 +191,10 @@ Z `/post-mortem` w mindmapie (kandydat `staje-miedzy-krokami`): użytkownik rusz
 - **Zasada:** nowa linia w `~/.claude/CLAUDE.md` („Jak ze mną pracować”): „dalej” / „kontynuuj” = następny krok przyjętego planu albo rekomendowany z `HANDOVER.md`, bez karty; przyjęty plan do końca, stop tylko przy decyzji wymagającej karty. Zapisana tylko w `~/.claude` (pełne zasady wróciły tam 2026-11-29); `skrypty/globalne/CLAUDE.md`, `CLAUDE.md` startera i wzór bez zmian. (założenie)
 - **Skill `przekazanie`:** nowy punkt „Dalej”: jeden krok „(rekomendowany)”, pod nim alternatywy; „W toku” bez „następnego kroku”. Zainstalowany `./zainstaluj-globalne`. Katalog formularza bez zmian (opis „Notatka przekazania” dalej trafny).
 - Odrzucone: tylko zasada bez skilla (notatka dalej mogłaby dawać listę bez rekomendacji).
+
+## 2026-12-01 – `css-ui`: telefon i komputer
+
+Zmiana zrobiona w sesji projektu wprost w `~/.claude/skills/css-ui/` (szkic ui-mobile-desktop); przeniesiona do `skrypty/globalne/skills/css-ui/`, żeby `./zainstaluj-globalne` jej nie nadpisał.
+
+- **Skill:** opis obejmuje ekrany, nawigację i animacje na telefonie i komputerze; nowa część „Telefon i komputer” (decyzje projektu wygrywają, ta sama treść i funkcje, myszka/dotyk po wskaźniku, cele 44 px, animacja przesunięcia i przezroczystości, „ogranicz ruch”).
+- Katalog formularza i `KATALOG.md`: dopisek do opisu `css-ui`. (założenie)

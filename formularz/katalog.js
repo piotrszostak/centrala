@@ -606,7 +606,7 @@ window.STARTER_CATALOG = {
           "layer": "skill",
           "recommended": "always",
           "recommendedReason": "Dostępność i stany interfejsu łatwo pominąć, a trudno dorobić później.",
-          "summary": "Układ w CSS, kolory i odstępy jako tokeny, stany przycisków i pól, dostępność: nazwy, fokus, błędy formularzy.",
+          "summary": "Układ w CSS, kolory i odstępy jako tokeny, stany przycisków i pól, dostępność: nazwy, fokus, błędy formularzy; ten sam interfejs na telefonie i komputerze, z animacjami i „ogranicz ruch”.",
           "benefit": "Interfejs działa też z klawiatury i czytnikiem ekranu.",
           "cost": "Brak w projekcie bez ekranu.",
           "starter": {
