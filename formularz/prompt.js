@@ -66,14 +66,20 @@
     return (Array.isArray(o) ? o : [o]).filter(Boolean);
   }
 
+  // Pominięte pytanie dodatkowe agent traktuje inaczej niż zwykły brak (START.md: domyślne, bez dopytywania).
+  function brakOdpowiedzi(pytanie, stan) {
+    if (pytanie.level !== 'advanced') return BRAK;
+    return (stan.settings || {}).path === 'full' ? '(pominięte; pytanie dodatkowe)' : '(pominięte; pytanie dodatkowe, na ścieżce szybkiej zwinięte)';
+  }
+
   function opisOdpowiedzi(pytanie, stan) {
     if (pytanie.type === 'text') {
       const tekst = (odpowiedz(stan, pytanie.id) || '').trim();
-      return tekst ? wciecie(tekst) : BRAK;
+      return tekst ? wciecie(tekst) : brakOdpowiedzi(pytanie, stan);
     }
     const wybrane = wartosci(stan, pytanie.id);
     const etykiety = pytanie.options.filter(o => wybrane.includes(o.value)).map(o => `${o.label} (${o.value})`);
-    return etykiety.join(', ') || BRAK;
+    return etykiety.join(', ') || brakOdpowiedzi(pytanie, stan);
   }
 
   // Tekst użytkownika słowo w słowo; kolejne linie wcięte, żeby nie rozbiły listy.
@@ -115,16 +121,19 @@
 
     let kod = 'Opisujesz decyzje i kształt rozwiązania; kod pokazujesz tylko na prośbę.';
     if (rozumienie === 'learn') kod = 'Przy okazji tłumaczysz, jak działa to, co powstaje; kod pokazujesz z krótkim objaśnieniem.';
-    else if (rozumienie === 'result' || doswiadczenie === 'none') {
-      kod = 'Bez żargonu; kod pokazujesz tylko na prośbę, drobiazgi techniczne rozstrzygasz sam i wymieniasz jako założenia.';
-    }
+    else if (rozumienie === 'result' || doswiadczenie === 'none') kod = 'Bez żargonu; kod pokazujesz tylko na prośbę.';
 
     const forma = zKartami ? 'kartą decyzji (AskUserQuestion: 2–3 opcje ze skutkiem i kosztem, rekomendacja pierwsza)' : 'ponumerowanym pytaniem w tekście (2–3 opcje, rekomendacja pierwsza)';
     const kiedy = {
       irreversible: `Pytasz ${forma} tylko o rzeczy nieodwracalne, płatne i nowe biblioteki; resztę rozstrzygasz sam i wymieniasz jako założenia.`,
-      product: `Pytasz ${forma} przy każdej decyzji o wyglądzie i działaniu aplikacji, przy nowej bibliotece i rzeczach nieodwracalnych; drobiazgi techniczne rozstrzygasz sam.`,
+      product: `Pytasz ${forma} przy każdej decyzji o wyglądzie i działaniu aplikacji, przy nowej bibliotece i rzeczach nieodwracalnych; drobiazgi techniczne rozstrzygasz sam i wymieniasz jako założenia.`,
       often: `Zatrzymujesz się przy każdym większym kroku: pokazujesz, co dalej, i pytasz ${forma}.`,
     }[pytaj] || `Pytasz ${forma} przy decyzjach o wyglądzie i działaniu aplikacji.`;
+
+    // Zasada o drobiazgach raz: z linii o pytaniu, a gdy jej tam nie ma, przy kodzie dla nastawionych na wynik.
+    if (kod.startsWith('Bez żargonu') && !kiedy.includes('rozstrzygasz sam')) {
+      kod = kod.replace(/\.$/, ', drobiazgi techniczne rozstrzygasz sam i wymieniasz jako założenia.');
+    }
 
     const commit = {
       agent: 'Commity: po każdym sprawdzonym kroku robisz commit sam, przez bramkę.',

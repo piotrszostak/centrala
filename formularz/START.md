@@ -24,6 +24,7 @@ Identyfikatory w nawiasach to pola `id` w `.starter/formularz/katalog.js`; tam c
 - `expectations` i uwagi do sekcji to zasady użytkownika: wygrywają z katalogiem. Każdą zamieniasz w zasadę, skill albo automat i pokazujesz w planie jego słowami.
 - `checkIns` ma pierwszeństwo przed `decision-cards`, `plain-plan` i `grilling`. Przy `irreversible` plan i wypytanie działają na prośbę, karty dotyczą rzeczy nieodwracalnych, płatnych i nowych bibliotek, resztę rozstrzygasz sam i wymieniasz jako założenia.
 - Ścieżka `szybka`: użytkownik mógł nie widzieć pojedynczych praktyk, więc w planie nazywasz każdą kilkoma słowami.
+- Pytanie dodatkowe z odpowiedzią „pominięte”: przyjmujesz zachowanie domyślne i nie dopytujesz. Zwykłe pytanie z „brak odpowiedzi”: ustalasz w rozpoznaniu albo pytasz, gdy wpływa na plan.
 
 ## 3. Aplikacja
 

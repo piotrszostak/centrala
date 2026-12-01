@@ -181,3 +181,27 @@ test('zapis z dopiskami wraca; zły albo z innej wersji katalogu: start od polec
   assert.strictEqual(scalZapis(katalog, null), null);
   assert.strictEqual(scalZapis(katalog, { catalogVersion: katalog.version }), null);
 });
+
+test('pominięte pytanie dodatkowe opisane jako nieobowiązkowe, zwykłe jako brak', () => {
+  const szybka = zbudujPrompt(katalog, stan({ answers: { explanationStyle: '', surface: [] } }), PROJEKT);
+  assert.match(szybka, /\[explanationStyle\]: \(pominięte; pytanie dodatkowe, na ścieżce szybkiej zwinięte\)/);
+  assert.match(szybka, /\[surface\]: \(pominięte; pytanie dodatkowe, na ścieżce szybkiej zwinięte\)/);
+  assert.match(szybka, /\[experience\]: \(brak odpowiedzi\)/);
+  const pelna = zbudujPrompt(katalog, stan({ path: 'full', answers: { surface: [] } }), PROJEKT);
+  assert.match(pelna, /\[surface\]: \(pominięte; pytanie dodatkowe\)/);
+});
+
+test('zasada o drobiazgach technicznych w rozmowie najwyżej raz', () => {
+  const rozmowa = s => {
+    const p = zbudujPrompt(katalog, s, PROJEKT);
+    return p.slice(p.indexOf('## Jak ze mną rozmawiać'), p.indexOf('## Projekt'));
+  };
+  for (const checkIns of ['product', 'irreversible', 'often', '']) {
+    for (const understanding of ['result', 'learn', '']) {
+      const r = rozmowa(stan({ answers: { checkIns, understanding } }));
+      const ile = (r.match(/rozstrzygasz sam/g) || []).length;
+      assert.ok(ile <= 1, `${checkIns}/${understanding}: ${ile}`);
+      if (understanding === 'result' || checkIns !== 'often' && checkIns !== '') assert.strictEqual(ile, 1, `${checkIns}/${understanding}`);
+    }
+  }
+});

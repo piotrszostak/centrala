@@ -224,3 +224,11 @@ Prośba użytkownika: własne odpowiedzi tam, gdzie ma to sens. Wybór (karta): 
 - Pole „Dopowiedz (nieobowiązkowe)” pod każdym pytaniem wyboru i pod wyborem ścieżki; w prompcie linia „Dopowiedziane:” pod odpowiedzią, a w części o rozmowie zdanie, że dopiski obowiązują od razu i wygrywają z opcją.
 - Zapis w przeglądarce: nowa część `answerNotes`; stare zapisy wczytują się z pustymi dopiskami (test na stałym przykładzie). Wersja katalogu bez zmian, żeby zapisy nie przepadły. (założenie)
 - `.claude/launch.json` startera: lokalny serwer formularza do podglądu (z pliku podgląd nie ładuje stylów ani skryptów). (założenie)
+
+## 2026-12-01 Prompt formularza: pominięte pytania dodatkowe i jedna zasada o drobiazgach
+
+Powód: w prompcie z próbnego projektu pytania dodatkowe (zwinięte na ścieżce szybkiej) miały „(brak odpowiedzi)” jak pominięte pytania zwykłe, a zdanie „drobiazgi techniczne rozstrzygasz sam” stało dwa razy.
+
+- Pominięte pytanie dodatkowe: „(pominięte; pytanie dodatkowe…)”; `START.md` każe przyjąć zachowanie domyślne i nie dopytywać. Zwykłe pytanie zostaje „(brak odpowiedzi)”.
+- Zasada o drobiazgach raz: w linii o pytaniu, a gdy jej tam nie ma, przy linii o kodzie. Wersja katalogu bez zmian (to tylko tekst promptu). (założenie)
+- Odrzucone na razie: usuwanie pustych sekcji („(nic)”, „(brak)”) – nieszkodliwe, a pokazują agentowi, że sekcja jest pusta. (założenie)
