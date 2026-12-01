@@ -4,6 +4,9 @@
   const BRAK = '(brak odpowiedzi)';
   const SCIEZKI = { quick: 'szybka', full: 'pełna' };
   const POMIN = 'skip';
+  // Części stanu zapisywane w przeglądarce; nowa część dochodzi pusta do starych zapisów.
+  const CZESCI = ['settings', 'answers', 'practiceModes', 'groupNotes', 'answerNotes'];
+  const SCIEZKA = 'path'; // dopisek do ścieżki formularza leży w answerNotes obok dopisków pytań
 
   function wszystkiePraktyki(katalog) {
     return katalog.practiceGroups.flatMap(g => g.practices);
@@ -23,7 +26,30 @@
       answers: Object.fromEntries(katalog.profileQuestions.map(p => [p.id, domyslnaOdpowiedz(p)])),
       practiceModes: Object.fromEntries(wszystkiePraktyki(katalog).map(p => [p.id, p.recommended])),
       groupNotes: Object.fromEntries(katalog.practiceGroups.map(g => [g.id, ''])),
+      answerNotes: Object.fromEntries([SCIEZKA, ...pytaniaWyboru(katalog).map(p => p.id)].map(id => [id, ''])),
     };
+  }
+
+  function pytaniaWyboru(katalog) {
+    return katalog.profileQuestions.filter(p => p.type !== 'text');
+  }
+
+  // Zapis z przeglądarki na stan; null, gdy zły albo z innej wersji katalogu (wtedy start od polecanych).
+  function scalZapis(katalog, zapisany) {
+    if (!zapisany || zapisany.catalogVersion !== katalog.version || !zapisany.settings) return null;
+    const stan = domyslnyStan(katalog);
+    for (const czesc of CZESCI) Object.assign(stan[czesc], zapisany[czesc]);
+    return stan;
+  }
+
+  function dopisek(stan, id) {
+    return ((stan.answerNotes || {})[id] || '').trim();
+  }
+
+  // Linia „Dopowiedziane” pod odpowiedzią; kolejne linie dopisku wcięte głębiej.
+  function liniaDopisku(stan, id) {
+    const tekst = dopisek(stan, id);
+    return tekst ? `\n  Dopowiedziane: ${tekst.split(/\r?\n/).map(l => l.trimEnd()).join('\n    ')}` : '';
   }
 
   function trybPraktyki(stan, praktyka) {
@@ -107,6 +133,9 @@
     }[commity] || 'Commity: zapytaj mnie, kto je robi.';
 
     const linie = ['- Po polsku, jedna decyzja na wiadomość.', `- ${tlumaczenie}`, `- ${kod}`, `- ${kiedy}`, `- ${commit}`];
+    if (Object.keys(stan.answerNotes || {}).some(id => dopisek(stan, id))) {
+      linie.push('- Moje dopiski do odpowiedzi (w „O mnie”) obowiązują od razu i wygrywają z wybraną opcją.');
+    }
     if ((odpowiedz(stan, 'expectations') || '').trim()) linie.push('- Moje oczekiwania (niżej) obowiązują od razu i wygrywają z katalogiem.');
     return linie;
   }
@@ -139,7 +168,7 @@
       'Przeczytaj `.starter/START.md` i poprowadź mnie według tych wyborów.',
       '',
       `=== WYBORY STARTU PROJEKTU (katalog ${katalog.version}) ===`,
-      `Ścieżka formularza: ${SCIEZKI[(stan.settings || {}).path] || SCIEZKI.quick}`,
+      `Ścieżka formularza: ${SCIEZKI[(stan.settings || {}).path] || SCIEZKI.quick}${liniaDopisku(stan, SCIEZKA)}`,
       '',
       '## Jak ze mną rozmawiać od pierwszej wiadomości',
       ...liniaRozmowy(katalog, stan),
@@ -148,7 +177,7 @@
       ...liniaProjektu(projekt),
       '',
       '## O mnie',
-      ...profil.map(p => `- ${p.label} [${p.id}]: ${opisOdpowiedzi(p, stan)}`),
+      ...profil.map(p => `- ${p.label} [${p.id}]: ${opisOdpowiedzi(p, stan)}${p.type === 'text' ? '' : liniaDopisku(stan, p.id)}`),
       '',
       '## Praktyki',
       ...liniaPraktyk(katalog, stan),
@@ -163,6 +192,6 @@
     ].join('\n');
   }
 
-  eksport.StarterPrompt = { zbudujPrompt, domyslnyStan, trybPraktyki };
+  eksport.StarterPrompt = { zbudujPrompt, domyslnyStan, trybPraktyki, scalZapis };
   if (typeof module !== 'undefined' && module.exports) module.exports = eksport.StarterPrompt;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -362,6 +362,17 @@ p {
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
+.answer-note {
+  margin-block-start: 0.6rem;
+}
+
+.answer-note__label {
+  display: block;
+  margin-block-end: 0.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
 textarea {
   display: block;
   inline-size: 100%;

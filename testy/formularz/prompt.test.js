@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const FORMULARZ = path.join(__dirname, '..', '..', 'formularz');
-const { zbudujPrompt, domyslnyStan } = require(path.join(FORMULARZ, 'prompt.js'));
+const { zbudujPrompt, domyslnyStan, scalZapis } = require(path.join(FORMULARZ, 'prompt.js'));
 
 function wczytajKatalog() {
   const okno = {};
@@ -41,6 +41,7 @@ function stan(zmiany = {}) {
   Object.assign(s.answers, zmiany.answers || {});
   Object.assign(s.practiceModes, zmiany.practiceModes || {});
   Object.assign(s.groupNotes, zmiany.groupNotes || {});
+  Object.assign(s.answerNotes, zmiany.answerNotes || {});
   if (zmiany.path) s.settings.path = zmiany.path;
   return s;
 }
@@ -127,4 +128,56 @@ test('stan bez trybu praktyki (starsza wersja) przyjmuje polecany', () => {
   const s = stan();
   delete s.practiceModes.grilling;
   assert.ok(praktykiWTrybie(zbudujPrompt(katalog, s, PROJEKT), 'always').includes('grilling'));
+});
+
+test('dopisek pod odpowiedzią wyboru, słowami użytkownika, także w kilku liniach', () => {
+  const p = zbudujPrompt(katalog, stan({
+    answers: { explanationStyle: 'short' },
+    answerNotes: { explanationStyle: '  krótko, ale przy błędach szerzej ', surface: 'Zed\nna laptopie' },
+  }), PROJEKT);
+  assert.ok(p.includes('[explanationStyle]: Krótko i konkretnie (short)\n  Dopowiedziane: krótko, ale przy błędach szerzej\n'));
+  assert.ok(p.includes('Dopowiedziane: Zed\n    na laptopie'));
+  assert.equal((p.match(/Dopowiedziane:/g) || []).length, 2);
+});
+
+test('dopisek do ścieżki formularza', () => {
+  const p = zbudujPrompt(katalog, stan({ path: 'full', answerNotes: { path: 'pełna, ale praktyki pobieżnie' } }), PROJEKT);
+  assert.ok(p.includes('Ścieżka formularza: pełna\n  Dopowiedziane: pełna, ale praktyki pobieżnie\n'));
+});
+
+test('pusty albo biały dopisek nic nie dodaje; dopiski obowiązują od pierwszej wiadomości', () => {
+  const rozmowa = p => p.slice(p.indexOf('## Jak ze mną rozmawiać'), p.indexOf('## Projekt'));
+  const pusty = zbudujPrompt(katalog, stan({ answerNotes: { commits: '   ', path: '' } }), PROJEKT);
+  assert.doesNotMatch(pusty, /Dopowiedziane|dopiski/);
+  const z = zbudujPrompt(katalog, stan({ answerNotes: { commits: 'commit po każdym pliku' } }), PROJEKT);
+  assert.match(rozmowa(z), /dopiski do odpowiedzi \(w „O mnie”\) obowiązują od razu/);
+});
+
+// Stały przykład zapisu w przeglądarce sprzed dopisków (format do 2026-12-01).
+const STARY_ZAPIS = {
+  catalogVersion: null, settings: { path: 'full' },
+  answers: { experience: 'scripts', surface: ['terminal'], expectations: 'bez żargonu' },
+  practiceModes: { grilling: 'skip' }, groupNotes: { 'safety-net': 'Codeberg' },
+};
+
+test('stary zapis z przeglądarki wczytuje się bez zmian, z pustymi dopiskami', () => {
+  const zapis = { ...JSON.parse(JSON.stringify(STARY_ZAPIS)), catalogVersion: katalog.version };
+  const s = scalZapis(katalog, zapis);
+  assert.strictEqual(s.settings.path, 'full');
+  assert.strictEqual(s.answers.experience, 'scripts');
+  assert.deepStrictEqual(s.answers.surface, ['terminal']);
+  assert.strictEqual(s.answers.expectations, 'bez żargonu');
+  assert.strictEqual(s.practiceModes.grilling, 'skip');
+  assert.strictEqual(s.groupNotes['safety-net'], 'Codeberg');
+  assert.ok(Object.values(s.answerNotes).every(n => n === ''));
+  assert.ok('path' in s.answerNotes && 'commits' in s.answerNotes);
+  assert.doesNotThrow(() => zbudujPrompt(katalog, s, PROJEKT));
+});
+
+test('zapis z dopiskami wraca; zły albo z innej wersji katalogu: start od polecanych', () => {
+  const zapis = { ...domyslnyStan(katalog), answerNotes: { commits: 'mój dopisek' } };
+  assert.strictEqual(scalZapis(katalog, JSON.parse(JSON.stringify(zapis))).answerNotes.commits, 'mój dopisek');
+  assert.strictEqual(scalZapis(katalog, { ...zapis, catalogVersion: 'inna' }), null);
+  assert.strictEqual(scalZapis(katalog, null), null);
+  assert.strictEqual(scalZapis(katalog, { catalogVersion: katalog.version }), null);
 });

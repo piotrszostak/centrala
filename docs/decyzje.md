@@ -216,3 +216,11 @@ Prośba użytkownika: aktualizacje ogólnych skilli łatwo i z dowolnego projekt
 - **Agent w projekcie:** mapy (`~/.claude/MOJA-KONFIGURACJA.md`, `skrypty/globalne/MOJA-KONFIGURACJA.md`) mówią, by po zmianie ogólnego skilla podać użytkownikowi `przejmij-globalne`. Izolacja projektów bez zmian.
 - Odrzucone: skill `/do-startera` prowadzący agenta (więcej pracy, ten sam efekt); zapis do startera z projektów (osłabia izolację).
 - **Zasady ogólne (dopisane tego samego dnia, prośba użytkownika):** `przejmij-globalne` przejmuje też `~/.claude/CLAUDE.md` – do `skrypty/globalne/osobiste/CLAUDE.md`, nie do `skrypty/globalne/CLAUDE.md` (krótka wersja dla innych, z `SPRZATANIE-CLAUDE.md`). Daje historię i kopię zapasową pełnych zasad. Instalacja dalej ich nie kopiuje do `~/.claude`. (założenie: osobny plik)
+
+## 2026-12-01 – Formularz: dopisek pod każdym pytaniem wyboru
+
+Prośba użytkownika: własne odpowiedzi tam, gdzie ma to sens. Wybór (karta): dopisek pod każdym pytaniem, zamiast opcji „Inaczej:” albo pola tylko przy „Gdzie indziej”.
+
+- Pole „Dopowiedz (nieobowiązkowe)” pod każdym pytaniem wyboru i pod wyborem ścieżki; w prompcie linia „Dopowiedziane:” pod odpowiedzią, a w części o rozmowie zdanie, że dopiski obowiązują od razu i wygrywają z opcją.
+- Zapis w przeglądarce: nowa część `answerNotes`; stare zapisy wczytują się z pustymi dopiskami (test na stałym przykładzie). Wersja katalogu bez zmian, żeby zapisy nie przepadły. (założenie)
+- `.claude/launch.json` startera: lokalny serwer formularza do podglądu (z pliku podgląd nie ładuje stylów ani skryptów). (założenie)

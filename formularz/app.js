@@ -23,7 +23,9 @@
       komunikat: g => `Sekcja „${g.title}” jest pominięta w całości.`,
     },
   };
-  const CZESCI_STANU = { setting: 'settings', answer: 'answers', practice: 'practiceModes', note: 'groupNotes' };
+  const CZESCI_STANU = {
+    setting: 'settings', answer: 'answers', practice: 'practiceModes', note: 'groupNotes', answerNote: 'answerNotes',
+  };
   const EDYTOR = 'Zmienisz to potem w edytorze: ./edytor w folderze startera, zakładka uprawnień.';
 
   const katalog = window.STARTER_CATALOG;
@@ -110,11 +112,7 @@
   function wczytajStan() {
     // Pamięć przeglądarki bywa zablokowana (okno prywatne); wtedy start od polecanych.
     try {
-      const zapisany = JSON.parse(window.localStorage.getItem(KLUCZ_ZAPISU));
-      if (!zapisany || zapisany.catalogVersion !== katalog.version || !zapisany.settings) return null;
-      const domyslny = P.domyslnyStan(katalog);
-      for (const czesc of Object.values(CZESCI_STANU)) Object.assign(domyslny[czesc], zapisany[czesc]);
-      return domyslny;
+      return P.scalZapis(katalog, JSON.parse(window.localStorage.getItem(KLUCZ_ZAPISU)));
     } catch {
       return null;
     }
@@ -333,6 +331,16 @@
         el('span', { text: o.label }),
         o.recommended && znacznikPolecane(powod, o.recommendedReason),
       ]))),
+      poleDopisku(q.id),
+    ]);
+  }
+
+  // Własne słowa obok wybranej opcji; trafiają do promptu pod odpowiedzią.
+  function poleDopisku(id) {
+    const poleId = `answer-note-${id}`;
+    return el('div', { class: 'answer-note' }, [
+      el('label', { class: 'answer-note__label', for: poleId, text: 'Dopowiedz (nieobowiązkowe)' }),
+      el('textarea', { id: poleId, name: `answerNote:${id}`, rows: '2' }),
     ]);
   }
 
