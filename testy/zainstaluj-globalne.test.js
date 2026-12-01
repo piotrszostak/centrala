@@ -137,3 +137,8 @@ test('zasady ogólne: zła odpowiedź niczego nie zmienia i kończy błędem', (
   assert.notStrictEqual(r.status, 0);
   assert.ok(!fs.existsSync(path.join(home, '.claude', 'CLAUDE.md')));
 });
+
+test('obie wersje zasad ogólnych mówią, co przy sprzeczności z zasadami projektu', () => {
+  assert.match(czytaj(KROTKA), /`CLAUDE\.md` projektu i wygrywają z tymi/);
+  assert.match(czytaj(PELNA), /`CLAUDE\.md` projektu .*Przy sprzeczności pytasz kartą/);
+});

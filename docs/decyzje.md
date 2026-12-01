@@ -239,3 +239,11 @@ Powód: nowy komputer jedną komendą zamiast dwóch (skille skryptem, `CLAUDE.m
 
 - Wybór użytkownika (karta): skrypt pyta przy uruchomieniu – 1 krótka wersja dla innych, 2 pełna osobista, Enter albo brak odpowiedzi zostawia obecne. Odrzucone: zawsze krótka z przełącznikiem `--osobiste`; zawsze pełna (oddany starter wgrałby cudzemu Twoje zasady).
 - Pytanie na samym początku: zła odpowiedź kończy skrypt błędem, zanim cokolwiek zmieni. Poprzednie `~/.claude/CLAUDE.md` odłożone do `~/.claude/skille-poprzednie/<data>/`, jak skille; ta sama treść – nic nie odkłada. (założenie)
+
+## 2026-12-01 – Zasady ogólne a zasady projektu: bez sprzeczności
+
+Powód: pełna wersja zasad (teraz wgrywana przez `./zainstaluj-globalne`) nie mówiła, co przy sprzeczności z `CLAUDE.md` projektu, a `SPRZATANIE-CLAUDE.md` kazało wgrywać krótką wersję ręczną komendą.
+
+- Wybór użytkownika (karta): w pełnej wersji pierwsza linia – przy sprzeczności agent pyta kartą, która zasada zostaje, i proponuje wpis rozstrzygnięcia do zasad projektu. Odrzucone: projekt wygrywa (jak w krótkiej); globalne wygrywają. Zmienione też w `~/.claude/CLAUDE.md` (było identyczne z kopią w starterze).
+- `SPRZATANIE-CLAUDE.md`: zasady wgrywa skrypt (krok 5, wybór 1 albo 2), w kroku 3 Enter; ręczna komenda tylko dla mapy konfiguracji.
+- Test pilnuje, że obie wersje mówią, co przy sprzeczności z projektem. (założenie)

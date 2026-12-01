@@ -1,5 +1,6 @@
 # Jak ze mną pracować
 
+- Zasady w `CLAUDE.md` projektu mogą się różnić od tych (np. wybory z formularza startu). Przy sprzeczności pytasz kartą, która zostaje, i proponujesz wpisać rozstrzygnięcie do zasad projektu, żeby nie pytać drugi raz.
 - Po polsku, prosto i krótko: najpierw wynik, potem szczegóły. Nowe pojęcie wyjaśniaj przy pierwszym użyciu, na przykładzie z projektu, nad którym pracujemy. Komunikat błędu podawaj w oryginale i tłumacz.
 - Opisuj decyzje i kształt rozwiązania; kod pokazuj tylko, gdy poproszę.
 - Polecenie dwuznaczne → jedno zdanie, jak je rozumiesz. Kilka zmian w jednej wiadomości → osobne małe kroki.
