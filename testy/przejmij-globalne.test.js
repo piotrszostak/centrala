@@ -143,3 +143,49 @@ test('działa przez dowiązanie z innego folderu', () => {
   assert.match(czytaj(s.zrodlo, 'wypytaj', 'SKILL.md'), /z dowiązania/);
   assert.strictEqual(commity(s), '2');
 });
+
+// Twoje pełne zasady ogólne: kopia w skrypty/globalne/osobiste/ (skrypty/globalne/CLAUDE.md to krótka wersja dla innych).
+const ZASADY = s => path.join(s.starter, 'skrypty', 'globalne', 'osobiste', 'CLAUDE.md');
+
+test('zasady ogólne: pierwszy raz pytanie i commit kopii; krótka wersja startera nietknięta', () => {
+  const s = srodowisko();
+  fs.rmSync(path.dirname(ZASADY(s)), { recursive: true, force: true });
+  git(s.starter, 'commit', '-q', '-a', '--allow-empty', '-m', 'bez osobistych');
+  const krotka = czytaj(s.starter, 'skrypty', 'globalne', 'CLAUDE.md');
+  fs.writeFileSync(path.join(s.home, '.claude', 'CLAUDE.md'), '# Moje zasady\n\n- pełna wersja\n');
+  const r = uruchom(s, 't\n');
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stdout, /CLAUDE\.md/);
+  assert.strictEqual(czytaj(ZASADY(s)), '# Moje zasady\n\n- pełna wersja\n');
+  assert.strictEqual(czytaj(s.starter, 'skrypty', 'globalne', 'CLAUDE.md'), krotka);
+  assert.deepStrictEqual(git(s.starter, 'show', '--name-only', '--format=', 'HEAD').trim().split('\n'),
+    ['skrypty/globalne/osobiste/CLAUDE.md']);
+});
+
+test('zasady ogólne: zmiana pokazana jako różnica, przejęta razem ze skillem w jednym commicie', () => {
+  const s = srodowisko();
+  fs.mkdirSync(path.dirname(ZASADY(s)), { recursive: true });
+  fs.writeFileSync(ZASADY(s), '- stara linia\n');
+  git(s.starter, 'add', '-A');
+  git(s.starter, 'commit', '-q', '-m', 'osobiste');
+  fs.writeFileSync(path.join(s.home, '.claude', 'CLAUDE.md'), '- stara linia\n- NOWA-ZASADA\n');
+  fs.appendFileSync(path.join(s.skille, 'wypytaj', 'SKILL.md'), 'x\n');
+  const r = uruchom(s, 't\nt\n');
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stdout, /\+- NOWA-ZASADA/);
+  assert.match(czytaj(ZASADY(s)), /NOWA-ZASADA/);
+  assert.deepStrictEqual(git(s.starter, 'show', '--name-only', '--format=', 'HEAD').trim().split('\n').sort(),
+    ['skrypty/globalne/osobiste/CLAUDE.md', 'skrypty/globalne/skills/wypytaj/SKILL.md']);
+});
+
+test('zasady ogólne: bez ~/.claude/CLAUDE.md nic się nie dzieje; odmowa zostawia starter', () => {
+  const s = srodowisko();
+  fs.rmSync(path.join(s.home, '.claude', 'CLAUDE.md'), { force: true });
+  const przed = fs.existsSync(ZASADY(s)) ? czytaj(ZASADY(s)) : null;
+  assert.match(uruchom(s).stdout, /Już zgodne/);
+  fs.writeFileSync(path.join(s.home, '.claude', 'CLAUDE.md'), 'ODRZUCONE\n');
+  const r = uruchom(s, 'n\n');
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.strictEqual(fs.existsSync(ZASADY(s)) ? czytaj(ZASADY(s)) : null, przed);
+  assert.strictEqual(commity(s), '1');
+});

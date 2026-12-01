@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Odwrotność ./zainstaluj-globalne: przejmuje do startera (skrypty/globalne/skills/) skille zmienione albo dodane
 # w ~/.claude/skills/, np. w sesji innego projektu. Pokazuje różnice, pyta i robi commit w starterze.
-# Skilli usuniętych z ~/.claude nie usuwa ze startera. Działa z dowolnego folderu (dowiązanie w ~/.local/bin).
+# Przejmuje też Twoje pełne zasady ogólne ~/.claude/CLAUDE.md do skrypty/globalne/osobiste/ (krótka wersja dla
+# innych, skrypty/globalne/CLAUDE.md, zostaje). Skilli usuniętych z ~/.claude nie usuwa ze startera. Działa z dowolnego folderu (dowiązanie w ~/.local/bin).
 # Użycie: przejmij-globalne
 set -euo pipefail
 
@@ -9,6 +10,8 @@ STARTER="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 ZRODLO="$STARTER/skrypty/globalne/skills"
 WZGLEDNE="skrypty/globalne/skills"
 CEL="$HOME/.claude/skills"
+ZASADY="$HOME/.claude/CLAUDE.md"
+ZASADY_W_STARTERZE="skrypty/globalne/osobiste/CLAUDE.md"
 
 tak() {  # pytanie z odpowiedzią domyślną „nie”; brak wejścia to „nie”
   local odp=""
@@ -18,9 +21,9 @@ tak() {  # pytanie z odpowiedzią domyślną „nie”; brak wejścia to „nie�
   [[ "$odp" =~ ^[tTyY] ]]
 }
 
-if [ -n "$(git -C "$STARTER" status --porcelain -- "$WZGLEDNE")" ]; then
-  echo "Starter ma niezacommitowane zmiany w $WZGLEDNE. Najpierw je zacommituj albo odłóż, potem uruchom ponownie." >&2
-  git -C "$STARTER" status --short -- "$WZGLEDNE" >&2
+if [ -n "$(git -C "$STARTER" status --porcelain -- "$WZGLEDNE" "$ZASADY_W_STARTERZE")" ]; then
+  echo "Starter ma niezacommitowane zmiany w $WZGLEDNE albo $ZASADY_W_STARTERZE. Najpierw je zacommituj albo odłóż, potem uruchom ponownie." >&2
+  git -C "$STARTER" status --short -- "$WZGLEDNE" "$ZASADY_W_STARTERZE" >&2
   exit 1
 fi
 
@@ -35,18 +38,36 @@ for folder in "$CEL"/*/; do
   fi
 done
 
-if [ "${#ZMIENIONE[@]}" -eq 0 ] && [ "${#NOWE[@]}" -eq 0 ]; then
-  echo "Już zgodne: ~/.claude/skills i starter mają te same skille."
+ZASADY_ROZNE=0
+if [ -f "$ZASADY" ] && ! cmp -s -- "$ZASADY" "$STARTER/$ZASADY_W_STARTERZE"; then ZASADY_ROZNE=1; fi
+
+if [ "${#ZMIENIONE[@]}" -eq 0 ] && [ "${#NOWE[@]}" -eq 0 ] && [ "$ZASADY_ROZNE" -eq 0 ]; then
+  echo "Już zgodne: ~/.claude (skille i CLAUDE.md) i starter mają to samo."
   exit 0
 fi
 
-PRZEJETE=()
+PRZEJETE=() SCIEZKI=()
 kopiuj() {
   rm -rf -- "${ZRODLO:?}/$1"
   cp -a -- "$CEL/$1" "$ZRODLO/$1"
   find "$ZRODLO/$1" -name __pycache__ -type d -prune -exec rm -rf -- {} +
-  PRZEJETE+=("$1")
+  PRZEJETE+=("$1") SCIEZKI+=("$WZGLEDNE/$1")
 }
+
+if [ "$ZASADY_ROZNE" -eq 1 ]; then
+  if [ -f "$STARTER/$ZASADY_W_STARTERZE" ]; then
+    echo "=== Zmienione zasady ogólne: ~/.claude/CLAUDE.md (- starter, + ~/.claude)"
+    diff -u --label "starter/$ZASADY_W_STARTERZE" --label "~/.claude/CLAUDE.md" -- "$STARTER/$ZASADY_W_STARTERZE" "$ZASADY" || true
+  else
+    echo "=== Zasady ogólne ~/.claude/CLAUDE.md nie mają jeszcze kopii w starterze ($ZASADY_W_STARTERZE)."
+  fi
+  echo
+  if tak "Przejąć zasady ogólne (CLAUDE.md) do startera?"; then
+    mkdir -p -- "$(dirname -- "$STARTER/$ZASADY_W_STARTERZE")"
+    cp -- "$ZASADY" "$STARTER/$ZASADY_W_STARTERZE"
+    PRZEJETE+=("CLAUDE.md") SCIEZKI+=("$ZASADY_W_STARTERZE")
+  fi
+fi
 
 if [ "${#ZMIENIONE[@]}" -gt 0 ]; then
   for nazwa in "${ZMIENIONE[@]}"; do
@@ -74,12 +95,12 @@ fi
 
 # Każdy skill startera musi mieć wpis w katalogu formularza (test katalogu); bez niego nie ma commita.
 if ! (cd "$STARTER" && python3 -m unittest -q testy.formularz.test_katalog 2>/dev/null); then
-  echo "Skopiowane do $WZGLEDNE: ${PRZEJETE[*]}, ale bez commita: test katalogu formularza nie przechodzi." >&2
+  echo "Skopiowane do startera: ${PRZEJETE[*]}, ale bez commita: test katalogu formularza nie przechodzi." >&2
   echo "Dopisz nowy skill do formularz/katalog.js i KATALOG.md (np. w sesji startera), potem zacommituj." >&2
   exit 1
 fi
 
-for nazwa in "${PRZEJETE[@]}"; do git -C "$STARTER" add -A -- "$WZGLEDNE/$nazwa"; done
-git -C "$STARTER" commit -q -m "Globalne skille z ~/.claude: ${PRZEJETE[*]}" -- "${PRZEJETE[@]/#/$WZGLEDNE/}"
+git -C "$STARTER" add -A -- "${SCIEZKI[@]}"
+git -C "$STARTER" commit -q -m "Globalne z ~/.claude: ${PRZEJETE[*]}" -- "${SCIEZKI[@]}"
 echo "Przejęte do startera i zacommitowane: ${PRZEJETE[*]} ($(git -C "$STARTER" log -1 --format=%h))."
 echo "Opis w formularz/katalog.js i KATALOG.md sprawdź przy okazji w sesji startera, jeśli skill zmienił zakres."
