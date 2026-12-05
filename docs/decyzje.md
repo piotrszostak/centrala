@@ -363,3 +363,15 @@ Z symulacji person (3/3 nie rozumiały „inna treść” i „najnowsza”; now
 - Panel zaczyna się zdaniem: z czym porównuje, daty wzoru i tej komórki, która wersja w wierszu jest najnowsza.
 - Przy „inna niż wzór” panel ma przełącznik „Różnice względem wzoru | Cały tekst”, domyślnie różnice: linie +/− w stylu istniejącego podglądu przed zapisem (zielone – tylko tutaj, czerwone – tylko we wzorze), tylko zmienione miejsca z kontekstem. Edycja w zakładce „Cały tekst”.
 - Odrzucone: zaznaczanie słów w całym tekście (czytelne przy dopisanym zdaniu, nieczytelne przy przepisanym pliku); dwie kolumny obok siebie z wyborem „Porównaj z” (zasłania kolumny projektów, najdroższe).
+
+## 2026-12-05 – Poprawki po symulacji person (edytor i formularz)
+
+Plan przyjęty („ok”), kroki wg raportu symulacji (`.roleplay/formularz-edytor-20261205/report.md`, poza gitem).
+- Edytor pyta „Porzucić niezapisane zmiany w otwartym panelu?” przy krzyżyku, Escape, innej komórce, zmianie zakładki, „Odśwież”; przy zamknięciu strony – okno przeglądarki. Dotyczy tekstu skilli i zasad; pola uprawnień są krótkie i bez pytania. (założenie: okno `confirm()`, jak reszta edytora)
+- Zdanie na górze strony zamiast wskazówki pod tabelą.
+- Plakietki „inna niż wzór” / „inna niż ogólny” / „najnowsza w wierszu”; zdanie i różnice w panelu – wpis wyżej. Serwer zwraca różnicę w polu `odniesienie` (nazwa `porownanie` była już zajęta w uprawnieniach).
+- Panel „pokryty” wyjaśnia, które blokady pilnują brakującego zakazu.
+- Kliknięta komórka zostaje w widoku (wyśrodkowana, gdy ucieka); nowa zakładka od góry.
+- „Wyłącz…”/„Włącz…”/„Usuń…” z wielokropkiem także w zasadach (też pokazują podgląd).
+- Formularz: zdanie o izolacji bez „sandboksa”, objaśnienia etykiet Automat/Zasada/Skill nad kartami i „bramki przed commitem” przy pytaniu o commity; katalog, prompt i zapis bez zmian.
+- Odrzucone: filtr „tylko różnice”, zmiana spisu przy ścieżce „Pełna”, komunikat „Zapisano” w formularzu. „Zacznij od nowa” działa (ma okno potwierdzenia) – zgłoszenie symulacji było szumem narzędzia.
