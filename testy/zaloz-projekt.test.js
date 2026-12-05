@@ -19,8 +19,11 @@ function git(dir, ...args) {
 
 function srodowisko() {
   const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'zaloz-')));
-  const env = { ...process.env, PROJEKTY_DIR: path.join(tmp, 'baza'), PROJEKTY_LISTA: path.join(tmp, 'projekty.lista'),
-    GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com' };
+  // Autor z własnego ~/.gitconfig testu: skrypt czyta go z konfiguracji gita, nie ze zmiennych GIT_AUTHOR_*.
+  const gitconfig = path.join(tmp, 'gitconfig');
+  fs.writeFileSync(gitconfig, '[user]\n\tname = Test\n\temail = test@example.com\n[init]\n\tdefaultBranch = main\n');
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: gitconfig, PROJEKTY_DIR: path.join(tmp, 'baza'),
+    PROJEKTY_LISTA: path.join(tmp, 'projekty.lista') };
   return { tmp, env };
 }
 
