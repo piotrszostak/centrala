@@ -396,3 +396,10 @@ Na telefonie dłuższy dopisek przewijał się w środku pola na 2 linie. Wybór
 ## 2026-12-05 – Zasady ogólne: ścieżka startera od katalogu domowego
 
 Na nowym komputerze (użytkownik `sz`) zasady ogólne wskazywały `/home/ps/sandbox/claude-skille-eksport/zaloz-projekt`, ścieżkę, która tu nie istnieje. Teraz `~/sandbox/claude-skille-eksport/...` w krótkiej i pełnej wersji zasad oraz we wzorze mapy; `~/.claude/CLAUDE.md` poprawione tak samo, więc `przejmij-globalne` nie widzi różnicy. (założenie: starter leży w `~/sandbox` na każdym komputerze; odrzucone na razie: dowiązanie `~/.local/bin/zaloz-projekt`, większa zmiana instalacji)
+
+## 2026-12-05 – Edytor: przegląd na kopiach zamiast w prawdziwym terminalu
+
+Użytkownik poprosił o wykonywanie kroków przekazania bez pytania. Krok „użytkownik ogląda edytor w terminalu” sesja zrobiła sama w panelu podglądu, na kopiach w `/tmp` (starter, projekty, `~/.claude`). Działa: plakietki i zakładka „Różnice”, pytanie przy krzyżyku i Escape, różnica przed zapisem, szukanie i strzałki, zbiorcze „Ustaw jak we wzorze…”, kolumny ogólne, panel „pokryty”. Poprawione (wszystko założenia sesji, bez karty):
+- Komunikat („Zapisane…”, błąd zapisu) przyklejony do dołu okna, z krzyżykiem. Był na górze strony, więc przy przewiniętej tabeli przycisk wyglądał na martwy. Odrzucone: przewijanie strony do komunikatu (ekran skacze), komunikat w nagłówku (zmienia jego wysokość, a panel ma stały odstęp od góry).
+- Podgląd zapisu dostaje uwagę, gdy dodany hook uruchamia plik projektu (`"$CLAUDE_PROJECT_DIR"/…`), którego tam nie ma. Edytor kopiuje sam wpis, nie plik; w `przepisy` (bez izolacji) „Ustaw jak we wzorze wszystkie (56)” dopisałby blokadę gita bez `.claude/hooks/blokada-gita.js`. Tylko ostrzeżenie: kopiowanie pliku hooka razem z wpisem odrzucone na razie (do tego jest `./zabezpiecz-projekt`). Okno podglądu otwiera się od góry, bo fokus na „Zapisz” przewijał je na dół, poza ostrzeżenia.
+- Krzyżyk panelu zostaje w prawym górnym rogu przy długim tytule zasady.
