@@ -127,7 +127,6 @@ const Edytor = (() => {
           }, znak(s), data);
         })));
     }
-    $('#legenda').textContent = 'Kliknij komórkę, żeby zobaczyć treść, edytować, wyłączyć albo skopiować do innego miejsca.';
     document.querySelectorAll('#zakladki button').forEach(b =>
       b.setAttribute('aria-current', b.dataset.rodzaj === stan.rodzaj ? 'true' : 'false'));
   }

@@ -48,6 +48,7 @@ aside { background: var(--karta); border: 1px solid var(--linia); border-radius:
 .rzad { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 textarea, input[type=text] { width: 100%; font: 13px/1.4 ui-monospace, monospace; color: var(--tekst); background: #121418; border: 1px solid var(--linia); border-radius: 6px; padding: 8px; }
 textarea { min-height: 220px; resize: vertical; }
+#wstep { margin: 10px 12px 0; color: var(--szary); font-size: 14px; }
 #komunikat { margin: 10px 12px 0; padding: 8px 12px; border-radius: 6px; background: var(--karta2); }
 #komunikat.blad { background: #3d1a18; color: var(--czerwony); }
 footer { padding: 4px 12px 20px; display: grid; gap: 8px; }
