@@ -331,3 +331,17 @@ Prośba użytkownika: edytor pokazywał budżet i mindmapę jako „wyłączone�
 - Daty: pod komórką skilla z treścią data ostatniego commita plików skilla w repo miejsca; przy niezacommitowanych zmianach data pliku z dopiskiem „niezacommit.”, bez gita (`~/.claude`) „data pliku”. Gdy treści w wierszu (w formie wzoru) się różnią, komórka z najnowszą datą ma znacznik „najnowsza”. Dwa wywołania gita na miejsce, nie na komórkę. (założenie)
 - Daty dla zasad i ustawień pominięte: zasada to punkt w `CLAUDE.md`, data wymagałaby `git blame` na linie – nie jest łatwa ani spójna z resztą. (założenie)
 - Folder domowy przekazywany do serwera parametrem (`dom`), żeby testy podmieniały `~/.claude`. Testy: `testy/edytor/test_ogolne.py`.
+
+## 2026-12-05 – Edytor: kolumna ogólnych w zasadach i ustawieniach, z edycją
+
+Prośba użytkownika: kolumna „Ogólne (~/.claude)” także w zasadach i ustawieniach. Wybór kartą: „Pełna edycja”. Odrzucone: tylko podgląd.
+
+- Zasady: punkty z `~/.claude/CLAUDE.md` (sekcje # i ## jak w projektach), porównane ze wzorem bez zamiany znaczników. Edycja, wyłączanie, usuwanie i kopiowanie w obie strony.
+- Wyłączona zasada ogólna trafia do `~/.claude/zasady-wylaczone.md`, tak jak w projekcie do `.claude/zasady-wylaczone.md`. `przejmij-globalne` tego pliku nie przejmuje. (założenie)
+- Ustawienia: `~/.claude/settings.json`, poluzowania względem wzoru na czerwono jak w projektach. Klucze spoza izolacji (model, statusLine…) zostają przy zapisie i widać je jako „inne: …” (tylko podgląd). (założenie: kolumna jest w większości czerwona, bo ogólne ustawienia nie powtarzają zakazów wzoru)
+- Znacznik wzoru (np. `__NAZWA__`) nie trafia do ogólnych: kopiowanie albo edycja z nim jest odrzucana, bo w `~/.claude` nie ma on wartości. (założenie)
+- `~/.claude` nie ma gita: przed zapisem każdego istniejącego pliku kopia obok, `<plik>.kopia-RRRR-MM-DD-GGMMSS` (druga w tej samej sekundzie z `-2`), ścieżki kopii w komunikacie. Bez dziennika i bez commita; „Zacommituj zmiany” tej kolumny nie pokazuje. Odmowa, gdy plik zmienił się od podglądu, zostaje. Zapis tylko w `~/.claude/`.
+- Zmiana w kolumnie ogólnych dopisuje wpis do `~/.claude/MOJA-KONFIGURACJA.md` (sekcja „Zmiany z edytora”), gdy ten plik istnieje, zgodnie z zasadą o mapie; mapa też dostaje kopię. (założenie)
+- Komunikaty po zapisie: zasady – „Uruchom przejmij-globalne, inaczej następne ./zainstaluj-globalne nadpisze tę zmianę wersją ze startera.” (nadpisuje przy wyborze 1 albo 2); ustawienia – `./zainstaluj-globalne` tylko dopisuje odczyt `~/.claude/skills` i `~/.claude/projects`, więc zmiana zostaje.
+- Skille ogólne dalej tylko do odczytu.
+- Pod Claude Code edytor startuje tylko, gdy także folder domowy (`dom`) jest w folderze tymczasowym, bo teraz zapisuje w `~/.claude`. Testy serwera (`test_szkielet`, `test_lista`, `test_zasady`, `test_uprawnienia`) dostają tymczasowy dom i nie czytają prawdziwego `~/.claude`. Testy: `testy/edytor/test_ogolne_zapis.py`.
