@@ -308,3 +308,14 @@ Prośba użytkownika: włączyć wszystkie skille w budżecie i żeby zmiany ski
 - Wszystkie 15 ogólnych skilli już działa w budżecie (z `~/.claude/skills`). `.claude/skille-wylaczone/` to kopia zapasowa poza gitem, a nie wyłączenie; edytor pokazuje ją jako „wyłączone”.
 - Droga: agent projektu mówi, co poprawić w skillu ogólnym; zmiana w sesji startera, potem `./zainstaluj-globalne`. Zmianę zrobioną ręcznie w `~/.claude/skills` przejmuje `przejmij-globalne`.
 - Odrzucone: agent projektu przygotowuje nową treść skilla, a skrypt przenosi ją do startera (nowy skrypt, mały zysk); zapis do `~/.claude/skills` z projektu (osłabia izolację, odrzucone już 1 i 5 grudnia).
+
+## 2026-12-05 – Start nie odkłada kopii skilli ogólnych
+
+Prośba użytkownika: kopie ogólnych skilli w `.claude/skille-wylaczone/` mylą w edytorze (budżet, mindmapa). Plan przyjęty („ok”).
+
+- `formularz/START.md` (rozpoznanie): kopia ogólnego skilla w `.claude/skills/` projektu – treść jak w `~/.claude/skills/` → usunięcie w planie; inna → różnice w planie i karta: zachować jako skill projektu, usunąć albo przenieść zmianę do startera fragmentem dla użytkownika. Nigdy do `.claude/skille-wylaczone/`; ten folder zostaje tylko dla „Pomiń” skilla projektu.
+- „Zachować” oznacza nową nazwę skilla projektu, bo skill osobisty z `~/.claude/skills/` wygrywa z projektowym o tej samej nazwie (tak mówi START.md). (założenie)
+- Test `testy/formularz/skille-ogolne.test.js`: START.md i skille `aktualizuj-projekt`, `nowy-projekt` nie każą odkładać ogólnych skilli do `skille-wylaczone`; START.md ma nową instrukcję. Na starej treści test pada.
+- Sprawdzone grepem: skrypty (`aktualizuj-projekt`, `zabezpiecz-projekt`, `zaloz-projekt`) i skille wzoru takich kopii nie tworzą; `/aktualizuj-projekt` przy usuniętym pliku wzoru usuwa go albo zostawia, bez odkładania. Bez zmian w nich i w `katalog.js` (skille i zasady wzoru bez zmian). (założenie)
+- Istniejące kopie usunięte (wybór użytkownika, karta): 15 w budżecie (poza gitem), 2 w mindmapie (w gicie, usunięcie niezacommitowane – commit w sesji mindmapy). Przed usunięciem porównane z `~/.claude/skills`: identyczne albo starsze; `na-telefonie` mindmapy miało szczegóły projektu, które są w jej `CLAUDE.md` i `docs/`.
+- Odrzucone: zostawić odkładanie i ukryć te kopie w edytorze (dalej myląca kopia na dysku).
