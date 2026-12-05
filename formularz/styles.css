@@ -496,6 +496,7 @@ textarea {
 .card__header {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
