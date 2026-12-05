@@ -71,6 +71,10 @@
     kontener.append(...[
       wiersz.opis ? el('p', { class: 'male' }, wiersz.opis) : null,
       stan === 'luz' ? el('div', { class: 'ostrzezenie' }, znak('luz'), ' Tutaj luźniej niż we wzorze.') : null,
+      stan === 'pokryty' ? el('div', { class: 'zdanie-panelu' }, znak('pokryty'),
+        ' Tego zakazu tu nie ma, ale nie jest potrzebny: blokada czytania poza folderem projektu',
+        ' (permissions.blockReadsOutsideWorkingDirectories) i zakaz odczytu ~/ w sandboxie już nie wpuszczają tu Claude\'a.',
+        ' Dodanie zakazu niczego nie zmieni; ostrzeżenie pojawi się, gdy któraś z tych blokad zniknie.') : null,
       el('div', { class: 'male' }, `Obecnie w ${s.plik}, klucz ${s.sciezka}:`),
       el('pre', {}, s.obecny ? pokaz(s.wartosc) : `brak${s.domyslnie ? ` (domyślnie: ${s.domyslnie})` : ''}`),
     ].filter(Boolean));
