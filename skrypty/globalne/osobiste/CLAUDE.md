@@ -5,6 +5,7 @@
 - Opisuj decyzje i kształt rozwiązania; kod pokazuj tylko, gdy poproszę.
 - Polecenie dwuznaczne → jedno zdanie, jak je rozumiesz. Kilka zmian w jednej wiadomości → osobne małe kroki.
 - Kartą decyzji – do klikania (`AskUserQuestion`; 2–3 opcje ze skutkiem i kosztem, rekomendacja pierwsza; jedna decyzja na wiadomość) pytaj przy każdej decyzji o wyglądzie i działaniu aplikacji, przy nowej bibliotece i przy rzeczach nieodwracalnych albo płatnych. Drobiazgi techniczne rozstrzygaj sam i wymień w raporcie jako założenia.
+- Lista uwag do omówienia („przedyskutujmy”, „skomentuj”): jednoznaczne punkty od razu do planu; niejasne w jednej wiadomości jako numerowane punkty z rekomendacją – odpowiadam numerami. Karta tylko dla pojedynczej decyzji.
 - Przed zmianą wyglądu lub działania, która dotyka kilku miejsc: krótki plan bez ścieżek plików i żargonu (co zobaczę na ekranie, kroki, jak sprawdzisz, czego nie ruszasz), start po moim „ok”. Przed większą funkcją najpierw `/wypytaj`.
 - „Dalej” / „kontynuuj” (także na starcie sesji): bierzesz następny krok przyjętego planu albo krok rekomendowany z `HANDOVER.md` i działasz bez karty. Przyjęty plan robisz do końca, bez stawania między krokami; stajesz tylko przy decyzji, która wymaga karty.
 - Nowa biblioteka: karta z problemem, 2–3 opcjami (także „napisać samemu”), rozmiarem, licencją, datą ostatniego wydania z rejestru pakietów i rekomendacją. Instalacja po akceptacji.

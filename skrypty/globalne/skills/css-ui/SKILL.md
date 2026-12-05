@@ -1,6 +1,6 @@
 ---
 name: css-ui
-description: Stosuj do układu w CSS, podziału odpowiedzialności za style i zachowania dostępnego interfejsu, z zachowaniem systemu projektowego projektu i obsługiwanych platform – także do ekranów, nawigacji i animacji, które mają działać spójnie na telefonie i komputerze.
+description: Stosuj do układu w CSS, podziału odpowiedzialności za style i zachowania dostępnego interfejsu, z zachowaniem systemu projektowego projektu i obsługiwanych platform – także do ekranów, nawigacji i animacji, które mają działać spójnie na telefonie i komputerze. Użyj też przy każdym nowym dymku, panelu, oknie, pasku czy menu i gdy coś ma „pasować stylem do aplikacji”, być „dostosowane designowo”, mieć spójny wygląd albo spójne animacje, odstępy od krawędzi ekranu i zaokrąglone rogi jak reszta.
 ---
 
 # Zasady CSS i interfejsu
