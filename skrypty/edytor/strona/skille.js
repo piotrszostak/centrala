@@ -62,6 +62,7 @@ Edytor.rodzaje.skille = {
     const robocze = { ...pierwotne };
     const sciezki = Object.keys(pierwotne).sort((a, b) => (a === 'SKILL.md' ? -1 : b === 'SKILL.md' ? 1 : a.localeCompare(b)));
     let wybrany = sciezki[0];
+    if (!miejsce.ogolne) Edytor.ustawNiezapisane(() => sciezki.some(s => robocze[s] !== pierwotne[s]));
 
     const etykieta = el('label', { for: 'skill-tresc', class: 'male' });
     const pole = el('textarea', { id: 'skill-tresc', spellcheck: 'false', readonly: miejsce.ogolne });

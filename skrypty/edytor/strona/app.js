@@ -17,7 +17,7 @@ const Edytor = (() => {
   };
   const ZRODLA_DATY = { commit: '', zmiany: ' · niezacommit.', plik: ' · data pliku' };
   const OPIS_ZRODLA = { commit: 'data ostatniego commita', zmiany: 'niezacommitowane zmiany: data pliku', plik: 'bez gita: data pliku' };
-  const stan = { rodzaj: 'skille', miejsca: [], ogolne: null, lista: { plik: '', wpisy: [] }, macierz: { wiersze: [] }, wybrana: null };
+  const stan = { rodzaj: 'skille', miejsca: [], ogolne: null, lista: { plik: '', wpisy: [] }, macierz: { wiersze: [] }, wybrana: null, niezapisane: null };
   const $ = s => document.querySelector(s);
   const el = (tag, wlasciwosci = {}, ...dzieci) => {
     const e = document.createElement(tag);
@@ -79,7 +79,7 @@ const Edytor = (() => {
       if (stan.wybrana) {
         const { wiersz, miejsce } = stan.wybrana;
         const w = stan.macierz.wiersze.find(w => w.id === wiersz.id);
-        w ? otworzPanel(w, miejsce) : zamknijPanel();
+        w ? otworzPanel(w, miejsce, true) : zamknijPanel();
       }
     } catch (e) {
       komunikat(e.message, true);
@@ -132,7 +132,18 @@ const Edytor = (() => {
       b.setAttribute('aria-current', b.dataset.rodzaj === stan.rodzaj ? 'true' : 'false'));
   }
 
-  async function otworzPanel(wiersz, miejsce) {
+  // Panel z niezapisanym tekstem pyta przed porzuceniem; panele zgłaszają zmiany przez ustawNiezapisane.
+  const maNiezapisane = () => Boolean(stan.niezapisane && stan.niezapisane());
+  const moznaPorzucic = () => !maNiezapisane() || confirm('Porzucić niezapisane zmiany w otwartym panelu?');
+  const ustawNiezapisane = f => { stan.niezapisane = f; };
+
+  function zamknijPanelPytajac() {
+    if (stan.wybrana && moznaPorzucic()) zamknijPanel();
+  }
+
+  async function otworzPanel(wiersz, miejsce, bezPytania = false) {
+    if (!bezPytania && !moznaPorzucic()) return;
+    stan.niezapisane = null;
     stan.wybrana = { wiersz, miejsce };
     rysujMacierz();
     const panel = $('#panel');
@@ -144,7 +155,7 @@ const Edytor = (() => {
       const naglowek = el('div', {},
         el('div', { class: 'rzad naglowek-panelu' },
           el('div', { class: 'nazwa' }, wiersz.nazwa),
-          el('button', { class: 'maly', onclick: zamknijPanel, 'aria-label': 'Zamknij panel' }, '✕')),
+          el('button', { class: 'maly', onclick: zamknijPanelPytajac, 'aria-label': 'Zamknij panel' }, '✕')),
         el('div', { class: 'male' }, `${miejsce.nazwa} · `, znak(wiersz.komorki[miejsce.id] || 'brak')));
       const tresc = el('div');
       panel.replaceChildren(naglowek, tresc);
@@ -158,6 +169,7 @@ const Edytor = (() => {
 
   function zamknijPanel() {
     stan.wybrana = null;
+    stan.niezapisane = null;
     $('#panel').hidden = true;
     rysujMacierz();
   }
@@ -277,16 +289,18 @@ const Edytor = (() => {
   function start() {
     if (!haslo) komunikat('Brak hasła w adresie: otwórz adres wypisany w terminalu przez ./edytor.', true);
     document.querySelectorAll('#zakladki button').forEach(b => b.addEventListener('click', () => {
+      if (!moznaPorzucic()) return;
       stan.rodzaj = b.dataset.rodzaj;
       komunikat('');
       zamknijPanel();
       odswiez();
     }));
-    $('#odswiez').addEventListener('click', odswiez);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#podglad').open) zamknijPanel(); });
+    $('#odswiez').addEventListener('click', () => { if (moznaPorzucic()) { stan.niezapisane = null; odswiez(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#podglad').open) zamknijPanelPytajac(); });
+    window.addEventListener('beforeunload', e => { if (maNiezapisane()) e.preventDefault(); });
     odswiez();
   }
 
-  return { rodzaje: {}, api, el, znak, zapisz, komunikat, odswiez, start, ETYKIETY };
+  return { rodzaje: {}, api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane, ETYKIETY };
 })();
 window.addEventListener('DOMContentLoaded', Edytor.start);

@@ -22,6 +22,7 @@ Edytor.rodzaje.zasady = {
 
     const pole = el('textarea', { id: 'zasada-tresc', spellcheck: 'false' });
     pole.value = szczegoly.tekst;
+    Edytor.ustawNiezapisane(() => pole.value !== szczegoly.tekst);
     const wlaczona = szczegoly.wlaczony;
     kontener.append(el('div', {},
       sekcja,
