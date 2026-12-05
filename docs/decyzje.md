@@ -247,3 +247,10 @@ Powód: pełna wersja zasad (teraz wgrywana przez `./zainstaluj-globalne`) nie m
 - Wybór użytkownika (karta): w pełnej wersji pierwsza linia – przy sprzeczności agent pyta kartą, która zasada zostaje, i proponuje wpis rozstrzygnięcia do zasad projektu. Odrzucone: projekt wygrywa (jak w krótkiej); globalne wygrywają. Zmienione też w `~/.claude/CLAUDE.md` (było identyczne z kopią w starterze).
 - `SPRZATANIE-CLAUDE.md`: zasady wgrywa skrypt (krok 5, wybór 1 albo 2), w kroku 3 Enter; ręczna komenda tylko dla mapy konfiguracji.
 - Test pilnuje, że obie wersje mówią, co przy sprzeczności z projektem. (założenie)
+
+## 2026-12-05 – Budżet i mindmapa zostają na razie bez dopasowania
+
+Powód: projekt próbny (`~/sandbox/test-wyjatki`) jeszcze nie potwierdził nowych domyślnych wyjątków od sandboxa ani kontenera, a budżet ma niezacommitowane zmiany (ustawienia, usunięte kopie skilli).
+
+- Wybór użytkownika (karta): nie ruszać obu projektów do odwołania. Odrzucone: dopasowanie po teście próbnym (rekomendowane); od razu, mindmapa najpierw.
+- Punkt znika z listy „Dalej” w przekazaniu; wraca tylko na prośbę użytkownika. (założenie)
