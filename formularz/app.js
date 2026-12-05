@@ -186,11 +186,19 @@
   }
 
   function pokaz(id, { fokus }) {
+    // Powrót z kart sekcji do przeglądu przewija do wiersza tej sekcji, a nie na górę.
+    const sekcja = id === PRAKTYKI && katalog.practiceGroups.find(g => widokSekcji(g) === biezacy);
+    const wiersz = sekcja && form.querySelector(`[data-group-row="${CSS.escape(sekcja.id)}"]`);
     biezacy = id;
     for (const w of form.querySelectorAll('[data-view]')) w.hidden = w.dataset.view !== id;
     nawigacja();
     ogloszenie('');
     if (!fokus) return;
+    if (wiersz) {
+      wiersz.scrollIntoView({ block: 'start' });
+      wiersz.querySelector('a.button').focus({ preventScroll: true });
+      return;
+    }
     window.scrollTo(0, 0);
     znajdzWidok(id).querySelector('h1').focus({ preventScroll: true });
   }
@@ -369,7 +377,7 @@
       powod.hidden = !polecane;
       liczby.textContent = liczbyTrybow(g.practices);
     });
-    return el('article', { class: 'card group-row' }, [
+    return el('article', { class: 'card group-row', 'data-group-row': g.id }, [
       el('div', { class: 'card__header' }, [el('h2', { text: g.title }), odznaka]),
       el('p', { text: g.intro }),
       liczby,
@@ -401,6 +409,13 @@
 
   function widokGrupy(g) {
     const uwagaId = `note-${g.id}`;
+    // Na ścieżce szybkiej ten sam powrót daje już przycisk nawigacji pod spodem.
+    const powrot = el('div', { class: 'actions' }, [
+      el('a', { class: 'button', href: `#${PRAKTYKI}`, text: 'Wróć do przeglądu' }),
+    ]);
+    odswiezacze.push(() => {
+      powrot.hidden = stan.settings.path !== 'full';
+    });
     return el('section', { class: 'view', 'data-view': widokSekcji(g), hidden: 'hidden' }, [
       el('h1', { tabindex: '-1', text: g.title }),
       el('p', { class: 'view__intro', text: g.intro }),
@@ -411,6 +426,7 @@
         el('label', { class: 'field-label', for: uwagaId, text: 'Uwagi do tej sekcji (nieobowiązkowe)' }),
         el('textarea', { id: uwagaId, name: `note:${g.id}`, rows: '2' }),
       ]),
+      powrot,
     ]);
   }
 
