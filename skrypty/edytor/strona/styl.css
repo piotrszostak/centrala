@@ -43,7 +43,9 @@ td.kom .data .znacznik { display: inline-block; margin-top: 2px; font-size: 11px
 .s-wylaczony, .s-wylaczony-ogolny { background: #2b2d33; color: var(--szary); text-decoration: line-through; }
 .s-luz { background: #3d1a18; color: var(--czerwony); }
 aside { background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: 12px; position: sticky; top: 60px; max-height: calc(100vh - 80px); overflow: auto; }
-.naglowek-panelu { justify-content: space-between; margin-top: 0 !important; }
+.rzad.naglowek-panelu { justify-content: space-between; align-items: flex-start; flex-wrap: nowrap; margin-top: 0 !important; }
+.naglowek-panelu .nazwa { min-width: 0; }
+.naglowek-panelu button { flex-shrink: 0; }
 [hidden] { display: none !important; }
 .rzad { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
 textarea, input[type=text], input[type=search] { width: 100%; font: 13px/1.4 ui-monospace, monospace; color: var(--tekst); background: #121418; border: 1px solid var(--linia); border-radius: 6px; padding: 8px; }
