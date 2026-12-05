@@ -46,8 +46,10 @@ aside { background: var(--karta); border: 1px solid var(--linia); border-radius:
 .naglowek-panelu { justify-content: space-between; margin-top: 0 !important; }
 [hidden] { display: none !important; }
 .rzad { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-textarea, input[type=text] { width: 100%; font: 13px/1.4 ui-monospace, monospace; color: var(--tekst); background: #121418; border: 1px solid var(--linia); border-radius: 6px; padding: 8px; }
+textarea, input[type=text], input[type=search] { width: 100%; font: 13px/1.4 ui-monospace, monospace; color: var(--tekst); background: #121418; border: 1px solid var(--linia); border-radius: 6px; padding: 8px; }
 textarea { min-height: 220px; resize: vertical; }
+#szukanie { margin: 8px 12px 0; }
+#szukaj { max-width: 360px; font-family: system-ui, sans-serif; }
 #wstep { margin: 10px 12px 0; color: var(--szary); font-size: 14px; }
 #komunikat { margin: 10px 12px 0; padding: 8px 12px; border-radius: 6px; background: var(--karta2); }
 #komunikat.blad { background: #3d1a18; color: var(--czerwony); }

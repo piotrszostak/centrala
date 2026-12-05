@@ -16,7 +16,11 @@
   </nav>
   <button id="odswiez" class="maly" title="Wczytaj pliki od nowa">Odśwież</button>
 </header>
-<p id="wstep">Porównanie skilli, zasad i uprawnień we wzorze startera, w ustawieniach ogólnych (~/.claude) i w projektach. Kliknij komórkę, żeby zobaczyć treść, edytować, wyłączyć albo skopiować do innego miejsca.</p>
+<p id="wstep">Porównanie skilli, zasad i uprawnień we wzorze startera, w ustawieniach ogólnych (~/.claude) i w projektach. Kliknij komórkę (albo przejdź strzałkami i naciśnij Enter), żeby zobaczyć treść, edytować, wyłączyć albo skopiować do innego miejsca.</p>
+<div class="rzad" id="szukanie">
+  <input type="search" id="szukaj" placeholder="Szukaj w nazwach i opisach" aria-label="Szukaj w nazwach i opisach wierszy">
+  <span id="szukaj-wynik" class="male" role="status"></span>
+</div>
 <div id="komunikat" role="status" hidden></div>
 <div id="lista-problemy" hidden></div>
 <main>

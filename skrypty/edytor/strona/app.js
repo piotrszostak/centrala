@@ -122,7 +122,7 @@ const Edytor = (() => {
       t.append(el('tr', {}, el('td', { colspan: kol.length + 1, class: 'male' }, 'Nic tu jeszcze nie ma.')));
     }
     for (const w of stan.macierz.wiersze) {
-      t.append(el('tr', {},
+      t.append(el('tr', { 'data-szukaj': `${w.nazwa}\n${w.opis || ''}`.toLowerCase() },
         el('td', {}, el('div', { class: 'nazwa' }, w.nazwa), w.opis ? el('div', { class: 'male' }, w.opis) : null),
         kol.map(m => {
           const s = stanKomorki(w, kol, m.id);
@@ -132,12 +132,41 @@ const Edytor = (() => {
             class: 'kom' + (wybrana ? ' wybrana' : ''), tabindex: 0,
             'aria-label': `${w.nazwa}, ${m.nazwa}: ${(ETYKIETY[s] || [s, s])[1]}` + (opisDaty ? `, ${opisDaty}` : ''),
             onclick: () => otworzPanel(w, m),
-            onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); otworzPanel(w, m); } },
+            onkeydown: e => {
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); otworzPanel(w, m); } else przesunFokus(e);
+            },
           }, znak(s), data);
         })));
     }
     document.querySelectorAll('#zakladki button').forEach(b =>
       b.setAttribute('aria-current', b.dataset.rodzaj === stan.rodzaj ? 'true' : 'false'));
+    filtruj();
+  }
+
+  // Strzałki przesuwają fokus po komórkach tabeli (tylko widoczne wiersze); Enter otwiera komórkę.
+  function przesunFokus(e) {
+    const krok = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (!krok || e.altKey || e.ctrlKey || e.metaKey) return;
+    const td = e.currentTarget, tr = td.parentElement;
+    const wiersze = [...$('#macierz').rows].filter(r => !r.hidden && r.querySelector('td.kom'));
+    const r = wiersze.indexOf(tr) + krok[0], k = td.cellIndex + krok[1];
+    const cel = wiersze[r] && wiersze[r].cells[k];
+    if (cel && cel.classList.contains('kom')) {
+      e.preventDefault();
+      cel.focus();
+    }
+  }
+
+  // Szukanie: wiersze, których nazwa albo opis zawiera wpisany tekst (bez wielkości liter).
+  function filtruj() {
+    const fraza = $('#szukaj').value.trim().toLowerCase();
+    let widoczne = 0;
+    for (const tr of $('#macierz').rows) {
+      if (!tr.dataset.szukaj) continue;
+      tr.hidden = Boolean(fraza) && !tr.dataset.szukaj.includes(fraza);
+      if (!tr.hidden) widoczne++;
+    }
+    $('#szukaj-wynik').textContent = fraza ? `Pasuje: ${widoczne} z ${stan.macierz.wiersze.length}` : '';
   }
 
   // Panel z niezapisanym tekstem pyta przed porzuceniem; panele zgłaszają zmiany przez ustawNiezapisane.
@@ -378,12 +407,14 @@ const Edytor = (() => {
       zamknijPanel();
       odswiez();
     }));
+    $('#szukaj').addEventListener('input', filtruj);
     $('#odswiez').addEventListener('click', () => { if (moznaPorzucic()) { stan.niezapisane = null; odswiez(); } });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#podglad').open) zamknijPanelPytajac(); });
     window.addEventListener('beforeunload', e => { if (maNiezapisane()) e.preventDefault(); });
     odswiez();
   }
 
-  return { rodzaje: {}, api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane, ETYKIETY };
+  const wiersze = () => stan.macierz.wiersze;
+  return { rodzaje: {}, api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane, wiersze, ETYKIETY };
 })();
 window.addEventListener('DOMContentLoaded', Edytor.start);
