@@ -46,8 +46,9 @@ def roznica(stara, nowa, sciezka):
 
 
 class Edytor:
-    def __init__(self, starter, baza, lista=None):
+    def __init__(self, starter, baza, lista=None, dom=None):
         self.starter, self.baza = Path(starter), Path(baza)
+        self.dom = Path.home() if dom is None else Path(dom)  # skille ogólne: <dom>/.claude/skills
         self.lista = M.domyslna_lista(starter) if lista is None else Path(lista)
         self.haslo = secrets.token_urlsafe(24)
         self.dziennik = M.Dziennik()
@@ -62,8 +63,11 @@ class Edytor:
         miejsca, wpisy = M.przeglad(self.starter, self.baza, self.lista)
         czesci = sciezka.strip("/").split("/")[1:]
         if czesci == ["miejsca"] and metoda == "GET":
+            og = M.ogolne(self.dom)
             return 200, {"miejsca": [{"id": m.id, "nazwa": m.nazwa, "wzor": m.wzor, "sciezka": str(m.repo),
                                       "niezacommitowane": self.dziennik.stan(m)} for m in miejsca],
+                         "ogolne": {"id": og.id, "nazwa": og.nazwa, "wzor": False, "ogolne": True, "tylko": skille.NAZWA,
+                                    "sciezka": str(og.plik(skille.WLACZONE)), "niezacommitowane": []},
                          "lista": {"plik": str(self.lista),
                                    "wpisy": [{"sciezka": w.sciezka, "stan": w.stan, "miejsce": w.miejsce} for w in wpisy]}}
         if czesci == ["lista", "usun"] and metoda == "POST":
@@ -77,6 +81,8 @@ class Edytor:
         if len(czesci) != 2 or czesci[0] not in RODZAJE:
             return 404, {"blad": "Nie ma takiego adresu."}
         rodzaj, co = RODZAJE[czesci[0]], czesci[1]
+        if rodzaj is skille:  # kolumna skilli ogólnych tylko w tej zakładce; zapis do niej odrzucają plan i zapis
+            miejsca = skille.z_ogolnymi(miejsca, self.dom)
         if co == "macierz" and metoda == "GET":
             return 200, rodzaj.macierz(miejsca)
         if co == "szczegoly" and metoda == "GET":
@@ -155,9 +161,9 @@ def handler(edytor, port):
     return Obsluga
 
 
-def uruchom(starter, baza, port=0, przegladarka=True, srodowisko=os.environ, lista=None):
+def uruchom(starter, baza, port=0, przegladarka=True, srodowisko=os.environ, lista=None, dom=None):
     sprawdz_start(starter, baza, srodowisko, lista)
-    edytor = Edytor(starter, baza, lista)
+    edytor = Edytor(starter, baza, lista, dom)
     serwer = ThreadingHTTPServer(("127.0.0.1", port), None)
     port = serwer.server_address[1]
     serwer.RequestHandlerClass = handler(edytor, port)

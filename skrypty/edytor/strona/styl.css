@@ -31,11 +31,16 @@ td .male { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-b
 td:first-child { min-width: 180px; }
 .male { color: var(--szary); font-size: 13px; }
 .znacznik { font-size: 12px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
-.s-jest, .s-jak-wzor { color: var(--zielony); }
+.s-jest, .s-jak-wzor, .s-jak-ogolny { color: var(--zielony); }
+.s-dziala-ogolny { background: #15321f; color: var(--zielony); }
+.s-tylko-recznie { background: #2b2d33; color: var(--zolty); }
+.s-najnowsza { background: #1a2640; color: var(--akcent); }
+td.kom .data { font-size: 11px; color: var(--szary); margin-top: 3px; }
+td.kom .data .znacznik { display: inline-block; margin-top: 2px; font-size: 11px; }
 .s-inny { background: #3a2f12; color: var(--zolty); }
 .s-brak { color: var(--szary); }
 .s-tylko-tutaj { background: #15321f; color: var(--zielony); }
-.s-wylaczony { background: #2b2d33; color: var(--szary); text-decoration: line-through; }
+.s-wylaczony, .s-wylaczony-ogolny { background: #2b2d33; color: var(--szary); text-decoration: line-through; }
 .s-luz { background: #3d1a18; color: var(--czerwony); }
 aside { background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: 12px; position: sticky; top: 60px; max-height: calc(100vh - 80px); overflow: auto; }
 .naglowek-panelu { justify-content: space-between; margin-top: 0 !important; }

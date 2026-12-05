@@ -2,15 +2,21 @@
 'use strict';
 const Edytor = (() => {
   const ETYKIETY = {
-    jest: ['✓', 'jest we wzorze'],
+    jest: ['✓', 'jest tutaj'],
     'jak-wzor': ['✓', 'tak jak we wzorze'],
-    inny: ['inna treść', 'treść różni się od wzoru'],
+    'jak-ogolny': ['✓ kopia', 'własna kopia, taka sama jak skill ogólny w ~/.claude/skills'],
+    inny: ['inna treść', 'treść różni się od wzoru (a gdy nie ma go we wzorze: od skilla ogólnego)'],
+    'dziala-ogolny': ['działa (ogólny)', 'działa jako skill ogólny z ~/.claude/skills'],
+    'tylko-recznie': ['tylko ręcznie', 'skill ogólny tylko na /nazwa: Claude nie użyje go sam (skillOverrides: user-invocable-only)'],
+    'wylaczony-ogolny': ['wyłączony', 'skill ogólny wyłączony w ustawieniach projektu (skillOverrides: off)'],
     brak: ['—', 'brak'],
     'tylko-tutaj': ['tylko tutaj', 'jest tylko w tym miejscu, nie ma go we wzorze'],
     wylaczony: ['wyłączony', 'wyłączony (do włączenia z powrotem)'],
     luz: ['poluzowanie', 'luźniej niż we wzorze'],
   };
-  const stan = { rodzaj: 'skille', miejsca: [], lista: { plik: '', wpisy: [] }, macierz: { wiersze: [] }, wybrana: null };
+  const ZRODLA_DATY = { commit: '', zmiany: ' · niezacommit.', plik: ' · data pliku' };
+  const OPIS_ZRODLA = { commit: 'data ostatniego commita', zmiany: 'niezacommitowane zmiany: data pliku', plik: 'bez gita: data pliku' };
+  const stan = { rodzaj: 'skille', miejsca: [], ogolne: null, lista: { plik: '', wpisy: [] }, macierz: { wiersze: [] }, wybrana: null };
   const $ = s => document.querySelector(s);
   const el = (tag, wlasciwosci = {}, ...dzieci) => {
     const e = document.createElement(tag);
@@ -61,9 +67,10 @@ const Edytor = (() => {
     try {
       const [m, x] = await Promise.all([api('miejsca'), api(`${stan.rodzaj}/macierz`)]);
       stan.miejsca = m.miejsca;
+      stan.ogolne = m.ogolne || null;
       stan.lista = m.lista || { plik: '', wpisy: [] };
       stan.macierz = x;
-      if (stan.wybrana && !stan.miejsca.some(m => m.id === stan.wybrana.miejsce.id)) stan.wybrana = null;
+      if (stan.wybrana && !kolumny().some(m => m.id === stan.wybrana.miejsce.id)) stan.wybrana = null;
       $('#panel').hidden = !stan.wybrana;
       rysujMacierz();
       rysujListe();
@@ -78,25 +85,43 @@ const Edytor = (() => {
     }
   }
 
+  // Kolumny macierzy: w zakładce skilli po wzorze dochodzi kolumna skilli ogólnych (~/.claude, tylko do odczytu).
+  function kolumny() {
+    if (!stan.ogolne || stan.ogolne.tylko !== stan.rodzaj) return stan.miejsca;
+    return [...stan.miejsca.filter(m => m.wzor), stan.ogolne, ...stan.miejsca.filter(m => !m.wzor)];
+  }
+
+  // Mała data ostatniej zmiany pod znacznikiem i „najnowsza”, gdy treści w wierszu się różnią.
+  function dataKomorki(w, id) {
+    const d = (w.daty || {})[id];
+    if (!d) return [null, ''];
+    const najnowsza = (w.najnowsza || []).includes(id);
+    const opis = `${OPIS_ZRODLA[d.zrodlo] || ''} ${d.data}` + (najnowsza ? ', najnowsza z różnych treści' : '');
+    return [el('div', { class: 'data', title: opis }, d.data + (ZRODLA_DATY[d.zrodlo] || ''),
+      najnowsza ? el('div', {}, el('span', { class: 'znacznik s-najnowsza' }, 'najnowsza')) : null), opis];
+  }
+
   function rysujMacierz() {
     const t = $('#macierz');
+    const kol = kolumny();
     t.replaceChildren(el('tr', {}, el('th', {}, stan.rodzaj[0].toUpperCase() + stan.rodzaj.slice(1)),
-      stan.miejsca.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, m.nazwa))));
+      kol.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, m.nazwa))));
     if (!stan.macierz.wiersze.length) {
-      t.append(el('tr', {}, el('td', { colspan: stan.miejsca.length + 1, class: 'male' }, 'Nic tu jeszcze nie ma.')));
+      t.append(el('tr', {}, el('td', { colspan: kol.length + 1, class: 'male' }, 'Nic tu jeszcze nie ma.')));
     }
     for (const w of stan.macierz.wiersze) {
       t.append(el('tr', {},
         el('td', {}, el('div', { class: 'nazwa' }, w.nazwa), w.opis ? el('div', { class: 'male' }, w.opis) : null),
-        stan.miejsca.map(m => {
+        kol.map(m => {
           const s = w.komorki[m.id] || 'brak';
           const wybrana = stan.wybrana && stan.wybrana.wiersz.id === w.id && stan.wybrana.miejsce.id === m.id;
+          const [data, opisDaty] = dataKomorki(w, m.id);
           return el('td', {
             class: 'kom' + (wybrana ? ' wybrana' : ''), tabindex: 0,
-            'aria-label': `${w.nazwa}, ${m.nazwa}: ${(ETYKIETY[s] || [s, s])[1]}`,
+            'aria-label': `${w.nazwa}, ${m.nazwa}: ${(ETYKIETY[s] || [s, s])[1]}` + (opisDaty ? `, ${opisDaty}` : ''),
             onclick: () => otworzPanel(w, m),
             onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); otworzPanel(w, m); } },
-          }, znak(s));
+          }, znak(s), data);
         })));
     }
     $('#legenda').textContent = 'Kliknij komórkę, żeby zobaczyć treść, edytować, wyłączyć albo skopiować do innego miejsca.';
@@ -121,7 +146,7 @@ const Edytor = (() => {
       const tresc = el('div');
       panel.replaceChildren(naglowek, tresc);
       if (matchMedia('(max-width: 760px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (rodzaj && rodzaj.panel) rodzaj.panel(tresc, { wiersz, miejsce, szczegoly, miejsca: stan.miejsca });
+      if (rodzaj && rodzaj.panel) rodzaj.panel(tresc, { wiersz, miejsce, szczegoly, miejsca: kolumny() });
       else tresc.append(el('pre', {}, JSON.stringify(szczegoly, null, 2)));
     } catch (e) {
       panel.replaceChildren(el('p', { class: 'ostrzezenie' }, e.message));

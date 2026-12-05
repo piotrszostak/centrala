@@ -319,3 +319,15 @@ Prośba użytkownika: kopie ogólnych skilli w `.claude/skille-wylaczone/` mylą
 - Sprawdzone grepem: skrypty (`aktualizuj-projekt`, `zabezpiecz-projekt`, `zaloz-projekt`) i skille wzoru takich kopii nie tworzą; `/aktualizuj-projekt` przy usuniętym pliku wzoru usuwa go albo zostawia, bez odkładania. Bez zmian w nich i w `katalog.js` (skille i zasady wzoru bez zmian). (założenie)
 - Istniejące kopie usunięte (wybór użytkownika, karta): 15 w budżecie (poza gitem), 2 w mindmapie (w gicie, usunięcie niezacommitowane – commit w sesji mindmapy). Przed usunięciem porównane z `~/.claude/skills`: identyczne albo starsze; `na-telefonie` mindmapy miało szczegóły projektu, które są w jej `CLAUDE.md` i `docs/`.
 - Odrzucone: zostawić odkładanie i ukryć te kopie w edytorze (dalej myląca kopia na dysku).
+
+## 2026-12-05 – Edytor: kolumna skilli ogólnych, prawdziwy stan „wyłączony”, daty zmian
+
+Prośba użytkownika: edytor pokazywał budżet i mindmapę jako „wyłączone”, choć skille ogólne działają. Plan przyjęty („ok”).
+
+- Zakładka skilli ma kolumnę „Ogólne (~/.claude)” zaraz po wzorze, z `~/.claude/skills`. Tylko do odczytu: edycja, wyłączanie, usuwanie i kopiowanie do niej są odrzucane z komunikatem, że skille ogólne zmienia się w `skrypty/globalne/skills/` i `./zainstaluj-globalne`. Kopiowanie z niej do projektu działa (bez zamiany znaczników wzoru). (założenie: bezpieczniej niż pisać do `~/.claude` z edytora, zgodnie z wpisem „Ogólne skille poprawiane w starterze”)
+- Kolumna tylko w zakładce skilli; zasady i ustawienia bez zmian. (założenie)
+- Stan skilla ogólnego w projekcie: bez własnej kopii „działa (ogólny)”; `skillOverrides` `"off"` → „wyłączony”; `"user-invocable-only"` → „tylko ręcznie”. `settings.local.json` ważniejsze niż `settings.json`. Kopia w `.claude/skille-wylaczone/` to „stara kopia zapasowa” w panelu (z przyciskiem usunięcia), nie wyłączenie, i nie jest źródłem kopiowania. Skille projektowe w `skille-wylaczone` dalej „wyłączony”.
+- Własna kopia skilla ogólnego w projekcie: porównanie ze wzorem, a gdy go tam nie ma – z kolumną ogólnych („✓ kopia” albo „inna treść”); panel mówi, że działa ogólny (skill osobisty wygrywa, jak w START.md). (założenie)
+- Daty: pod komórką skilla z treścią data ostatniego commita plików skilla w repo miejsca; przy niezacommitowanych zmianach data pliku z dopiskiem „niezacommit.”, bez gita (`~/.claude`) „data pliku”. Gdy treści w wierszu (w formie wzoru) się różnią, komórka z najnowszą datą ma znacznik „najnowsza”. Dwa wywołania gita na miejsce, nie na komórkę. (założenie)
+- Daty dla zasad i ustawień pominięte: zasada to punkt w `CLAUDE.md`, data wymagałaby `git blame` na linie – nie jest łatwa ani spójna z resztą. (założenie)
+- Folder domowy przekazywany do serwera parametrem (`dom`), żeby testy podmieniały `~/.claude`. Testy: `testy/edytor/test_ogolne.py`.

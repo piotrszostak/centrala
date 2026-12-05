@@ -1,8 +1,14 @@
-"""Skille w macierzy edytora: .claude/skills/<nazwa>/ (wyłączone w .claude/skille-wylaczone/<nazwa>/)."""
+"""Skille w macierzy edytora: .claude/skills/<nazwa>/ (wyłączone w .claude/skille-wylaczone/<nazwa>/).
+
+Kolumna skilli ogólnych (~/.claude/skills) jest tylko do odczytu. Skill ogólny działa w każdym projekcie, chyba że
+projekt wyłącza go wpisem w skillOverrides; jego kopia w .claude/skille-wylaczone/ projektu to tylko stara kopia zapasowa."""
 import json
 import re
+import subprocess
+from datetime import datetime
 
-from miejsca import BladUzytkownika, Plan, Zmiana, po_id, przenies_tekst
+from miejsca import (OGOLNE, TYLKO_W_STARTERZE, BladUzytkownika, Plan, Zmiana, _zmienione, ogolne, po_id,
+                     przenies_tekst)
 
 NAZWA = "skille"
 WLACZONE = ".claude/skills"
@@ -50,48 +56,147 @@ def opis(tekst):
     return zdanie if len(zdanie) <= 110 else zdanie[:107] + "…"
 
 
-def stan(miejsca, nazwa):
-    """Stan skilla w każdym miejscu, względem wzoru (porównanie po zamianie znaczników)."""
-    wzor = miejsca[0]
-    pliki_wzoru = _pliki(wzor, WLACZONE, nazwa)
-    wynik = {}
-    for m in miejsca:
-        wl, wyl = _pliki(m, WLACZONE, nazwa), _pliki(m, WYLACZONE, nazwa)
-        if m.wzor:
-            wynik[m.id] = "jest" if wl else ("wylaczony" if wyl else "brak")
-        elif wyl and not wl:
-            wynik[m.id] = "wylaczony"
-        elif not wl:
-            wynik[m.id] = "brak"
-        elif not pliki_wzoru:
-            wynik[m.id] = "tylko-tutaj"
-        else:
-            z_wzoru = {k: przenies_tekst(v, wzor, m) for k, v in pliki_wzoru.items()}
-            wynik[m.id] = "jak-wzor" if z_wzoru == wl else "inny"
+def z_ogolnymi(miejsca, dom):
+    """Miejsca dla zakładki skilli: wzór, kolumna skilli ogólnych z <dom>/.claude/skills, potem projekty."""
+    return [miejsca[0], ogolne(dom), *miejsca[1:]]
+
+
+def _kolumna_ogolnych(miejsca):
+    return next((m for m in miejsca if m.ogolne), None)
+
+
+def _nadpisanie(miejsce, nazwa):
+    """Wartość skillOverrides dla skilla w ustawieniach miejsca (lokalne ważniejsze niż wspólne) albo None."""
+    wynik = None
+    for plik in USTAWIENIA:
+        try:
+            wpisy = json.loads(miejsce.czytaj(plik) or "{}").get("skillOverrides", {})
+        except (ValueError, AttributeError):
+            continue
+        if isinstance(wpisy, dict) and isinstance(wpisy.get(nazwa), str):
+            wynik = wpisy[nazwa]
     return wynik
+
+
+def _komorka(miejsca, m, nazwa, pliki_wzoru, pliki_ogolne):
+    """(stan, folder z treścią tej komórki albo None) skilla w miejscu."""
+    wzor = miejsca[0]
+    wl, wyl = _pliki(m, WLACZONE, nazwa), _pliki(m, WYLACZONE, nazwa)
+    if m.ogolne:
+        return ("jest", WLACZONE) if wl else ("brak", None)
+    if m.wzor:
+        return ("jest", WLACZONE) if wl else (("wylaczony", WYLACZONE) if wyl else ("brak", None))
+    if pliki_ogolne:  # skill ogólny: wyłącza go tylko skillOverrides, kopia w skille-wylaczone się nie liczy
+        nadpisanie = _nadpisanie(m, nazwa)
+        if nadpisanie == "off":
+            return "wylaczony-ogolny", (WLACZONE if wl else None)
+        if not wl:
+            return ("tylko-recznie" if nadpisanie == "user-invocable-only" else "dziala-ogolny"), None
+    elif wyl and not wl:
+        return "wylaczony", WYLACZONE
+    elif not wl:
+        return "brak", None
+    if pliki_wzoru:
+        z_wzoru = {k: przenies_tekst(v, wzor, m) for k, v in pliki_wzoru.items()}
+        return ("jak-wzor" if z_wzoru == wl else "inny"), WLACZONE
+    if pliki_ogolne:
+        return ("jak-ogolny" if pliki_ogolne == wl else "inny"), WLACZONE
+    return "tylko-tutaj", WLACZONE
+
+
+def _komorki(miejsca, nazwa):
+    pliki_wzoru = _pliki(miejsca[0], WLACZONE, nazwa)
+    og = _kolumna_ogolnych(miejsca)
+    pliki_ogolne = _pliki(og, WLACZONE, nazwa) if og else {}
+    return {m.id: _komorka(miejsca, m, nazwa, pliki_wzoru, pliki_ogolne) for m in miejsca}
+
+
+def stan(miejsca, nazwa):
+    """Stan skilla w każdym miejscu, względem wzoru (porównanie po zamianie znaczników) albo skilla ogólnego."""
+    return {id_: s for id_, (s, _) in _komorki(miejsca, nazwa).items()}
+
+
+def _historia(miejsce):
+    """Daty ostatnich commitów plików skilli (ścieżka względem repo → czas) i pliki z niezacommitowanymi zmianami.
+    None, gdy miejsce nie ma gita (jak zwykle ~/.claude)."""
+    repo = miejsce.repo
+    if not (repo / ".git").exists():
+        return None
+    foldery = [str(miejsce.plik(f).relative_to(repo)) for f in (WLACZONE, WYLACZONE)]
+    r = subprocess.run(["git", "-C", str(repo), "-c", "core.quotePath=false", "log", "--format=%x00%ct", "--name-only",
+                        "--", *foldery], capture_output=True, text=True)
+    daty, kiedy = {}, None
+    for linia in r.stdout.splitlines():
+        if linia.startswith("\0"):
+            kiedy = int(linia[1:])
+        elif linia and kiedy is not None:
+            daty.setdefault(linia, kiedy)
+    return daty, _zmienione(repo)
+
+
+def _data(miejsce, folder, nazwa, historia):
+    """Data ostatniej zmiany plików skilla: z commita, a przy niezacommitowanych zmianach albo bez gita z pliku."""
+    korzen = miejsce.plik(f"{folder}/{nazwa}")
+    pliki = [p for p in korzen.rglob("*")
+             if p.is_file() and not p.is_symlink() and "__pycache__" not in p.relative_to(korzen).parts]
+    if not pliki:
+        return None
+    zrodlo, t = "plik", None
+    if historia is not None:
+        daty, zmienione = historia
+        sciezki = [str(p.relative_to(miejsce.repo)) for p in pliki]
+        if any(s in zmienione or s not in daty for s in sciezki):
+            zrodlo = "zmiany"
+        else:
+            zrodlo, t = "commit", max(daty[s] for s in sciezki)
+    if t is None:
+        t = int(max(p.stat().st_mtime for p in pliki))
+    return {"data": datetime.fromtimestamp(t).date().isoformat(), "zrodlo": zrodlo, "t": t}
 
 
 def macierz(miejsca):
     nazwy = set()
     for m in miejsca:
-        nazwy |= _nazwy(m, WLACZONE) | _nazwy(m, WYLACZONE)
+        nazwy |= _nazwy(m, WLACZONE) | (set() if m.ogolne else _nazwy(m, WYLACZONE))
+    historie = {m.id: _historia(m) for m in miejsca}
+    wzor = miejsca[0]
     wiersze = []
     for n in sorted(nazwy):
         zrodlo = next((m for m in miejsca if (m.plik(f"{WLACZONE}/{n}/SKILL.md")).is_file()), None)
         tekst = zrodlo.czytaj(f"{WLACZONE}/{n}/SKILL.md") if zrodlo else ""
-        wiersze.append({"id": n, "nazwa": n, "opis": opis(tekst), "komorki": stan(miejsca, n)})
+        komorki = _komorki(miejsca, n)
+        daty, tresci = {}, {}
+        for m in miejsca:
+            folder = komorki[m.id][1]
+            data = _data(m, folder, n, historie[m.id]) if folder else None
+            if data:
+                daty[m.id] = data
+                tresci[m.id] = json.dumps({k: przenies_tekst(v, m, wzor) for k, v in _pliki(m, folder, n).items()},
+                                          sort_keys=True)
+        najnowsza = []
+        if len(set(tresci.values())) > 1:
+            t = max(d["t"] for d in daty.values())
+            najnowsza = [id_ for id_, d in daty.items() if d["t"] == t]
+        wiersze.append({"id": n, "nazwa": n, "opis": opis(tekst), "komorki": {k: s for k, (s, _) in komorki.items()},
+                        "daty": daty, "najnowsza": najnowsza})
     return {"wiersze": wiersze}
-
 
 
 
 def szczegoly(miejsca, miejsce_id, el_id):
     m = po_id(miejsca, miejsce_id)
     wl, pominiete = _przegladaj(m, WLACZONE, el_id)
-    if not wl:
+    og = _kolumna_ogolnych(miejsca)
+    if og and not m.ogolne and not m.wzor and _pliki(og, WLACZONE, el_id):
+        ogolny = {"stan": stan(miejsca, el_id)[m.id], "stara_kopia": bool(_pliki(m, WYLACZONE, el_id)),
+                  "nadpisanie": _nadpisanie(m, el_id)}
+        if not wl:
+            return {"pliki": {}, "wlaczony": False, "istnieje": False, "pominiete": [], "ogolny": ogolny}
+        return {"pliki": wl, "wlaczony": True, "istnieje": True, "pominiete": pominiete, "ogolny": ogolny}
+    if not wl and not m.ogolne:
         wl_wyl, pominiete = _przegladaj(m, WYLACZONE, el_id)
         return {"pliki": wl_wyl, "wlaczony": False, "istnieje": bool(wl_wyl), "pominiete": pominiete}
-    return {"pliki": wl, "wlaczony": True, "istnieje": True, "pominiete": pominiete}
+    return {"pliki": wl, "wlaczony": True, "istnieje": bool(wl), "pominiete": pominiete}
 
 
 def _nazwa_miejsca(miejsce, przyimek):
@@ -150,6 +255,8 @@ def _usun(miejsce, nazwa, folder):
 def plan(miejsca, miejsce_id, akcja, dane):
     """Plan zmiany skilla dane["id"] w miejscu: edytuj, wylacz, wlacz, kopiuj (dane["z"]) albo usun."""
     m = po_id(miejsca, miejsce_id)
+    if m.ogolne:
+        raise BladUzytkownika(TYLKO_W_STARTERZE)
     n = dane.get("id", "")
     if not isinstance(n, str) or not DOZWOLONA_NAZWA.fullmatch(n):
         raise BladUzytkownika(f"Nazwa skilla może mieć tylko małe litery, cyfry i myślniki: „{n}”.")
@@ -190,7 +297,12 @@ def plan(miejsca, miejsce_id, akcja, dane):
         zrodlo = po_id(miejsca, dane.get("z", ""))
         if zrodlo.id == m.id:
             raise BladUzytkownika("Źródło i cel kopiowania to to samo miejsce.")
-        pliki = _pliki(zrodlo, WLACZONE, n) or _pliki(zrodlo, WYLACZONE, n)
+        og = _kolumna_ogolnych(miejsca)
+        pliki = _pliki(zrodlo, WLACZONE, n)
+        if not pliki and not zrodlo.wzor and og and _pliki(og, WLACZONE, n):
+            raise BladUzytkownika(f"W {zrodlo.nazwa} jest tylko stara kopia zapasowa skilla ogólnego {n}. "
+                                  f"Skopiuj go z kolumny {og.nazwa}.")
+        pliki = pliki or _pliki(zrodlo, WYLACZONE, n)
         if not pliki:
             raise BladUzytkownika(f"Skilla {n} nie ma w miejscu {zrodlo.nazwa}.")
         nowe = {s: przenies_tekst(t, zrodlo, m) for s, t in pliki.items()}

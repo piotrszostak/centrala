@@ -1,11 +1,20 @@
 // Panel rodzaju „skille”: pliki skilla w komórce, edycja, wyłączanie, usuwanie i kopiowanie między miejscami.
 'use strict';
+// Stany komórek bez własnych plików skilla w tym miejscu: nie są źródłem kopii.
+const SKILLE_BEZ_PLIKOW = ['brak', 'dziala-ogolny', 'tylko-recznie', 'wylaczony-ogolny'];
+const NADPISANIA = {
+  off: 'Wyłączony w tym projekcie: "skillOverrides": { "%s": "off" } w .claude/settings.json albo settings.local.json.',
+  'user-invocable-only': 'Tylko ręcznie: "skillOverrides": { "%s": "user-invocable-only" }; działa na /%s, Claude nie użyje go sam.',
+};
 Edytor.rodzaje.skille = {
   panel(kontener, { wiersz, miejsce, szczegoly, miejsca }) {
     const { el } = Edytor;
     const nazwa = wiersz.id;
-    const inne = miejsca.filter(m => m.id !== miejsce.id);
-    const zeSkillem = inne.filter(m => (wiersz.komorki[m.id] || 'brak') !== 'brak');
+    const inne = miejsca.filter(m => m.id !== miejsce.id && !m.ogolne);
+    const zeSkillem = miejsca.filter(m => m.id !== miejsce.id && !SKILLE_BEZ_PLIKOW.includes(wiersz.komorki[m.id] || 'brak'));
+    const ogolny = szczegoly.ogolny;
+    const nadpisanie = ogolny && NADPISANIA[ogolny.nadpisanie]
+      ? el('p', { class: 'male' }, NADPISANIA[ogolny.nadpisanie].replaceAll('%s', nazwa)) : null;
 
     const przyciskiKopii = (etykieta, lista, akcja) => lista.length ? el('div', { class: 'rzad', role: 'group', 'aria-label': etykieta },
       el('span', { class: 'male' }, etykieta), lista.map(m => el('button', {
@@ -14,6 +23,33 @@ Edytor.rodzaje.skille = {
 
     const kopiujZ = przyciskiKopii('Kopiuj z:', zeSkillem, m => [
       `Kopiuj skill ${nazwa} z ${m.nazwa} do ${miejsce.nazwa}`, [miejsce.id, 'kopiuj', { id: nazwa, z: m.id }]]);
+
+    if (miejsce.ogolne && !szczegoly.istnieje) {
+      kontener.append(el('p', { class: 'male' }, `Tego skilla nie ma w ~/.claude/skills.`));
+      return;
+    }
+
+    if (ogolny && !szczegoly.istnieje) {
+      const usunKopie = el('button', {
+        class: 'maly',
+        onclick: () => {
+          if (confirm(`Usunąć starą kopię zapasową skilla ${nazwa} z .claude/skille-wylaczone/ w ${miejsce.nazwa}? Zobaczysz jeszcze podgląd.`)) {
+            Edytor.zapisz(miejsce.id, 'usun', { id: nazwa });
+          }
+        },
+      }, 'Usuń starą kopię…');
+      kontener.append(...[
+        el('p', { class: 'male' }, ogolny.stan === 'wylaczony-ogolny'
+          ? 'Skill ogólny z ~/.claude/skills, w tym projekcie wyłączony.'
+          : 'Działa jako skill ogólny z ~/.claude/skills. Projekt nie ma własnej kopii.'),
+        nadpisanie,
+        ogolny.stara_kopia ? el('div', { class: 'rzad' },
+          el('span', { class: 'male' }, 'Stara kopia zapasowa w .claude/skille-wylaczone/ (nie wyłącza skilla).'), usunKopie) : null,
+        el('p', { class: 'male' }, 'Wyłączenie w projekcie: wpis "off" w skillOverrides w ustawieniach projektu (edytor tego nie zmienia).'),
+        kopiujZ ? el('p', { class: 'male' }, 'Kopia do projektu tworzy jego własną wersję w .claude/skills/.') : null,
+        kopiujZ].filter(Boolean));
+      return;
+    }
 
     if (!szczegoly.istnieje) {
       kontener.append(
@@ -28,7 +64,7 @@ Edytor.rodzaje.skille = {
     let wybrany = sciezki[0];
 
     const etykieta = el('label', { for: 'skill-tresc', class: 'male' });
-    const pole = el('textarea', { id: 'skill-tresc', spellcheck: 'false' });
+    const pole = el('textarea', { id: 'skill-tresc', spellcheck: 'false', readonly: miejsce.ogolne });
     pole.addEventListener('input', () => { robocze[wybrany] = pole.value; rysujListe(); });
     const lista = el('div', { class: 'rzad', role: 'group', 'aria-label': 'Pliki skilla' });
 
@@ -73,14 +109,19 @@ Edytor.rodzaje.skille = {
     const kopiujDo = przyciskiKopii('Kopiuj do:', inne, m => [
       `Kopiuj skill ${nazwa} z ${miejsce.nazwa} do ${m.nazwa}`, [m.id, 'kopiuj', { id: nazwa, z: miejsce.id }]]);
 
+    const opisStanu = miejsce.ogolne
+      ? 'Skill ogólny z ~/.claude/skills, tylko do odczytu. Zmieniasz go w starterze: skrypty/globalne/skills/, potem ./zainstaluj-globalne.'
+      : szczegoly.wlaczony ? 'Włączony.' : 'Wyłączony: leży w .claude/skille-wylaczone/ i Claude go nie widzi.';
     kontener.replaceChildren(...[
-      el('p', { class: 'male' }, szczegoly.wlaczony ? 'Włączony.' : 'Wyłączony: leży w .claude/skille-wylaczone/ i Claude go nie widzi.'),
+      el('p', { class: 'male' }, opisStanu),
+      ogolny ? el('p', { class: 'male' }, 'Projekt ma własną kopię skilla, który jest też ogólny (~/.claude/skills). Działa ogólny: skill osobisty wygrywa z projektowym o tej samej nazwie.') : null,
+      nadpisanie,
       lista,
       szczegoly.pominiete && szczegoly.pominiete.length
         ? el('p', { class: 'male' }, 'Pliki pominięte (binarne albo dowiązania): ' + szczegoly.pominiete.join(', ')) : null,
       el('div', { class: 'rzad' }, etykieta), pole,
-      el('div', { class: 'rzad' }, zapisz, przelacz, usun),
-      kopiujZ, kopiujDo].filter(Boolean));
+      miejsce.ogolne ? null : el('div', { class: 'rzad' }, zapisz, przelacz, usun),
+      miejsce.ogolne ? null : kopiujZ, kopiujDo].filter(Boolean));
     wybierz(wybrany);
   },
 };

@@ -12,6 +12,9 @@ ZNACZNIKI = ("__FOLDER_PROJEKTU__", "__KATALOG_ROZMOW__", "__NAZWA__")
 MAPA = ".claude/MOJA-KONFIGURACJA.md"
 SEKCJA_MAPY = "## Zmiany z edytora"
 LISTA = "projekty.lista"  # w folderze startera: projekty spoza folderu bazowego, jedna ścieżka na linię
+OGOLNE = "ogolne"  # id kolumny skilli ogólnych z ~/.claude/skills (tylko do odczytu)
+TYLKO_W_STARTERZE = ("Skille ogólne zmieniasz w starterze: w skrypty/globalne/skills/, a potem ./zainstaluj-globalne "
+                     "kopiuje je do ~/.claude/skills. Edytor tylko je pokazuje.")
 
 
 class BladUzytkownika(Exception):
@@ -25,6 +28,7 @@ class Miejsce:
     repo: Path  # repozytorium, w którym powstaje commit
     tresc: Path  # folder z CLAUDE.md i .claude/ (we wzorze: starter/wzor)
     wzor: bool = False
+    ogolne: bool = False  # ~/.claude: skille ogólne, tylko do odczytu
 
     def znaczniki(self):
         """Wartości znaczników dla projektu (we wzorze znaczniki zostają znacznikami)."""
@@ -61,6 +65,12 @@ class WpisListy:
     sciezka: str  # tekst linii z listy (bez białych znaków na brzegach)
     stan: str  # projekt | w-bazie | starter | powtorka | brak-folderu | bez-gita | nie-bezwzgledna
     miejsce: "str | None" = None  # id miejsca, gdy wpis jest w macierzy
+
+
+def ogolne(dom):
+    """Kolumna skilli ogólnych: folder domowy, w którym .claude/skills to ~/.claude/skills."""
+    dom = Path(dom).resolve()
+    return Miejsce(OGOLNE, "Ogólne (~/.claude)", dom / ".claude", dom, ogolne=True)
 
 
 def domyslna_lista(starter):
@@ -168,8 +178,8 @@ def po_id(miejsca, id_):
 
 def przenies_tekst(tekst, z, do):
     """Treść z jednego miejsca do drugiego: znaczniki wzoru zamieniane na wartości projektu i z powrotem."""
-    if z.wzor == do.wzor and (z.wzor or z.tresc == do.tresc):
-        return tekst
+    if z.wzor == do.wzor and (z.wzor or z.tresc == do.tresc) or z.ogolne or do.ogolne:
+        return tekst  # skille ogólne nie mają znaczników wzoru
     if not z.wzor:  # wartości projektu źródłowego → znaczniki (nazwa tylko jako osobne słowo; widać to w podglądzie)
         for znak, wartosc in z.znaczniki().items():
             if znak == "__NAZWA__":
@@ -247,6 +257,8 @@ def _zmienione(repo):
 
 def zapisz(miejsce, plan, oczekiwany, dziennik):
     """Zapisuje plan (bez commita) i dopisuje go do dziennika. Zwraca listę zapisanych ścieżek."""
+    if miejsce.ogolne:
+        raise BladUzytkownika(TYLKO_W_STARTERZE)
     if not plan.zmiany:
         raise BladUzytkownika("Ta zmiana niczego nie zmienia.")
     if znacznik(miejsce, plan) != oczekiwany:
