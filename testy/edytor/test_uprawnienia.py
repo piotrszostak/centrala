@@ -331,6 +331,27 @@ class TestPlan(Srodowisko):
         self.assertNotIn("mcp__terminal__*", self.nowe(p)["permissions"]["deny"])
         self.assertTrue(p.poluzowania)
 
+    def test_wszystkie_poluzowania_jak_we_wzorze(self):
+        s = kopia(**{"sandbox.enabled": False, "sandbox.autoAllowBashIfSandboxed": False})
+        s["sandbox"]["network"]["allowedDomains"].append("*")
+        s["permissions"]["deny"].remove("mcp__terminal__*")
+        s["permissions"]["deny"].append("WebFetch")
+        self.projekt("alfa", s)
+        p = U.plan(self.miejsca(), "alfa", "poluzowania-jak-wzor", {})
+        nowe = self.nowe(p)
+        self.assertIs(nowe["sandbox"]["enabled"], True)
+        self.assertNotIn("*", nowe["sandbox"]["network"]["allowedDomains"])
+        self.assertIn("mcp__terminal__*", nowe["permissions"]["deny"])
+        self.assertIs(nowe["sandbox"]["autoAllowBashIfSandboxed"], False)  # „inny”, nie poluzowanie: zostaje
+        self.assertIn("WebFetch", nowe["permissions"]["deny"])  # „tylko tutaj”: zostaje
+        self.assertEqual(p.poluzowania, [])
+        self.assertIn("3", p.opis)
+        self.projekt("beta", WZOR)
+        with self.assertRaises(M.BladUzytkownika):
+            U.plan(self.miejsca(), "beta", "poluzowania-jak-wzor", {})
+        with self.assertRaises(M.BladUzytkownika):
+            U.plan(self.miejsca(), "wzor", "poluzowania-jak-wzor", {})
+
     def test_kopiuj_ze_znacznikami(self):
         s = json.loads(json.dumps(WZOR))
         s["sandbox"]["filesystem"]["denyWrite"].append("./__NAZWA__-dane")

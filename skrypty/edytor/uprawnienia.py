@@ -566,26 +566,20 @@ def plan(miejsca, miejsce_id, akcja, dane):
             raise BladUzytkownika(st.bledy[z.id])
         if z.id == m.id:
             raise BladUzytkownika("Źródło i cel to to samo miejsce.")
-        if m.ogolne:  # znacznik wzoru nie ma wartości w ~/.claude
-            v, _, _, k = st.wartosci(id_, z)
-            bez_znacznikow(json.dumps([k, v], ensure_ascii=False))
-        if id_ in PRZELACZNIKI:
-            _ustaw(d, id_, _przenies(_pobierz(st.dane[z.id], id_), z, m))
-        elif id_.startswith("inne|") or id_.split("|", 1)[0] not in LISTY:
-            raise BladUzytkownika("Tego ustawienia edytor nie zmienia: popraw je w pliku.")
-        else:
-            lista, klucz = id_.split("|", 1)
-            zrodlo = _mapa(lista, z, st.dane[z.id], st.wzor, st.wd).get(klucz)
-            cel = _mapa(lista, m, d, st.wzor, st.wd).get(klucz)
-            if zrodlo is None:
-                if cel is not None:
-                    _usun_wpis(d, lista, cel[0])
-            else:
-                nowy_klucz, wartosc = _przenies(zrodlo[0], z, m), _przenies(zrodlo[1], z, m)
-                if cel is not None and lista != ENV and cel[1] != wartosc:
-                    _usun_wpis(d, lista, cel[0])
-                _dodaj_wpis(d, lista, wartosc, nowy_klucz)
+        _kopiuj(st, m, z, id_, d)
         opis = f"{_nazwa(id_)[0]} jak w „{z.nazwa}”"
+    elif akcja == "poluzowania-jak-wzor":
+        if m.wzor or m.ogolne:
+            raise BladUzytkownika("Zbiorcze „jak we wzorze” działa tylko w projekcie.")
+        if st.wzor.id in st.bledy:
+            raise BladUzytkownika(st.bledy[st.wzor.id])
+        ids = [i for i in _wiersze_id(st) if st.stan(i, m) == "luz" and not i.startswith("inne|")]
+        if not ids:
+            raise BladUzytkownika("W tym projekcie nie ma poluzowań względem wzoru.")
+        for i in ids:
+            _kopiuj(st, m, st.wzor, i, d)
+        nazwy = [_nazwa(i)[0] for i in ids]
+        opis = f"poluzowania jak we wzorze ({len(ids)}): " + ", ".join(nazwy[:6]) + (f" i {len(ids) - 6} innych" if len(ids) > 6 else "")
     else:
         raise BladUzytkownika(f"Nie znam akcji „{akcja}”.")
 
@@ -596,8 +590,34 @@ def plan(miejsca, miejsce_id, akcja, dane):
     # Sam format bez zmiany treści nie jest zmianą (plik nie jest przepisywany bez potrzeby).
     if d != (st.dane[m.id] if stary_tekst is not None else {"$schema": SCHEMAT}):
         p.zmiany.append(Zmiana(PLIK, nowa))
-        p.poluzowania = _poluzowania(st, m, id_, st.dane[m.id], d)
+        if akcja == "poluzowania-jak-wzor":
+            p.poluzowania = [z for i in ids for z in _poluzowania(st, m, i, st.dane[m.id], d)]
+        else:
+            p.poluzowania = _poluzowania(st, m, id_, st.dane[m.id], d)
     return p
+
+
+def _kopiuj(st, m, z, id_, d):
+    """Ustawia w d (ustawienia miejsca m) wartość id_ taką jak w miejscu z."""
+    if m.ogolne:  # znacznik wzoru nie ma wartości w ~/.claude
+        v, _, _, k = st.wartosci(id_, z)
+        bez_znacznikow(json.dumps([k, v], ensure_ascii=False))
+    if id_ in PRZELACZNIKI:
+        _ustaw(d, id_, _przenies(_pobierz(st.dane[z.id], id_), z, m))
+    elif id_.startswith("inne|") or id_.split("|", 1)[0] not in LISTY:
+        raise BladUzytkownika("Tego ustawienia edytor nie zmienia: popraw je w pliku.")
+    else:
+        lista, klucz = id_.split("|", 1)
+        zrodlo = _mapa(lista, z, st.dane[z.id], st.wzor, st.wd).get(klucz)
+        cel = _mapa(lista, m, d, st.wzor, st.wd).get(klucz)
+        if zrodlo is None:
+            if cel is not None:
+                _usun_wpis(d, lista, cel[0])
+        else:
+            nowy_klucz, wartosc = _przenies(zrodlo[0], z, m), _przenies(zrodlo[1], z, m)
+            if cel is not None and lista != ENV and cel[1] != wartosc:
+                _usun_wpis(d, lista, cel[0])
+            _dodaj_wpis(d, lista, wartosc, nowy_klucz)
 
 
 def _poluzowania(st, m, id_, przed, po):

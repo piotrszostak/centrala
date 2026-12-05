@@ -62,6 +62,17 @@
     return czesci.length ? el('div', { class: 'rzad' }, czesci) : null;
   }
 
+  // Zbiorczo: wszystkie poluzowania w tym projekcie jak we wzorze, jednym podglądem i jednym zapisem.
+  function wszystkiePoluzowania(miejsce) {
+    if (miejsce.wzor || miejsce.ogolne) return null;
+    const ile = Edytor.wiersze().filter(w => w.komorki[miejsce.id] === 'luz' && !w.id.startsWith('inne|')
+      && w.id !== 'blad|json').length;
+    if (ile < 2) return null;
+    return el('div', { class: 'rzad' }, el('button', {
+      onclick: () => zapisz(miejsce.id, 'poluzowania-jak-wzor'),
+    }, `Ustaw jak we wzorze wszystkie poluzowania tutaj (${ile})…`));
+  }
+
   function panel(kontener, { wiersz, miejsce, szczegoly: s, miejsca }) {
     if (s.blad) {
       kontener.append(el('p', { class: 'ostrzezenie' }, s.blad));
@@ -71,6 +82,7 @@
     kontener.append(...[
       wiersz.opis ? el('p', { class: 'male' }, wiersz.opis) : null,
       stan === 'luz' ? el('div', { class: 'ostrzezenie' }, znak('luz'), ' Tutaj luźniej niż we wzorze.') : null,
+      stan === 'luz' ? wszystkiePoluzowania(miejsce) : null,
       stan === 'pokryty' ? el('div', { class: 'zdanie-panelu' }, znak('pokryty'),
         ' Tego zakazu tu nie ma, ale nie jest potrzebny: blokada czytania poza folderem projektu',
         ' (permissions.blockReadsOutsideWorkingDirectories) i zakaz odczytu ~/ w sandboxie już nie wpuszczają tu Claude\'a.',
