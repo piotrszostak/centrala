@@ -101,7 +101,7 @@ class Edytor:
             plan = rodzaj.plan(miejsca, miejsce.id, dane.get("akcja", ""), dane.get("dane") or {})
             if co == "podglad":
                 pokaz = (lambda s: "~/" + s) if miejsce.ogolne else (lambda s: s)
-                return 200, {"opis": plan.opis, "poluzowania": plan.poluzowania, "znacznik": M.znacznik(miejsce, plan),
+                return 200, {"opis": plan.opis, "poluzowania": plan.poluzowania, "uwagi": plan.uwagi, "znacznik": M.znacznik(miejsce, plan),
                              "zmiany": [{"sciezka": pokaz(z.sciezka), "usuniecie": z.nowa is None,
                                          "roznica": roznica(miejsce.czytaj(z.sciezka), z.nowa, pokaz(z.sciezka))}
                                         for z in plan.zmiany]}

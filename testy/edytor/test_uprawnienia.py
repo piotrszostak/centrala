@@ -378,6 +378,23 @@ class TestPlan(Srodowisko):
         p = U.plan(self.miejsca(), "alfa", "kopiuj", {"z": "wzor", "id": hook})
         self.assertEqual(self.nowe(p)["hooks"], WZOR["hooks"])
 
+    def test_hook_bez_pliku_w_projekcie_daje_uwage(self):
+        hook = next(i for i in self.wiersze() if i.startswith("hooks.PreToolUse|"))
+        self.projekt("alfa", kopia(hooks=None))
+        self.projekt("beta", kopia(hooks=None), {".claude/hooks/blokada-gita.js": "// blokada\n"})
+        m = self.miejsca()
+        p = U.plan(m, "alfa", "kopiuj", {"z": "wzor", "id": hook})
+        self.assertEqual(len(p.uwagi), 1)
+        self.assertIn(".claude/hooks/blokada-gita.js", p.uwagi[0])
+        p = U.plan(m, "alfa", "poluzowania-jak-wzor", {})
+        self.assertEqual(len(p.uwagi), 1)
+        self.assertEqual(U.plan(m, "beta", "kopiuj", {"z": "wzor", "id": hook}).uwagi, [])
+        ed = serwer.Edytor(self.starter, self.baza, dom=self.tmp / "dom")
+        kod, w = ed.obsluz("POST", "/api/uprawnienia/podglad", {}, {"miejsce": "alfa", "akcja": "kopiuj",
+                                                                   "dane": {"z": "wzor", "id": hook}})
+        self.assertEqual(kod, 200)
+        self.assertIn("blokada-gita.js", w["uwagi"][0])
+
     def test_podglad_i_zapis_przez_serwer(self):
         self.projekt("alfa", WZOR)
         ed = serwer.Edytor(self.starter, self.baza, dom=self.tmp / "dom")

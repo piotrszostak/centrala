@@ -318,6 +318,7 @@ const Edytor = (() => {
       d.replaceChildren(
         el('div', { class: 'nazwa' }, 'Podgląd: ' + p.opis),
         ...p.poluzowania.map(t => el('div', { class: 'ostrzezenie' }, 'Poluzowanie: ' + t)),
+        ...(p.uwagi || []).map(t => el('div', { class: 'ostrzezenie' }, 'Uwaga: ' + t)),
         ...p.zmiany.map(z => el('div', {}, el('div', { class: 'male' }, z.usuniecie ? `usunięcie: ${z.sciezka}` : z.sciezka),
           el('pre', {}, ...kolorujRoznice(z.roznica || '(bez zmian w treści)')))),
         el('div', { class: 'blad-zapisu ostrzezenie', hidden: true }),
@@ -325,6 +326,7 @@ const Edytor = (() => {
       const blad = d.querySelector('.blad-zapisu');
       new MutationObserver(() => (blad.hidden = !blad.textContent)).observe(blad, { childList: true });
       d.showModal();
+      d.scrollTop = 0; // fokus na „Zapisz” przewija na dół, a ostrzeżenia są na górze
     } catch (e) {
       komunikat(e.message, true);
     }

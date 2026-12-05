@@ -62,6 +62,7 @@ class Plan:
     opis: str
     zmiany: list = field(default_factory=list)
     poluzowania: list = field(default_factory=list)  # zdania: co dana zmiana otwiera
+    uwagi: list = field(default_factory=list)  # zdania: czego zmiana nie załatwi sama (np. brak pliku hooka)
 
 
 @dataclass(frozen=True)

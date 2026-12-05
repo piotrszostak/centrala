@@ -594,6 +594,7 @@ def plan(miejsca, miejsce_id, akcja, dane):
             p.poluzowania = [z for i in ids for z in _poluzowania(st, m, i, st.dane[m.id], d)]
         else:
             p.poluzowania = _poluzowania(st, m, id_, st.dane[m.id], d)
+        p.uwagi = _pliki_hookow_bez_pliku(m, st.dane[m.id] if stary_tekst is not None else {}, d)
     return p
 
 
@@ -618,6 +619,21 @@ def _kopiuj(st, m, z, id_, d):
             if cel is not None and lista != ENV and cel[1] != wartosc:
                 _usun_wpis(d, lista, cel[0])
             _dodaj_wpis(d, lista, wartosc, nowy_klucz)
+
+
+def _pliki_hookow_bez_pliku(m, przed, po):
+    """Uwagi o hookach dodanych tą zmianą, które uruchamiają plik projektu, a tego pliku w projekcie nie ma."""
+    if m.ogolne:
+        return []
+    stare = {k for k, _ in _elementy(przed, HOOKI)}
+    uwagi = []
+    for klucz, _ in _elementy(po, HOOKI):
+        for sciezka in re.findall(r'\$CLAUDE_PROJECT_DIR"?/([^\s"\']+)', klucz):
+            if klucz not in stare and m.czytaj(sciezka) is None:
+                uwagi.append(f"Hook uruchamia {sciezka}, a tego pliku tu nie ma: bez niego hook nie zadziała, "
+                             "a Claude Code pokaże błąd przy każdym użyciu narzędzia. Skopiuj plik ze wzoru "
+                             "(albo zabezpiecz projekt skryptem ./zabezpiecz-projekt).")
+    return uwagi
 
 
 def _poluzowania(st, m, id_, przed, po):
