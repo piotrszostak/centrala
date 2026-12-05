@@ -156,6 +156,14 @@ const Edytor = (() => {
     rysujMacierz();
     const panel = $('#panel');
     panel.hidden = false;
+    // Panel zwęża tabelę: kliknięta komórka zostaje w widoku (na telefonie strona przewija się do panelu).
+    if (!matchMedia('(max-width: 760px)').matches) {
+      requestAnimationFrame(() => {
+        const k = $('td.kom.wybrana');
+        const r = k && k.getBoundingClientRect();
+        if (r && (r.top < 60 || r.bottom > innerHeight)) k.scrollIntoView({ block: 'center', inline: 'nearest' });
+      });
+    }
     panel.replaceChildren(el('p', { class: 'male' }, 'Wczytuję…'));
     try {
       const szczegoly = await api(`${stan.rodzaj}/szczegoly?miejsce=${encodeURIComponent(miejsce.id)}&id=${encodeURIComponent(wiersz.id)}`);
@@ -365,6 +373,7 @@ const Edytor = (() => {
     document.querySelectorAll('#zakladki button').forEach(b => b.addEventListener('click', () => {
       if (!moznaPorzucic()) return;
       stan.rodzaj = b.dataset.rodzaj;
+      window.scrollTo(0, 0);
       komunikat('');
       zamknijPanel();
       odswiez();
