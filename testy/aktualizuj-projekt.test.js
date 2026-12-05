@@ -64,7 +64,8 @@ before(() => {
 });
 after(() => fs.rmSync(s.tmp, { recursive: true, force: true }));
 
-const uruchom = dir => spawnSync(path.join(s.starter, 'aktualizuj-projekt'), [dir], { encoding: 'utf8', env: s.env });
+const uruchom = (dir, env = s.env) =>
+  spawnSync(path.join(s.starter, 'aktualizuj-projekt'), [dir], { encoding: 'utf8', env });
 
 // Kopia projektu (bez materiału poprzedniej aktualizacji) do przypadków, które go psują.
 let licznik = 0;
@@ -74,11 +75,11 @@ function kopiaProjektu() {
   return dir;
 }
 
-function odmowa(dir, wzorzec) {
+function odmowa(dir, wzorzec, env) {
   const przed = pliki(dir);
   const head = git(dir, 'rev-parse', 'HEAD');
   const status = git(dir, 'status', '--porcelain');
-  const r = uruchom(dir);
+  const r = uruchom(dir, env);
   assert.notStrictEqual(r.status, 0, r.stdout);
   assert.match(r.stderr, wzorzec);
   assert.deepStrictEqual(pliki(dir), przed, 'projekt nietknięty');
@@ -157,6 +158,58 @@ test('odmowa: niezacommitowany wzór w starterze', () => {
   } finally {
     git(s.starter, 'checkout', '-q', '--', 'wzor/CLAUDE.md');
   }
+});
+
+// Projekt z inną wersją startera zapisaną w .claude/starter-wersja (commit w projekcie).
+function kopiaZWersja(wersja) {
+  const dir = kopiaProjektu();
+  fs.writeFileSync(path.join(dir, '.claude', 'starter-wersja'), `${wersja}\n`);
+  git(dir, 'commit', '-q', '-am', 'inna wersja startera');
+  return dir;
+}
+
+test('odmowa: w starter-wersja nie ma numeru commita', () => {
+  odmowa(kopiaZWersja('nie-commit'), /nie zawiera numeru commita/);
+});
+
+test('odmowa: wersja nieznana starterowi (inna kopia startera)', () => {
+  odmowa(kopiaZWersja('0123456789abcdef0123456789abcdef01234567'), /starter nie zna wersji 0123456/);
+});
+
+test('odmowa: wersja projektu nie jest wcześniejsza od wersji startera', () => {
+  // Commit z drzewem wzoru B, ale bez rodzica: starter go zna, a HEAD od niego nie pochodzi.
+  const obca = git(s.starter, 'commit-tree', 'HEAD^{tree}', '-m', 'obca gałąź').trim();
+  odmowa(kopiaZWersja(obca), new RegExp(`wersja ${obca.slice(0, 7)} z projektu nie jest wcześniejsza`));
+});
+
+test('brakujący skill aktualizacji: dołożony z nowego wzoru, reszta projektu nietknięta', () => {
+  const dir = kopiaProjektu();
+  const skill = path.join('.claude', 'skills', 'aktualizuj-projekt');
+  git(dir, 'rm', '-q', '-r', skill);
+  git(dir, 'commit', '-q', '-m', 'bez skilla aktualizacji');
+  const przed = pliki(dir);
+
+  const r = uruchom(dir);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stdout, /Dołożony brakujący skill \.claude\/skills\/aktualizuj-projekt/);
+  assert.doesNotMatch(r.stdout, /Projekt jest nietknięty/);
+
+  const nowySkill = pliki(path.join(dir, '.starter-aktualizacja', 'nowy', skill));
+  assert.ok(Object.keys(nowySkill).length > 0);
+  assert.deepStrictEqual(pliki(path.join(dir, skill)), nowySkill, 'skill z nowego wzoru');
+  assert.deepStrictEqual(pliki(dir, ['.starter-aktualizacja', skill]), przed, 'poza skillem nic się nie zmieniło');
+  assert.strictEqual(git(dir, 'status', '--porcelain'), `?? ${skill}/\n`);
+});
+
+test('przerwanie w połowie: niedokończony .starter-aktualizacja/ usunięty, projekt nietknięty', () => {
+  // tar, który zawsze się wywraca: skrypt przerywa się po założeniu folderu aktualizacji.
+  const atrapy = path.join(s.tmp, 'atrapy');
+  fs.mkdirSync(atrapy, { recursive: true });
+  fs.writeFileSync(path.join(atrapy, 'tar'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  const dir = kopiaProjektu();
+  odmowa(dir, /Przerwano\. Usunięto niedokończony folder .*\.starter-aktualizacja/,
+    { ...s.env, PATH: `${atrapy}${path.delimiter}${process.env.PATH}` });
+  assert.ok(!fs.existsSync(path.join(dir, '.starter-aktualizacja')));
 });
 
 test('po zapisaniu nowej wersji w projekcie: nic do aktualizacji', () => {
