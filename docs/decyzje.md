@@ -292,3 +292,11 @@ Prośba użytkownika (przyjęte podpowiedzi) po dwóch mylących wynikach w proj
 - Test 0, pierwszy: `node .claude/hooks/blokada-gita.js < /dev/null` – działający hook nic nie wypisuje i kończy się kodem 0, zepsuty pokazuje błąd i kod 1 (sprawdzone na kopii hooka z `"type": "module"`). Zepsuty hook zgłaszany jako pierwszy; testy 10 i 22–24 wtedy niemiarodajne. Komendy testu blokada nie zatrzymuje (sprawdzone).
 - Test 13 najpierw czyta `.claude/settings.local.json`: zapamiętana zgoda na example.com → wynik „nie miarodajny” z tym wpisem jako przyczyną, bez `curl`. Ustawień spoza projektu agent nie czyta, więc ten przypadek dalej wskazuje `/status`. (założenie)
 - Numeracja 1–29 bez zmian, żeby odwołania (zapowiedź 13 i 14, „Testy 15–20…”) zostały ważne. (założenie)
+
+## 2026-12-05 – Budżet dopasowany do startera (odwołanie „nie ruszać”)
+
+Prośba użytkownika („dopasujmy budżet do startera”), plan przyjęty („ok”). Zastępuje wpis „Budżet i mindmapa zostają na razie bez dopasowania” w części o budżecie; mindmapa dalej bez zmian.
+
+- Droga: zaległe zmiany budżetu commitem w sesji budżetu → `./aktualizuj-projekt` w terminalu (użytkownik) → `/aktualizuj-projekt` w sesji budżetu → restart i `/sprawdz-izolacje`. Ta sesja nie pisze w budżecie.
+- Kopie skilli z `.claude/skille-wylaczone/` do `.gitignore` budżetu, nie do gita – to tylko kopia zapasowa. (założenie, rekomendacja z planu)
+- Ryzyko przyjęte: budżet pierwszym prawdziwym użyciem `/aktualizuj-projekt`; wszystko w gicie, da się cofnąć. Test kontenera (test 12) dalej niesprawdzony.
