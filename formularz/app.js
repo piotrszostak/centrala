@@ -334,8 +334,9 @@
       el('div', { class: 'option-list' }, q.options.map(o => el('label', { class: 'option' }, [
         el('input', { type: typ, name: `answer:${q.id}`, value: o.value, 'aria-describedby': o.recommended && powod }),
         el('span', { text: o.label }),
-        o.recommended && znacznikPolecane(powod, o.recommendedReason),
+        o.recommended && el('span', { class: 'tag', text: 'polecane' }),
       ]))),
+      ...q.options.filter(o => o.recommended).map(o => powodPolecenia(powod, o.recommendedReason)),
       poleDopisku(q.id),
     ]);
   }
@@ -349,15 +350,16 @@
     ]);
   }
 
-  function znacznikPolecane(id, powod) {
-    return el('span', { class: 'tag' }, ['polecane', el('span', { class: 'tooltip', role: 'tooltip', id, text: powod })]);
+  // Powód polecenia widoczny zawsze pod wyborem (dymek po najechaniu nie działał na telefonie).
+  function powodPolecenia(id, powod) {
+    return el('p', { class: 'hint recommended-reason', id, text: `Dlaczego polecane: ${powod}` });
   }
 
   function wierszSekcji(g) {
     const powodId = `reason-group-${g.id}`;
     const etykieta = el('span');
-    const powod = el('span', { class: 'tooltip', role: 'tooltip', id: powodId, text: g.recommendedReason });
-    const odznaka = el('span', { class: 'badge' }, [etykieta, powod]);
+    const powod = powodPolecenia(powodId, g.recommendedReason);
+    const odznaka = el('span', { class: 'badge' }, [etykieta]);
     const liczby = el('p', { class: 'group-row__counts' });
     odswiezacze.push(() => {
       const s = stanSekcji(g);
@@ -365,20 +367,13 @@
       etykieta.textContent = STANY_SEKCJI[s];
       odznaka.dataset.groupStatus = s;
       powod.hidden = !polecane;
-      // Odznaka jest w kolejności klawisza Tab tylko wtedy, gdy ma powód do pokazania.
-      if (polecane) {
-        odznaka.setAttribute('tabindex', '0');
-        odznaka.setAttribute('aria-describedby', powodId);
-      } else {
-        odznaka.removeAttribute('tabindex');
-        odznaka.removeAttribute('aria-describedby');
-      }
       liczby.textContent = liczbyTrybow(g.practices);
     });
     return el('article', { class: 'card group-row' }, [
       el('div', { class: 'card__header' }, [el('h2', { text: g.title }), odznaka]),
       el('p', { text: g.intro }),
       liczby,
+      powod,
       el('details', {}, [
         el('summary', { text: `Co jest w tej sekcji (${g.practices.length})` }),
         el('ul', { class: 'group-row__practices' }, g.practices.map(liniaPraktyki)),
@@ -457,9 +452,9 @@
         el('div', {}, [el('dt', { text: 'Kosztuje' }), el('dd', { text: p.cost })]),
       ]),
       wyborTrybu(p),
+      powodPolecenia(`reason-practice-${p.id}`, p.recommendedReason),
       el('details', {}, [
         el('summary', { text: 'Co zrobi Claude i skąd to jest' }),
-        el('p', { text: `Dlaczego takie polecenie: ${p.recommendedReason}` }),
         ...coZrobiClaude(p),
         zrodla.length > 0 && el('ul', { class: 'reference-list' }, zrodla.map(r => el('li', {}, [
           el('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', text: r.label }),
@@ -477,7 +472,7 @@
         return el('label', { class: 'choice__option' }, [
           el('input', { type: 'radio', name: `practice:${p.id}`, value: m.id, 'aria-describedby': polecany && powod }),
           el('span', { text: m.label }),
-          polecany && znacznikPolecane(powod, p.recommendedReason),
+          polecany && el('span', { class: 'tag', text: 'polecane' }),
         ]);
       }),
     ]);
