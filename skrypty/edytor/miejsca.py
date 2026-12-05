@@ -1,4 +1,5 @@
 """Miejsca edytora (wzór startera i projekty), znaczniki wzoru i zapis planu zmian z commitem."""
+import difflib
 import hashlib
 import os
 import re
@@ -177,6 +178,13 @@ def po_id(miejsca, id_):
         if m.id == id_:
             return m
     raise BladUzytkownika(f"Nie ma miejsca „{id_}”.")
+
+
+def roznica_wzgledem(odniesienie, tutaj, sciezka):
+    """Różnica treści tej komórki względem odniesienia (wzoru albo ogólnego) w formacie podglądu zmian."""
+    linie = difflib.unified_diff((odniesienie or "").splitlines(True), (tutaj or "").splitlines(True),
+                                 f"{sciezka} (odniesienie)", f"{sciezka} (tutaj)", n=2)
+    return "".join(linie)
 
 
 def przenies_tekst(tekst, z, do):

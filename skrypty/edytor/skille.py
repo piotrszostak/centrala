@@ -8,7 +8,7 @@ import subprocess
 from datetime import datetime
 
 from miejsca import (OGOLNE, TYLKO_W_STARTERZE, BladUzytkownika, Plan, Zmiana, _zmienione, ogolne, po_id,
-                     przenies_tekst)
+                     przenies_tekst, roznica_wzgledem)
 
 NAZWA = "skille"
 WLACZONE = ".claude/skills"
@@ -183,6 +183,20 @@ def macierz(miejsca):
 
 
 
+def _porownanie(miejsca, m, nazwa, wl):
+    """Przy stanie „inny”: z czym porównano (wzór albo ogólny) i różnica plików, po zamianie znaczników wzoru."""
+    if stan(miejsca, nazwa)[m.id] != "inny":
+        return None
+    wzor, og = miejsca[0], _kolumna_ogolnych(miejsca)
+    pliki_wzoru = _pliki(wzor, WLACZONE, nazwa)
+    if pliki_wzoru:
+        z, odniesienie = wzor, {k: przenies_tekst(v, wzor, m) for k, v in pliki_wzoru.items()}
+    else:
+        z, odniesienie = og, _pliki(og, WLACZONE, nazwa)
+    sciezki = sorted(set(odniesienie) | set(wl), key=lambda s: (s != "SKILL.md", s))
+    return {"z": z.id, "roznica": "".join(roznica_wzgledem(odniesienie.get(s), wl.get(s), s) for s in sciezki)}
+
+
 def szczegoly(miejsca, miejsce_id, el_id):
     m = po_id(miejsca, miejsce_id)
     wl, pominiete = _przegladaj(m, WLACZONE, el_id)
@@ -192,11 +206,16 @@ def szczegoly(miejsca, miejsce_id, el_id):
                   "nadpisanie": _nadpisanie(m, el_id)}
         if not wl:
             return {"pliki": {}, "wlaczony": False, "istnieje": False, "pominiete": [], "ogolny": ogolny}
-        return {"pliki": wl, "wlaczony": True, "istnieje": True, "pominiete": pominiete, "ogolny": ogolny}
-    if not wl and not m.ogolne:
+        wynik = {"pliki": wl, "wlaczony": True, "istnieje": True, "pominiete": pominiete, "ogolny": ogolny}
+    elif not wl and not m.ogolne:
         wl_wyl, pominiete = _przegladaj(m, WYLACZONE, el_id)
         return {"pliki": wl_wyl, "wlaczony": False, "istnieje": bool(wl_wyl), "pominiete": pominiete}
-    return {"pliki": wl, "wlaczony": True, "istnieje": bool(wl), "pominiete": pominiete}
+    else:
+        wynik = {"pliki": wl, "wlaczony": True, "istnieje": bool(wl), "pominiete": pominiete}
+    porownanie = _porownanie(miejsca, m, el_id, wl) if wl else None
+    if porownanie:
+        wynik["porownanie"] = porownanie
+    return wynik
 
 
 def _nazwa_miejsca(miejsce, przyimek):

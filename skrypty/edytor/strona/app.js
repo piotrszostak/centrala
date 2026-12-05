@@ -5,7 +5,8 @@ const Edytor = (() => {
     jest: ['✓', 'jest tutaj'],
     'jak-wzor': ['✓', 'tak jak we wzorze'],
     'jak-ogolny': ['✓ kopia', 'własna kopia, taka sama jak skill ogólny w ~/.claude/skills'],
-    inny: ['inna treść', 'treść różni się od wzoru (a gdy nie ma go we wzorze: od skilla ogólnego)'],
+    inny: ['inna niż wzór', 'treść różni się od wzoru startera'],
+    'inny-ogolny': ['inna niż ogólny', 'nie ma go we wzorze; treść różni się od skilla ogólnego z ~/.claude/skills'],
     'dziala-ogolny': ['działa (ogólny)', 'działa jako skill ogólny z ~/.claude/skills'],
     'tylko-recznie': ['tylko ręcznie', 'skill ogólny tylko na /nazwa: Claude nie użyje go sam (skillOverrides: user-invocable-only)'],
     'wylaczony-ogolny': ['wyłączony', 'skill ogólny wyłączony w ustawieniach projektu (skillOverrides: off)'],
@@ -99,9 +100,17 @@ const Edytor = (() => {
     const d = (w.daty || {})[id];
     if (!d) return [null, ''];
     const najnowsza = (w.najnowsza || []).includes(id);
-    const opis = `${OPIS_ZRODLA[d.zrodlo] || ''} ${d.data}` + (najnowsza ? ', najnowsza z różnych treści' : '');
+    const opis = `${OPIS_ZRODLA[d.zrodlo] || ''} ${d.data}` + (najnowsza ? ', najnowsza z różniących się wersji w tym wierszu' : '');
     return [el('div', { class: 'data', title: opis }, d.data + (ZRODLA_DATY[d.zrodlo] || ''),
-      najnowsza ? el('div', {}, el('span', { class: 'znacznik s-najnowsza' }, 'najnowsza')) : null), opis];
+      najnowsza ? el('div', {}, el('span', { class: 'znacznik s-najnowsza', title: 'Najnowsza z różniących się wersji w tym wierszu' },
+        'najnowsza w wierszu')) : null), opis];
+  }
+
+  // „inny” bez wzoru w wierszu oznacza porównanie ze skillem ogólnym.
+  function stanKomorki(w, kol, id) {
+    const s = w.komorki[id] || 'brak';
+    const wzor = kol.find(m => m.wzor);
+    return s === 'inny' && stan.rodzaj === 'skille' && wzor && (w.komorki[wzor.id] || 'brak') === 'brak' ? 'inny-ogolny' : s;
   }
 
   function rysujMacierz() {
@@ -116,7 +125,7 @@ const Edytor = (() => {
       t.append(el('tr', {},
         el('td', {}, el('div', { class: 'nazwa' }, w.nazwa), w.opis ? el('div', { class: 'male' }, w.opis) : null),
         kol.map(m => {
-          const s = w.komorki[m.id] || 'brak';
+          const s = stanKomorki(w, kol, m.id);
           const wybrana = stan.wybrana && stan.wybrana.wiersz.id === w.id && stan.wybrana.miejsce.id === m.id;
           const [data, opisDaty] = dataKomorki(w, m.id);
           return el('td', {
@@ -155,15 +164,81 @@ const Edytor = (() => {
         el('div', { class: 'rzad naglowek-panelu' },
           el('div', { class: 'nazwa' }, wiersz.nazwa),
           el('button', { class: 'maly', onclick: zamknijPanelPytajac, 'aria-label': 'Zamknij panel' }, '✕')),
-        el('div', { class: 'male' }, `${miejsce.nazwa} · `, znak(wiersz.komorki[miejsce.id] || 'brak')));
+        el('div', { class: 'male' }, `${miejsce.nazwa} · `, znak(stanKomorki(wiersz, kolumny(), miejsce.id))));
       const tresc = el('div');
-      panel.replaceChildren(naglowek, tresc);
+      panel.replaceChildren(naglowek, ...porownanie(wiersz, miejsce, szczegoly, tresc), tresc);
       if (matchMedia('(max-width: 760px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (rodzaj && rodzaj.panel) rodzaj.panel(tresc, { wiersz, miejsce, szczegoly, miejsca: kolumny() });
       else tresc.append(el('pre', {}, JSON.stringify(szczegoly, null, 2)));
     } catch (e) {
       panel.replaceChildren(el('p', { class: 'ostrzezenie' }, e.message));
     }
+  }
+
+  // Para linii „-” i „+”: słowa różne podświetlone (najdłuższy wspólny podciąg słów).
+  function roznicaSlow(stara, nowa) {
+    const a = stara.split(/(\s+)/), b = nowa.split(/(\s+)/);
+    const t = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+    for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--)
+      t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+    const lewa = [], prawa = [];
+    let i = 0, j = 0;
+    while (i < a.length || j < b.length) {
+      if (i < a.length && j < b.length && a[i] === b[j]) { lewa.push(a[i++]); prawa.push(b[j++]); }
+      else if (j >= b.length || (i < a.length && t[i + 1][j] >= t[i][j + 1])) lewa.push(el('mark', { class: 'usuniete' }, a[i++]));
+      else prawa.push(el('mark', { class: 'dodane' }, b[j++]));
+    }
+    return [lewa, prawa];
+  }
+
+  function kolorujPorownanie(tekst) {
+    const linie = tekst.split('\n');
+    const wynik = [];
+    for (let k = 0; k < linie.length; k++) {
+      const l = linie[k], nast = linie[k + 1];
+      if (l.startsWith('-') && !l.startsWith('---') && nast && nast.startsWith('+') && !nast.startsWith('+++')
+          && (linie[k + 2] || '')[0] !== '+' && (linie[k - 1] || '')[0] !== '-' && l.length + nast.length < 4000) {
+        const [lewa, prawa] = roznicaSlow(l.slice(1), nast.slice(1));
+        wynik.push(el('span', { class: 'usuniete' }, '-', ...lewa, '\n'), el('span', { class: 'dodane' }, '+', ...prawa, '\n'));
+        k++;
+      } else wynik.push(...kolorujRoznice(l));
+    }
+    return wynik;
+  }
+
+  // Zdanie, z czym porównano komórkę, i przy różnej treści przełącznik „Różnice | Cały tekst” (domyślnie różnice).
+  function porownanie(wiersz, miejsce, szczegoly, tresc) {
+    const kol = kolumny();
+    const s = stanKomorki(wiersz, kol, miejsce.id);
+    const nazwa = id => (kol.find(m => m.id === id) || {}).nazwa || id;
+    const data = id => ((wiersz.daty || {})[id] || {}).data;
+    const p = szczegoly.porownanie;
+    const czesci = [];
+    if (s === 'inny' || s === 'inny-ogolny') {
+      const z = p ? p.z : (kol.find(m => m.wzor) || {}).id;
+      const daty = data(z) && data(miejsce.id) ? ` (${nazwa(z)}: ${data(z)}, tutaj: ${data(miejsce.id)})` : '';
+      czesci.push(`Treść różni się od: ${nazwa(z)}${daty}.`);
+    }
+    const najnowsze = wiersz.najnowsza || [];
+    if (najnowsze.includes(miejsce.id)) czesci.push('To najnowsza z różniących się wersji w tym wierszu.');
+    else if (najnowsze.length) czesci.push(`Najnowsza wersja w wierszu: ${najnowsze.map(nazwa).join(', ')} (${data(najnowsze[0])}).`);
+    const wynik = czesci.length ? [el('div', { class: 'zdanie-panelu' }, czesci.join(' '))] : [];
+    if (!p) return wynik;
+    const roznice = el('div', {},
+      el('div', { class: 'male legenda-roznicy' }, el('span', { class: 'dodane' }, '+ tylko tutaj'), ' · ',
+        el('span', { class: 'usuniete' }, `− tylko w: ${nazwa(p.z)}`)),
+      el('pre', {}, ...kolorujPorownanie(p.roznica)));
+    const przyciski = {};
+    const pokaz = tryb => {
+      roznice.hidden = tryb !== 'roznice';
+      tresc.hidden = tryb === 'roznice';
+      for (const [t, b] of Object.entries(przyciski)) b.setAttribute('aria-pressed', String(t === tryb));
+    };
+    przyciski.roznice = el('button', { class: 'maly', onclick: () => pokaz('roznice') }, `Różnice względem: ${nazwa(p.z)}`);
+    przyciski.calosc = el('button', { class: 'maly', onclick: () => pokaz('calosc') }, 'Cały tekst i edycja');
+    pokaz('roznice');
+    return [...wynik, el('div', { class: 'rzad przelacznik-roznic', role: 'group', 'aria-label': 'Widok treści' },
+      przyciski.roznice, przyciski.calosc), roznice];
   }
 
   function zamknijPanel() {

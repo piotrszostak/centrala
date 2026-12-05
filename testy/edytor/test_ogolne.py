@@ -87,6 +87,9 @@ class TestKolumna(ZOgolnymi):
     def test_inna_kopia_niz_ogolna(self):
         (self.alfa.tresc / ".claude/skills/wspolny/SKILL.md").write_text(SKILL.format(n="wspolny") + "dopisek\n")
         self.assertEqual(self.wiersze()["wspolny"]["komorki"]["alfa"], "inny")
+        p = skille.szczegoly(self.wszystkie, "alfa", "wspolny")["porownanie"]
+        self.assertEqual(p["z"], M.OGOLNE, "bez wzoru porównanie ze skillem ogólnym")
+        self.assertIn("+dopisek\n", p["roznica"])
 
     def test_lokalne_ustawienia_wazniejsze(self):
         (self.beta.tresc / ".claude/settings.local.json").write_text(json.dumps({"skillOverrides": {"mindmap": "on"}}))

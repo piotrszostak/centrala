@@ -7,7 +7,7 @@ Tożsamość punktu (id wiersza) to klucz sekcji i klucz punktu w formie wzoru, 
 import re
 from dataclasses import dataclass
 
-from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, przenies_tekst
+from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, przenies_tekst, roznica_wzgledem
 
 NAZWA = "zasady"
 PLIK = "CLAUDE.md"
@@ -247,8 +247,15 @@ def szczegoly(miejsca, miejsce_id, el_id):
     wl, wyl = _pliki(miejsca, m)
     p = wl.punkty.get(el_id) or wyl.punkty.get(el_id)
     plik = wl.sciezka if el_id in wl.punkty else WYLACZONE
-    return {"istnieje": p is not None, "wlaczony": el_id in wl.punkty, "tekst": p.tekst if p else "",
-            "sekcja": nazwa_sekcji(p.naglowek) if p else "", "plik": "~/" + plik if m.ogolne else plik}
+    wynik = {"istnieje": p is not None, "wlaczony": el_id in wl.punkty, "tekst": p.tekst if p else "",
+             "sekcja": nazwa_sekcji(p.naglowek) if p else "", "plik": "~/" + plik if m.ogolne else plik}
+    wzor = next(x for x in miejsca if x.wzor)
+    wzor_p = _pliki(miejsca, wzor)[0].punkty.get(el_id) if not m.wzor and el_id in wl.punkty else None
+    if wzor_p:
+        z_wzoru = przenies_tekst(wzor_p.tekst, wzor, m)
+        if z_wzoru.rstrip() != p.tekst.rstrip():  # jak stan „inny” w macierzy
+            wynik["porownanie"] = {"z": wzor.id, "roznica": roznica_wzgledem(z_wzoru, p.tekst, plik)}
+    return wynik
 
 
 def _sprawdz_tekst(tekst):

@@ -37,7 +37,7 @@ td:first-child { min-width: 180px; }
 .s-najnowsza { background: #1a2640; color: var(--akcent); }
 td.kom .data { font-size: 11px; color: var(--szary); margin-top: 3px; }
 td.kom .data .znacznik { display: inline-block; margin-top: 2px; font-size: 11px; }
-.s-inny { background: #3a2f12; color: var(--zolty); }
+.s-inny, .s-inny-ogolny { background: #3a2f12; color: var(--zolty); }
 .s-brak, .s-pokryty { color: var(--szary); }
 .s-tylko-tutaj { background: #15321f; color: var(--zielony); }
 .s-wylaczony, .s-wylaczony-ogolny { background: #2b2d33; color: var(--szary); text-decoration: line-through; }
@@ -58,6 +58,12 @@ dialog { background: var(--karta); color: var(--tekst); border: 1px solid var(--
 dialog::backdrop { background: rgba(0, 0, 0, .6); }
 pre { background: #121418; padding: 8px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
 .dodane { color: var(--zielony); } .usuniete { color: var(--czerwony); } .naglowek-roznicy { color: var(--szary); }
+.zdanie-panelu { background: var(--karta2); border-left: 3px solid var(--zolty); padding: 6px 10px; border-radius: 4px; font-size: 14px; margin: 8px 0; }
+.przelacznik-roznic button[aria-pressed="true"] { border-color: var(--akcent); color: var(--akcent); font-weight: 600; }
+mark.dodane { background: #15321f; color: var(--zielony); }
+mark.usuniete { background: #3d1a18; color: var(--czerwony); text-decoration: line-through; }
+.legenda-roznicy { margin: 8px 0 4px; }
+aside pre { white-space: pre-wrap; }
 .ostrzezenie { background: #3d1a18; color: var(--czerwony); padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
 #lista-problemy { margin: 10px 12px 0; }
 #lista-problemy .ostrzezenie { margin: 0 0 6px; }
