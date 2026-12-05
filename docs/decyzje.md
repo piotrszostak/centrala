@@ -375,3 +375,14 @@ Plan przyjęty („ok”), kroki wg raportu symulacji (`.roleplay/formularz-edyt
 - „Wyłącz…”/„Włącz…”/„Usuń…” z wielokropkiem także w zasadach (też pokazują podgląd).
 - Formularz: zdanie o izolacji bez „sandboksa”, objaśnienia etykiet Automat/Zasada/Skill nad kartami i „bramki przed commitem” przy pytaniu o commity; katalog, prompt i zapis bez zmian.
 - Odrzucone: filtr „tylko różnice”, zmiana spisu przy ścieżce „Pełna”, komunikat „Zapisano” w formularzu. „Zacznij od nowa” działa (ma okno potwierdzenia) – zgłoszenie symulacji było szumem narzędzia.
+
+## 2026-12-05 – Reszta uwag z symulacji person (edytor i formularz)
+
+Użytkownik zatwierdził wszystkie 7 pozostałych punktów.
+- Edytor: pliki skilla jako podświetlone zakładki z etykietą „Pliki:” (strzałka ▸ wyglądała na rozwijanie).
+- Edytor: pole szukania w nazwach i opisach wierszy nad tabelą, z licznikiem „Pasuje: x z y”; strzałki przesuwają po komórkach widocznych wierszy, Enter otwiera.
+- Edytor: w panelu poluzowania przycisk „Ustaw jak we wzorze wszystkie poluzowania tutaj (N)…” (tylko w projekcie, gdy N ≥ 2): jedna akcja serwera `poluzowania-jak-wzor`, jeden podgląd i zapis. Obejmuje tylko stan „luz”; „inna niż wzór” i „tylko tutaj” zostają. (założenie: zbiorczo tylko poluzowania – bezpieczne, bo tylko zaostrza; zbiorcze dla skilli i zasad odrzucone, za duże ryzyko nadpisania własnych treści)
+- Edytor: kontrast sprawdzony wzorem WCAG – wszystkie pary tekst/tło 5,2–8,5:1 (norma AA 4,5:1), bez zmian. Rozmiaru tekstu nie zmieniano.
+- Formularz: powód „polecane” zawsze widoczny jako szary tekst „Dlaczego polecane: …” (pytania, karty praktyk, wiersze sekcji); dymki usunięte, powód zniknął z „Co zrobi Claude…”, żeby się nie dublował. (założenie)
+- Formularz: powrót z kart sekcji do przeglądu przewija do wiersza tej sekcji; przycisk „Wróć do przeglądu” na dole sekcji tylko na ścieżce pełnej (na szybkiej jest już przycisk nawigacji pod spodem). (założenie)
+- Formularz: zdanie nad listą trybów objaśnia liczby Zawsze · Proponuj · Pomiń.
