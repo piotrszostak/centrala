@@ -51,7 +51,9 @@ textarea { min-height: 220px; resize: vertical; }
 #szukanie { margin: 8px 12px 0; }
 #szukaj { max-width: 360px; font-family: system-ui, sans-serif; }
 #wstep { margin: 10px 12px 0; color: var(--szary); font-size: 14px; }
-#komunikat { margin: 10px 12px 0; padding: 8px 12px; border-radius: 6px; background: var(--karta2); }
+#komunikat { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: min(640px, calc(100% - 24px)); max-height: 40vh; overflow: auto; z-index: 3;
+  display: flex; gap: 10px; align-items: flex-start; padding: 8px 8px 8px 12px; border: 1px solid var(--linia); border-radius: 6px; background: var(--karta2); box-shadow: 0 4px 16px #0008; white-space: pre-wrap; }
+#komunikat span { flex: 1; }
 #komunikat.blad { background: #3d1a18; color: var(--czerwony); }
 footer { padding: 4px 12px 20px; display: grid; gap: 8px; }
 .commit { background: var(--karta); border: 1px solid var(--zolty); border-radius: 8px; padding: 10px; }

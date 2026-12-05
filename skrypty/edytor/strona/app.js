@@ -53,9 +53,11 @@ const Edytor = (() => {
     return wynik;
   }
 
+  // Komunikat przyklejony do dołu okna: widać go także przy przewiniętej tabeli.
   function komunikat(tekst, blad = false) {
     const k = $('#komunikat');
-    k.textContent = tekst;
+    k.replaceChildren(el('span', {}, tekst),
+      el('button', { class: 'maly', 'aria-label': 'Zamknij komunikat', onclick: () => komunikat('') }, '×'));
     k.className = blad ? 'blad' : '';
     k.hidden = !tekst;
   }
