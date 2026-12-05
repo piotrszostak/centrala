@@ -355,3 +355,11 @@ Krok rekomendowany z przekazania; plan przyjęty („ok”), z regułą „pokry
 - Wyjątki ogólne liczone razem z projektowymi, bo Claude Code łączy listy sandboxa z ustawień użytkownika i projektu. (założenie)
 - Wynik na kopii prawdziwych ustawień: 14 zakazów `Read(~/.claude/...)` w budżecie i mindmapie „pokryty”; zostaje 6 prawdziwych poluzowań (wyjątki poza sandboxem, domeny playwright, edycja `zrzut.sh` bez pytania).
 - Sprawdzone próbą (2026-12-05, budżet bez zakazu `Read(~/.claude/sessions/**)`): narzędzie Read odmówiło z komunikatem „…is outside /home/ps/sandbox/budget-project; the permissions.blockReadsOutsideWorkingDirectories setting blocks reads outside the working directories”. Stan „pokryty” zostaje. Wcześniejsza próba, w której ta blokada nie zadziałała, jest nieaktualna.
+
+## 2026-12-05 – Edytor: jak pokazać, z czym porównuje plakietka i czym różni się treść
+
+Z symulacji person (3/3 nie rozumiały „inna treść” i „najnowsza”; nowicjusz przez to zrezygnował). Prototyp z trzema wariantami, wybór użytkownika: **wariant 1 – zakładka „Różnice”**.
+- Plakietki mówią wprost: „inna niż wzór” i „najnowsza w wierszu”, z dymkiem.
+- Panel zaczyna się zdaniem: z czym porównuje, daty wzoru i tej komórki, która wersja w wierszu jest najnowsza.
+- Przy „inna niż wzór” panel ma przełącznik „Różnice względem wzoru | Cały tekst”, domyślnie różnice: linie +/− w stylu istniejącego podglądu przed zapisem (zielone – tylko tutaj, czerwone – tylko we wzorze), tylko zmienione miejsca z kontekstem. Edycja w zakładce „Cały tekst”.
+- Odrzucone: zaznaczanie słów w całym tekście (czytelne przy dopisanym zdaniu, nieczytelne przy przepisanym pliku); dwie kolumny obok siebie z wyborem „Porównaj z” (zasłania kolumny projektów, najdroższe).
