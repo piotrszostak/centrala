@@ -264,3 +264,7 @@ Prośba użytkownika: starter podpowiadał Prettiera, a użytkownik oczekiwał O
 - Odrzucone jako rekomendacja (zostają jako inne opcje): Prettier + ESLint, Biome.
 - Wersja Oxfmt przypięta dokładnie (przed 1.0); projekt z Prettierem lub ESLintem przechodzi tylko kartą; `--deny-warnings` w `sprawdz`. (założenie)
 - Wersja katalogu bez zmian (zmieniły się tylko opisy i odnośniki, nie pytania ani praktyki), żeby zapisy formularza w przeglądarkach nie przepadły. (założenie)
+
+## 2026-12-05 – Pułapka: test aktualizacji a niezacommitowany wzór
+
+Prośba użytkownika (przyjęta podpowiedź): w pułapkach `CLAUDE.md` startera linia, że `testy/aktualizuj-projekt.test.js` kopiuje starter z dysku razem z niezacommitowanymi zmianami. Powód: przy równoległej pracy we wzorze subagent zobaczył jednorazową porażkę tego testu, której nie dało się potem powtórzyć (15 przebiegów bez błędu).
