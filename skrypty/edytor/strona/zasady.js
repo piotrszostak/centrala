@@ -32,10 +32,10 @@ Edytor.rodzaje.zasady = {
       pole,
       el('div', { class: 'rzad' },
         el('button', { class: 'glowny', onclick: () => Edytor.zapisz(miejsce.id, 'edytuj', { id, tekst: pole.value }) }, 'Zapisz…'),
-        el('button', { onclick: () => Edytor.zapisz(miejsce.id, wlaczona ? 'wylacz' : 'wlacz', { id }) }, wlaczona ? 'Wyłącz' : 'Włącz'),
+        el('button', { onclick: () => Edytor.zapisz(miejsce.id, wlaczona ? 'wylacz' : 'wlacz', { id }) }, wlaczona ? 'Wyłącz…' : 'Włącz…'),
         el('button', {
           onclick: () => { if (confirm(`Usunąć tę zasadę w: ${miejsce.nazwa}? Przed zapisem zobaczysz podgląd.`)) Edytor.zapisz(miejsce.id, 'usun', { id }); },
-        }, 'Usuń')),
+        }, 'Usuń…')),
       kopiujZ,
       przyciskiMiejsc('Kopiuj do:', inne, m => Edytor.zapisz(m.id, 'kopiuj', { id, z: miejsce.id }))));
   },
