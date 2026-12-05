@@ -26,7 +26,11 @@
   const CZESCI_STANU = {
     setting: 'settings', answer: 'answers', practice: 'practiceModes', note: 'groupNotes', answerNote: 'answerNotes',
   };
-  const EDYTOR = 'Zmienisz to potem w edytorze: ./edytor w folderze startera, zakładka uprawnień.';
+  const EDYTOR = 'Uprawnienia zmienisz później w edytorze ustawień: uruchom ./edytor w folderze, z którego założono projekt, i otwórz zakładkę „Uprawnienia”.';
+  // Objaśnienia pojęć przy pierwszym użyciu; tylko na ekranie, prompt ich nie zawiera.
+  const OBJASNIENIA_PYTAN = {
+    commits: 'Bramka przed commitem to sprawdzenie, które uruchamia się samo przy każdym commicie. Gdy coś jest nie tak, commit się nie zapisze: od początku pilnuje sekretów (np. klucza albo tokenu w plikach), a gdy projekt ma testy, może uruchamiać też je.',
+  };
 
   const katalog = window.STARTER_CATALOG;
   const P = window.StarterPrompt;
@@ -230,7 +234,7 @@
 
   function zdanieIzolacji(wlaczona) {
     return wlaczona
-      ? 'Claude pracuje tylko w folderze projektu: nie czyta ani nie zapisuje niczego poza nim, a komendy działają w zamkniętym środowisku (sandboksie).'
+      ? 'Claude pracuje tylko w folderze projektu i nie widzi reszty komputera: nie czyta ani nie zapisuje niczego poza tym folderem.'
       : 'Claude może czytać i zapisywać pliki także poza folderem projektu, jak zwykły Claude Code.';
   }
 
@@ -244,7 +248,7 @@
       ]),
       projekt
         ? el('p', { class: 'project__path' }, [el('code', { text: projekt.path })])
-        : el('p', { class: 'project__path', text: 'Podgląd w starterze. W projekcie zobaczysz tu jego nazwę i folder.' }),
+        : el('p', { class: 'project__path', text: 'To tylko podgląd formularza. Po założeniu projektu zobaczysz tu jego nazwę i folder.' }),
       el('p', { class: 'project__text', text: `${zdanieIzolacji(wlaczona)} ${EDYTOR}` }),
     );
   }
@@ -326,6 +330,7 @@
     return el('fieldset', { class: 'question', 'aria-describedby': q.hint && podpowiedz }, [
       el('legend', { class: 'field-label', text: q.label }),
       q.hint && el('p', { class: 'hint', id: podpowiedz, text: q.hint }),
+      OBJASNIENIA_PYTAN[q.id] && el('p', { class: 'hint', text: OBJASNIENIA_PYTAN[q.id] }),
       el('div', { class: 'option-list' }, q.options.map(o => el('label', { class: 'option' }, [
         el('input', { type: typ, name: `answer:${q.id}`, value: o.value, 'aria-describedby': o.recommended && powod }),
         el('span', { text: o.label }),
@@ -404,12 +409,24 @@
     return el('section', { class: 'view', 'data-view': widokSekcji(g), hidden: 'hidden' }, [
       el('h1', { tabindex: '-1', text: g.title }),
       el('p', { class: 'view__intro', text: g.intro }),
+      objasnienieEtykiet(g),
       el('div', { class: 'actions' }, przyciskiSekcji(g)),
       el('div', { class: 'card-list' }, g.practices.map(kartaPraktyki)),
       el('div', { class: 'question' }, [
         el('label', { class: 'field-label', for: uwagaId, text: 'Uwagi do tej sekcji (nieobowiązkowe)' }),
         el('textarea', { id: uwagaId, name: `note:${g.id}`, rows: '2' }),
       ]),
+    ]);
+  }
+
+  // Etykiety warstw (Automat, Zasada, Skill) objaśnione nad kartami, w kolejności z katalogu.
+  function objasnienieEtykiet(g) {
+    const uzyte = katalog.layers.filter(l => g.practices.some(p => p.layer === l.id));
+    const lista = el('dl', { class: 'definition-list layer-legend__list' });
+    listaDefinicji(lista, uzyte);
+    return el('div', { class: 'layer-legend' }, [
+      el('p', { class: 'hint', text: 'Etykieta w rogu karty mówi, jak agent trzyma się praktyki:' }),
+      lista,
     ]);
   }
 
