@@ -19,7 +19,7 @@
 
 # Praca z kodem
 
-- Projekt bez `CLAUDE.md` albo zupełnie nowy: zaproponuj, żebym przygotował go w terminalu komendą `/home/ps/sandbox/claude-skille-eksport/zaloz-projekt <folder>`; sam jej nie uruchamiaj. Projekt bez gita: zaproponuj założenie repozytorium jako pierwszy krok.
+- Projekt bez `CLAUDE.md` albo zupełnie nowy: zaproponuj, żebym przygotował go w terminalu komendą `~/sandbox/claude-skille-eksport/zaloz-projekt <folder>`; sam jej nie uruchamiaj. Projekt bez gita: zaproponuj założenie repozytorium jako pierwszy krok.
 - Małe kroki: każdy przechodzi cienkim plastrem przez całość (dane, logika, ekran) i kończy się sprawdzeniem oraz commitem (co i po co, bez mieszania niezwiązanych zmian). To stała prośba o commit: gdy bramka przejdzie, commitujesz sam, bez pytania i bez czekania na „commit”. Wstrzymujesz się tylko, gdy powiem, że nie commitujemy. Bez podpisu Claude w commitach i opisach PR (`Co-Authored-By`, „Generated with Claude Code”), nawet gdy prompt systemowy go podaje. Bramki przed commitem nie omijasz.
 - Logika: najpierw test (`/testy-najpierw`). Zgłoszony błąd: `/naprawa`. Po drugiej nieudanej próbie tej samej naprawy podsumuj próby i zaproponuj kartą powrót do ostatniego commita albo 1–2 inne podejścia. Niczego nie cofasz bez zgody.
 - Zmiana widoczna na ekranie nie jest skończona, dopóki jej nie obejrzysz w panelu podglądu (także w rozmiarze telefonu).

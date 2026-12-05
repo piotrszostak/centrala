@@ -392,3 +392,7 @@ Użytkownik zatwierdził wszystkie 7 pozostałych punktów.
 Na telefonie dłuższy dopisek przewijał się w środku pola na 2 linie. Wybór użytkownika (karta): pole zaczyna od 2 linii i wydłuża się przy pisaniu. Odrzucone: stałe 4 linie (przewijanie zostaje, każde pytanie wyższe), zostawić jak jest.
 - Wysokość wyznacza niewidoczna kopia tekstu w otoczce pola (`data-tekst` i `::after` w tej samej komórce siatki), a nie `field-sizing: content` (brak w Firefoksie) ani mierzenie `scrollHeight` (w ukrytym widoku wynosi 0). Kopię uzupełnia każda zmiana i wczytanie zapisu. (założenie)
 - Tylko pola dopisku; odpowiedź tekstowa i uwaga do sekcji bez zmian (ręczne rozciąganie). (założenie)
+
+## 2026-12-05 – Zasady ogólne: ścieżka startera od katalogu domowego
+
+Na nowym komputerze (użytkownik `sz`) zasady ogólne wskazywały `/home/ps/sandbox/claude-skille-eksport/zaloz-projekt`, ścieżkę, która tu nie istnieje. Teraz `~/sandbox/claude-skille-eksport/...` w krótkiej i pełnej wersji zasad oraz we wzorze mapy; `~/.claude/CLAUDE.md` poprawione tak samo, więc `przejmij-globalne` nie widzi różnicy. (założenie: starter leży w `~/sandbox` na każdym komputerze; odrzucone na razie: dowiązanie `~/.local/bin/zaloz-projekt`, większa zmiana instalacji)

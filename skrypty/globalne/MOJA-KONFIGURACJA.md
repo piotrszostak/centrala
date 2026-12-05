@@ -1,6 +1,6 @@
 # Moja konfiguracja Claude Code – wszystkie foldery
 
-Zasady i automaty są w projektach (ze startera: `/home/ps/sandbox/claude-skille-eksport`), ogólne skille w `~/.claude/skills/`. Tu tylko to, co działa wszędzie. Opis projektu: jego `.claude/MOJA-KONFIGURACJA.md`.
+Zasady i automaty są w projektach (ze startera: `~/sandbox/claude-skille-eksport`), ogólne skille w `~/.claude/skills/`. Tu tylko to, co działa wszędzie. Opis projektu: jego `.claude/MOJA-KONFIGURACJA.md`.
 
 | Co | Gdzie leży | Co robi | Jak wyłączyć |
 | --- | --- | --- | --- |
