@@ -131,7 +131,7 @@ class TestUsuwanie(ZLista):
 class TestSerwerLista(ZLista):
     def setUp(self):
         super().setUp()
-        self.serwer, self.edytor, _ = serwer.uruchom(self.starter, self.baza, srodowisko={})
+        self.serwer, self.edytor, _ = serwer.uruchom(self.starter, self.baza, srodowisko={}, dom=self.tmp / "dom")
         self.port = self.serwer.server_address[1]
         threading.Thread(target=self.serwer.serve_forever, daemon=True).start()
         self.addCleanup(self.serwer.server_close)
@@ -178,11 +178,11 @@ class TestStartZLista(unittest.TestCase):
     def test_lista_poza_folderem_tymczasowym_pod_claude_code(self):
         tmp = tempfile.gettempdir()
         with self.assertRaises(SystemExit):
-            serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, Path.home() / "projekty.lista")
+            serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, Path.home() / "projekty.lista", dom=tmp)
         with self.assertRaises(SystemExit):
-            serwer.sprawdz_start(STARTER, tmp, {"CLAUDECODE": "1"}, Path(tmp) / "projekty.lista")
-        serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, Path(tmp) / "projekty.lista")
-        serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"})
+            serwer.sprawdz_start(STARTER, tmp, {"CLAUDECODE": "1"}, Path(tmp) / "projekty.lista", dom=tmp)
+        serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, Path(tmp) / "projekty.lista", dom=tmp)
+        serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, dom=tmp)
         serwer.sprawdz_start(STARTER, Path.home(), {}, Path.home() / "projekty.lista")
 
 

@@ -3,18 +3,21 @@ import hashlib
 import os
 import re
 import subprocess
+import shutil
 import tempfile
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 ZNACZNIKI = ("__FOLDER_PROJEKTU__", "__KATALOG_ROZMOW__", "__NAZWA__")
 MAPA = ".claude/MOJA-KONFIGURACJA.md"
 SEKCJA_MAPY = "## Zmiany z edytora"
 LISTA = "projekty.lista"  # w folderze startera: projekty spoza folderu bazowego, jedna ścieżka na linię
-OGOLNE = "ogolne"  # id kolumny skilli ogólnych z ~/.claude/skills (tylko do odczytu)
+OGOLNE = "ogolne"  # id kolumny ogólnych z ~/.claude (skille tylko do odczytu, zasady i ustawienia z edycją)
 TYLKO_W_STARTERZE = ("Skille ogólne zmieniasz w starterze: w skrypty/globalne/skills/, a potem ./zainstaluj-globalne "
                      "kopiuje je do ~/.claude/skills. Edytor tylko je pokazuje.")
+BEZ_GITA = "~/.claude nie ma gita: zmiany są już zapisane, a poprzednie wersje leżą obok plików jako kopie z datą."
+ZNACZNIK_WZORU = re.compile(r"__[A-Z_]+__")
 
 
 class BladUzytkownika(Exception):
@@ -28,7 +31,7 @@ class Miejsce:
     repo: Path  # repozytorium, w którym powstaje commit
     tresc: Path  # folder z CLAUDE.md i .claude/ (we wzorze: starter/wzor)
     wzor: bool = False
-    ogolne: bool = False  # ~/.claude: skille ogólne, tylko do odczytu
+    ogolne: bool = False  # ~/.claude (tresc to folder domowy): bez gita, zapis z kopią obok pliku
 
     def znaczniki(self):
         """Wartości znaczników dla projektu (we wzorze znaczniki zostają znacznikami)."""
@@ -68,7 +71,7 @@ class WpisListy:
 
 
 def ogolne(dom):
-    """Kolumna skilli ogólnych: folder domowy, w którym .claude/skills to ~/.claude/skills."""
+    """Kolumna ogólnych: folder domowy, w którym .claude/skills to ~/.claude/skills."""
     dom = Path(dom).resolve()
     return Miejsce(OGOLNE, "Ogólne (~/.claude)", dom / ".claude", dom, ogolne=True)
 
@@ -179,7 +182,7 @@ def po_id(miejsca, id_):
 def przenies_tekst(tekst, z, do):
     """Treść z jednego miejsca do drugiego: znaczniki wzoru zamieniane na wartości projektu i z powrotem."""
     if z.wzor == do.wzor and (z.wzor or z.tresc == do.tresc) or z.ogolne or do.ogolne:
-        return tekst  # skille ogólne nie mają znaczników wzoru
+        return tekst  # ogólne (~/.claude) nie mają znaczników wzoru
     if not z.wzor:  # wartości projektu źródłowego → znaczniki (nazwa tylko jako osobne słowo; widać to w podglądzie)
         for znak, wartosc in z.znaczniki().items():
             if znak == "__NAZWA__":
@@ -210,9 +213,19 @@ def znacznik(miejsce, plan):
     return h.hexdigest()
 
 
+def bez_znacznikow(tekst):
+    """Treść dla ogólnych: znacznik wzoru (np. __NAZWA__) nie ma tam wartości, więc odmowa."""
+    znalezione = sorted(set(ZNACZNIK_WZORU.findall(tekst or "")))
+    if znalezione:
+        raise BladUzytkownika(f"Treść ma znacznik wzoru ({', '.join(znalezione)}): w ogólnych (~/.claude) nie ma on "
+                              "wartości. Wpisz zamiast niego konkretną treść.")
+    return tekst
+
+
 def _bezpieczna(miejsce, sciezka):
+    korzen = miejsce.tresc / ".claude" if miejsce.ogolne else miejsce.tresc  # ogólne: tylko w ~/.claude
     p = (miejsce.tresc / sciezka).resolve()
-    if not str(p).startswith(str(miejsce.tresc.resolve()) + "/") or ".git" in Path(sciezka).parts:
+    if not str(p).startswith(str(korzen.resolve()) + "/") or ".git" in Path(sciezka).parts:
         raise BladUzytkownika(f"Ścieżka poza miejscem: {sciezka}")
     return p
 
@@ -273,6 +286,12 @@ def zapisz(miejsce, plan, oczekiwany, dziennik):
     if obce:
         raise BladUzytkownika("Te pliki mają niezacommitowane zmiany spoza edytora: " + ", ".join(sorted(obce))
                               + ". Zacommituj je albo odłóż i spróbuj jeszcze raz.")
+    _zapisz_pliki(miejsce, zmiany)
+    dziennik.dodaj(miejsce, plan.opis, sciezki)
+    return sciezki
+
+
+def _zapisz_pliki(miejsce, zmiany):
     for z in zmiany:
         p = _bezpieczna(miejsce, z.sciezka)
         if z.nowa is None:
@@ -285,8 +304,36 @@ def zapisz(miejsce, plan, oczekiwany, dziennik):
         else:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(z.nowa, encoding="utf-8")
-    dziennik.dodaj(miejsce, plan.opis, sciezki)
-    return sciezki
+
+
+def _kopia_obok(p, teraz):
+    """Kopia pliku obok niego, z datą i godziną w nazwie; druga w tej samej sekundzie dostaje -2, -3…"""
+    baza = p.with_name(f"{p.name}.kopia-{teraz:%Y-%m-%d-%H%M%S}")
+    kopia, n = baza, 2
+    while kopia.exists():
+        kopia, n = baza.with_name(f"{baza.name}-{n}"), n + 1
+    shutil.copy2(p, kopia)
+    return kopia
+
+
+def zapisz_ogolne(miejsce, plan, oczekiwany, teraz=None):
+    """Zapis w ~/.claude (bez gita i bez dziennika): przed zmianą każdego istniejącego pliku kopia obok niego.
+    Zwraca (zapisane ścieżki względem ~/.claude/.., ścieżki kopii)."""
+    if not miejsce.ogolne:
+        raise BladUzytkownika("To nie jest kolumna ogólnych.")
+    if not plan.zmiany:
+        raise BladUzytkownika("Ta zmiana niczego nie zmienia.")
+    if znacznik(miejsce, plan) != oczekiwany:
+        raise BladUzytkownika("Pliki zmieniły się od podglądu. Odśwież i spróbuj jeszcze raz.")
+    zmiany = list(plan.zmiany)
+    mapa = _wpis_w_mapie(miejsce, plan.opis)  # ~/.claude/MOJA-KONFIGURACJA.md, gdy istnieje
+    if mapa is not None and all(z.sciezka != MAPA for z in zmiany):
+        zmiany.append(Zmiana(MAPA, mapa))
+    sciezki = [z.sciezka for z in zmiany if _bezpieczna(miejsce, z.sciezka)]
+    teraz = teraz or datetime.now()
+    kopie = [str(_kopia_obok(p, teraz)) for p in (_bezpieczna(miejsce, z.sciezka) for z in zmiany) if p.is_file()]
+    _zapisz_pliki(miejsce, zmiany)
+    return sciezki, kopie
 
 
 def zacommituj(miejsce, dziennik):

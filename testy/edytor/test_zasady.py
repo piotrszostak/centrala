@@ -267,7 +267,7 @@ class TestPlany(Srodowisko):
                 Z.plan(self.miejsca, miejsce, akcja, dane)
 
     def test_podglad_przez_serwer(self):
-        edytor = serwer.Edytor(self.starter, self.baza)
+        edytor = serwer.Edytor(self.starter, self.baza, dom=self.tmp / "dom")
         kod, wynik = edytor.obsluz("POST", "/api/zasady/podglad", {},
                                    {"miejsce": "alfa", "akcja": "usun", "dane": {"id": WLASNA}})
         self.assertEqual(kod, 200)

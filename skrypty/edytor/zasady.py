@@ -1,4 +1,5 @@
 """Zasady w macierzy edytora: punkty listy z CLAUDE.md w sekcjach (# i ##); wyłączone w .claude/zasady-wylaczone.md.
+Zasady ogólne: ~/.claude/CLAUDE.md, wyłączone w ~/.claude/zasady-wylaczone.md.
 
 Rozbiór zachowuje każdy znak pliku: złożenie niezmienionego rozbioru daje ten sam tekst, a zmiana dotyka tylko punktu.
 Tożsamość punktu (id wiersza) to klucz sekcji i klucz punktu w formie wzoru, np. „praca z kodem/małe kroki”.
@@ -6,11 +7,13 @@ Tożsamość punktu (id wiersza) to klucz sekcji i klucz punktu w formie wzoru, 
 import re
 from dataclasses import dataclass
 
-from miejsca import BladUzytkownika, Plan, Zmiana, po_id, przenies_tekst
+from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, przenies_tekst
 
 NAZWA = "zasady"
 PLIK = "CLAUDE.md"
+PLIK_OGOLNY = ".claude/CLAUDE.md"  # względem folderu domowego
 WYLACZONE = ".claude/zasady-wylaczone.md"
+UWAGA_OGOLNE = "Uruchom przejmij-globalne, inaczej następne ./zainstaluj-globalne nadpisze tę zmianę wersją ze startera."
 POMIJANE_SEKCJE = {"ten projekt"}  # treść z natury inna w każdym projekcie
 NAGLOWEK_SEKCJI = re.compile(r"#{1,2}[ \t]")
 NAGLOWEK_MARKDOWN = re.compile(r"[ ]{0,3}#{1,6}([ \t]|$)")
@@ -196,9 +199,13 @@ class Plik:
         return [Zmiana(self.sciezka, nowa)]
 
 
+def plik_zasad(miejsce):
+    return PLIK_OGOLNY if miejsce.ogolne else PLIK
+
+
 def _pliki(miejsca, miejsce):
     wzor = miejsca[0]
-    return Plik(miejsce, PLIK, wzor), Plik(miejsce, WYLACZONE, wzor)
+    return Plik(miejsce, plik_zasad(miejsce), wzor), Plik(miejsce, WYLACZONE, wzor)
 
 
 def macierz(miejsca):
@@ -236,10 +243,12 @@ def macierz(miejsca):
 
 
 def szczegoly(miejsca, miejsce_id, el_id):
-    wl, wyl = _pliki(miejsca, po_id(miejsca, miejsce_id))
+    m = po_id(miejsca, miejsce_id)
+    wl, wyl = _pliki(miejsca, m)
     p = wl.punkty.get(el_id) or wyl.punkty.get(el_id)
+    plik = wl.sciezka if el_id in wl.punkty else WYLACZONE
     return {"istnieje": p is not None, "wlaczony": el_id in wl.punkty, "tekst": p.tekst if p else "",
-            "sekcja": nazwa_sekcji(p.naglowek) if p else "", "plik": PLIK if el_id in wl.punkty else WYLACZONE}
+            "sekcja": nazwa_sekcji(p.naglowek) if p else "", "plik": "~/" + plik if m.ogolne else plik}
 
 
 def _sprawdz_tekst(tekst):
@@ -252,6 +261,10 @@ def _sprawdz_tekst(tekst):
     if len(elementy) != 1 or elementy[0].rodzaj != "punkt":
         raise BladUzytkownika("Zasada to jeden punkt: kolejne linie muszą być wcięte, bez pustych linii między nimi.")
     return tekst
+
+
+def _dla(cel, tekst):
+    return bez_znacznikow(tekst) if cel.ogolne else tekst
 
 
 def _nazwa_miejsca(m, przyimek=""):
@@ -273,7 +286,7 @@ def plan(miejsca, miejsce_id, akcja, dane):
 
     if akcja == "edytuj":
         plik = wl if id_ in wl.punkty else wyl
-        tekst = _sprawdz_tekst(dane.get("tekst"))
+        tekst = _dla(cel, _sprawdz_tekst(dane.get("tekst")))
         if tekst.rstrip() == jest.tekst.rstrip():
             raise BladUzytkownika("Treść zasady się nie zmieniła.")
         nowy_id = f"{ksekcji}/{klucz(przenies_tekst(tekst, cel, miejsca[0]))}"
@@ -313,12 +326,12 @@ def plan(miejsca, miejsce_id, akcja, dane):
         p = z_wl.punkty.get(id_) or z_wyl.punkty.get(id_)
         if p is None:
             raise BladUzytkownika(f"Tej zasady nie ma w: {zrodlo.nazwa}.")
-        tekst = przenies_tekst(p.tekst, zrodlo, cel)
+        tekst = _dla(cel, przenies_tekst(p.tekst, zrodlo, cel))
         tekst = tekst if tekst.endswith("\n") else tekst + "\n"
         if id_ in wl.punkty:
             wl.podmien(id_, tekst)
         else:
-            wl.dodaj(ksekcji, przenies_tekst(p.naglowek or "", zrodlo, cel), tekst)
+            wl.dodaj(ksekcji, _dla(cel, przenies_tekst(p.naglowek or "", zrodlo, cel)), tekst)
         if id_ in wyl.punkty:  # kopia włącza zasadę: stara wyłączona wersja znika
             wyl.usun(id_)
             wyl.bez_pustych_sekcji()

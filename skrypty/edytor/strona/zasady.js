@@ -25,7 +25,8 @@ Edytor.rodzaje.zasady = {
     const wlaczona = szczegoly.wlaczony;
     kontener.append(el('div', {},
       sekcja,
-      wlaczona ? null : el('p', { class: 'male' }, 'Wyłączona: leży w .claude/zasady-wylaczone.md, Claude jej nie czyta.'),
+      miejsce.ogolne ? el('p', { class: 'male' }, 'Zasada ogólna (~/.claude): dotyczy każdego projektu. Przed zapisem edytor robi kopię pliku obok niego.') : null,
+      wlaczona ? null : el('p', { class: 'male' }, `Wyłączona: leży w ${szczegoly.plik}, Claude jej nie czyta.`),
       el('div', { class: 'rzad' }, el('label', { for: 'zasada-tresc', class: 'male' }, 'Treść zasady (punkt zaczyna się od „- ”, kolejne linie wcięte)')),
       pole,
       el('div', { class: 'rzad' },

@@ -156,7 +156,7 @@ class TestZapis(Srodowisko):
 class TestSerwer(Srodowisko):
     def setUp(self):
         super().setUp()
-        self.serwer, self.edytor, self.adres = serwer.uruchom(self.starter, self.baza, srodowisko={})
+        self.serwer, self.edytor, self.adres = serwer.uruchom(self.starter, self.baza, srodowisko={}, dom=self.tmp / "dom")
         self.port = self.serwer.server_address[1]
         threading.Thread(target=self.serwer.serve_forever, daemon=True).start()
         self.addCleanup(self.serwer.server_close)
@@ -212,7 +212,7 @@ class TestStart(unittest.TestCase):
 
     def test_kopie_w_tmp_pod_claude_code_i_zwykly_start(self):
         tmp = tempfile.gettempdir()
-        serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"})
+        serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, dom=tmp)
         serwer.sprawdz_start(STARTER, Path.home() / "sandbox", {})
 
 

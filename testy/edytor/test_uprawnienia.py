@@ -316,7 +316,7 @@ class TestPlan(Srodowisko):
 
     def test_podglad_i_zapis_przez_serwer(self):
         self.projekt("alfa", WZOR)
-        ed = serwer.Edytor(self.starter, self.baza)
+        ed = serwer.Edytor(self.starter, self.baza, dom=self.tmp / "dom")
         dane = {"miejsce": "alfa", "akcja": "dodaj",
                 "dane": {"lista": "sandbox.network.allowedDomains", "wpis": "example.com"}}
         kod, w = ed.obsluz("POST", "/api/uprawnienia/podglad", {}, dane)

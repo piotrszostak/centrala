@@ -1,0 +1,182 @@
+"""Kolumna ogólnych (~/.claude) w zasadach i ustawieniach: porównanie, plany zmian i zapis z kopią obok pliku."""
+import json
+import re
+import sys
+import tempfile
+import unittest
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skrypty" / "edytor"))
+
+import miejsca as M  # noqa: E402
+import serwer  # noqa: E402
+import skille  # noqa: E402
+import zasady as Z  # noqa: E402
+from test_zasady import KARTA, MALE, OPISUJ, POLSKU  # noqa: E402
+from test_zasady import Srodowisko as SrodowiskoZasad  # noqa: E402
+
+OGOLNE_ZASADY = """# Jak ze mną pracować
+
+- Po polsku, prosto i krótko: najpierw wynik.
+- Karta decyzji: zawsze kartą.
+- Ogólna własna: tylko w ogólnych.
+"""
+WLASNA_OGOLNA = "jak ze mną pracować/ogólna własna"
+KOPIA = re.compile(r"\.kopia-\d{4}-\d\d-\d\d-\d{6}(-\d+)?$")
+
+
+class ZOgolnymiZasadami(SrodowiskoZasad):
+    def setUp(self):
+        super().setUp()
+        self.dom = self.tmp / "dom"
+        (self.dom / ".claude").mkdir(parents=True)
+        self.plik = self.dom / ".claude/CLAUDE.md"
+        self.plik.write_text(OGOLNE_ZASADY)
+        self.wszystkie = skille.z_ogolnymi(self.miejsca, self.dom)
+        self.og = self.wszystkie[1]
+
+    def plan_og(self, miejsce, akcja, **dane):
+        return Z.plan(self.wszystkie, miejsce, akcja, dane)
+
+    def wiersze(self):
+        return {r["id"]: r for r in Z.macierz(self.wszystkie)["wiersze"]}
+
+    def kopie(self):
+        return sorted(p.name for p in (self.dom / ".claude").iterdir() if KOPIA.search(p.name))
+
+
+class TestZasadyOgolne(ZOgolnymiZasadami):
+    def test_kolumna_porownana_ze_wzorem(self):
+        w = self.wiersze()
+        self.assertEqual(w[POLSKU]["komorki"][M.OGOLNE], "jak-wzor")
+        self.assertEqual(w[KARTA]["komorki"][M.OGOLNE], "inny")
+        self.assertEqual(w[WLASNA_OGOLNA]["komorki"], {"wzor": "brak", M.OGOLNE: "tylko-tutaj", "alfa": "brak",
+                                                       "beta": "brak", "gamma": "brak"})
+        self.assertEqual(w[MALE]["komorki"][M.OGOLNE], "brak")
+        self.assertEqual(w[OPISUJ]["komorki"][M.OGOLNE], "brak")
+
+    def test_bez_pliku_kolumna_pusta(self):
+        self.plik.unlink()
+        self.assertTrue(all(r["komorki"][M.OGOLNE] == "brak" for r in self.wiersze().values()))
+
+    def test_wylaczona_w_zasady_wylaczone_obok(self):
+        p = self.plan_og(M.OGOLNE, "wylacz", id=KARTA)
+        z = {x.sciezka: x.nowa for x in p.zmiany}
+        self.assertEqual(set(z), {".claude/CLAUDE.md", ".claude/zasady-wylaczone.md"})
+        self.assertNotIn("Karta decyzji", z[".claude/CLAUDE.md"])
+        self.assertEqual(z[".claude/zasady-wylaczone.md"], "# Jak ze mną pracować\n\n- Karta decyzji: zawsze kartą.\n")
+        (self.dom / ".claude/zasady-wylaczone.md").write_text(z[".claude/zasady-wylaczone.md"])
+        self.plik.write_text(z[".claude/CLAUDE.md"])
+        self.assertEqual(self.wiersze()[KARTA]["komorki"][M.OGOLNE], "wylaczony")
+        s = Z.szczegoly(self.wszystkie, M.OGOLNE, KARTA)
+        self.assertFalse(s["wlaczony"])
+        self.assertEqual(s["plik"], "~/.claude/zasady-wylaczone.md")
+
+    def test_szczegoly_i_edycja(self):
+        s = Z.szczegoly(self.wszystkie, M.OGOLNE, KARTA)
+        self.assertEqual((s["tekst"], s["plik"]), ("- Karta decyzji: zawsze kartą.\n", "~/.claude/CLAUDE.md"))
+        p = self.plan_og(M.OGOLNE, "edytuj", id=KARTA, tekst="- Karta decyzji: tylko przy wyglądzie.")
+        self.assertEqual(p.zmiany[0].nowa, OGOLNE_ZASADY.replace("zawsze kartą", "tylko przy wyglądzie"))
+
+    def test_kopiowanie_w_obie_strony_bez_znacznikow(self):
+        p = self.plan_og("alfa", "kopiuj", id=WLASNA_OGOLNA, z=M.OGOLNE)
+        self.assertIn("- Ogólna własna: tylko w ogólnych.\n", p.zmiany[0].nowa)
+        p = self.plan_og(M.OGOLNE, "kopiuj", id=KARTA, z="alfa")
+        self.assertEqual(p.zmiany[0].nowa, OGOLNE_ZASADY.replace("zawsze kartą", "pytaj zawsze"))
+        p = self.plan_og(M.OGOLNE, "kopiuj", id=MALE, z="wzor")
+        self.assertIn("# Praca z kodem\n\n- Małe kroki: każdy kończy się commitem.\n", p.zmiany[0].nowa)
+        self.assertIn("z Ogólne (~/.claude) do wzoru", self.plan_og("wzor", "kopiuj", id=WLASNA_OGOLNA, z=M.OGOLNE).opis)
+
+    def test_znaczniki_wzoru_nie_trafiaja_do_ogolnych(self):
+        with self.assertRaisesRegex(M.BladUzytkownika, "znacznik"):
+            self.plan_og(M.OGOLNE, "kopiuj", id=OPISUJ, z="wzor")
+        with self.assertRaisesRegex(M.BladUzytkownika, "znacznik"):
+            self.plan_og(M.OGOLNE, "edytuj", id=KARTA, tekst="- Karta decyzji: w __NAZWA__.")
+
+
+class TestZapisOgolnych(ZOgolnymiZasadami):
+    def test_zapis_z_kopia_obok_bez_dziennika(self):
+        p = self.plan_og(M.OGOLNE, "wylacz", id=KARTA)
+        teraz = datetime(2026, 12, 5, 14, 3, 9)
+        sciezki, kopie = M.zapisz_ogolne(self.og, p, M.znacznik(self.og, p), teraz)
+        self.assertEqual(sorted(sciezki), [".claude/CLAUDE.md", ".claude/zasady-wylaczone.md"])
+        self.assertEqual(kopie, [str(self.dom / ".claude/CLAUDE.md.kopia-2026-12-05-140309")])
+        self.assertEqual(Path(kopie[0]).read_text(), OGOLNE_ZASADY, "kopia to poprzednia treść")
+        self.assertNotIn("Karta decyzji", self.plik.read_text())
+        self.assertTrue((self.dom / ".claude/zasady-wylaczone.md").is_file())
+
+    def test_druga_kopia_w_tej_samej_sekundzie_nie_nadpisuje_pierwszej(self):
+        teraz = datetime(2026, 12, 5, 14, 3, 9)
+        p = self.plan_og(M.OGOLNE, "edytuj", id=KARTA, tekst="- Karta decyzji: raz.")
+        M.zapisz_ogolne(self.og, p, M.znacznik(self.og, p), teraz)
+        p = self.plan_og(M.OGOLNE, "edytuj", id=KARTA, tekst="- Karta decyzji: dwa.")
+        _, kopie = M.zapisz_ogolne(self.og, p, M.znacznik(self.og, p), teraz)
+        self.assertEqual(kopie, [str(self.dom / ".claude/CLAUDE.md.kopia-2026-12-05-140309-2")])
+        self.assertEqual(Path(kopie[0]).read_text(), OGOLNE_ZASADY.replace("zawsze kartą", "raz"))
+        self.assertEqual(len(self.kopie()), 2)
+
+    def test_odmowa_gdy_plik_zmienil_sie_od_podgladu(self):
+        p = self.plan_og(M.OGOLNE, "wylacz", id=KARTA)
+        znacznik = M.znacznik(self.og, p)
+        self.plik.write_text(OGOLNE_ZASADY + "- Dopisane ręcznie.\n")
+        with self.assertRaisesRegex(M.BladUzytkownika, "zmieniły się"):
+            M.zapisz_ogolne(self.og, p, znacznik)
+        self.assertEqual(self.kopie(), [])
+        self.assertIn("Karta decyzji", self.plik.read_text())
+
+    def test_wpis_w_mapie_ogolnej_tez_z_kopia(self):
+        mapa = self.dom / ".claude/MOJA-KONFIGURACJA.md"
+        mapa.write_text("# Mapa\n")
+        p = self.plan_og(M.OGOLNE, "wylacz", id=KARTA)
+        sciezki, kopie = M.zapisz_ogolne(self.og, p, M.znacznik(self.og, p))
+        self.assertIn(".claude/MOJA-KONFIGURACJA.md", sciezki)
+        self.assertIn("## Zmiany z edytora", mapa.read_text())
+        self.assertIn("Karta decyzji", mapa.read_text())
+        self.assertEqual(len(kopie), 2)
+
+    def test_tylko_w_folderze_claude(self):
+        p = M.Plan("x", [M.Zmiana("CLAUDE.md", "x")])
+        with self.assertRaisesRegex(M.BladUzytkownika, "poza"):
+            M.zapisz_ogolne(self.og, p, M.znacznik(self.og, p))
+        self.assertFalse((self.dom / "CLAUDE.md").exists())
+
+    def test_zwykly_zapis_dalej_odrzuca_ogolne(self):
+        p = self.plan_og(M.OGOLNE, "wylacz", id=KARTA)
+        with self.assertRaises(M.BladUzytkownika):
+            M.zapisz(self.og, p, M.znacznik(self.og, p), M.Dziennik())
+
+
+class TestSerwerZasad(ZOgolnymiZasadami):
+    def test_api_kolumna_zapis_z_kopia_i_uwaga(self):
+        ed = serwer.Edytor(self.starter, self.baza, dom=self.dom)
+        _, m = ed.obsluz("GET", "/api/miejsca", {}, {})
+        self.assertEqual(m["ogolne"]["rodzaje"], ["skille", "zasady"])
+        self.assertEqual(m["ogolne"]["tylko_odczyt"], ["skille"])
+        self.assertEqual(m["ogolne"]["sciezki"]["zasady"], str(self.dom / ".claude/CLAUDE.md"))
+        _, x = ed.obsluz("GET", "/api/zasady/macierz", {}, {})
+        self.assertEqual({r["id"]: r for r in x["wiersze"]}[KARTA]["komorki"][M.OGOLNE], "inny")
+        dane = {"miejsce": M.OGOLNE, "akcja": "edytuj", "dane": {"id": KARTA, "tekst": "- Karta decyzji: nowa."}}
+        _, w = ed.obsluz("POST", "/api/zasady/podglad", {}, dane)
+        kod, z = ed.obsluz("POST", "/api/zasady/zapisz", {}, {**dane, "znacznik": w["znacznik"]})
+        self.assertEqual(kod, 200)
+        self.assertEqual(len(z["kopie"]), 1)
+        self.assertRegex(z["kopie"][0], KOPIA)
+        self.assertEqual(z["uwaga"], "Uruchom przejmij-globalne, inaczej następne ./zainstaluj-globalne nadpisze "
+                                     "tę zmianę wersją ze startera.")
+        self.assertEqual(z["niezacommitowane"], [])
+        _, m = ed.obsluz("GET", "/api/miejsca", {}, {})
+        self.assertTrue(all(not x["niezacommitowane"] for x in m["miejsca"]), "commit pomija ogólne")
+        with self.assertRaisesRegex(M.BladUzytkownika, "gita"):
+            ed.obsluz("POST", "/api/commit", {}, {"miejsce": M.OGOLNE})
+
+    def test_start_pod_claude_tylko_z_domem_w_tmp(self):
+        tmp = tempfile.gettempdir()
+        with self.assertRaises(SystemExit):
+            serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, dom=Path.home())
+        serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, dom=self.dom)
+
+
+if __name__ == "__main__":
+    unittest.main()

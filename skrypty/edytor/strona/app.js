@@ -85,10 +85,12 @@ const Edytor = (() => {
     }
   }
 
-  // Kolumny macierzy: w zakładce skilli po wzorze dochodzi kolumna skilli ogólnych (~/.claude, tylko do odczytu).
+  // Kolumny macierzy: po wzorze dochodzi kolumna ogólnych (~/.claude); skille ogólne są w niej tylko do odczytu.
   function kolumny() {
-    if (!stan.ogolne || stan.ogolne.tylko !== stan.rodzaj) return stan.miejsca;
-    return [...stan.miejsca.filter(m => m.wzor), stan.ogolne, ...stan.miejsca.filter(m => !m.wzor)];
+    const og = stan.ogolne;
+    if (!og || !(og.rodzaje || []).includes(stan.rodzaj)) return stan.miejsca;
+    const kolumna = { ...og, sciezka: (og.sciezki || {})[stan.rodzaj] || '' };
+    return [...stan.miejsca.filter(m => m.wzor), kolumna, ...stan.miejsca.filter(m => !m.wzor)];
   }
 
   // Mała data ostatniej zmiany pod znacznikiem i „najnowsza”, gdy treści w wierszu się różnią.
@@ -175,9 +177,12 @@ const Edytor = (() => {
       przycisk.addEventListener('click', async () => {
         przycisk.disabled = true;
         try {
-          await api(`${stan.rodzaj}/zapisz`, { miejsce: miejsceId, akcja, dane, znacznik: p.znacznik });
+          const w = await api(`${stan.rodzaj}/zapisz`, { miejsce: miejsceId, akcja, dane, znacznik: p.znacznik });
           d.close();
-          komunikat(`Zapisane: ${p.opis}. Commit zrobisz przyciskiem na dole strony.`);
+          komunikat(w.kopie
+            ? `Zapisane w ~/.claude (bez gita, bez commita): ${p.opis}.`
+              + (w.kopie.length ? ` Poprzednia wersja: ${w.kopie.join(', ')}.` : '') + (w.uwaga ? ` ${w.uwaga}` : '')
+            : `Zapisane: ${p.opis}. Commit zrobisz przyciskiem na dole strony.`);
           odswiez();
         } catch (e) {
           przycisk.disabled = false;

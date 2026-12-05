@@ -197,16 +197,16 @@ class TestDaty(ZOgolnymi):
 
 
 class TestSerwer(ZOgolnymi):
-    def test_api_ma_kolumne_tylko_dla_skilli(self):
+    def test_api_kolumna_skilli_tylko_do_odczytu(self):
         ed = serwer.Edytor(self.starter, self.baza, dom=self.dom)
         kod, m = ed.obsluz("GET", "/api/miejsca", {}, {})
         self.assertEqual([x["id"] for x in m["miejsca"]], ["wzor", "alfa", "beta"])
         self.assertEqual(m["ogolne"]["id"], M.OGOLNE)
-        self.assertEqual(m["ogolne"]["tylko"], "skille")
+        self.assertEqual(m["ogolne"]["tylko_odczyt"], ["skille"])
         _, x = ed.obsluz("GET", "/api/skille/macierz", {}, {})
         self.assertEqual({r["id"]: r for r in x["wiersze"]}["budget"]["komorki"][M.OGOLNE], "jest")
-        _, z = ed.obsluz("GET", "/api/zasady/macierz", {}, {})
-        self.assertFalse(any(M.OGOLNE in r["komorki"] for r in z["wiersze"]))
+        with self.assertRaisesRegex(M.BladUzytkownika, "zainstaluj-globalne"):
+            ed.obsluz("POST", "/api/skille/podglad", {}, {"miejsce": M.OGOLNE, "akcja": "usun", "dane": {"id": "budget"}})
         kod, s = ed.obsluz("GET", "/api/skille/szczegoly", {"miejsce": M.OGOLNE, "id": "budget"}, {})
         self.assertTrue(s["istnieje"])
         with self.assertRaises(M.BladUzytkownika):

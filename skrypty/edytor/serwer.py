@@ -17,6 +17,7 @@ import uprawnienia
 import zasady
 
 RODZAJE = {r.NAZWA: r for r in (skille, zasady, uprawnienia)}
+Z_OGOLNYMI = (skille, zasady)  # zakładki z kolumną ogólnych (~/.claude)
 STRONA = Path(__file__).with_name("strona")
 TYPY = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 ZMIENNE_CLAUDE = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_AGENT_SDK_VERSION")
@@ -31,10 +32,12 @@ def w_folderze_tymczasowym(sciezka):
     return Path(sciezka).resolve().is_relative_to(tmp)
 
 
-def sprawdz_start(starter, baza, srodowisko=os.environ, lista=None):
-    """Edytor zmienia ustawienia izolacji, więc Claude Code może go uruchomić tylko na kopiach w folderze tymczasowym."""
+def sprawdz_start(starter, baza, srodowisko=os.environ, lista=None, dom=None):
+    """Edytor zmienia ustawienia izolacji (także ~/.claude), więc Claude Code może go uruchomić tylko na kopiach
+    w folderze tymczasowym."""
     lista = M.domyslna_lista(starter) if lista is None else lista
-    if uruchomiony_przez_claude(srodowisko) and not all(map(w_folderze_tymczasowym, (starter, baza, lista))):
+    dom = Path.home() if dom is None else dom
+    if uruchomiony_przez_claude(srodowisko) and not all(map(w_folderze_tymczasowym, (starter, baza, lista, dom))):
         raise SystemExit("Edytor uruchamiasz sam w terminalu, nie przez Claude Code: inaczej agent mógłby przez niego "
                          "zmienić własne ograniczenia. (Pod Claude Code działa tylko na kopiach w folderze tymczasowym.)")
 
@@ -48,7 +51,7 @@ def roznica(stara, nowa, sciezka):
 class Edytor:
     def __init__(self, starter, baza, lista=None, dom=None):
         self.starter, self.baza = Path(starter), Path(baza)
-        self.dom = Path.home() if dom is None else Path(dom)  # skille ogólne: <dom>/.claude/skills
+        self.dom = Path.home() if dom is None else Path(dom)  # kolumna ogólnych: <dom>/.claude
         self.lista = M.domyslna_lista(starter) if lista is None else Path(lista)
         self.haslo = secrets.token_urlsafe(24)
         self.dziennik = M.Dziennik()
@@ -66,8 +69,11 @@ class Edytor:
             og = M.ogolne(self.dom)
             return 200, {"miejsca": [{"id": m.id, "nazwa": m.nazwa, "wzor": m.wzor, "sciezka": str(m.repo),
                                       "niezacommitowane": self.dziennik.stan(m)} for m in miejsca],
-                         "ogolne": {"id": og.id, "nazwa": og.nazwa, "wzor": False, "ogolne": True, "tylko": skille.NAZWA,
-                                    "sciezka": str(og.plik(skille.WLACZONE)), "niezacommitowane": []},
+                         "ogolne": {"id": og.id, "nazwa": og.nazwa, "wzor": False, "ogolne": True,
+                                    "rodzaje": [r.NAZWA for r in Z_OGOLNYMI], "tylko_odczyt": [skille.NAZWA],
+                                    "sciezki": {skille.NAZWA: str(og.plik(skille.WLACZONE)),
+                                                zasady.NAZWA: str(og.plik(zasady.PLIK_OGOLNY))},
+                                    "niezacommitowane": []},
                          "lista": {"plik": str(self.lista),
                                    "wpisy": [{"sciezka": w.sciezka, "stan": w.stan, "miejsce": w.miejsce} for w in wpisy]}}
         if czesci == ["lista", "usun"] and metoda == "POST":
@@ -75,13 +81,15 @@ class Edytor:
                 M.usun_z_listy(self.lista, dane.get("sciezka", ""))
             return 200, {"usunieta": str(dane.get("sciezka", "")).strip()}
         if czesci == ["commit"] and metoda == "POST":
+            if dane.get("miejsce") == M.OGOLNE:
+                raise M.BladUzytkownika(M.BEZ_GITA)
             with self.blokada:
                 skrot = M.zacommituj(M.po_id(miejsca, dane.get("miejsce", "")), self.dziennik)
             return 200, {"commit": skrot}
         if len(czesci) != 2 or czesci[0] not in RODZAJE:
             return 404, {"blad": "Nie ma takiego adresu."}
         rodzaj, co = RODZAJE[czesci[0]], czesci[1]
-        if rodzaj is skille:  # kolumna skilli ogólnych tylko w tej zakładce; zapis do niej odrzucają plan i zapis
+        if rodzaj in Z_OGOLNYMI:  # skille ogólne: zapis odrzuca już plan
             miejsca = skille.z_ogolnymi(miejsca, self.dom)
         if co == "macierz" and metoda == "GET":
             return 200, rodzaj.macierz(miejsca)
@@ -96,6 +104,10 @@ class Edytor:
                                          "roznica": roznica(miejsce.czytaj(z.sciezka), z.nowa, z.sciezka)}
                                         for z in plan.zmiany]}
             with self.blokada:
+                if miejsce.ogolne and rodzaj is not skille:
+                    sciezki, kopie = M.zapisz_ogolne(miejsce, plan, dane.get("znacznik", ""))
+                    return 200, {"zapisane": sciezki, "kopie": kopie, "uwaga": rodzaj.UWAGA_OGOLNE,
+                                 "niezacommitowane": []}
                 sciezki = M.zapisz(miejsce, plan, dane.get("znacznik", ""), self.dziennik)
             return 200, {"zapisane": sciezki, "niezacommitowane": self.dziennik.stan(miejsce)}
         return 404, {"blad": "Nie ma takiego adresu."}
@@ -162,7 +174,7 @@ def handler(edytor, port):
 
 
 def uruchom(starter, baza, port=0, przegladarka=True, srodowisko=os.environ, lista=None, dom=None):
-    sprawdz_start(starter, baza, srodowisko, lista)
+    sprawdz_start(starter, baza, srodowisko, lista, dom)
     edytor = Edytor(starter, baza, lista, dom)
     serwer = ThreadingHTTPServer(("127.0.0.1", port), None)
     port = serwer.server_address[1]
