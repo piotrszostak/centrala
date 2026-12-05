@@ -268,3 +268,11 @@ Prośba użytkownika: starter podpowiadał Prettiera, a użytkownik oczekiwał O
 ## 2026-12-05 – Pułapka: test aktualizacji a niezacommitowany wzór
 
 Prośba użytkownika (przyjęta podpowiedź): w pułapkach `CLAUDE.md` startera linia, że `testy/aktualizuj-projekt.test.js` kopiuje starter z dysku razem z niezacommitowanymi zmianami. Powód: przy równoległej pracy we wzorze subagent zobaczył jednorazową porażkę tego testu, której nie dało się potem powtórzyć (15 przebiegów bez błędu).
+
+## 2026-12-05 – Start projektu nie proponuje wyjątku na zapis do `~/.claude/`
+
+Prośba użytkownika (przyjęta podpowiedź): w projekcie próbnym agent startu przy sprzeczności „ogólne do `~/.claude/`” (zasady ogólne) z „nigdy do `~/.claude/`” (wzór) zaproponował kartą wyjątek w ustawieniach. Użytkownik go wybrał, ale `permissions.additionalDirectories: ["~/.claude/skills"]` nie otworzył zapisu: Write – odmowa `blockWritesOutsideWorkingDirectories`, Bash – `Read-only file system`.
+
+- Wybór: `formularz/START.md` mówi wprost, że z izolacją zapisu do `~/.claude/` nie ma i żaden wpis w ustawieniach go nie otwiera; przy wersji ogólnej zmiany idą fragmentem do wklejenia, wyjątku się nie proponuje.
+- Odrzucone: szukanie działającego wyjątku (osłabiłby izolację: agent projektu zmieniałby skille wszystkich projektów).
+- Dlaczego `additionalDirectories` nie dodał folderu do roboczych – niewyjaśnione. (założenie: tak zostaje)
