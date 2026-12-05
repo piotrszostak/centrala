@@ -40,9 +40,9 @@ miejsca oznaczone `# DOPASUJ:` do języka wybranego kartą decyzji.
 | | Node.js / TypeScript | Python | Rust |
 |---|---|---|---|
 | Obraz bazowy | `docker.io/library/node:lts` | `docker.io/library/python:3-slim` | `docker.io/library/rust:latest` |
-| `sprawdz` | `npm run lint && npx tsc --noEmit && npm test` | `.venv/bin/ruff format --check . && .venv/bin/ruff check . && .venv/bin/pytest` | `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test` |
+| `sprawdz` | `npx oxfmt --check && npx oxlint --deny-warnings && npx tsc --noEmit && npm test` | `.venv/bin/ruff format --check . && .venv/bin/ruff check . && .venv/bin/pytest` | `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test` |
 | `testuj` | `npm test -- <nazwa>` | `.venv/bin/pytest -k <nazwa>` | `cargo test <nazwa>` |
-| `formatuj` | `npx prettier --write .` | `.venv/bin/ruff format .` | `cargo fmt` |
+| `formatuj` | `npx oxfmt` | `.venv/bin/ruff format .` | `cargo fmt` |
 | `pobierz` | `npm ci` | `python -m venv .venv && .venv/bin/pip install -r requirements.txt` | `cargo fetch` |
 | Cache | `~/.npm` (w `HOME`, nic nie dopisujesz) | `~/.cache/pip` (w `HOME`); biblioteki w `.venv/` projektu | `KATALOGI_CACHE=(cargo:/cache/cargo)` i w `Containerfile` `ENV CARGO_HOME=/cache/cargo` (jak w budżecie; cargo zapisuje też w samym `CARGO_HOME`, a `/usr/local/cargo` należy do roota) |
 | Offline | `NPM_CONFIG_OFFLINE=true` | `PIP_NO_INDEX=1` (uv: `UV_OFFLINE=1`) | `CARGO_NET_OFFLINE=true` |
@@ -55,7 +55,8 @@ Wspólne dla każdego języka (już w `wylacz_telemetrie`): `DO_NOT_TRACK=1`,
 `NO_UPDATE_NOTIFIER=1`.
 
 Sprawdzone w dokumentacji (zmienne offline i telemetrii; obrazy i komendy to
-przykłady, nie sprawdzone): npm (docs.npmjs.com, „config”), pip
+przykłady, nie sprawdzone, poza Oxfmt i Oxlint: oxc.rs, „Oxfmt”, „Oxlint”,
+strony „Command-line Interface”, Oxfmt 0.81.0 i Oxlint 1.96.0): npm (docs.npmjs.com, „config”), pip
 (pip.pypa.io, „pip”, „pip install”), uv (docs.astral.sh, „Environment
 variables”), Cargo (doc.rust-lang.org, „Configuration”), Next.js
 (nextjs.org/telemetry), Astro (docs.astro.build, „CLI reference”), Bun

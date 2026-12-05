@@ -254,3 +254,13 @@ Powód: projekt próbny (`~/sandbox/test-wyjatki`) jeszcze nie potwierdził nowy
 
 - Wybór użytkownika (karta): nie ruszać obu projektów do odwołania. Odrzucone: dopasowanie po teście próbnym (rekomendowane); od razu, mindmapa najpierw.
 - Punkt znika z listy „Dalej” w przekazaniu; wraca tylko na prośbę użytkownika. (założenie)
+
+## 2026-12-05 – Oxfmt + Oxlint jako rekomendacja dla JS/TS w `/nowy-projekt`
+
+Prośba użytkownika: starter podpowiadał Prettiera, a użytkownik oczekiwał Oxfmt, jak w mindmapie (wyszło na karcie w projekcie próbnym).
+
+- Wybór: w karcie formatowania i lintera dla JS/TS pierwsza opcja to Oxfmt (0.81.0, MIT) + Oxlint (1.96.0, MIT); w TypeScripcie Oxlint z `--type-aware` i pakietem `oxlint-tsgolint`. W kontenerze `formatuj` = `npx oxfmt`, `sprawdz` zaczyna się od `npx oxfmt --check && npx oxlint --deny-warnings`. Katalog formularza: odnośniki do Oxfmt i Oxlint zamiast ESLinta.
+- Powód: w mindmapie Oxfmt bez różnic względem Prettiera i dużo szybszy; Oxlint z tego samego projektu Oxc. Komendy sprawdzone na oxc.rs, wersje z rejestru npm.
+- Odrzucone jako rekomendacja (zostają jako inne opcje): Prettier + ESLint, Biome.
+- Wersja Oxfmt przypięta dokładnie (przed 1.0); projekt z Prettierem lub ESLintem przechodzi tylko kartą; `--deny-warnings` w `sprawdz`. (założenie)
+- Wersja katalogu bez zmian (zmieniły się tylko opisy i odnośniki, nie pytania ani praktyki), żeby zapisy formularza w przeglądarkach nie przepadły. (założenie)

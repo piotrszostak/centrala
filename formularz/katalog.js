@@ -462,7 +462,13 @@ window.STARTER_CATALOG = {
             "rules": [
               "praca z kodem/przed commitem uruchamiasz formatowanie projektu komenda w ten"
             ]
-          }
+          },
+          "references": [
+            {
+              "label": "Oxfmt",
+              "url": "https://oxc.rs/docs/guide/usage/formatter.html"
+            }
+          ]
         },
         {
           "id": "types-lint",
@@ -474,15 +480,15 @@ window.STARTER_CATALOG = {
           "benefit": "Agent natychmiast dowiaduje się o pomyłce i sam ją poprawia.",
           "cost": "Dla Ciebie nic. Agent czasem poświęci chwilę na poprawienie typów.",
           "starter": null,
-          "agentNotes": "W nowym projekcie TypeScript z trybem strict. W istniejącym kodzie wprowadzasz sprawdzanie stopniowo: najpierw nowe i zmieniane pliki, a obecne błędy zapisujesz jako stan wyjściowy, którego nie wolno pogarszać. Przejście z JavaScriptu na TypeScript to osobna karta decyzji, tak samo linter i zestaw reguł. Dodaj skrypty sprawdzające do package.json i wpisz je do CLAUDE.md jako obowiązkowe przed uznaniem pracy za skończoną. Poza zapisanym stanem wyjściowym nie wyłączasz reguł i nie dodajesz wyjątków po to, żeby sprawdzenie przeszło. Gdy projekt już to ma, zostaje tak, jak działa; sprzeczność z wybranym trybem rozstrzygasz kartą.",
+          "agentNotes": "W nowym projekcie TypeScript z trybem strict. W istniejącym kodzie wprowadzasz sprawdzanie stopniowo: najpierw nowe i zmieniane pliki, a obecne błędy zapisujesz jako stan wyjściowy, którego nie wolno pogarszać. Przejście z JavaScriptu na TypeScript to osobna karta decyzji, tak samo linter i zestaw reguł (w JS/TS rekomendowany Oxlint, w TypeScripcie z `--type-aware`; inne opcje: ESLint, Biome). Dodaj skrypty sprawdzające do package.json i wpisz je do CLAUDE.md jako obowiązkowe przed uznaniem pracy za skończoną. Poza zapisanym stanem wyjściowym nie wyłączasz reguł i nie dodajesz wyjątków po to, żeby sprawdzenie przeszło. Gdy projekt już to ma, zostaje tak, jak działa; sprzeczność z wybranym trybem rozstrzygasz kartą.",
           "references": [
             {
               "label": "TypeScript Handbook",
               "url": "https://www.typescriptlang.org/docs/handbook/intro.html"
             },
             {
-              "label": "ESLint: pierwsze kroki",
-              "url": "https://eslint.org/docs/latest/use/getting-started"
+              "label": "Oxlint",
+              "url": "https://oxc.rs/docs/guide/usage/linter.html"
             }
           ]
         },
