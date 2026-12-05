@@ -59,7 +59,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .6); }
 pre { background: #121418; padding: 8px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
 .dodane { color: var(--zielony); } .usuniete { color: var(--czerwony); } .naglowek-roznicy { color: var(--szary); }
 .zdanie-panelu { background: var(--karta2); border-left: 3px solid var(--zolty); padding: 6px 10px; border-radius: 4px; font-size: 14px; margin: 8px 0; }
-.przelacznik-roznic button[aria-pressed="true"] { border-color: var(--akcent); color: var(--akcent); font-weight: 600; }
+.przelacznik-roznic button[aria-pressed="true"], .pliki-skilla button[aria-pressed="true"] { border-color: var(--akcent); color: var(--akcent); font-weight: 600; }
 mark.dodane { background: #15321f; color: var(--zielony); }
 mark.usuniete { background: #3d1a18; color: var(--czerwony); text-decoration: line-through; }
 .legenda-roznicy { margin: 8px 0 4px; }

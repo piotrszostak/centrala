@@ -67,7 +67,7 @@ Edytor.rodzaje.skille = {
     const etykieta = el('label', { for: 'skill-tresc', class: 'male' });
     const pole = el('textarea', { id: 'skill-tresc', spellcheck: 'false', readonly: miejsce.ogolne });
     pole.addEventListener('input', () => { robocze[wybrany] = pole.value; rysujListe(); });
-    const lista = el('div', { class: 'rzad', role: 'group', 'aria-label': 'Pliki skilla' });
+    const lista = el('div', { class: 'rzad pliki-skilla', role: 'group', 'aria-label': 'Pliki skilla' }, el('span', { class: 'male' }, 'Pliki:'));
 
     const przyciskiPlikow = Object.fromEntries(sciezki.map(s => [s, el('button', { class: 'maly', onclick: () => wybierz(s) })]));
     lista.append(...Object.values(przyciskiPlikow));
@@ -77,7 +77,7 @@ Edytor.rodzaje.skille = {
         const zmieniony = robocze[s] !== pierwotne[s];
         b.setAttribute('aria-pressed', s === wybrany ? 'true' : 'false');
         b.setAttribute('aria-label', `Pokaż plik ${s}` + (zmieniony ? ' (zmieniony, niezapisany)' : ''));
-        b.textContent = (s === wybrany ? '▸ ' : '') + s + (zmieniony ? ' •' : '');
+        b.textContent = s + (zmieniony ? ' •' : '');
       }
     }
 
