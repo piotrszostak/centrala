@@ -214,7 +214,7 @@ def szczegoly(miejsca, miejsce_id, el_id):
         wynik = {"pliki": wl, "wlaczony": True, "istnieje": bool(wl), "pominiete": pominiete}
     porownanie = _porownanie(miejsca, m, el_id, wl) if wl else None
     if porownanie:
-        wynik["porownanie"] = porownanie
+        wynik["odniesienie"] = porownanie
     return wynik
 
 

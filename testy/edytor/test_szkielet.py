@@ -81,18 +81,18 @@ class TestSkille(Srodowisko):
         self.assertEqual(w["naprawa"]["opis"], "Opis naprawa")
 
     def test_porownanie_ze_wzorem_w_szczegolach(self):
-        p = skille.szczegoly(self.miejsca, "alfa", "prototyp")["porownanie"]
+        p = skille.szczegoly(self.miejsca, "alfa", "prototyp")["odniesienie"]
         self.assertEqual(p["z"], "wzor")
         self.assertIn("+inna treść\n", p["roznica"])
         self.assertIn("-name: prototyp\n", p["roznica"])
         self.assertIn("SKILL.md", p["roznica"])
-        self.assertNotIn("porownanie", skille.szczegoly(self.miejsca, "alfa", "naprawa"), "jak we wzorze: bez różnic")
-        self.assertNotIn("porownanie", skille.szczegoly(self.miejsca, "wzor", "prototyp"))
+        self.assertNotIn("odniesienie", skille.szczegoly(self.miejsca, "alfa", "naprawa"), "jak we wzorze: bez różnic")
+        self.assertNotIn("odniesienie", skille.szczegoly(self.miejsca, "wzor", "prototyp"))
 
     def test_porownanie_po_zamianie_znacznikow(self):
         (self.miejsca[1].tresc / ".claude/skills/naprawa/SKILL.md").write_text(
             SKILL.format(n="naprawa").replace("__NAZWA__", "alfa") + "dopisek\n")
-        r = skille.szczegoly(self.miejsca, "alfa", "naprawa")["porownanie"]["roznica"]
+        r = skille.szczegoly(self.miejsca, "alfa", "naprawa")["odniesienie"]["roznica"]
         self.assertIn("+dopisek\n", r)
         self.assertNotIn("__NAZWA__", r, "nazwa projektu to nie różnica")
 

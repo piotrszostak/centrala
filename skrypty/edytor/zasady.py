@@ -254,7 +254,7 @@ def szczegoly(miejsca, miejsce_id, el_id):
     if wzor_p:
         z_wzoru = przenies_tekst(wzor_p.tekst, wzor, m)
         if z_wzoru.rstrip() != p.tekst.rstrip():  # jak stan „inny” w macierzy
-            wynik["porownanie"] = {"z": wzor.id, "roznica": roznica_wzgledem(z_wzoru, p.tekst, plik)}
+            wynik["odniesienie"] = {"z": wzor.id, "roznica": roznica_wzgledem(z_wzoru, p.tekst, plik)}
     return wynik
 
 

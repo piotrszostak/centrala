@@ -212,7 +212,7 @@ const Edytor = (() => {
     const s = stanKomorki(wiersz, kol, miejsce.id);
     const nazwa = id => (kol.find(m => m.id === id) || {}).nazwa || id;
     const data = id => ((wiersz.daty || {})[id] || {}).data;
-    const p = szczegoly.porownanie;
+    const p = szczegoly.odniesienie;
     const czesci = [];
     if (s === 'inny' || s === 'inny-ogolny') {
       const z = p ? p.z : (kol.find(m => m.wzor) || {}).id;

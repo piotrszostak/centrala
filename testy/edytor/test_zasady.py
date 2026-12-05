@@ -190,12 +190,12 @@ class TestMacierz(Srodowisko):
         self.assertFalse(Z.szczegoly(self.miejsca, "gamma", POLSKU)["istnieje"])
 
     def test_porownanie_ze_wzorem(self):
-        p = Z.szczegoly(self.miejsca, "alfa", KARTA)["porownanie"]
+        p = Z.szczegoly(self.miejsca, "alfa", KARTA)["odniesienie"]
         self.assertEqual(p["z"], "wzor")
         self.assertIn("+- Karta decyzji: pytaj zawsze.\n", p["roznica"])
         self.assertTrue(any(l.startswith("-- Karta decyzji") for l in p["roznica"].splitlines()))
-        self.assertNotIn("porownanie", Z.szczegoly(self.miejsca, "alfa", POLSKU), "jak we wzorze")
-        self.assertNotIn("porownanie", Z.szczegoly(self.miejsca, "wzor", KARTA))
+        self.assertNotIn("odniesienie", Z.szczegoly(self.miejsca, "alfa", POLSKU), "jak we wzorze")
+        self.assertNotIn("odniesienie", Z.szczegoly(self.miejsca, "wzor", KARTA))
 
 
 class TestPlany(Srodowisko):
