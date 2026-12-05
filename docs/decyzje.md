@@ -276,3 +276,11 @@ Prośba użytkownika (przyjęta podpowiedź): w projekcie próbnym agent startu 
 - Wybór: `formularz/START.md` mówi wprost, że z izolacją zapisu do `~/.claude/` nie ma i żaden wpis w ustawieniach go nie otwiera; przy wersji ogólnej zmiany idą fragmentem do wklejenia, wyjątku się nie proponuje.
 - Odrzucone: szukanie działającego wyjątku (osłabiłby izolację: agent projektu zmieniałby skille wszystkich projektów).
 - Dlaczego `additionalDirectories` nie dodał folderu do roboczych – niewyjaśnione. (założenie: tak zostaje)
+
+## 2026-12-05 – Blokada gita zostaje; działa też przy `"type": "module"`
+
+Błąd z `/sprawdz-izolacje` w projekcie próbnym (TypeScript, `package.json` z `"type": "module"`): hook `blokada-gita.js` (CommonJS) padał na `ReferenceError: require is not defined in ES module scope`, a Claude Code traktuje błąd hooka jak „nie blokuj” – push, aliasy i zmienne `GIT_*` przechodziły.
+
+- Wybór użytkownika (karta): blokada zostaje, poprawka commitowana. Odrzucone: usunięcie blokady ze wzoru; usunięcie wszędzie.
+- Poprawka: `wzor/.claude/hooks/package.json` z `"type": "commonjs"` (najbliższy `package.json` decyduje o formacie). Bez zmiany ustawień i ścieżki hooka. Odrzucone: zmiana nazwy na `.cjs` (zmiana ścieżki w ustawieniach każdego projektu), przepisanie hooka na ES. (założenie)
+- Test w `testy/blokada-gita.test.js` uruchamia kopię hooków w projekcie z `"type": "module"`.

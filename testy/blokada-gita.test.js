@@ -169,3 +169,18 @@ test('powód po polsku', () => {
   assert.match(run('GIT_DIR=/x git status').permissionDecisionReason, /zmienne GIT_\*/);
   assert.match(run('git -c alias.x=push x').permissionDecisionReason, /alias/);
 });
+
+test('działa w projekcie z "type": "module" w package.json (hook jest w CommonJS)', () => {
+  // Kopia hooków wzoru tam, gdzie leżą w projekcie; package.json projektu ogłasza moduły ES.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blokada-esm-'));
+  try {
+    fs.cpSync(path.dirname(HOOK), path.join(dir, '.claude', 'hooks'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}\n');
+    const r = spawnSync(process.execPath, [path.join(dir, '.claude', 'hooks', 'blokada-gita.js')],
+      { input: JSON.stringify({ tool_input: { command: 'git push' } }), env: { ...process.env, CLAUDE_PROJECT_DIR: dir } });
+    assert.strictEqual(r.status, 0, r.stderr.toString());
+    assert.strictEqual(JSON.parse(r.stdout.toString()).hookSpecificOutput.permissionDecision, 'deny');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
