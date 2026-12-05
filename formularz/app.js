@@ -71,6 +71,7 @@
     const cel = rozbierzNazwe(e.target.name);
     if (!cel) return;
     stan[cel.czesc][cel.id] = e.target.type === 'checkbox' ? zaznaczone(e.target.name) : e.target.value;
+    dopasujWysokosc(e.target);
     zapisz();
     odswiez();
     if (cel.czesc === 'settings') {
@@ -147,7 +148,10 @@
       const w = stan[cel.czesc][cel.id];
       if (k.type === 'radio') k.checked = k.value === w;
       else if (k.type === 'checkbox') k.checked = (w || []).includes(k.value);
-      else k.value = w || '';
+      else {
+        k.value = w || '';
+        dopasujWysokosc(k);
+      }
     }
   }
 
@@ -354,8 +358,16 @@
     const poleId = `answer-note-${id}`;
     return el('div', { class: 'answer-note' }, [
       el('label', { class: 'answer-note__label', for: poleId, text: 'Dopowiedz (nieobowiązkowe)' }),
-      el('textarea', { id: poleId, name: `answerNote:${id}`, rows: '2' }),
+      el('div', { class: 'answer-note__field' }, [
+        el('textarea', { id: poleId, name: `answerNote:${id}`, rows: '2' }),
+      ]),
     ]);
+  }
+
+  // Pole dopisku rośnie z tekstem: niewidoczna kopia tekstu w otoczce wyznacza wysokość (bez mierzenia, więc działa też w ukrytym widoku).
+  function dopasujWysokosc(pole) {
+    const otoczka = pole.parentElement;
+    if (otoczka && otoczka.classList.contains('answer-note__field')) otoczka.dataset.tekst = pole.value;
   }
 
   // Powód polecenia widoczny zawsze pod wyborem (dymek po najechaniu nie działał na telefonie).

@@ -366,6 +366,31 @@ p {
   margin-block-start: 0.6rem;
 }
 
+.answer-note__field {
+  display: grid;
+}
+
+/* Niewidoczna kopia tekstu w tym samym miejscu co pole: wyższa kopia wydłuża pole. */
+.answer-note__field::after {
+  content: attr(data-tekst) " ";
+  visibility: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid transparent;
+}
+
+.answer-note__field::after,
+.answer-note__field > textarea {
+  grid-area: 1 / 1;
+}
+
+.answer-note__field > textarea {
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  resize: none;
+}
+
 .answer-note__label {
   display: block;
   margin-block-end: 0.25rem;

@@ -17,3 +17,9 @@ function regula(selektor) {
 test('nagłówek karty łamie plakietkę do nowej linii (przy 320 px „Izolacja włączona (przykład)” wystawała)', () => {
   assert.match(regula('.card__header'), /flex-wrap:\s*wrap/);
 });
+
+test('pole dopisku rośnie z tekstem (na telefonie dłuższy dopisek przewijał się w środku dwóch linii)', () => {
+  assert.match(regula('.answer-note__field'), /display:\s*grid/);
+  assert.match(regula('.answer-note__field::after'), /content:\s*attr\(data-tekst\)/);
+  assert.match(regula('.answer-note__field > textarea'), /overflow:\s*hidden/);
+});

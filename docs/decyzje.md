@@ -386,3 +386,9 @@ Użytkownik zatwierdził wszystkie 7 pozostałych punktów.
 - Formularz: powód „polecane” zawsze widoczny jako szary tekst „Dlaczego polecane: …” (pytania, karty praktyk, wiersze sekcji); dymki usunięte, powód zniknął z „Co zrobi Claude…”, żeby się nie dublował. (założenie)
 - Formularz: powrót z kart sekcji do przeglądu przewija do wiersza tej sekcji; przycisk „Wróć do przeglądu” na dole sekcji tylko na ścieżce pełnej (na szybkiej jest już przycisk nawigacji pod spodem). (założenie)
 - Formularz: zdanie nad listą trybów objaśnia liczby Zawsze · Proponuj · Pomiń.
+
+## 2026-12-05 – Formularz: pole „Dopowiedz” rośnie z tekstem
+
+Na telefonie dłuższy dopisek przewijał się w środku pola na 2 linie. Wybór użytkownika (karta): pole zaczyna od 2 linii i wydłuża się przy pisaniu. Odrzucone: stałe 4 linie (przewijanie zostaje, każde pytanie wyższe), zostawić jak jest.
+- Wysokość wyznacza niewidoczna kopia tekstu w otoczce pola (`data-tekst` i `::after` w tej samej komórce siatki), a nie `field-sizing: content` (brak w Firefoksie) ani mierzenie `scrollHeight` (w ukrytym widoku wynosi 0). Kopię uzupełnia każda zmiana i wczytanie zapisu. (założenie)
+- Tylko pola dopisku; odpowiedź tekstowa i uwaga do sekcji bez zmian (ręczne rozciąganie). (założenie)
