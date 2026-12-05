@@ -378,14 +378,11 @@ p {
   overflow-wrap: anywhere;
   padding: 0.6rem 0.75rem;
   border: 1px solid transparent;
-}
-
-.answer-note__field::after,
-.answer-note__field > textarea {
   grid-area: 1 / 1;
 }
 
 .answer-note__field > textarea {
+  grid-area: 1 / 1;
   overflow: hidden;
   overflow-wrap: anywhere;
   resize: none;
