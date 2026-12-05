@@ -300,3 +300,11 @@ Prośba użytkownika („dopasujmy budżet do startera”), plan przyjęty („o
 - Droga: zaległe zmiany budżetu commitem w sesji budżetu → `./aktualizuj-projekt` w terminalu (użytkownik) → `/aktualizuj-projekt` w sesji budżetu → restart i `/sprawdz-izolacje`. Ta sesja nie pisze w budżecie.
 - Kopie skilli z `.claude/skille-wylaczone/` do `.gitignore` budżetu, nie do gita – to tylko kopia zapasowa. (założenie, rekomendacja z planu)
 - Ryzyko przyjęte: budżet pierwszym prawdziwym użyciem `/aktualizuj-projekt`; wszystko w gicie, da się cofnąć. Test kontenera (test 12) dalej niesprawdzony.
+
+## 2026-12-05 – Ogólne skille poprawiane w starterze, nie z projektu
+
+Prośba użytkownika: włączyć wszystkie skille w budżecie i żeby zmiany skilli zrobione w budżecie wracały do startera. Wybór (karta): zostaje dzisiejsza droga.
+
+- Wszystkie 15 ogólnych skilli już działa w budżecie (z `~/.claude/skills`). `.claude/skille-wylaczone/` to kopia zapasowa poza gitem, a nie wyłączenie; edytor pokazuje ją jako „wyłączone”.
+- Droga: agent projektu mówi, co poprawić w skillu ogólnym; zmiana w sesji startera, potem `./zainstaluj-globalne`. Zmianę zrobioną ręcznie w `~/.claude/skills` przejmuje `przejmij-globalne`.
+- Odrzucone: agent projektu przygotowuje nową treść skilla, a skrypt przenosi ją do startera (nowy skrypt, mały zysk); zapis do `~/.claude/skills` z projektu (osłabia izolację, odrzucone już 1 i 5 grudnia).
