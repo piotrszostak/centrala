@@ -13,6 +13,7 @@ const Edytor = (() => {
     'tylko-tutaj': ['tylko tutaj', 'jest tylko w tym miejscu, nie ma go we wzorze'],
     wylaczony: ['wyłączony', 'wyłączony (do włączenia z powrotem)'],
     luz: ['poluzowanie', 'luźniej niż we wzorze'],
+    pokryty: ['pokryty', 'brak tego zakazu, ale objęty szerszą blokadą odczytu ~/ (sandbox i blokada odczytu poza projektem)'],
   };
   const ZRODLA_DATY = { commit: '', zmiany: ' · niezacommit.', plik: ' · data pliku' };
   const OPIS_ZRODLA = { commit: 'data ostatniego commita', zmiany: 'niezacommitowane zmiany: data pliku', plik: 'bez gita: data pliku' };

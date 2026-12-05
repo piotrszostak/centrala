@@ -345,3 +345,13 @@ Prośba użytkownika: kolumna „Ogólne (~/.claude)” także w zasadach i usta
 - Komunikaty po zapisie: zasady – „Uruchom przejmij-globalne, inaczej następne ./zainstaluj-globalne nadpisze tę zmianę wersją ze startera.” (nadpisuje przy wyborze 1 albo 2); ustawienia – `./zainstaluj-globalne` tylko dopisuje odczyt `~/.claude/skills` i `~/.claude/projects`, więc zmiana zostaje.
 - Skille ogólne dalej tylko do odczytu.
 - Pod Claude Code edytor startuje tylko, gdy także folder domowy (`dom`) jest w folderze tymczasowym, bo teraz zapisuje w `~/.claude`. Testy serwera (`test_szkielet`, `test_lista`, `test_zasady`, `test_uprawnienia`) dostają tymczasowy dom i nie czytają prawdziwego `~/.claude`. Testy: `testy/edytor/test_ogolne_zapis.py`.
+
+## 2026-12-05 – Edytor ustawień: bez fałszywych poluzowań w kolumnie ogólnych i przy zakazach pokrytych
+
+Krok rekomendowany z przekazania; plan przyjęty („ok”), z regułą „pokryty” zaakceptowaną bez próby.
+
+- Kolumna „Ogólne (~/.claude)” w ustawieniach pokazuje tylko „✓”/„—”, jak kolumna wzoru, i nie daje ostrzeżeń „Poluzowanie” przy zapisie. `~/.claude/settings.json` to inny plik niż ustawienia projektu, więc brak zakazów wzoru niczego w nim nie luzuje. Zastępuje założenie z poprzedniego wpisu („kolumna w większości czerwona”).
+- Nowy stan „pokryty” (szary) w kolumnach projektów: brak zakazu `Read(~/…)` z `permissions.deny` nie jest poluzowaniem, gdy projekt ma `permissions.blockReadsOutsideWorkingDirectories: true`, nie ma `permissions.additionalDirectories`, `sandbox.filesystem.denyRead` zawiera `~/` i żaden wyjątek `allowRead` (projektu albo ogólny z `~/.claude/settings.json`) nie otwiera ścieżki pod zakazem ani nad nim (`.` – folder projektu – się nie liczy). Usunięcie takiego zakazu w edytorze nie daje ostrzeżenia.
+- Wyjątki ogólne liczone razem z projektowymi, bo Claude Code łączy listy sandboxa z ustawień użytkownika i projektu. (założenie)
+- Wynik na kopii prawdziwych ustawień: 14 zakazów `Read(~/.claude/...)` w budżecie i mindmapie „pokryty”; zostaje 6 prawdziwych poluzowań (wyjątki poza sandboxem, domeny playwright, edycja `zrzut.sh` bez pytania).
+- Niesprawdzone próbą: czy narzędzie Read w projekcie bez tych zakazów rzeczywiście nie czyta `~/.claude/...` (wcześniejsza próba pokazała, że sama blokada odczytu poza projektem tego nie pilnowała).

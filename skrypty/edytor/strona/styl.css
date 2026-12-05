@@ -38,7 +38,7 @@ td:first-child { min-width: 180px; }
 td.kom .data { font-size: 11px; color: var(--szary); margin-top: 3px; }
 td.kom .data .znacznik { display: inline-block; margin-top: 2px; font-size: 11px; }
 .s-inny { background: #3a2f12; color: var(--zolty); }
-.s-brak { color: var(--szary); }
+.s-brak, .s-pokryty { color: var(--szary); }
 .s-tylko-tutaj { background: #15321f; color: var(--zielony); }
 .s-wylaczony, .s-wylaczony-ogolny { background: #2b2d33; color: var(--szary); text-decoration: line-through; }
 .s-luz { background: #3d1a18; color: var(--czerwony); }

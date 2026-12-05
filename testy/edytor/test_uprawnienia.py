@@ -153,6 +153,49 @@ class TestMacierz(Srodowisko):
         self.assertEqual(w["sandbox.filesystem.denyWrite|./zbuduj"]["komorki"]["alfa"], "brak")
         self.assertEqual(w["sandbox.filesystem.denyWrite|./narzedzia"]["komorki"]["alfa"], "luz")
 
+    def test_zakaz_read_pokryty_blokada_domu(self):
+        s = kopia(**{"sandbox.filesystem.allowRead": ["."]})
+        s["permissions"]["deny"] = [w for w in s["permissions"]["deny"] if not w.startswith("Read(")]
+        self.projekt("alfa", s)
+        w = self.wiersze()
+        self.assertEqual(w["permissions.deny|Read(~/.claude/sessions/**)"]["komorki"]["alfa"], "pokryty")
+        self.assertEqual(w["permissions.deny|Read(~/.claude.json)"]["komorki"]["alfa"], "pokryty")
+        self.assertEqual(w["permissions.deny|mcp__terminal__*"]["komorki"]["alfa"], "jak-wzor")
+
+    def test_zakaz_read_niepokryty(self):
+        bez_read = lambda s: [w for w in s["permissions"]["deny"] if not w.startswith("Read(")]  # noqa: E731
+        przypadki = {
+            "otwarty-wyjatkiem": kopia(**{"sandbox.filesystem.allowRead": [".", "~/.claude"]}),
+            "otwarty-caly-dom": kopia(**{"sandbox.filesystem.allowRead": [".", "~/"]}),
+            "otwarty-poza-domem": kopia(**{"sandbox.filesystem.allowRead": [".", "/home"]}),
+            "bez-denyread-domu": kopia(**{"sandbox.filesystem.allowRead": ["."],
+                                          "sandbox.filesystem.denyRead": ["/mnt"]}),
+            "bez-blokady-read": kopia(**{"sandbox.filesystem.allowRead": ["."],
+                                         "permissions.blockReadsOutsideWorkingDirectories": None}),
+        }
+        for nazwa, s in przypadki.items():
+            s["permissions"]["deny"] = bez_read(s)
+            self.projekt(nazwa, s)
+        w = self.wiersze()["permissions.deny|Read(~/.claude/sessions/**)"]["komorki"]
+        for nazwa in przypadki:
+            self.assertEqual(w[nazwa], "luz", nazwa)
+
+    def test_wyjatek_obok_zakazu_nie_odkrywa_go(self):
+        s = kopia(**{"sandbox.filesystem.allowRead": [".", "~/.claude/skills"]})
+        s["permissions"]["deny"] = [w for w in s["permissions"]["deny"] if not w.startswith("Read(")]
+        self.projekt("alfa", s)
+        self.assertEqual(self.wiersze()["permissions.deny|Read(~/.claude/sessions/**)"]["komorki"]["alfa"], "pokryty")
+
+    def test_usuniecie_pokrytego_zakazu_bez_poluzowania(self):
+        s = kopia(**{"sandbox.filesystem.allowRead": ["."]})
+        self.projekt("alfa", s)
+        p = U.plan(self.miejsca(), "alfa", "usun", {"lista": "permissions.deny", "wpis": "Read(~/.claude/sessions/**)"})
+        self.assertNotIn("Read(~/.claude/sessions/**)", self.nowe(p)["permissions"]["deny"])
+        self.assertEqual(p.poluzowania, [])
+        self.projekt("beta", kopia(**{"sandbox.filesystem.allowRead": [".", "~/.claude"]}))
+        p = U.plan(self.miejsca(), "beta", "usun", {"lista": "permissions.deny", "wpis": "Read(~/.claude/sessions/**)"})
+        self.assertEqual(len(p.poluzowania), 1)
+
     def test_znaczniki_wzoru(self):
         s = json.loads(json.dumps(WZOR))
         s["sandbox"]["filesystem"]["denyWrite"].append("./__NAZWA__-dane")

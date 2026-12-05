@@ -211,12 +211,25 @@ class ZOgolnymiUstawieniami(SrodowiskoUprawnien):
 
 
 class TestUstawieniaOgolne(ZOgolnymiUstawieniami):
-    def test_kolumna_z_poluzowaniami_jak_w_projektach(self):
+    def test_kolumna_bez_oceny_wzgledem_wzoru(self):
         k = self.komorki()
-        self.assertEqual(k["sandbox.enabled"], {"wzor": "jest", M.OGOLNE: "luz", "alfa": "jak-wzor"})
-        self.assertEqual(k["permissions.allow|Bash(ls)"][M.OGOLNE], "luz")
-        self.assertEqual(k["inne|model"], {"wzor": "brak", M.OGOLNE: "tylko-tutaj", "alfa": "brak"})
-        self.assertEqual(k["permissions.deny|mcp__terminal__*"][M.OGOLNE], "luz")
+        self.assertEqual(k["sandbox.enabled"], {"wzor": "jest", M.OGOLNE: "brak", "alfa": "jak-wzor"})
+        self.assertEqual(k["permissions.allow|Bash(ls)"][M.OGOLNE], "jest")
+        self.assertEqual(k["inne|model"], {"wzor": "brak", M.OGOLNE: "jest", "alfa": "brak"})
+        self.assertEqual(k["permissions.deny|mcp__terminal__*"][M.OGOLNE], "brak")
+        self.assertEqual(k["sandbox.filesystem.allowRead|~/.claude/skills"][M.OGOLNE], "jest")
+
+    def test_wyjatek_w_ogolnych_odkrywa_zakaz_projektu(self):
+        s = json.loads(json.dumps(WZOR_USTAWIEN))
+        s["sandbox"]["filesystem"]["allowRead"] = ["."]
+        s["permissions"]["deny"] = [w for w in s["permissions"]["deny"] if not w.startswith("Read(")]
+        self.projekt("beta", s)
+        wiersz = "permissions.deny|Read(~/.claude/sessions/**)"
+        self.assertEqual(self.komorki()[wiersz]["beta"], "pokryty")
+        og = json.loads(json.dumps(OGOLNE_USTAWIENIA))
+        og["sandbox"]["filesystem"]["allowRead"].append("~/.claude")
+        self.plik.write_text(zwykly_json(og))
+        self.assertEqual(self.komorki()[wiersz]["beta"], "luz")
 
     def test_szczegoly_z_plikiem_w_domu(self):
         s = U.szczegoly(self.wszystkie(), M.OGOLNE, "inne|model")
@@ -232,9 +245,9 @@ class TestUstawieniaOgolne(ZOgolnymiUstawieniami):
         self.assertEqual(p.zmiany[0].nowa, zwykly_json(oczekiwane), "format pliku zostaje")
         self.assertEqual(p.poluzowania, [])
 
-    def test_poluzowanie_w_podgladzie(self):
+    def test_bez_poluzowan_w_podgladzie(self):
         p = self.plan_og(M.OGOLNE, "dodaj", lista="sandbox.network.allowedDomains", wpis="example.com")
-        self.assertTrue(p.poluzowania)
+        self.assertEqual(p.poluzowania, [])
         self.assertEqual(json.loads(p.zmiany[0].nowa)["model"], "opus")
 
     def test_kopiowanie_w_obie_strony(self):

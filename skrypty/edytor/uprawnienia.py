@@ -241,6 +241,18 @@ def _inne(d, sciezka=()):
     return wynik
 
 
+def _lista_tekstow(d, sciezka):
+    v = _pobierz(d, sciezka)
+    return [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+
+
+def _rdzen(sciezka):
+    """Ścieżka bez końcowych /** i /: „~/.claude/sessions/**” → „~/.claude/sessions”."""
+    while sciezka.endswith(("/**", "/*", "/")) and sciezka not in ("~/", "/"):
+        sciezka = sciezka.rsplit("/", 1)[0] if not sciezka.endswith("/") else sciezka[:-1]
+    return sciezka
+
+
 class _Stan:
     """Ustawienia wszystkich miejsc wczytane raz na zapytanie."""
 
@@ -276,15 +288,39 @@ class _Stan:
         w_val = _przenies(w[1], self.wzor, m) if w else None
         return (u[1] if u else None), w_val, otw, (u[0] if u else None)
 
+    def pokryty(self, id_, d):
+        """Brakujący zakaz Read(~/…) objęty blokadą odczytu poza projektem i sandboxa dla całego ~/, jeśli żaden
+        wyjątek odczytu (projektu ani ogólny) nie otwiera ścieżki pod nim ani nad nim."""
+        r = re.fullmatch(r"permissions\.deny\|Read\((~/[^)]*)\)", id_)
+        if not r or _pobierz(d, "permissions.blockReadsOutsideWorkingDirectories") is not True \
+                or _pobierz(d, "permissions.additionalDirectories"):
+            return False
+        if not {"~", "~/"} & set(_lista_tekstow(d, "sandbox.filesystem.denyRead")):
+            return False
+        zakaz = _rdzen(r.group(1))
+        wyjatki = _lista_tekstow(d, "sandbox.filesystem.allowRead")
+        for og in self.miejsca:
+            if og.ogolne and og.id not in self.bledy:
+                wyjatki += _lista_tekstow(self.dane[og.id], "sandbox.filesystem.allowRead")
+        for a in wyjatki:
+            if a.startswith("."):
+                continue  # folder projektu
+            a = _rdzen(a)
+            if not a.startswith("~") or a in ("~", "~/", zakaz) or zakaz.startswith(a + "/") or a.startswith(zakaz + "/"):
+                return False
+        return True
+
     def stan(self, id_, m, d=None):
         if m.id in self.bledy and d is None:
             return "inny"
         v, w, otw, _ = self.wartosci(id_, m, d)
-        if m.wzor:
+        if m.wzor or m.ogolne:  # ~/.claude to inny plik niż ustawienia projektu: bez oceny względem wzoru
             return "jest" if v is not None else "brak"
         if v == w:
             return "brak" if v is None else "jak-wzor"
         if otw(v) > otw(w):
+            if v is None and self.pokryty(id_, self.dane[m.id] if d is None else d):
+                return "pokryty"
             if id_.startswith("sandbox.filesystem.denyWrite|") and v is None and not SCAL.poza_projektem(w) \
                     and not m.plik(w).exists():
                 return "brak"  # jak ./zabezpiecz-projekt: nie chroni ścieżki, której w projekcie nie ma
@@ -567,7 +603,7 @@ def plan(miejsca, miejsce_id, akcja, dane):
 def _poluzowania(st, m, id_, przed, po):
     v_przed, _, otw, _ = st.wartosci(id_, m, przed)
     v_po, _, _, _ = st.wartosci(id_, m, po)
-    if v_przed == v_po:
+    if v_przed == v_po or m.ogolne or st.stan(id_, m, po) == "pokryty":
         return []
     if not (otw(v_po) > otw(v_przed) or st.stan(id_, m, po) == "luz"):
         return []
