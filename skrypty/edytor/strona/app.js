@@ -181,7 +181,7 @@ const Edytor = (() => {
           d.close();
           komunikat(w.kopie
             ? `Zapisane w ~/.claude (bez gita, bez commita): ${p.opis}.`
-              + (w.kopie.length ? ` Poprzednia wersja: ${w.kopie.join(', ')}.` : '') + (w.uwaga ? ` ${w.uwaga}` : '')
+              + (w.kopie.length ? ` Kopie poprzednich wersji: ${w.kopie.join(', ')}.` : '') + (w.uwaga ? ` ${w.uwaga}` : '')
             : `Zapisane: ${p.opis}. Commit zrobisz przyciskiem na dole strony.`);
           odswiez();
         } catch (e) {

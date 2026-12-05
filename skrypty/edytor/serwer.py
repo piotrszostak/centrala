@@ -17,7 +17,7 @@ import uprawnienia
 import zasady
 
 RODZAJE = {r.NAZWA: r for r in (skille, zasady, uprawnienia)}
-Z_OGOLNYMI = (skille, zasady)  # zakładki z kolumną ogólnych (~/.claude)
+Z_OGOLNYMI = (skille, zasady, uprawnienia)  # zakładki z kolumną ogólnych (~/.claude)
 STRONA = Path(__file__).with_name("strona")
 TYPY = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 ZMIENNE_CLAUDE = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_AGENT_SDK_VERSION")
@@ -72,7 +72,8 @@ class Edytor:
                          "ogolne": {"id": og.id, "nazwa": og.nazwa, "wzor": False, "ogolne": True,
                                     "rodzaje": [r.NAZWA for r in Z_OGOLNYMI], "tylko_odczyt": [skille.NAZWA],
                                     "sciezki": {skille.NAZWA: str(og.plik(skille.WLACZONE)),
-                                                zasady.NAZWA: str(og.plik(zasady.PLIK_OGOLNY))},
+                                                zasady.NAZWA: str(og.plik(zasady.PLIK_OGOLNY)),
+                                                uprawnienia.NAZWA: str(og.plik(uprawnienia.PLIK))},
                                     "niezacommitowane": []},
                          "lista": {"plik": str(self.lista),
                                    "wpisy": [{"sciezka": w.sciezka, "stan": w.stan, "miejsce": w.miejsce} for w in wpisy]}}
@@ -99,9 +100,10 @@ class Edytor:
             miejsce = M.po_id(miejsca, dane.get("miejsce", ""))
             plan = rodzaj.plan(miejsca, miejsce.id, dane.get("akcja", ""), dane.get("dane") or {})
             if co == "podglad":
+                pokaz = (lambda s: "~/" + s) if miejsce.ogolne else (lambda s: s)
                 return 200, {"opis": plan.opis, "poluzowania": plan.poluzowania, "znacznik": M.znacznik(miejsce, plan),
-                             "zmiany": [{"sciezka": z.sciezka, "usuniecie": z.nowa is None,
-                                         "roznica": roznica(miejsce.czytaj(z.sciezka), z.nowa, z.sciezka)}
+                             "zmiany": [{"sciezka": pokaz(z.sciezka), "usuniecie": z.nowa is None,
+                                         "roznica": roznica(miejsce.czytaj(z.sciezka), z.nowa, pokaz(z.sciezka))}
                                         for z in plan.zmiany]}
             with self.blokada:
                 if miejsce.ogolne and rodzaj is not skille:

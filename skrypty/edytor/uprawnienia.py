@@ -1,15 +1,18 @@
-"""Ustawienia izolacji (.claude/settings.json) w macierzy edytora: przełączniki, wpisy list i reszta do podglądu."""
+"""Ustawienia izolacji (.claude/settings.json) w macierzy edytora: przełączniki, wpisy list i reszta do podglądu.
+Ogólne: ~/.claude/settings.json (ta sama ścieżka względem folderu domowego); klucze spoza izolacji zostają przy zapisie."""
 import copy
 import importlib.util
 import json
 import re
 from pathlib import Path
 
-from miejsca import BladUzytkownika, Plan, Zmiana, po_id, przenies_tekst
+from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, przenies_tekst
 
 NAZWA = "uprawnienia"
 PLIK = ".claude/settings.json"
 SCHEMAT = "https://json.schemastore.org/claude-code-settings.json"
+UWAGA_OGOLNE = ("~/.claude/settings.json nie ma wersji w starterze: ./zainstaluj-globalne tylko dopisuje w nim odczyt "
+                "~/.claude/skills i ~/.claude/projects dla sandboxa (allowRead), a resztę zostawia, więc ta zmiana zostanie.")
 
 
 def _wczytaj_scal():
@@ -340,13 +343,17 @@ def macierz(miejsca):
     return {"wiersze": wiersze}
 
 
+def _plik(m):
+    return "~/" + PLIK if m.ogolne else PLIK
+
+
 def szczegoly(miejsca, miejsce_id, el_id):
     st = _Stan(miejsca)
     m = po_id(miejsca, miejsce_id)
     if m.id in st.bledy:
-        return {"blad": st.bledy[m.id], "plik": PLIK}
+        return {"blad": st.bledy[m.id], "plik": _plik(m)}
     if el_id == "blad|json":
-        return {"typ": "inne", "plik": PLIK, "obecny": True, "wartosc": "plik poprawny"}
+        return {"typ": "inne", "plik": _plik(m), "obecny": True, "wartosc": "plik poprawny"}
     v, _, _, klucz = st.wartosci(el_id, m)
     porownanie = {}
     for x in miejsca:
@@ -354,7 +361,7 @@ def szczegoly(miejsca, miejsce_id, el_id):
             wx = st.wartosci(el_id, x)[0]
             porownanie[x.id] = json.dumps(_przenies(wx, x, st.wzor), sort_keys=True, ensure_ascii=False)
     sciezka = el_id if el_id in PRZELACZNIKI else el_id.split("|", 1)[el_id.startswith("inne|")]
-    wynik = {"plik": PLIK, "id": el_id, "sciezka": sciezka, "wartosc": v, "obecny": v is not None,
+    wynik = {"plik": _plik(m), "id": el_id, "sciezka": sciezka, "wartosc": v, "obecny": v is not None,
              "porownanie": porownanie}
     if el_id in PRZELACZNIKI:
         return {**wynik, "typ": "przelacznik", "klucz": el_id, "mozliwe": PRZELACZNIKI[el_id][2] + [None],
@@ -523,6 +530,9 @@ def plan(miejsca, miejsce_id, akcja, dane):
             raise BladUzytkownika(st.bledy[z.id])
         if z.id == m.id:
             raise BladUzytkownika("Źródło i cel to to samo miejsce.")
+        if m.ogolne:  # znacznik wzoru nie ma wartości w ~/.claude
+            v, _, _, k = st.wartosci(id_, z)
+            bez_znacznikow(json.dumps([k, v], ensure_ascii=False))
         if id_ in PRZELACZNIKI:
             _ustaw(d, id_, _przenies(_pobierz(st.dane[z.id], id_), z, m))
         elif id_.startswith("inne|") or id_.split("|", 1)[0] not in LISTY:

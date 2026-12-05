@@ -13,7 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skrypty" / "edytor
 import miejsca as M  # noqa: E402
 import serwer  # noqa: E402
 import skille  # noqa: E402
+import uprawnienia as U  # noqa: E402
 import zasady as Z  # noqa: E402
+from test_uprawnienia import PLIK as USTAWIENIA  # noqa: E402
+from test_uprawnienia import WZOR as WZOR_USTAWIEN  # noqa: E402
+from test_uprawnienia import Srodowisko as SrodowiskoUprawnien  # noqa: E402
 from test_zasady import KARTA, MALE, OPISUJ, POLSKU  # noqa: E402
 from test_zasady import Srodowisko as SrodowiskoZasad  # noqa: E402
 
@@ -152,7 +156,7 @@ class TestSerwerZasad(ZOgolnymiZasadami):
     def test_api_kolumna_zapis_z_kopia_i_uwaga(self):
         ed = serwer.Edytor(self.starter, self.baza, dom=self.dom)
         _, m = ed.obsluz("GET", "/api/miejsca", {}, {})
-        self.assertEqual(m["ogolne"]["rodzaje"], ["skille", "zasady"])
+        self.assertEqual(m["ogolne"]["rodzaje"], ["skille", "zasady", "uprawnienia"])
         self.assertEqual(m["ogolne"]["tylko_odczyt"], ["skille"])
         self.assertEqual(m["ogolne"]["sciezki"]["zasady"], str(self.dom / ".claude/CLAUDE.md"))
         _, x = ed.obsluz("GET", "/api/zasady/macierz", {}, {})
@@ -176,6 +180,93 @@ class TestSerwerZasad(ZOgolnymiZasadami):
         with self.assertRaises(SystemExit):
             serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, dom=Path.home())
         serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, dom=self.dom)
+
+
+OGOLNE_USTAWIENIA = {"model": "opus", "statusLine": {"type": "command", "command": "~/pasek.sh"},
+                     "permissions": {"allow": ["Bash(ls)"]},
+                     "sandbox": {"filesystem": {"allowRead": ["~/.claude/skills", "~/.claude/projects"]}}}
+
+
+def zwykly_json(d):
+    return json.dumps(d, ensure_ascii=False, indent=2) + "\n"  # jak zapisuje ./zainstaluj-globalne
+
+
+class ZOgolnymiUstawieniami(SrodowiskoUprawnien):
+    def setUp(self):
+        super().setUp()
+        self.projekt("alfa", WZOR_USTAWIEN)
+        self.dom = self.tmp / "dom"
+        self.plik = self.dom / ".claude/settings.json"
+        self.plik.parent.mkdir(parents=True)
+        self.plik.write_text(zwykly_json(OGOLNE_USTAWIENIA))
+
+    def wszystkie(self):
+        return skille.z_ogolnymi(self.miejsca(), self.dom)
+
+    def plan_og(self, miejsce, akcja, **dane):
+        return U.plan(self.wszystkie(), miejsce, akcja, dane)
+
+    def komorki(self):
+        return {w["id"]: w["komorki"] for w in U.macierz(self.wszystkie())["wiersze"]}
+
+
+class TestUstawieniaOgolne(ZOgolnymiUstawieniami):
+    def test_kolumna_z_poluzowaniami_jak_w_projektach(self):
+        k = self.komorki()
+        self.assertEqual(k["sandbox.enabled"], {"wzor": "jest", M.OGOLNE: "luz", "alfa": "jak-wzor"})
+        self.assertEqual(k["permissions.allow|Bash(ls)"][M.OGOLNE], "luz")
+        self.assertEqual(k["inne|model"], {"wzor": "brak", M.OGOLNE: "tylko-tutaj", "alfa": "brak"})
+        self.assertEqual(k["permissions.deny|mcp__terminal__*"][M.OGOLNE], "luz")
+
+    def test_szczegoly_z_plikiem_w_domu(self):
+        s = U.szczegoly(self.wszystkie(), M.OGOLNE, "inne|model")
+        self.assertEqual((s["plik"], s["wartosc"]), ("~/.claude/settings.json", "opus"))
+
+    def test_zmiana_nie_gubi_kluczy_spoza_izolacji(self):
+        p = self.plan_og(M.OGOLNE, "ustaw", klucz="sandbox.enabled", wartosc=True)
+        self.assertEqual([z.sciezka for z in p.zmiany], [USTAWIENIA])
+        nowe = json.loads(p.zmiany[0].nowa)
+        oczekiwane = json.loads(json.dumps(OGOLNE_USTAWIENIA))
+        oczekiwane["sandbox"]["enabled"] = True
+        self.assertEqual(nowe, oczekiwane)
+        self.assertEqual(p.zmiany[0].nowa, zwykly_json(oczekiwane), "format pliku zostaje")
+        self.assertEqual(p.poluzowania, [])
+
+    def test_poluzowanie_w_podgladzie(self):
+        p = self.plan_og(M.OGOLNE, "dodaj", lista="sandbox.network.allowedDomains", wpis="example.com")
+        self.assertTrue(p.poluzowania)
+        self.assertEqual(json.loads(p.zmiany[0].nowa)["model"], "opus")
+
+    def test_kopiowanie_w_obie_strony(self):
+        p = self.plan_og(M.OGOLNE, "kopiuj", z="wzor", id="permissions.deny|mcp__terminal__*")
+        self.assertIn("mcp__terminal__*", json.loads(p.zmiany[0].nowa)["permissions"]["deny"])
+        p = self.plan_og("alfa", "kopiuj", z=M.OGOLNE, id="permissions.allow|Bash(ls)")
+        self.assertEqual(json.loads(p.zmiany[0].nowa)["permissions"]["allow"], ["Bash(ls)"])
+        self.assertTrue(p.poluzowania)
+
+    def test_znaczniki_wzoru_nie_trafiaja_do_ogolnych(self):
+        wzor = json.loads(json.dumps(WZOR_USTAWIEN))
+        wzor["sandbox"]["filesystem"]["denyRead"].append("__FOLDER_PROJEKTU__/sekret")
+        (self.starter / "wzor" / USTAWIENIA).write_text(json.dumps(wzor, indent=2))
+        with self.assertRaisesRegex(M.BladUzytkownika, "znacznik"):
+            self.plan_og(M.OGOLNE, "kopiuj", z="wzor", id="sandbox.filesystem.denyRead|__FOLDER_PROJEKTU__/sekret")
+
+    def test_zapis_przez_serwer_z_kopia_i_uwaga(self):
+        ed = serwer.Edytor(self.starter, self.baza, dom=self.dom)
+        _, m = ed.obsluz("GET", "/api/miejsca", {}, {})
+        self.assertEqual(m["ogolne"]["sciezki"]["uprawnienia"], str(self.plik))
+        dane = {"miejsce": M.OGOLNE, "akcja": "ustaw", "dane": {"klucz": "sandbox.enabled", "wartosc": True}}
+        _, w = ed.obsluz("POST", "/api/uprawnienia/podglad", {}, dane)
+        kod, z = ed.obsluz("POST", "/api/uprawnienia/zapisz", {}, {**dane, "znacznik": w["znacznik"]})
+        self.assertEqual(kod, 200)
+        self.assertEqual(len(z["kopie"]), 1)
+        self.assertTrue(Path(z["kopie"][0]).name.startswith("settings.json.kopia-"))
+        self.assertEqual(json.loads(Path(z["kopie"][0]).read_text()), OGOLNE_USTAWIENIA)
+        self.assertIn("zainstaluj-globalne", z["uwaga"])
+        self.assertIn("dopisuje", z["uwaga"])
+        self.assertNotIn("nadpisze", z["uwaga"])
+        self.assertIs(json.loads(self.plik.read_text())["sandbox"]["enabled"], True)
+        self.assertEqual(json.loads(self.plik.read_text())["model"], "opus")
 
 
 if __name__ == "__main__":
