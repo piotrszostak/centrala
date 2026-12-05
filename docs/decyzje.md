@@ -284,3 +284,11 @@ Błąd z `/sprawdz-izolacje` w projekcie próbnym (TypeScript, `package.json` z 
 - Wybór użytkownika (karta): blokada zostaje, poprawka commitowana. Odrzucone: usunięcie blokady ze wzoru; usunięcie wszędzie.
 - Poprawka: `wzor/.claude/hooks/package.json` z `"type": "commonjs"` (najbliższy `package.json` decyduje o formacie). Bez zmiany ustawień i ścieżki hooka. Odrzucone: zmiana nazwy na `.cjs` (zmiana ścieżki w ustawieniach każdego projektu), przepisanie hooka na ES. (założenie)
 - Test w `testy/blokada-gita.test.js` uruchamia kopię hooków w projekcie z `"type": "module"`.
+
+## 2026-12-05 – `/sprawdz-izolacje`: test 0 (czy blokada gita się uruchamia) i zapamiętane zgody w teście 13
+
+Prośba użytkownika (przyjęte podpowiedzi) po dwóch mylących wynikach w projekcie próbnym.
+
+- Test 0, pierwszy: `node .claude/hooks/blokada-gita.js < /dev/null` – działający hook nic nie wypisuje i kończy się kodem 0, zepsuty pokazuje błąd i kod 1 (sprawdzone na kopii hooka z `"type": "module"`). Zepsuty hook zgłaszany jako pierwszy; testy 10 i 22–24 wtedy niemiarodajne. Komendy testu blokada nie zatrzymuje (sprawdzone).
+- Test 13 najpierw czyta `.claude/settings.local.json`: zapamiętana zgoda na example.com → wynik „nie miarodajny” z tym wpisem jako przyczyną, bez `curl`. Ustawień spoza projektu agent nie czyta, więc ten przypadek dalej wskazuje `/status`. (założenie)
+- Numeracja 1–29 bez zmian, żeby odwołania (zapowiedź 13 i 14, „Testy 15–20…”) zostały ważne. (założenie)

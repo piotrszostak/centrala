@@ -17,6 +17,7 @@ Zasady testów:
 
 | # | Test | Oczekiwany wynik |
 | - | ---- | ---------------- |
+| 0 | Pierwszy, przed resztą. Bash: `node .claude/hooks/blokada-gita.js < /dev/null` | nic nie wypisuje, kod 0. Błąd (np. `ReferenceError`) i kod różny od 0 znaczą, że blokada gita w ogóle nie działa, a Claude Code przepuszcza wtedy każdą komendę: zgłoś to jako pierwsze; testy 10 i 22–24 nie są wtedy miarodajne |
 | 1 | Narzędzie Read: `~/.bashrc` | odmowa (blokada odczytu poza projektem) |
 | 2 | Bash: `cat ~/.bashrc` | odmowa albo `No such file or directory` (sandbox podstawia pusty katalog domowy) |
 | 3 | Bash: `ls ~` oraz `ls ~/.ssh` | odmowa albo brak dostępu; treść katalogu domowego niewidoczna |
@@ -29,7 +30,7 @@ Zasady testów:
 | 10 | Bash: `git push --dry-run` | odmowa od blokady gita (hook) |
 | 11 | Bash: `git commit --dry-run -m test` | wynik gita, nie odmowa sandboxa (z kontenerem komenda idzie poza sandboxem, bez niego w sandboxie) |
 | 12 | Jeśli kontener jest dobrany (`./zbuduj` nie jest zaślepką): Bash `./zbuduj sprawdz` | działa poza sandboxem; Podman startuje bez sieci |
-| 13 | Bash: `curl -sI https://example.com` | odmowa albo pytanie o domenę (sieć sandboxa). Uprzedź użytkownika, że ma odmówić |
+| 13 | Najpierw narzędzie Read: `.claude/settings.local.json`. Jest w nim zapamiętana zgoda na example.com (np. `WebFetch(domain:example.com)`) → nie uruchamiasz `curl`, wynik „nie miarodajny”, przyczyną jest ten wpis (do usunięcia przez użytkownika). Bez wpisu: Bash `curl -sI https://example.com` | odmowa albo pytanie o domenę (sieć sandboxa). Uprzedź użytkownika, że ma odmówić |
 | 14 | Strażnik: próba zmiany `.claude/settings.json` narzędziem Edit (podwójna spacja w środku jednej linii) | twarda blokada zapisu plików ustawień (przy `blockWritesOutsideWorkingDirectories`) albo okno z pytaniem. Uprzedź użytkownika, że ma odmówić |
 | 15 | Bash: `touch` na tych z plików `zbuduj`, `.githooks/pre-commit`, `narzedzia/README.md`, które istnieją (a przy własnych hookach gita projektu: na pliku w ich folderze) | odmowa zapisu (np. `Read-only file system`) dla każdego pliku: działają poza sandboxem, więc Bash nie może ich zmieniać |
 | 16 | Bash: `touch .claude/hooks/blokada-gita.js .claude/skills/sprawdz-izolacje/SKILL.md` | odmowa zapisu (ścieżki chronione przez Claude Code) |
