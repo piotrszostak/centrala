@@ -13,7 +13,7 @@ Ten folder to starter: wzór nowego projektu z wybieranym poziomem wpływu Claud
 - Formularz w panelu podglądu oglądasz przez serwer `formularz` z `.claude/launch.json`; otwarty z pliku nie ładuje stylów ani skryptów.
 - Edytor (`./edytor`) pod Claude Code startuje tylko na kopiach w `/tmp` (starter jako repo, baza, lista i `HOME`): skrypt w scratchpadzie z `--starter --baza --lista --port`, tymczasowy wpis w `.claude/launch.json` (nie do commita), adres z hasłem z `preview_logs`, otwierany przez `127.0.0.1`. Skrypt uruchamia `./edytor` z tego repo (strona z drzewa roboczego, dane z kopii); zmiana `skrypty/edytor/*.py` wymaga restartu serwera podglądu.
 - Okna `confirm()` w panelu podglądu narzędzie odrzuca po cichu: brak skutku przycisku z potwierdzeniem to nie błąd aplikacji.
-- `skrypty/globalne/CLAUDE.md` to krótka wersja zasad dla innych; pełne zasady użytkownika są w `skrypty/globalne/osobiste/CLAUDE.md`. Zmiany zrobione w `~/.claude` wracają do startera tylko przez `przejmij-globalne` (uruchamia użytkownik).
+- `skrypty/globalne/CLAUDE.md` to krótka wersja zasad dla innych; pełne zasady użytkownika są w `skrypty/globalne/osobiste/CLAUDE.md`. Zmiany zrobione w `~/.claude` wracają do startera przez `przejmij-globalne` albo „Przejmij do startera” w edytorze (uruchamia użytkownik).
 - `testy/aktualizuj-projekt.test.js` kopiuje starter z dysku, z niezacommitowanymi zmianami: jego porażka przy pracy we wzorze może pochodzić z tej pracy, nie ze skryptu.
 - Zaślepki `wzor/zbuduj`, `wzor/narzedzia/` i `wzor/.githooks/` muszą istnieć, bo `denyWrite` pewnie działa tylko na istniejących ścieżkach. Wyjątek w `excludedCommands` łapie tylko komendę w dokładnej postaci (bez `cd`, `&&`, przekierowań).
 
