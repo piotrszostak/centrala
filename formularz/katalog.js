@@ -233,7 +233,7 @@ window.STARTER_CATALOG = {
   },
   "isolation": {
     "title": "Izolacja",
-    "summary": "Agent nie czyta ani nie zapisuje niczego poza folderem projektu, komendy działają w sandboksie, sieć bez pytania tylko do npm, PyPI, crates.io i GitHuba. Wybierasz ją przy zakładaniu projektu w terminalu.",
+    "summary": "Polecany z czterech poziomów wpływu Claude'a na komputer, które wybierasz w terminalu przy zakładaniu projektu: agent nie czyta ani nie zapisuje niczego poza folderem projektu, komendy działają w sandboksie, sieć bez pytania tylko do npm, PyPI, crates.io i GitHuba. Zasady o granicach pracy i skill /sprawdz-izolacje działają tylko na tym poziomie.",
     "skills": [
       "sprawdz-izolacje"
     ],

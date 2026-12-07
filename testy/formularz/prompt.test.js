@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const FORMULARZ = path.join(__dirname, '..', '..', 'formularz');
-const { zbudujPrompt, domyslnyStan, scalZapis } = require(path.join(FORMULARZ, 'prompt.js'));
+const { zbudujPrompt, domyslnyStan, scalZapis, poziomProjektu } = require(path.join(FORMULARZ, 'prompt.js'));
 
 function wczytajKatalog() {
   const okno = {};
@@ -84,6 +84,21 @@ test('dane projektu i stan izolacji', () => {
   assert.ok(bez.includes('- Izolacja: wyłączona (isolation: false)'));
   assert.ok(bez.includes('- Kod w folderze przed startem: tak (hadCode)'));
   assert.ok(zbudujPrompt(katalog, stan(), null).includes('Brak danych projektu'));
+});
+
+test('poziom wpływu na komputer z danych projektu', () => {
+  const kontener = { ...PROJEKT, isolation: false, level: 'kontener', levelName: 'Kontener' };
+  const p = zbudujPrompt(katalog, stan(), kontener);
+  assert.ok(p.includes('- Poziom wpływu na komputer: Kontener (level: kontener)'));
+  assert.ok(p.includes('- Izolacja: wyłączona (isolation: false)'));
+  assert.deepStrictEqual(poziomProjektu(kontener), { id: 'kontener', nazwa: 'Kontener' });
+});
+
+test('stare dane projektu bez poziomu: poziom z izolacji', () => {
+  assert.strictEqual(poziomProjektu(PROJEKT).id, 'izolacja');
+  assert.strictEqual(poziomProjektu({ ...PROJEKT, isolation: false }).id, 'pytania');
+  assert.ok(zbudujPrompt(katalog, stan(), PROJEKT).includes('(level: izolacja)'));
+  assert.strictEqual(poziomProjektu(null), null);
 });
 
 test('odpowiedzi profilu z id pytania i wartością, pominięte jako brak', () => {

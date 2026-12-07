@@ -26,7 +26,7 @@
   const CZESCI_STANU = {
     setting: 'settings', answer: 'answers', practice: 'practiceModes', note: 'groupNotes', answerNote: 'answerNotes',
   };
-  const EDYTOR = 'Uprawnienia zmienisz później w edytorze ustawień: uruchom ./edytor w folderze, z którego założono projekt, i otwórz zakładkę „Uprawnienia”.';
+  const EDYTOR = 'Poziom zmienisz później skryptem ./zabezpiecz-projekt, a pojedyncze uprawnienia w edytorze (./edytor, zakładka „Uprawnienia”); oba uruchamiasz w folderze, z którego założono projekt.';
   // Objaśnienia pojęć przy pierwszym użyciu; tylko na ekranie, prompt ich nie zawiera.
   const OBJASNIENIA_PYTAN = {
     commits: 'Bramka przed commitem to sprawdzenie, które uruchamia się samo przy każdym commicie. Gdy coś jest nie tak, commit się nie zapisze: od początku pilnuje sekretów (np. klucza albo tokenu w plikach), a gdy projekt ma testy, może uruchamiać też je.',
@@ -40,6 +40,15 @@
   }
   // Dane projektu dopisuje ./zaloz-projekt w projekt.js; bez nich to podgląd w starterze.
   const projekt = window.STARTER_PROJECT || null;
+  const ZDANIA_POZIOMOW = {
+    izolacja: 'Claude pracuje tylko w folderze projektu i nie widzi reszty komputera: nie czyta ani nie zapisuje niczego poza tym folderem.',
+    pytania: 'Claude może czytać i zapisywać pliki także poza folderem projektu, ale o komendy i zapisy pyta o zgodę, jak zwykły Claude Code.',
+    swobodnie: 'Claude działa bez pytania o zgodę, także poza folderem projektu; Claude Code sam ocenia ryzyko komend.',
+    kontener: 'Claude działa w kontenerze i widzi tylko folder projektu, a w środku pracuje bez pytań o zgodę.',
+  };
+  // Bez projektu (podgląd w starterze) formularz pokazuje polecany poziom jako przykład.
+  const poziom = P.poziomProjektu(projekt) || { id: 'izolacja', nazwa: 'Izolacja' };
+  const GRANICA = { izolacja: true, kontener: true };
   const praktyki = katalog.practiceGroups.flatMap(g => g.practices);
 
   const form = document.getElementById('starter-form');
@@ -240,28 +249,27 @@
     rysujStale();
     linkiKrokow.replaceChildren(...WIDOKI.map(linkKroku));
     if (projekt) {
-      document.getElementById('summary-open').replaceChildren('Otwórz Claude Code w folderze ', el('code', { text: projekt.path }), '.');
+      document.getElementById('summary-open').replaceChildren(...(poziom.id === 'kontener'
+        ? ['W terminalu, w folderze ', el('code', { text: projekt.path }), ', uruchom ', el('code', { text: './claude-w-kontenerze' }), '.']
+        : ['Otwórz Claude Code w folderze ', el('code', { text: projekt.path }), '.']));
     }
+    document.getElementById('summary-level').replaceChildren(
+      'Wpływ Claude\'a na komputer: ', el('strong', { text: poziom.nazwa }), `. ${ZDANIA_POZIOMOW[poziom.id] || ''}`,
+    );
   }
 
-  function zdanieIzolacji(wlaczona) {
-    return wlaczona
-      ? 'Claude pracuje tylko w folderze projektu i nie widzi reszty komputera: nie czyta ani nie zapisuje niczego poza tym folderem.'
-      : 'Claude może czytać i zapisywać pliki także poza folderem projektu, jak zwykły Claude Code.';
-  }
 
   function rysujProjekt() {
-    const wlaczona = projekt ? Boolean(projekt.isolation) : true;
-    const etykieta = `Izolacja ${wlaczona ? 'włączona' : 'wyłączona'}${projekt ? '' : ' (przykład)'}`;
+    const etykieta = `${poziom.nazwa}${projekt ? '' : ' (przykład)'}`;
     document.getElementById('project').replaceChildren(
       el('div', { class: 'card__header' }, [
         el('h2', { class: 'project__name', text: projekt ? `Projekt: ${projekt.name}` : 'Projekt przykładowy' }),
-        el('span', { class: 'badge', 'data-isolation': String(wlaczona), text: etykieta }),
+        el('span', { class: 'badge', 'data-boundary': String(Boolean(GRANICA[poziom.id])), text: etykieta }),
       ]),
       projekt
         ? el('p', { class: 'project__path' }, [el('code', { text: projekt.path })])
         : el('p', { class: 'project__path', text: 'To tylko podgląd formularza. Po założeniu projektu zobaczysz tu jego nazwę i folder.' }),
-      el('p', { class: 'project__text', text: `${zdanieIzolacji(wlaczona)} ${EDYTOR}` }),
+      el('p', { class: 'project__text', text: `${ZDANIA_POZIOMOW[poziom.id] || ''} ${EDYTOR}` }),
     );
   }
 
@@ -273,10 +281,9 @@
       el('ul', { class: 'fixed-list' }, zawsze.items.map(i => el('li', {}, [el('strong', { text: i.title }), ` – ${i.summary}`]))),
     );
     const iz = katalog.isolation;
-    const wlaczona = projekt ? Boolean(projekt.isolation) : true;
-    const skutek = wlaczona
+    const skutek = poziom.id === 'izolacja'
       ? `W tym projekcie${projekt ? '' : ' (przykład)'}: włączona.`
-      : 'W tym projekcie: wyłączona, więc Claude przeniesie zasady o granicach pracy i skill /sprawdz-izolacje do wyłączonych.';
+      : `W tym projekcie: poziom „${poziom.nazwa}”, więc Claude przeniesie zasady o granicach pracy i skill /sprawdz-izolacje do wyłączonych.`;
     document.getElementById('isolation-box').replaceChildren(
       el('div', { class: 'card__header' }, [el('h2', { text: iz.title }), el('span', { class: 'badge', text: 'tylko do wglądu' })]),
       el('p', { text: iz.summary }),

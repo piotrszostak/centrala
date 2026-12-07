@@ -712,12 +712,12 @@ code {
   font-size: 0.94rem;
 }
 
-.badge[data-isolation="true"] {
+.badge[data-boundary="true"] {
   color: var(--color-always);
   border-color: currentColor;
 }
 
-.badge[data-isolation="false"] {
+.badge[data-boundary="false"] {
   color: var(--color-propose);
   border-color: currentColor;
 }

@@ -8,6 +8,15 @@
   const CZESCI = ['settings', 'answers', 'practiceModes', 'groupNotes', 'answerNotes'];
   const SCIEZKA = 'path'; // dopisek do ścieżki formularza leży w answerNotes obok dopisków pytań
 
+  // Nazwy poziomów dla danych projektu bez levelName; dane sprzed poziomów mają tylko isolation.
+  const POZIOMY = { izolacja: 'Izolacja', pytania: 'Projekt + pytania', swobodnie: 'Swobodnie', kontener: 'Kontener' };
+
+  function poziomProjektu(projekt) {
+    if (!projekt) return null;
+    const id = projekt.level || (projekt.isolation ? 'izolacja' : 'pytania');
+    return { id, nazwa: projekt.levelName || POZIOMY[id] || id };
+  }
+
   function wszystkiePraktyki(katalog) {
     return katalog.practiceGroups.flatMap(g => g.practices);
   }
@@ -92,9 +101,11 @@
       return ['- Brak danych projektu (formularz otwarty w starterze, nie w projekcie): ustal je w rozpoznaniu.'];
     }
     const takNie = w => (w ? 'tak' : 'nie');
+    const poziom = poziomProjektu(projekt);
     return [
       `- Nazwa: ${projekt.name}`,
       `- Folder: ${projekt.path}`,
+      `- Poziom wpływu na komputer: ${poziom.nazwa} (level: ${poziom.id})`,
       `- Izolacja: ${projekt.isolation ? 'włączona' : 'wyłączona'} (isolation: ${Boolean(projekt.isolation)})`,
       `- Kod w folderze przed startem: ${takNie(projekt.hadCode)} (hadCode)`,
       `- Własne CLAUDE.md przed startem: ${takNie(projekt.hadClaudeMd)} (hadClaudeMd)`,
@@ -201,6 +212,6 @@
     ].join('\n');
   }
 
-  eksport.StarterPrompt = { zbudujPrompt, domyslnyStan, trybPraktyki, scalZapis };
+  eksport.StarterPrompt = { zbudujPrompt, domyslnyStan, trybPraktyki, scalZapis, poziomProjektu };
   if (typeof module !== 'undefined' && module.exports) module.exports = eksport.StarterPrompt;
 })(typeof window !== 'undefined' ? window : globalThis);
