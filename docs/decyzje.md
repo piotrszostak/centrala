@@ -435,3 +435,11 @@ Założenia sesji:
 - Projekt zapisuje poziom w pliku projektu (zakłada go `./zaloz-projekt` i `./zabezpiecz-projekt`); projekt bez zapisu: poziom rozpoznany z ustawień (sandbox → izolacja).
 - Zmiana poziomu w edytorze uruchamia `./zabezpiecz-projekt --poziom …` (jedna logika, bez kopii w Pythonie).
 - Aktualizacja obejmuje też ustawienia poziomów 2–4 i pliki kontenera. Projekt bez zapisanej wersji startera: tylko droga przez agenta.
+
+## 2026-12-07 – Poziom w edytorze: szczegóły (założenia sesji)
+
+- Uprawnienia projektu na poziomie 2–4 porównywane klucz po kluczu z plikiem ustawień poziomu: `zabezpiecz-projekt` scala go z ustawieniami projektu, więc wpisy poziomu są w projekcie dosłownie, a własne dodatki projektu zostają „tylko tutaj” (zakazy) albo „poluzowanie” (otwarcia). Wiersze dostają też wpisy poziomu, których projekt nie ma. Izolacja, wzór i ogólne – ze wzorem, jak dotąd. Starter bez pliku poziomu: porównanie ze wzorem.
+- „Ustaw jak w poziomie” (jeden wiersz i zbiorczo poluzowania) bierze wartość z pliku poziomu; przy izolacji zostaje „jak we wzorze”.
+- Zmiana poziomu w oknie podglądu (dialog), nie w panelu bocznym: panel boczny należy do komórki. Bieżący poziom zaznaczony; przy kontenerze wybór źródła ogólnych wstępnie z `.claude/kontener/ogolne`.
+- Zabezpieczenie zmiany: hasło jak w całym API, a zamiast znacznika podglądu ostatni commit projektu (zmiana wymaga czystego gita, więc on opisuje stan). Niezacommitowane zmiany z edytora w tym projekcie blokują zmianę poziomu.
+- `zabezpiecz-projekt` nie commituje; edytor robi od razu commit „Poziom: N. Nazwa (było: …)” z wypisanymi zmianami skryptu i wpisem w mapie konfiguracji. Kopie `*.przed-zabezpieczeniem` plików z gita edytor usuwa (poprzednia wersja jest w poprzednim commicie); kopia pliku spoza gita zostaje poza commitem z uwagą.
