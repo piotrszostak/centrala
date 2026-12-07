@@ -103,9 +103,9 @@ test('przygotowuje stary i nowy wzór, listę zmian i wersję, nie ruszając pro
   assert.match(czytaj(s.projekt, 'CLAUDE.md'), /Moja zasada projektu/);
   assert.strictEqual(git(s.projekt, 'status', '--porcelain'), '');
 
-  // stary/ = pliki wzoru z commitu startu projektu (bez zapisanej wersji, której wzór nie ma).
+  // stary/ = pliki wzoru z commitu startu projektu (bez wersji i poziomu, których wzór nie ma).
   const wStarcie = git(s.projekt, 'ls-tree', '-r', '--name-only', s.commitStartu).split('\n')
-    .filter(p => p && p !== '.claude/starter-wersja');
+    .filter(p => p && !['.claude/starter-wersja', '.claude/poziom'].includes(p));
   const stary = pliki(path.join(akt, 'stary'));
   assert.deepStrictEqual(Object.keys(stary).sort(), wStarcie.sort());
   for (const p of wStarcie) assert.strictEqual(stary[p], git(s.projekt, 'show', `${s.commitStartu}:${p}`), p);
@@ -220,4 +220,44 @@ test('po zapisaniu nowej wersji w projekcie: nic do aktualizacji', () => {
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.match(r.stdout, /Nic do aktualizacji/);
   assert.ok(!fs.existsSync(path.join(dir, '.starter-aktualizacja')));
+});
+
+test('poziom kontener: pliki kontenera i źródło ustawień poziomu w stary/, nowy/ i liście zmian', () => {
+  // Osobna kopia startera, żeby commit C nie zmienił wersji startera w pozostałych testach.
+  const st = path.join(s.tmp, 'starter-kontener');
+  fs.cpSync(s.starter, st, { recursive: true });
+  const zaloz = (dir, ...args) => {
+    const r = spawnSync(path.join(st, 'zaloz-projekt'), [dir, ...args, '--bez-przegladarki'],
+      { encoding: 'utf8', env: s.env, input: '' });
+    assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+    fs.rmSync(path.join(dir, '.starter'), { recursive: true });
+    assert.strictEqual(git(dir, 'status', '--porcelain'), '');
+  };
+  const kont = path.join(s.tmp, 'projekt-kontener');
+  const izo = path.join(s.tmp, 'projekt-izolacja');
+  zaloz(kont, '--poziom', 'kontener', '--ogolne', 'brak');
+  zaloz(izo, '--poziom', 'izolacja');
+  const stareUstawienia = czytaj(st, 'skrypty', 'ustawienia-bez-izolacji.json');
+  fs.appendFileSync(path.join(st, 'skrypty', 'kontener', 'claude-w-kontenerze'), '# nowa linia\n');
+  fs.writeFileSync(path.join(st, 'skrypty', 'ustawienia-bez-izolacji.json'), stareUstawienia.replace('{', '{ "nowy": 1,'));
+  git(st, 'commit', '-q', '-am', 'kontener: poprawka skryptu i ustawień');
+  const uruchomTu = dir => spawnSync(path.join(st, 'aktualizuj-projekt'), [dir], { encoding: 'utf8', env: s.env });
+
+  const r = uruchomTu(kont);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  const akt = path.join(kont, '.starter-aktualizacja');
+  const zmiany = czytaj(akt, 'zmiany.txt').split('\n').filter(Boolean).sort();
+  assert.deepStrictEqual(zmiany, ['M\t.claude/settings.json', 'M\tclaude-w-kontenerze']);
+  assert.match(czytaj(akt, 'historia.txt'), /kontener: poprawka skryptu i ustawień/);
+  assert.strictEqual(czytaj(akt, 'stary', 'claude-w-kontenerze'), czytaj(kont, 'claude-w-kontenerze'));
+  assert.strictEqual(czytaj(akt, 'nowy', 'claude-w-kontenerze'), czytaj(st, 'skrypty', 'kontener', 'claude-w-kontenerze'));
+  assert.ok(fs.statSync(path.join(akt, 'nowy', 'claude-w-kontenerze')).mode & 0o100, 'wykonywalny');
+  assert.strictEqual(czytaj(akt, 'stary', '.claude', 'kontener', 'Containerfile'), czytaj(kont, '.claude', 'kontener', 'Containerfile'));
+  assert.strictEqual(czytaj(akt, 'stary', '.claude', 'settings.json'), stareUstawienia);
+  assert.match(czytaj(akt, 'nowy', '.claude', 'settings.json'), /"nowy": 1/);
+
+  const ri = uruchomTu(izo);
+  assert.strictEqual(ri.status, 0, ri.stderr + ri.stdout);
+  assert.match(ri.stdout, /Nic do aktualizacji/);
+  assert.ok(!fs.existsSync(path.join(izo, '.starter-aktualizacja')));
 });

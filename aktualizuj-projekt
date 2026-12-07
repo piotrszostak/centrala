@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Przygotowuje aktualizację projektu założonego ze startera. Niczego w projekcie nie zmienia:
 # w <projekt>/.starter-aktualizacja/ (poza gitem) kładzie wzór z wersji projektu (stary/),
-# obecny wzór (nowy/), listę zmienionych plików, historię zmian i nową wersję.
+# obecny wzór (nowy/), listę zmienionych plików, historię zmian i nową wersję. Oba wzory są takie,
+# jakie dostaje projekt na swoim poziomie: z ustawieniami poziomu, a przy kontenerze z plikami kontenera.
 # Zmiany nanosi potem z użytkownikiem skill /aktualizuj-projekt w tamtym projekcie.
 # Użycie: ./aktualizuj-projekt <ścieżka do projektu>
 set -euo pipefail
@@ -18,6 +19,8 @@ STARTER="$(dirname "$(realpath "$0")")"
 . "$STARTER/skrypty/wersja_startera.sh"
 # shellcheck source=skrypty/autor_gita.sh
 . "$STARTER/skrypty/autor_gita.sh"
+# shellcheck source=skrypty/poziomy.sh
+. "$STARTER/skrypty/poziomy.sh"
 command -v git >/dev/null || blad "brak programu git."
 command -v python3 >/dev/null || blad "brak programu python3 (potrzebny do wstawienia nazwy i ścieżek)."
 
@@ -52,7 +55,19 @@ git -C "$STARTER" cat-file -e "$STARA^{commit}" 2>/dev/null \
 git -C "$STARTER" merge-base --is-ancestor "$STARA" "$NOWA" \
   || blad "wersja ${STARA:0:7} z projektu nie jest wcześniejsza od obecnej ${NOWA:0:7} startera."
 
-if git -C "$STARTER" diff --quiet "$STARA" "$NOWA" -- wzor; then
+# Poziom projektu jak w edytorze: zapis w .claude/poziom albo rozpoznanie z ustawień.
+POZIOM="$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import poziom; print(poziom.poziom_projektu(sys.argv[2])[0])' \
+  "$STARTER/skrypty/edytor" "$PROJEKT")"
+# Pliki projektu spoza wzoru (źródło w starterze:miejsce w projekcie), jak przy zakładaniu na tym poziomie.
+POZA_WZOREM=()
+[ "$POZIOM" = izolacja ] || POZA_WZOREM+=("$(poziom_plik_ustawien "$POZIOM"):.claude/settings.json")
+if [ "$POZIOM" = kontener ]; then
+  POZA_WZOREM+=("skrypty/kontener/claude-w-kontenerze:claude-w-kontenerze" "skrypty/kontener/Containerfile:.claude/kontener/Containerfile")
+fi
+SCIEZKI=(wzor)
+for para in "${POZA_WZOREM[@]}"; do SCIEZKI+=("${para%%:*}"); done
+
+if git -C "$STARTER" diff --quiet "$STARA" "$NOWA" -- "${SCIEZKI[@]}"; then
   printf 'Nic do aktualizacji: wzór się nie zmienił od wersji %s projektu %s.\n' "${STARA:0:7}" "$PROJEKT"
   exit 0
 fi
@@ -75,17 +90,47 @@ mkdir -- "$AKTUALIZACJA" "$AKTUALIZACJA/stary" "$AKTUALIZACJA/nowy"
 # Gwiazdka w .gitignore wewnątrz folderu wyłącza z gita cały folder, bez zmiany .gitignore projektu.
 printf '*\n' > "$AKTUALIZACJA/.gitignore"
 
-# Oba wzory z gita startera (tar zachowuje prawa wykonania), ze wstawioną nazwą i ścieżkami projektu,
-# żeby porównanie z plikami projektu nie pokazywało znaczników.
+# Oba wzory z gita startera (tar zachowuje prawa wykonania), bez tego, czego ./zaloz-projekt nie kładzie,
+# z plikami poziomu i ze wstawioną nazwą i ścieżkami projektu, żeby porównanie nie pokazywało znaczników.
 for para in "stary:$STARA" "nowy:$NOWA"; do
-  git -C "$STARTER" archive --format=tar "${para#*:}" wzor | tar -x --strip-components=1 -C "$AKTUALIZACJA/${para%%:*}"
-  python3 -I "$STARTER/skrypty/wstaw_znaczniki.py" "$AKTUALIZACJA/${para%%:*}" "$PROJEKT" "$NAZWA"
+  cel="$AKTUALIZACJA/${para%%:*}"
+  wersja="${para#*:}"
+  git -C "$STARTER" archive --format=tar "$wersja" wzor | tar -x --strip-components=1 -C "$cel"
+  rm -rf -- "$cel/.claude/skille-wylaczone" "$cel/.claude/zasady-wylaczone.md"
+  find "$cel" -name __pycache__ -type d -prune -exec rm -rf -- {} +
+  for plik in "${POZA_WZOREM[@]}"; do
+    zrodlo="${plik%%:*}"
+    w_projekcie="${plik#*:}"
+    # Starsza wersja bez tego pliku: zostaje to, co dał wzór (ustawienia) albo brak pliku (kontener).
+    git -C "$STARTER" cat-file -e "$wersja:$zrodlo" 2>/dev/null || continue
+    mkdir -p -- "$(dirname -- "$cel/$w_projekcie")"
+    git -C "$STARTER" show "$wersja:$zrodlo" > "$cel/$w_projekcie"
+    if [ "$(git -C "$STARTER" ls-tree "$wersja" -- "$zrodlo" | cut -c1-6)" = 100755 ]; then chmod +x -- "$cel/$w_projekcie"; fi
+  done
+  python3 -I "$STARTER/skrypty/wstaw_znaczniki.py" "$cel" "$PROJEKT" "$NAZWA"
 done
 
-# Lista zmian: A – nowy plik we wzorze, M – zmieniony, D – usunięty; ścieżki względem projektu.
-git -C "$STARTER" diff --name-status --no-renames "$STARA" "$NOWA" -- wzor \
-  | sed 's#\twzor/#\t#' > "$AKTUALIZACJA/zmiany.txt"
-git -C "$STARTER" log --reverse --format='%h %s%n%b' "$STARA..$NOWA" -- wzor > "$AKTUALIZACJA/historia.txt"
+# Lista zmian: A – nowy plik, M – zmieniony (także prawo wykonania), D – usunięty; ścieżki względem projektu.
+(
+  cd -- "$AKTUALIZACJA"
+  { (cd stary && find . -type f -o -type l); (cd nowy && find . -type f -o -type l); } | sed 's#^\./##' | LC_ALL=C sort -u \
+    | while IFS= read -r plik; do
+        if [ ! -e "stary/$plik" ]; then printf 'A\t%s\n' "$plik"
+        elif [ ! -e "nowy/$plik" ]; then printf 'D\t%s\n' "$plik"
+        elif ! cmp -s -- "stary/$plik" "nowy/$plik" \
+          || [ "$(test -x "stary/$plik" && echo x)" != "$(test -x "nowy/$plik" && echo x)" ]; then printf 'M\t%s\n' "$plik"
+        fi
+      done
+) > "$AKTUALIZACJA/zmiany.txt"
+if [ ! -s "$AKTUALIZACJA/zmiany.txt" ]; then
+  # Zmieniły się tylko pliki, których projekt nie dostaje (np. skille wyłączone we wzorze).
+  rm -rf -- "$AKTUALIZACJA"
+  GOTOWE=1
+  trap - EXIT
+  printf 'Nic do aktualizacji: pliki projektu ze wzoru się nie zmieniły od wersji %s projektu %s.\n' "${STARA:0:7}" "$PROJEKT"
+  exit 0
+fi
+git -C "$STARTER" log --reverse --format='%h %s%n%b' "$STARA..$NOWA" -- "${SCIEZKI[@]}" > "$AKTUALIZACJA/historia.txt"
 printf '%s\n' "$NOWA" > "$AKTUALIZACJA/wersja"
 
 # Bez skilla nie da się dokończyć aktualizacji: jedyny plik, który skrypt dokłada sam, i tylko gdy go brak.
