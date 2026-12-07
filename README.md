@@ -1,25 +1,36 @@
-# Starter projektów Claude Code z izolacją
+# Starter projektów Claude Code
 
-Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`), skillami (gotowymi procedurami, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania: 15 ogólnych w `~/.claude/skills`, wspólnych dla projektów i kopiowanych tam przez `./zainstaluj-globalne`, oraz 3 do obsługi startera w projekcie), blokadą gita, bramką przed commitem i ustawieniami izolacji. Wszystko inne leży w samym projekcie. Ogólny skill zmieniony w sesji dowolnego projektu wraca do startera komendą `przejmij-globalne` (w terminalu, z dowolnego folderu). Spis: [KATALOG.md](KATALOG.md).
+Starter zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`), skillami (gotowymi procedurami, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania: 15 ogólnych w `~/.claude/skills`, wspólnych dla projektów i kopiowanych tam przez `./zainstaluj-globalne`, oraz 3 do obsługi startera w projekcie), blokadą gita, bramką przed commitem i ustawieniami wybranego poziomu wpływu Claude'a na komputer. Wszystko inne leży w samym projekcie. Ogólny skill zmieniony w sesji dowolnego projektu wraca do startera komendą `przejmij-globalne` (w terminalu, z dowolnego folderu). Spis: [KATALOG.md](KATALOG.md).
+
+**Poziom wpływu na komputer** wybierasz przy zakładaniu projektu. Skrypt zadaje cztery krótkie pytania (skąd kod, czy Claude potrzebuje rzeczy spoza folderu, czy są sekrety, aplikacja czy terminal), poleca poziom z powodem i pokazuje wszystkie cztery; `?numer` wypisuje zalety, wady i ograniczenia. Domyślnego nie ma, trzeba wpisać numer.
+
+| Poziom | Co Claude może | Koszt |
+| ------ | -------------- | ----- |
+| 1. Izolacja | tylko folder projektu; komendy w sandboxie | wyjątki trzeba dopisywać; restart i `/sprawdz-izolacje` |
+| 2. Projekt i pytania | cały komputer, ale o komendy i zapisy pyta | dużo okien zgody |
+| 3. Swobodnie | cały komputer, bez pytań (tryb auto; plik projektu go nie włączy, robisz to w Claude Code) | może zmienić pliki poza projektem |
+| 4. Kontener | tylko folder projektu, w kontenerze Podmana, bez pytań (`./claude-w-kontenerze`) | tylko terminal; narzędzia muszą być w obrazie; osobne logowanie |
+
+Na każdym poziomie działa blokada gita i bramka przed commitem. W kontenerze zasady i skille ogólne są podpięte tylko do odczytu, ze startera (wersja krótka albo pełna) albo z `~/.claude` (o to też pyta skrypt), a skrypt kontenera, ustawienia, hooki i bramka są tam tylko do odczytu.
 
 **Izolacja** oznacza, że Claude w projekcie czyta i zapisuje tylko jego pliki. Narzędzia plikowe odmawiają dostępu poza projekt, a polecenia powłoki działają w sandboxie (osobnym, ograniczonym środowisku), który nie widzi katalogu domowego. Narzędzia do budowania działają w kontenerze Podmana bez dostępu do sieci.
 
 ## Nowy projekt
 
-1. Załóż folder albo weź istniejący, także z kodem, w dowolnym miejscu. W terminalu, w tym folderze: `./zaloz-projekt <folder>`. Sama nazwa, bez `/`, zakłada folder w `~/sandbox/` (inny folder bazowy ustawisz zmienną `PROJEKTY_DIR`). Skrypt zapyta o izolację. Niczego nie nadpisuje: Twoje pliki zostają, a wersja ze wzoru leży obok do porównania w `.starter/wzor/`. Gita zakłada tylko wtedy, gdy go nie ma.
+1. Załóż folder albo weź istniejący, także z kodem, w dowolnym miejscu. W terminalu, w tym folderze: `./zaloz-projekt <folder>`. Sama nazwa, bez `/`, zakłada folder w `~/sandbox/` (inny folder bazowy ustawisz zmienną `PROJEKTY_DIR`). Skrypt zapyta o poziom wpływu na komputer (bez pytań: `--poziom izolacja|pytania|swobodnie|kontener`, przy kontenerze też `--ogolne starter-krotkie|starter-pelne|komputer|brak`). Niczego nie nadpisuje: Twoje pliki zostają, a wersja ze wzoru leży obok do porównania w `.starter/wzor/`. Gita zakłada tylko wtedy, gdy go nie ma.
 2. Skrypt otworzy w przeglądarce formularz startu. Odpowiadasz na kilka pytań o sobie i wybierasz praktyki: zawsze, proponuj albo pomiń. Ścieżka szybka przyjmuje polecane ustawienia całymi sekcjami. Na końcu klikasz „Kopiuj prompt”.
-3. Otwórz folder w Claude Code (w terminalu `cd <folder>` i `claude`, w aplikacji desktopowej wybierz go jako folder sesji), potwierdź zaufanie i wklej prompt. Claude obejrzy projekt i pokaże jeden plan. Po Twoim „ok” zostawi wybrane skille, resztę wyłączy (włączysz ją w edytorze), zapisze zasady Twoimi słowami, opisze aplikację i usunie `.starter/`.
+3. Otwórz folder w Claude Code (w terminalu `cd <folder>` i `claude`, w aplikacji desktopowej wybierz go jako folder sesji; przy kontenerze w terminalu `./claude-w-kontenerze`), potwierdź zaufanie i wklej prompt. Claude obejrzy projekt i pokaże jeden plan. Po Twoim „ok” zostawi wybrane skille, resztę wyłączy (włączysz ją w edytorze), zapisze zasady Twoimi słowami, opisze aplikację i usunie `.starter/`.
 4. Z izolacją: restart Claude Code w projekcie i `/sprawdz-izolacje`, żeby sprawdzić, że blokady działają.
 
 Projekt trafia na listę edytora (`projekty.lista` w starterze, poza gitem).
 
 ## Istniejący projekt
 
-Tak samo: `./zaloz-projekt <ścieżka>`. Twoje pliki zostają, a agent po wklejeniu promptu scala je ze wzorem po Twojej zgodzie. Własne ustawienia izolacji scala `./zabezpiecz-projekt <ścieżka>`. W folderze z kodem skrypt nie robi commita (uruchomiłby bramkę projektu); commituje agent po planie.
+Tak samo: `./zaloz-projekt <ścieżka>`. Twoje pliki zostają, a agent po wklejeniu promptu scala je ze wzorem po Twojej zgodzie. Własne ustawienia projektu scala z wybranym poziomem `./zabezpiecz-projekt <ścieżka>`. W folderze z kodem skrypt nie robi commita (uruchomiłby bramkę projektu); commituje agent po planie.
 
 ## Same uprawnienia dla dowolnego projektu
 
-`./zabezpiecz-projekt <ścieżka>` w terminalu nakłada na projekt (także założony inaczej niż ze startera) samą warstwę uprawnień, bez zasad i skilli startera. Claude dalej edytuje, testuje, commituje, łączy się z rejestrami pakietów (npm, PyPI, crates.io, GitHub) i używa przeglądarki w aplikacji. Nie może: czytać ani pisać poza projektem, uruchamiać komend poza sandboxem (poza kilkoma domyślnymi wyjątkami, zob. „Ograniczenia”), używać Twojego panelu terminala, Chrome'a ani pulpitu, przenosić sesji do innego folderu ani włączyć trybu bez pytań. Nowa sesja, zadanie cykliczne i wiadomość do innej sesji wymagają Twojej zgody. Istniejące ustawienia projektu zostają, a poluzowania skrypt usuwa i wymienia. Potem restart Claude Code w projekcie i `/sprawdz-izolacje`.
+`./zabezpiecz-projekt <ścieżka>` w terminalu nakłada na projekt (także założony inaczej niż ze startera) samą warstwę uprawnień, bez zasad i skilli startera, z tym samym przewodnikiem po poziomach. Zmienia poziom w obie strony: zejście z izolacji zdejmuje sandbox i jego wpisy, a dodatki projektu (`env`, hooki, własne wpisy) zostają; stary plik ustawień leży obok. Przy izolacji Claude dalej edytuje, testuje, commituje, łączy się z rejestrami pakietów (npm, PyPI, crates.io, GitHub) i używa przeglądarki w aplikacji. Nie może: czytać ani pisać poza projektem, uruchamiać komend poza sandboxem (poza kilkoma domyślnymi wyjątkami, zob. „Ograniczenia”), używać Twojego panelu terminala, Chrome'a ani pulpitu, przenosić sesji do innego folderu ani włączyć trybu bez pytań. Nowa sesja, zadanie cykliczne i wiadomość do innej sesji wymagają Twojej zgody. Istniejące ustawienia projektu zostają, a poluzowania skrypt usuwa i wymienia. Potem restart Claude Code w projekcie i `/sprawdz-izolacje`.
 
 ## Edytor skilli, zasad i uprawnień
 
@@ -42,7 +53,7 @@ Claude Code 2.1.314 lub nowszy, Linux z `bubblewrap` i `socat` (sandbox), `git`,
 ## Ograniczenia
 
 - Sandbox obejmuje polecenia powłoki. Hooki i serwery MCP działają poza nim, z pełnym dostępem. Narzędzia aplikacji desktopowej, które sięgają poza projekt (terminal, Chrome, pulpit, zmiana folderu), są zakazane w ustawieniach; serwery MCP dodane przez Ciebie działają dalej, więc dodawaj tylko te, którym ufasz.
-- Blokada gita rozpoznaje komendy po treści: chroni przed pomyłką, ale nie przed agentem, który obejdzie ją innym interpreterem albo usunie `.git`. Kopią historii jest Twój push na serwer. Pełną izolację całego procesu daje dopiero kontener albo maszyna wirtualna dla samego Claude Code.
+- Blokada gita rozpoznaje komendy po treści: chroni przed pomyłką, ale nie przed agentem, który obejdzie ją innym interpreterem albo usunie `.git`. Kopią historii jest Twój push na serwer. Pełną izolację całego procesu daje dopiero kontener (poziom 4) albo maszyna wirtualna.
 - Domyślnie poza sandboxem, z pełnym dostępem, działają `git merge`, `git worktree remove`, `git worktree prune`, `git config --remove-section` (gałęzie robocze) i `adb` (telefon); blokada gita dalej pilnuje komend gita. Wyjątek łapie tylko komendę w dokładnej postaci.
 - `./zbuduj` z Podmanem działa poza sandboxem (Podman nie działa w sandboxie). Jego izolację zapewnia kontener: bez sieci, z podpiętym tylko folderem projektu.
 - Claude Code uruchamiaj zawsze z folderu projektu, nigdy z `~`. Folder startowy i katalogi dodane przez `/add-dir` to obszar, do którego agent ma dostęp.
