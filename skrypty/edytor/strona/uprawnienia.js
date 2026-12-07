@@ -49,7 +49,10 @@
     const inne = miejsca.filter(m => m.id !== miejsce.id && !m.wzor && m.id in porownanie && porownanie[m.id] !== tutaj);
     const czesci = [];
     const wzor = miejsca.find(m => m.wzor);
-    if (!miejsce.wzor && wzor && wzor.id in porownanie && porownanie[wzor.id] !== tutaj) {
+    if (s.poziom) { // projekt na poziomie 2–4: odniesieniem są ustawienia poziomu, nie wzór
+      if (!s.poziom.rowny) czesci.push(el('button', { onclick: () => zapisz(miejsce.id, 'jak-poziom', { id: wiersz.id }) },
+        `Ustaw jak w poziomie „${s.poziom.nazwa}”…`));
+    } else if (!miejsce.wzor && wzor && wzor.id in porownanie && porownanie[wzor.id] !== tutaj) {
       czesci.push(el('button', { onclick: () => zapisz(miejsce.id, 'kopiuj', { z: wzor.id, id: wiersz.id }) },
         'Ustaw jak we wzorze…'));
     }
@@ -63,14 +66,14 @@
   }
 
   // Zbiorczo: wszystkie poluzowania w tym projekcie jak we wzorze, jednym podglądem i jednym zapisem.
-  function wszystkiePoluzowania(miejsce) {
+  function wszystkiePoluzowania(miejsce, poziom) {
     if (miejsce.wzor || miejsce.ogolne) return null;
     const ile = Edytor.wiersze().filter(w => w.komorki[miejsce.id] === 'luz' && !w.id.startsWith('inne|')
       && w.id !== 'blad|json').length;
     if (ile < 2) return null;
     return el('div', { class: 'rzad' }, el('button', {
       onclick: () => zapisz(miejsce.id, 'poluzowania-jak-wzor'),
-    }, `Ustaw jak we wzorze wszystkie poluzowania tutaj (${ile})…`));
+    }, `Ustaw jak ${poziom ? `w poziomie „${poziom.nazwa}”` : 'we wzorze'} wszystkie poluzowania tutaj (${ile})…`));
   }
 
   function panel(kontener, { wiersz, miejsce, szczegoly: s, miejsca }) {
@@ -81,8 +84,11 @@
     const stan = wiersz.komorki[miejsce.id];
     kontener.append(...[
       wiersz.opis ? el('p', { class: 'male' }, wiersz.opis) : null,
-      stan === 'luz' ? el('div', { class: 'ostrzezenie' }, znak('luz'), ' Tutaj luźniej niż we wzorze.') : null,
-      stan === 'luz' ? wszystkiePoluzowania(miejsce) : null,
+      stan === 'luz' ? el('div', { class: 'ostrzezenie' }, znak('luz'),
+        s.poziom ? ` Tutaj luźniej niż w ustawieniach poziomu „${s.poziom.nazwa}”.` : ' Tutaj luźniej niż we wzorze.') : null,
+      stan === 'luz' ? wszystkiePoluzowania(miejsce, s.poziom) : null,
+      s.poziom && stan !== 'luz' ? el('p', { class: 'male' },
+        `Ten projekt jest na poziomie „${s.poziom.nazwa}”: porównanie z ustawieniami tego poziomu, nie ze wzorem.`) : null,
       stan === 'pokryty' ? el('div', { class: 'zdanie-panelu' }, znak('pokryty'),
         ' Tego zakazu tu nie ma, ale nie jest potrzebny: blokada czytania poza folderem projektu',
         ' (permissions.blockReadsOutsideWorkingDirectories) i zakaz odczytu ~/ w sandboxie już nie wpuszczają tu Claude\'a.',

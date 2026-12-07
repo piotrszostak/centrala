@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 
+import poziom as P
 from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, przenies_tekst
 
 NAZWA = "uprawnienia"
@@ -265,19 +266,36 @@ class _Stan:
             if blad:
                 self.bledy[m.id] = blad
         self.wd = self.dane[self.wzor.id] or {}
+        self._poziomy = {}  # id miejsca → (poziom bez sandboksa albo None, ustawienia odniesienia)
+
+    def odniesienie(self, m):
+        """Projekt na poziomie 2–4 porównujemy z plikiem ustawień poziomu (zabezpiecz-projekt scala go klucz
+        po kluczu, więc zamierzone różnice nie są poluzowaniami); izolację, wzór i ogólne – ze wzorem."""
+        if m.wzor or m.ogolne:
+            return None, self.wd
+        if m.id not in self._poziomy:
+            poziom, ustawienia = P.poziom_projektu(m.tresc)[0], self.wd
+            if poziom != "izolacja":
+                try:
+                    ustawienia = json.loads(P.plik_ustawien(self.wzor.repo, poziom).read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    poziom, ustawienia = None, self.wd  # starter bez pliku poziomu: jak dotąd, ze wzorem
+            self._poziomy[m.id] = (poziom if poziom != "izolacja" else None, ustawienia)
+        return self._poziomy[m.id]
 
     def wartosci(self, id_, m, d=None):
         """(wartość w miejscu, wartość wzoru przeniesiona do miejsca, otwartość, klucz w miejscu) dla wiersza."""
         d = self.dane[m.id] if d is None else d
+        odn = self.odniesienie(m)[1]
         if id_ in PRZELACZNIKI:
             otw = PRZELACZNIKI[id_][4]
-            return _pobierz(d, id_), _przenies(_pobierz(self.wd, id_), self.wzor, m), otw, None
+            return _pobierz(d, id_), _przenies(_pobierz(odn, id_), self.wzor, m), otw, None
         rodzaj, klucz = id_.split("|", 1)
         if rodzaj == "inne":
-            return _pobierz(d, klucz), _przenies(_pobierz(self.wd, klucz), self.wzor, m), lambda v: 0, None
+            return _pobierz(d, klucz), _przenies(_pobierz(odn, klucz), self.wzor, m), lambda v: 0, None
         if rodzaj not in LISTY:
             raise BladUzytkownika(f"Nie znam ustawienia „{id_}”.")
-        w = _mapa(rodzaj, self.wzor, self.wd, self.wzor, self.wd).get(klucz)
+        w = _mapa(rodzaj, self.wzor, odn, self.wzor, self.wd).get(klucz)
         u = _mapa(rodzaj, m, d, self.wzor, self.wd).get(klucz)
         if rodzaj == ENV:
             otw = lambda v: 0 if v == "deny" else 1  # noqa: E731
@@ -337,6 +355,8 @@ def _wiersze_id(st):
         for m in st.miejsca:
             if m.id not in st.bledy:
                 klucze += [k for k in _mapa(lista, m, st.dane[m.id], st.wzor, st.wd) if k not in klucze]
+                if st.odniesienie(m)[0]:  # wpis poziomu, którego projekt nie ma: też wiersz
+                    klucze += [k for k in _mapa(lista, st.wzor, st.odniesienie(m)[1], st.wzor, st.wd) if k not in klucze]
         ids += [f"{lista}|{k}" for k in klucze]
     inne = []
     for m in st.miejsca:
@@ -399,6 +419,9 @@ def szczegoly(miejsca, miejsce_id, el_id):
     sciezka = el_id if el_id in PRZELACZNIKI else el_id.split("|", 1)[el_id.startswith("inne|")]
     wynik = {"plik": _plik(m), "id": el_id, "sciezka": sciezka, "wartosc": v, "obecny": v is not None,
              "porownanie": porownanie}
+    poziom = st.odniesienie(m)[0]
+    if poziom:  # projekt na poziomie 2–4: odniesieniem są ustawienia poziomu, nie wzór
+        wynik["poziom"] = {"id": poziom, "nazwa": P.NAZWY[poziom], "rowny": v == st.wartosci(el_id, m)[1]}
     if el_id in PRZELACZNIKI:
         return {**wynik, "typ": "przelacznik", "klucz": el_id, "mozliwe": PRZELACZNIKI[el_id][2] + [None],
                 "domyslnie": PRZELACZNIKI[el_id][3]}
@@ -568,18 +591,27 @@ def plan(miejsca, miejsce_id, akcja, dane):
             raise BladUzytkownika("Źródło i cel to to samo miejsce.")
         _kopiuj(st, m, z, id_, d)
         opis = f"{_nazwa(id_)[0]} jak w „{z.nazwa}”"
+    elif akcja == "jak-poziom":
+        poziom, odn = st.odniesienie(m)
+        if not poziom:
+            raise BladUzytkownika("Ten projekt jest na poziomie izolacja (albo to nie projekt): użyj „jak we wzorze”.")
+        id_ = _tekst(dane, "id")
+        _kopiuj(st, m, st.wzor, id_, d, odn)
+        opis = f"{_nazwa(id_)[0]} jak w poziomie „{P.NAZWY[poziom]}”"
     elif akcja == "poluzowania-jak-wzor":
         if m.wzor or m.ogolne:
             raise BladUzytkownika("Zbiorcze „jak we wzorze” działa tylko w projekcie.")
         if st.wzor.id in st.bledy:
             raise BladUzytkownika(st.bledy[st.wzor.id])
+        poziom, odn = st.odniesienie(m)
+        gdzie = f"w poziomie „{P.NAZWY[poziom]}”" if poziom else "we wzorze"
         ids = [i for i in _wiersze_id(st) if st.stan(i, m) == "luz" and not i.startswith("inne|")]
         if not ids:
-            raise BladUzytkownika("W tym projekcie nie ma poluzowań względem wzoru.")
+            raise BladUzytkownika(f"W tym projekcie nie ma poluzowań względem ustawień {'poziomu' if poziom else 'wzoru'}.")
         for i in ids:
-            _kopiuj(st, m, st.wzor, i, d)
+            _kopiuj(st, m, st.wzor, i, d, odn)
         nazwy = [_nazwa(i)[0] for i in ids]
-        opis = f"poluzowania jak we wzorze ({len(ids)}): " + ", ".join(nazwy[:6]) + (f" i {len(ids) - 6} innych" if len(ids) > 6 else "")
+        opis = f"poluzowania jak {gdzie} ({len(ids)}): " + ", ".join(nazwy[:6]) + (f" i {len(ids) - 6} innych" if len(ids) > 6 else "")
     else:
         raise BladUzytkownika(f"Nie znam akcji „{akcja}”.")
 
@@ -598,18 +630,20 @@ def plan(miejsca, miejsce_id, akcja, dane):
     return p
 
 
-def _kopiuj(st, m, z, id_, d):
-    """Ustawia w d (ustawienia miejsca m) wartość id_ taką jak w miejscu z."""
+def _kopiuj(st, m, z, id_, d, zrodlo=None):
+    """Ustawia w d (ustawienia miejsca m) wartość id_ taką jak w miejscu z (albo w ustawieniach zrodlo zapisanych
+    jak w z, np. pliku poziomu po stronie wzoru)."""
+    zrodlo = st.dane[z.id] if zrodlo is None else zrodlo
     if m.ogolne:  # znacznik wzoru nie ma wartości w ~/.claude
         v, _, _, k = st.wartosci(id_, z)
         bez_znacznikow(json.dumps([k, v], ensure_ascii=False))
     if id_ in PRZELACZNIKI:
-        _ustaw(d, id_, _przenies(_pobierz(st.dane[z.id], id_), z, m))
+        _ustaw(d, id_, _przenies(_pobierz(zrodlo, id_), z, m))
     elif id_.startswith("inne|") or id_.split("|", 1)[0] not in LISTY:
         raise BladUzytkownika("Tego ustawienia edytor nie zmienia: popraw je w pliku.")
     else:
         lista, klucz = id_.split("|", 1)
-        zrodlo = _mapa(lista, z, st.dane[z.id], st.wzor, st.wd).get(klucz)
+        zrodlo = _mapa(lista, z, zrodlo, st.wzor, st.wd).get(klucz)
         cel = _mapa(lista, m, d, st.wzor, st.wd).get(klucz)
         if zrodlo is None:
             if cel is not None:
