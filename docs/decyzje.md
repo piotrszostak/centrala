@@ -423,3 +423,15 @@ Założenia sesji:
 - W kontenerze tylko do odczytu: `./claude-w-kontenerze`, `.claude/settings*.json`, `.claude/hooks/`, `.githooks/` – to pliki, które potem działają na komputerze, a w kontenerze nie ma pytań o zgodę. `Containerfile` zostaje zapisywalny (agent dopisuje narzędzia; obraz buduje się w kontenerze).
 - Bez terminala i bez `--poziom` (oraz bez `--ogolne` przy kontenerze) skrypty kończą się błędem zamiast cichej domyślnej.
 - `--izolacja` i `--bez-izolacji` zostają jako stare nazwy poziomów 1 i 2.
+
+## 2026-12-07 – Starter jako źródło prawdy, edytor jako narzędzie
+
+Prośba użytkownika: starter ma być narzędziem do przeglądania i edycji skilli i konfiguracji, źródłem prawdy dla nowych projektów i sposobem aktualizacji istniejących. Większość już jest (`./edytor`, `./aktualizuj-projekt`, `zainstaluj-globalne`/`przejmij-globalne`); braki wyszły po wprowadzeniu poziomów.
+Wybory użytkownika (karty):
+- **Aktualizacja: edytor pokazuje i nanosi proste zmiany** – plakietka „wzór nowszy o N zmian”; pliki, których projekt nie zmieniał (równe wersji wzoru z `starter-wersja`), nanosi przycisk z podglądem i commitem; konflikty zostają dla `/aktualizuj-projekt`. Odrzucone: wszystko przez agenta; edytor nanosi też konflikty.
+- **Ogólne skille i zasady: starter z auto-wgrywaniem** – zapis w edytorze od razu wgrywa do `~/.claude` (poprzednia wersja odkładana), edytor ostrzega o zmianach w `~/.claude` spoza startera i proponuje je przejąć. Odrzucone: ręczne `./zainstaluj-globalne`; dowiązanie `~/.claude` do startera.
+- **Poziom w edytorze: pokazuje i zmienia** – plakietka poziomu, uprawnienia porównane z ustawieniami poziomu, zmiana z listy z zaletami i wadami. Odrzucone: zmiana tylko skryptem.
+Założenia sesji:
+- Projekt zapisuje poziom w pliku projektu (zakłada go `./zaloz-projekt` i `./zabezpiecz-projekt`); projekt bez zapisu: poziom rozpoznany z ustawień (sandbox → izolacja).
+- Zmiana poziomu w edytorze uruchamia `./zabezpiecz-projekt --poziom …` (jedna logika, bez kopii w Pythonie).
+- Aktualizacja obejmuje też ustawienia poziomów 2–4 i pliki kontenera. Projekt bez zapisanej wersji startera: tylko droga przez agenta.
