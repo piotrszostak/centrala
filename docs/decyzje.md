@@ -403,3 +403,16 @@ Użytkownik poprosił o wykonywanie kroków przekazania bez pytania. Krok „uż
 - Komunikat („Zapisane…”, błąd zapisu) przyklejony do dołu okna, z krzyżykiem. Był na górze strony, więc przy przewiniętej tabeli przycisk wyglądał na martwy. Odrzucone: przewijanie strony do komunikatu (ekran skacze), komunikat w nagłówku (zmienia jego wysokość, a panel ma stały odstęp od góry).
 - Podgląd zapisu dostaje uwagę, gdy dodany hook uruchamia plik projektu (`"$CLAUDE_PROJECT_DIR"/…`), którego tam nie ma. Edytor kopiuje sam wpis, nie plik; w `przepisy` (bez izolacji) „Ustaw jak we wzorze wszystkie (56)” dopisałby blokadę gita bez `.claude/hooks/blokada-gita.js`. Tylko ostrzeżenie: kopiowanie pliku hooka razem z wpisem odrzucone na razie (do tego jest `./zabezpiecz-projekt`). Okno podglądu otwiera się od góry, bo fokus na „Zapisz” przewijał je na dół, poza ostrzeżenia.
 - Krzyżyk panelu zostaje w prawym górnym rogu przy długim tytule zasady.
+
+## 2026-12-07 – Poziomy wpływu Claude'a na komputer zamiast „izolacja tak/nie”
+
+Prośba użytkownika: starter promuje izolację, ale zostawia ją do wyboru. Program uruchamiany przez użytkownika pyta, jaki wpływ Claude ma mieć na komputer, pokazuje zalety, wady i ograniczenia każdej opcji, a na koniec daje podsumowanie z promptem do wklejenia. Zastępuje „Izolacja do wyboru, domyślnie włączona” z wpisu o formularzu startu.
+Wybory użytkownika (karty):
+- **Terminal, potem formularz:** `./zaloz-projekt` pokazuje poziomy i od razu kładzie pasujące ustawienia, a formularz pokazuje wybrany poziom w podsumowaniu i daje prompt. Odrzucone: wszystko w formularzu (strona z pliku nie zapisze ustawień); osobny program.
+- **Cztery poziomy:** 1 izolacja (dzisiejszy sandbox), 2 projekt + pytania o resztę (dzisiejsze „bez izolacji”), 3 swobodnie (tryb auto, blokada gita zostaje), 4 kontener na cały projekt.
+- **Bez domyślnej:** trzeba wpisać numer, a izolacja ma tylko dopisek „polecane”. Odrzucone: izolacja domyślna pod Enterem; dodatkowe „na pewno?” przy słabszym poziomie.
+- **Zmiana poziomu w istniejącym projekcie:** `./zabezpiecz-projekt` dostaje ten sam przewodnik, w obie strony. Odrzucone: wybór tylko przy zakładaniu.
+- **Lista z rozwijaniem:** cztery linie (numer, nazwa, jedno zdanie), a „?numer” pokazuje zalety, wady i ograniczenia. Odrzucone: wszystko naraz; tabela.
+- **Kontener w pełni zautomatyzowany:** w projekcie leży komenda, która buduje obraz (podman) i uruchamia w nim Claude Code z folderem projektu. Odrzucone: pliki z instrukcją; sam opis. Podman 6.2.1 działa na tym komputerze bez roota (notatka w `HANDOVER.md`, że go nie ma, była nieaktualna).
+- **Logowanie w kontenerze w osobnym wolumenie,** wspólnym dla projektów z kontenerem; kontener nie widzi `~/.claude` komputera. Odrzucone: podpięcie `~/.claude`; podpięcie tylko do odczytu.
+- **W kontenerze bez pytań o zgodę:** granicą jest kontener, a blokada gita i bramka przed commitem zostają. Odrzucone: zasady izolacji także w środku.
