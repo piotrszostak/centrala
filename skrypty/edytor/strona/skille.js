@@ -10,7 +10,7 @@ Edytor.rodzaje.skille = {
   panel(kontener, { wiersz, miejsce, szczegoly, miejsca }) {
     const { el } = Edytor;
     const nazwa = wiersz.id;
-    const inne = miejsca.filter(m => m.id !== miejsce.id && !m.ogolne);
+    const inne = miejsca.filter(m => m.id !== miejsce.id);
     const zeSkillem = miejsca.filter(m => m.id !== miejsce.id && !SKILLE_BEZ_PLIKOW.includes(wiersz.komorki[m.id] || 'brak'));
     const ogolny = szczegoly.ogolny;
     const nadpisanie = ogolny && NADPISANIA[ogolny.nadpisanie]
@@ -24,10 +24,14 @@ Edytor.rodzaje.skille = {
     const kopiujZ = przyciskiKopii('Kopiuj z:', zeSkillem, m => [
       `Kopiuj skill ${nazwa} z ${m.nazwa} do ${miejsce.nazwa}`, [miejsce.id, 'kopiuj', { id: nazwa, z: m.id }]]);
 
-    if (miejsce.ogolne && !szczegoly.istnieje) {
-      kontener.append(el('p', { class: 'male' }, `Tego skilla nie ma w ~/.claude/skills.`));
-      return;
-    }
+    // Kolumna ogólnych: rozjazd starter ↔ ~/.claude z akcjami przejęcia i przywrócenia.
+    const r = miejsce.ogolne && szczegoly.rozjazd;
+    const rozjazd = r ? el('div', { class: 'ostrzezenie' },
+      el('div', { class: 'rzad' }, el('span', {}, (Edytor.ETYKIETY[r.stan] || [r.stan, r.stan])[1] + '.'),
+        ...Edytor.akcjeRozjazdu('skille', nazwa, r.stan, `skill ${nazwa}`)),
+      r.roznica ? el('details', {}, el('summary', { class: 'male' }, 'Różnice: starter → ~/.claude'),
+        el('pre', {}, ...Edytor.kolorujRoznice(r.roznica))) : null) : null;
+    const tylkoOdczyt = Boolean(szczegoly.tylko_odczyt);
 
     if (ogolny && !szczegoly.istnieje) {
       const usunKopie = el('button', {
@@ -62,10 +66,10 @@ Edytor.rodzaje.skille = {
     const robocze = { ...pierwotne };
     const sciezki = Object.keys(pierwotne).sort((a, b) => (a === 'SKILL.md' ? -1 : b === 'SKILL.md' ? 1 : a.localeCompare(b)));
     let wybrany = sciezki[0];
-    if (!miejsce.ogolne) Edytor.ustawNiezapisane(() => sciezki.some(s => robocze[s] !== pierwotne[s]));
+    if (!tylkoOdczyt) Edytor.ustawNiezapisane(() => sciezki.some(s => robocze[s] !== pierwotne[s]));
 
     const etykieta = el('label', { for: 'skill-tresc', class: 'male' });
-    const pole = el('textarea', { id: 'skill-tresc', spellcheck: 'false', readonly: miejsce.ogolne });
+    const pole = el('textarea', { id: 'skill-tresc', spellcheck: 'false', readonly: tylkoOdczyt });
     pole.addEventListener('input', () => { robocze[wybrany] = pole.value; rysujListe(); });
     const lista = el('div', { class: 'rzad pliki-skilla', role: 'group', 'aria-label': 'Pliki skilla' }, el('span', { class: 'male' }, 'Pliki:'));
 
@@ -110,19 +114,23 @@ Edytor.rodzaje.skille = {
     const kopiujDo = przyciskiKopii('Kopiuj do:', inne, m => [
       `Kopiuj skill ${nazwa} z ${miejsce.nazwa} do ${m.nazwa}`, [m.id, 'kopiuj', { id: nazwa, z: miejsce.id }]]);
 
-    const opisStanu = miejsce.ogolne
-      ? 'Skill ogólny z ~/.claude/skills, tylko do odczytu. Zmieniasz go w starterze: skrypty/globalne/skills/, potem ./zainstaluj-globalne.'
+    const opisStanu = tylkoOdczyt
+      ? 'Treść z ~/.claude/skills (tylko do odczytu): przejmij skill do startera, żeby go zmieniać.'
+      : miejsce.ogolne
+      ? 'Skill ogólny: źródło w starterze (skrypty/globalne/skills/). Zapis robi tam commit i od razu wgrywa skill do ~/.claude/skills.'
+        + (szczegoly.wlaczony ? '' : ' Wyłączony: leży w skrypty/globalne/skille-wylaczone/ i nie ma go w ~/.claude/skills.')
       : szczegoly.wlaczony ? 'Włączony.' : 'Wyłączony: leży w .claude/skille-wylaczone/ i Claude go nie widzi.';
     kontener.replaceChildren(...[
       el('p', { class: 'male' }, opisStanu),
+      rozjazd,
       ogolny ? el('p', { class: 'male' }, 'Projekt ma własną kopię skilla, który jest też ogólny (~/.claude/skills). Działa ogólny: skill osobisty wygrywa z projektowym o tej samej nazwie.') : null,
       nadpisanie,
       lista,
       szczegoly.pominiete && szczegoly.pominiete.length
         ? el('p', { class: 'male' }, 'Pliki pominięte (binarne albo dowiązania): ' + szczegoly.pominiete.join(', ')) : null,
       el('div', { class: 'rzad' }, etykieta), pole,
-      miejsce.ogolne ? null : el('div', { class: 'rzad' }, zapisz, przelacz, usun),
-      miejsce.ogolne ? null : kopiujZ, kopiujDo].filter(Boolean));
+      tylkoOdczyt ? null : el('div', { class: 'rzad' }, zapisz, przelacz, usun),
+      tylkoOdczyt ? null : kopiujZ, kopiujDo].filter(Boolean));
     wybierz(wybrany);
   },
 };
