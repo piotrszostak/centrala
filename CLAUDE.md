@@ -15,6 +15,10 @@ Ten folder to starter: wzór nowego projektu z wybieranym poziomem wpływu Claud
 - Okna `confirm()` w panelu podglądu narzędzie odrzuca po cichu: brak skutku przycisku z potwierdzeniem to nie błąd aplikacji.
 - `skrypty/globalne/CLAUDE.md` to krótka wersja zasad dla innych; pełne zasady użytkownika są w `skrypty/globalne/osobiste/CLAUDE.md`. Zmiany zrobione w `~/.claude` wracają do startera przez `przejmij-globalne` albo „Przejmij do startera” w edytorze (uruchamia użytkownik).
 - `testy/aktualizuj-projekt.test.js` kopiuje starter z dysku, z niezacommitowanymi zmianami: jego porażka przy pracy we wzorze może pochodzić z tej pracy, nie ze skryptu.
+- Strona edytora: `replaceChildren` i `append` wstawiają `null` jako tekst „null”; puste elementy odfiltruj (funkcja `el` pomija je sama).
+- Podman (poziom kontener) nie działa w sandboxie narzędzia Bash: komendy podmana uruchamiasz z wyłączonym sandboxem, a po próbie usuwasz wolumen `claude-starter-konto`, żeby użytkownik logował się na czysto.
+- Podgląd edytora na kopiach: starter kopiujesz `git clone` (aktualizacja projektów potrzebuje historii), w kopii zapisujesz `zasady-globalne.wybor` (`krotka` albo `pelna`), a skrypt startowy ustawia `HOME` i `GIT_CONFIG_GLOBAL` na kopie.
+- Zmiana w `./zaloz-projekt` albo we wzorze: uruchom całe `node --test testy/`, nie tylko test skryptu – `testy/aktualizuj-projekt.test.js` porównuje listę plików, które dostaje projekt.
 - Zaślepki `wzor/zbuduj`, `wzor/narzedzia/` i `wzor/.githooks/` muszą istnieć, bo `denyWrite` pewnie działa tylko na istniejących ścieżkach. Wyjątek w `excludedCommands` łapie tylko komendę w dokładnej postaci (bez `cd`, `&&`, przekierowań).
 
 # Jak ze mną pracować (w tej sesji startera)
