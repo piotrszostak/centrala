@@ -1,4 +1,5 @@
-"""Skille ogólne (~/.claude/skills): kolumna tylko do odczytu, prawdziwy stan „wyłączony” w projekcie, daty zmian."""
+"""Skille ogólne (źródło w starterze, wgrane do ~/.claude/skills): kolumna, prawdziwy stan „wyłączony” w projekcie,
+daty zmian. Zapis, wgranie i rozjazd: test_globalne.py."""
 import json
 import os
 import subprocess
@@ -29,10 +30,11 @@ class ZOgolnymi(Srodowisko):
         super().setUp()
         self.dom = self.tmp / "dom"
         for n in ("budget", "mindmap", "wspolny"):
-            p = self.dom / ".claude/skills" / n
-            p.mkdir(parents=True)
-            (p / "SKILL.md").write_text(SKILL.format(n=n))
-            os.utime(p / "SKILL.md", (STARA, STARA))
+            for p in (self.dom / ".claude/skills" / n, self.starter / "skrypty/globalne/skills" / n):
+                p.mkdir(parents=True)
+                (p / "SKILL.md").write_text(SKILL.format(n=n))
+                os.utime(p / "SKILL.md", (STARA, STARA))
+        commit_z_data(self.starter, "skille ogólne", STARA)
         self.wzor, self.alfa, self.beta = self.miejsca
         # beta: stare kopie zapasowe skilli ogólnych i wyłączenie w ustawieniach
         for n in ("budget", "mindmap"):
@@ -61,7 +63,8 @@ class TestKolumna(ZOgolnymi):
         og = self.wszystkie[1]
         self.assertTrue(og.ogolne)
         self.assertFalse(og.wzor)
-        self.assertEqual(og.plik(".claude/skills/budget/SKILL.md"), self.dom / ".claude/skills/budget/SKILL.md")
+        self.assertEqual(og.plik(".claude/skills/budget/SKILL.md"),
+                         self.starter.resolve() / "skrypty/globalne/skills/budget/SKILL.md", "źródło w starterze")
 
     def test_bez_folderu_ogolnych_tez_kolumna(self):
         wszystkie = skille.z_ogolnymi(self.miejsca, self.tmp / "nie-ma")
@@ -132,21 +135,20 @@ class TestPlany(ZOgolnymi):
     def plan(self, miejsce_id, akcja, **dane):
         return skille.plan(self.wszystkie, miejsce_id, akcja, dane)
 
-    def test_kolumna_ogolnych_tylko_do_odczytu(self):
-        for akcja, dane in (("kopiuj", {"id": "naprawa", "z": "wzor"}), ("edytuj", {"id": "budget", "pliki": {"SKILL.md": "x"}}),
-                            ("usun", {"id": "budget"}), ("wylacz", {"id": "budget"})):
-            with self.assertRaisesRegex(M.BladUzytkownika, "zainstaluj-globalne"):
-                self.plan(M.OGOLNE, akcja, **dane)
+    def test_kopia_wzoru_ze_znacznikiem_nie_trafia_do_ogolnych(self):
+        with self.assertRaisesRegex(M.BladUzytkownika, "znacznik"):
+            self.plan(M.OGOLNE, "kopiuj", id="naprawa", z="wzor")
 
-    def test_zapis_do_ogolnych_odrzucony(self):
+    def test_zwykly_zapis_z_dziennikiem_odrzuca_ogolne(self):
         og = self.wszystkie[1]
         p = M.Plan("x", [M.Zmiana(".claude/skills/budget/SKILL.md", "x")])
-        with self.assertRaisesRegex(M.BladUzytkownika, "zainstaluj-globalne"):
+        with self.assertRaises(M.BladUzytkownika):
             M.zapisz(og, p, M.znacznik(og, p), M.Dziennik())
         self.assertEqual((self.dom / ".claude/skills/budget/SKILL.md").read_text(), SKILL.format(n="budget"))
 
     def test_kopiuj_z_ogolnych_bez_znacznikow(self):
-        (self.dom / ".claude/skills/budget/SKILL.md").write_text(SKILL.format(n="budget") + f"ścieżka {self.dom}, dom\n")
+        (self.starter / "skrypty/globalne/skills/budget/SKILL.md").write_text(
+            SKILL.format(n="budget") + f"ścieżka {self.dom}, dom\n")
         p = self.plan("beta", "kopiuj", id="budget", z=M.OGOLNE)
         z = {x.sciezka: x.nowa for x in p.zmiany}
         self.assertEqual(z[".claude/skills/budget/SKILL.md"], SKILL.format(n="budget") + f"ścieżka {self.dom}, dom\n")
@@ -185,7 +187,7 @@ class TestDaty(ZOgolnymi):
         w = self.wiersze()
         self.assertEqual(w["prototyp"]["daty"]["wzor"], {"data": "2030-03-17", "zrodlo": "zmiany", "t": NOWA + 100})
         self.assertEqual(w["prototyp"]["najnowsza"], ["wzor"])
-        self.assertEqual(w["budget"]["daty"][M.OGOLNE]["zrodlo"], "plik")
+        self.assertEqual(w["budget"]["daty"][M.OGOLNE]["zrodlo"], "commit", "data z commita w starterze")
         self.assertEqual(w["budget"]["daty"][M.OGOLNE]["t"], STARA)
 
     def test_wylaczony_projektowy_ma_date_a_stara_kopia_nie(self):
@@ -200,16 +202,16 @@ class TestDaty(ZOgolnymi):
 
 
 class TestSerwer(ZOgolnymi):
-    def test_api_kolumna_skilli_tylko_do_odczytu(self):
+    def test_api_kolumna_skilli(self):
         ed = serwer.Edytor(self.starter, self.baza, dom=self.dom)
         kod, m = ed.obsluz("GET", "/api/miejsca", {}, {})
         self.assertEqual([x["id"] for x in m["miejsca"]], ["wzor", "alfa", "beta"])
         self.assertEqual(m["ogolne"]["id"], M.OGOLNE)
-        self.assertEqual(m["ogolne"]["tylko_odczyt"], ["skille"])
+        self.assertEqual(m["ogolne"]["tylko_odczyt"], [])
         _, x = ed.obsluz("GET", "/api/skille/macierz", {}, {})
         self.assertEqual({r["id"]: r for r in x["wiersze"]}["budget"]["komorki"][M.OGOLNE], "jest")
-        with self.assertRaisesRegex(M.BladUzytkownika, "zainstaluj-globalne"):
-            ed.obsluz("POST", "/api/skille/podglad", {}, {"miejsce": M.OGOLNE, "akcja": "usun", "dane": {"id": "budget"}})
+        _, p = ed.obsluz("POST", "/api/skille/podglad", {}, {"miejsce": M.OGOLNE, "akcja": "usun", "dane": {"id": "budget"}})
+        self.assertEqual([z["sciezka"] for z in p["zmiany"]], ["skrypty/globalne/skills/budget/SKILL.md"])
         kod, s = ed.obsluz("GET", "/api/skille/szczegoly", {"miejsce": M.OGOLNE, "id": "budget"}, {})
         self.assertTrue(s["istnieje"])
         with self.assertRaises(M.BladUzytkownika):

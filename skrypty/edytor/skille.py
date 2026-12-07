@@ -1,14 +1,17 @@
 """Skille w macierzy edytora: .claude/skills/<nazwa>/ (wyłączone w .claude/skille-wylaczone/<nazwa>/).
 
-Kolumna skilli ogólnych (~/.claude/skills) jest tylko do odczytu. Skill ogólny działa w każdym projekcie, chyba że
-projekt wyłącza go wpisem w skillOverrides; jego kopia w .claude/skille-wylaczone/ projektu to tylko stara kopia zapasowa."""
+Kolumna skilli ogólnych pokazuje i zmienia źródło w starterze (skrypty/globalne/skills/); zapis wgrywa je do
+~/.claude/skills (globalne.py). Skill ogólny działa w każdym projekcie, chyba że projekt wyłącza go wpisem
+w skillOverrides; jego kopia w .claude/skille-wylaczone/ projektu to tylko stara kopia zapasowa."""
 import json
 import re
 import subprocess
 from datetime import datetime
 
-from miejsca import (OGOLNE, TYLKO_W_STARTERZE, BladUzytkownika, Plan, Zmiana, _zmienione, ogolne, po_id,
-                     przenies_tekst, roznica_wzgledem)
+import globalne
+from miejsca import (BladUzytkownika, Plan, Zmiana, _zmienione, bez_znacznikow, po_id, przenies_tekst,
+                     roznica_wzgledem)
+from miejsca import z_ogolnymi as _z_ogolnymi
 
 NAZWA = "skille"
 WLACZONE = ".claude/skills"
@@ -57,8 +60,8 @@ def opis(tekst):
 
 
 def z_ogolnymi(miejsca, dom):
-    """Miejsca dla zakładki skilli: wzór, kolumna skilli ogólnych z <dom>/.claude/skills, potem projekty."""
-    return [miejsca[0], ogolne(dom), *miejsca[1:]]
+    """Miejsca dla zakładek skilli i zasad: wzór, kolumna ogólnych (starter, wgrywany do <dom>/.claude), potem projekty."""
+    return _z_ogolnymi(miejsca, globalne.miejsce(miejsca[0].repo, dom))
 
 
 def _kolumna_ogolnych(miejsca):
@@ -83,7 +86,10 @@ def _komorka(miejsca, m, nazwa, pliki_wzoru, pliki_ogolne):
     wzor = miejsca[0]
     wl, wyl = _pliki(m, WLACZONE, nazwa), _pliki(m, WYLACZONE, nazwa)
     if m.ogolne:
-        return ("jest", WLACZONE) if wl else ("brak", None)
+        if not m.przekierowania:
+            return ("jest", WLACZONE) if wl else ("brak", None)
+        st = globalne.stan_skilla(m, nazwa)
+        return st, {"jest": WLACZONE, "rozjazd": WLACZONE, "nie-wgrany": WLACZONE, "wylaczony": WYLACZONE}.get(st)
     if m.wzor:
         return ("jest", WLACZONE) if wl else (("wylaczony", WYLACZONE) if wyl else ("brak", None))
     if pliki_ogolne:  # skill ogólny: wyłącza go tylko skillOverrides, kopia w skille-wylaczone się nie liczy
@@ -108,6 +114,8 @@ def _komorki(miejsca, nazwa):
     pliki_wzoru = _pliki(miejsca[0], WLACZONE, nazwa)
     og = _kolumna_ogolnych(miejsca)
     pliki_ogolne = _pliki(og, WLACZONE, nazwa) if og else {}
+    if og and og.przekierowania and not pliki_ogolne:  # skill tylko w ~/.claude też działa w projektach
+        pliki_ogolne = globalne.pliki_w_claude(og, nazwa)[0]
     return {m.id: _komorka(miejsca, m, nazwa, pliki_wzoru, pliki_ogolne) for m in miejsca}
 
 
@@ -157,7 +165,9 @@ def _data(miejsce, folder, nazwa, historia):
 def macierz(miejsca):
     nazwy = set()
     for m in miejsca:
-        nazwy |= _nazwy(m, WLACZONE) | (set() if m.ogolne else _nazwy(m, WYLACZONE))
+        nazwy |= _nazwy(m, WLACZONE) | (set() if m.ogolne and not m.przekierowania else _nazwy(m, WYLACZONE))
+        if m.przekierowania:
+            nazwy |= globalne.nazwy_w_claude(m)
     historie = {m.id: _historia(m) for m in miejsca}
     wzor = miejsca[0]
     wiersze = []
@@ -192,16 +202,36 @@ def _porownanie(miejsca, m, nazwa, wl):
     if pliki_wzoru:
         z, odniesienie = wzor, {k: przenies_tekst(v, wzor, m) for k, v in pliki_wzoru.items()}
     else:
-        z, odniesienie = og, _pliki(og, WLACZONE, nazwa)
+        z, odniesienie = og, _pliki(og, WLACZONE, nazwa) or globalne.pliki_w_claude(og, nazwa)[0]
     sciezki = sorted(set(odniesienie) | set(wl), key=lambda s: (s != "SKILL.md", s))
     return {"z": z.id, "roznica": "".join(roznica_wzgledem(odniesienie.get(s), wl.get(s), s) for s in sciezki)}
 
 
+def _szczegoly_ogolnych(m, el_id):
+    """Kolumna ogólnych: pliki ze startera i rozjazd z ~/.claude; skill tylko w ~/.claude do odczytu i przejęcia."""
+    st = globalne.stan_skilla(m, el_id)
+    if st == "tylko-w-claude":
+        pliki, pominiete = globalne.pliki_w_claude(m, el_id)
+        return {"pliki": pliki, "wlaczony": True, "istnieje": True, "pominiete": pominiete, "tylko_odczyt": True,
+                "rozjazd": {"stan": st}}
+    folder = WYLACZONE if st == "wylaczony" else WLACZONE
+    pliki, pominiete = _przegladaj(m, folder, el_id)
+    wynik = {"pliki": pliki, "wlaczony": folder == WLACZONE, "istnieje": bool(pliki), "pominiete": pominiete}
+    if st == "rozjazd":
+        wynik["rozjazd"] = {"stan": st, "roznica": globalne.roznica_skilla(m, el_id)}
+    elif st == "nie-wgrany":
+        wynik["rozjazd"] = {"stan": st}
+    return wynik
+
+
 def szczegoly(miejsca, miejsce_id, el_id):
     m = po_id(miejsca, miejsce_id)
+    if m.przekierowania:
+        return _szczegoly_ogolnych(m, el_id)
     wl, pominiete = _przegladaj(m, WLACZONE, el_id)
     og = _kolumna_ogolnych(miejsca)
-    if og and not m.ogolne and not m.wzor and _pliki(og, WLACZONE, el_id):
+    if og and not m.ogolne and not m.wzor and (_pliki(og, WLACZONE, el_id)
+                                                  or og.przekierowania and globalne.pliki_w_claude(og, el_id)[0]):
         ogolny = {"stan": stan(miejsca, el_id)[m.id], "stara_kopia": bool(_pliki(m, WYLACZONE, el_id)),
                   "nadpisanie": _nadpisanie(m, el_id)}
         if not wl:
@@ -274,8 +304,8 @@ def _usun(miejsce, nazwa, folder):
 def plan(miejsca, miejsce_id, akcja, dane):
     """Plan zmiany skilla dane["id"] w miejscu: edytuj, wylacz, wlacz, kopiuj (dane["z"]) albo usun."""
     m = po_id(miejsca, miejsce_id)
-    if m.ogolne:
-        raise BladUzytkownika(TYLKO_W_STARTERZE)
+    if m.ogolne and not m.przekierowania:
+        raise BladUzytkownika("Skille ogólne zmieniasz w kolumnie ogólnych ze startera.")
     n = dane.get("id", "")
     if not isinstance(n, str) or not DOZWOLONA_NAZWA.fullmatch(n):
         raise BladUzytkownika(f"Nazwa skilla może mieć tylko małe litery, cyfry i myślniki: „{n}”.")
@@ -297,6 +327,8 @@ def plan(miejsca, miejsce_id, akcja, dane):
                 raise BladUzytkownika(f"Treść pliku {sciezka} musi być tekstem.")
             if sciezka == "SKILL.md":
                 _sprawdz_naglowek(tresc)
+            if m.ogolne:
+                bez_znacznikow(tresc)
             if tresc != obecne.get(sciezka):
                 zmiany.append(Zmiana(f"{folder}/{n}/{sciezka}", tresc))
         opis_ = f"skill {n}: edycja ({', '.join(sorted(pliki))}) {gdzie}"
@@ -325,6 +357,9 @@ def plan(miejsca, miejsce_id, akcja, dane):
         if not pliki:
             raise BladUzytkownika(f"Skilla {n} nie ma w miejscu {zrodlo.nazwa}.")
         nowe = {s: przenies_tekst(t, zrodlo, m) for s, t in pliki.items()}
+        if m.ogolne:
+            for t in nowe.values():
+                bez_znacznikow(t)
         zmiany = [Zmiana(f"{WLACZONE}/{n}/{s}", t) for s, t in nowe.items() if wl.get(s) != t]
         zmiany += [Zmiana(f"{WLACZONE}/{n}/{s}", None) for s in wl if s not in nowe]
         zmiany += [Zmiana(f"{WYLACZONE}/{n}/{s}", None) for s in wyl]
@@ -339,4 +374,13 @@ def plan(miejsca, miejsce_id, akcja, dane):
 
     if not zmiany:
         raise BladUzytkownika("Ta zmiana niczego nie zmienia: treść jest taka sama.")
-    return Plan(opis_, zmiany, _poluzowania(m, zmiany))
+    uwagi = []
+    if m.ogolne:
+        skill_md = f"{WLACZONE}/{n}/SKILL.md"
+        po = any(z.sciezka == skill_md and z.nowa is not None for z in zmiany) or (
+            bool(wl) and not any(z.sciezka == skill_md and z.nowa is None for z in zmiany))
+        if po != bool(wl):
+            uwagi.append(f"lista skilli ogólnych {'zyskuje' if po else 'traci'} {n}: "
+                         f"{'dopisz' if po else 'usuń'} wpis w formularz/katalog.js i KATALOG.md "
+                         "(pilnuje tego test katalogu), np. w sesji startera.")
+    return Plan(opis_, zmiany, _poluzowania(m, zmiany), uwagi)

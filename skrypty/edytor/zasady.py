@@ -1,5 +1,6 @@
 """Zasady w macierzy edytora: punkty listy z CLAUDE.md w sekcjach (# i ##); wyłączone w .claude/zasady-wylaczone.md.
-Zasady ogólne: ~/.claude/CLAUDE.md, wyłączone w ~/.claude/zasady-wylaczone.md.
+Zasady ogólne: wersja zasad w starterze (skrypty/globalne/…/CLAUDE.md, wgrywana do ~/.claude/CLAUDE.md), wyłączone
+w zasady-wylaczone.md obok niej.
 
 Rozbiór zachowuje każdy znak pliku: złożenie niezmienionego rozbioru daje ten sam tekst, a zmiana dotyka tylko punktu.
 Tożsamość punktu (id wiersza) to klucz sekcji i klucz punktu w formie wzoru, np. „praca z kodem/małe kroki”.
@@ -7,13 +8,12 @@ Tożsamość punktu (id wiersza) to klucz sekcji i klucz punktu w formie wzoru, 
 import re
 from dataclasses import dataclass
 
-from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, przenies_tekst, roznica_wzgledem
+from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, pokaz, przenies_tekst, roznica_wzgledem
 
 NAZWA = "zasady"
 PLIK = "CLAUDE.md"
-PLIK_OGOLNY = ".claude/CLAUDE.md"  # względem folderu domowego
+PLIK_OGOLNY = ".claude/CLAUDE.md"  # w kolumnie ogólnych (przekierowany do pliku wersji w starterze)
 WYLACZONE = ".claude/zasady-wylaczone.md"
-UWAGA_OGOLNE = "Uruchom przejmij-globalne, inaczej następne ./zainstaluj-globalne nadpisze tę zmianę wersją ze startera."
 POMIJANE_SEKCJE = {"ten projekt"}  # treść z natury inna w każdym projekcie
 NAGLOWEK_SEKCJI = re.compile(r"#{1,2}[ \t]")
 NAGLOWEK_MARKDOWN = re.compile(r"[ ]{0,3}#{1,6}([ \t]|$)")
@@ -248,7 +248,7 @@ def szczegoly(miejsca, miejsce_id, el_id):
     p = wl.punkty.get(el_id) or wyl.punkty.get(el_id)
     plik = wl.sciezka if el_id in wl.punkty else WYLACZONE
     wynik = {"istnieje": p is not None, "wlaczony": el_id in wl.punkty, "tekst": p.tekst if p else "",
-             "sekcja": nazwa_sekcji(p.naglowek) if p else "", "plik": "~/" + plik if m.ogolne else plik}
+             "sekcja": nazwa_sekcji(p.naglowek) if p else "", "plik": pokaz(m, plik)}
     wzor = next(x for x in miejsca if x.wzor)
     wzor_p = _pliki(miejsca, wzor)[0].punkty.get(el_id) if not m.wzor and el_id in wl.punkty else None
     if wzor_p:

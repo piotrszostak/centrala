@@ -11,13 +11,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import globalne
 import miejsca as M
 import skille
 import uprawnienia
 import zasady
 
 RODZAJE = {r.NAZWA: r for r in (skille, zasady, uprawnienia)}
-Z_OGOLNYMI = (skille, zasady, uprawnienia)  # zakładki z kolumną ogólnych (~/.claude)
+Z_OGOLNYMI = (skille, zasady, uprawnienia)  # zakładki z kolumną ogólnych (skille i zasady ze startera, ustawienia z ~/.claude)
 STRONA = Path(__file__).with_name("strona")
 TYPY = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 ZMIENNE_CLAUDE = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_AGENT_SDK_VERSION")
@@ -60,27 +61,34 @@ class Edytor:
     def miejsca(self):
         return M.znajdz(self.starter, self.baza, self.lista)
 
+    def ogolne(self, rodzaj=None):
+        """Kolumna ogólnych: ustawienia prosto z ~/.claude, skille i zasady ze startera (wgrywane do ~/.claude)."""
+        return M.ogolne(self.dom) if rodzaj is uprawnienia else globalne.miejsce(self.starter, self.dom)
+
     def obsluz(self, metoda, sciezka, zapytanie, dane):
         """Zwraca (kod, obiekt JSON). Ścieżki: /api/miejsca, /api/<rodzaj>/(macierz|szczegoly|podglad|zapisz), /api/commit,
-        /api/lista/usun."""
+        /api/lista/usun, /api/ogolne/przywroc."""
         miejsca, wpisy = M.przeglad(self.starter, self.baza, self.lista)
         czesci = sciezka.strip("/").split("/")[1:]
         if czesci == ["miejsca"] and metoda == "GET":
-            og = M.ogolne(self.dom)
+            og = self.ogolne()
             return 200, {"miejsca": [{"id": m.id, "nazwa": m.nazwa, "wzor": m.wzor, "sciezka": str(m.repo),
                                       "niezacommitowane": self.dziennik.stan(m)} for m in miejsca],
                          "ogolne": {"id": og.id, "nazwa": og.nazwa, "wzor": False, "ogolne": True,
-                                    "rodzaje": [r.NAZWA for r in Z_OGOLNYMI], "tylko_odczyt": [skille.NAZWA],
+                                    "rodzaje": [r.NAZWA for r in Z_OGOLNYMI], "tylko_odczyt": [],
                                     "sciezki": {skille.NAZWA: str(og.plik(skille.WLACZONE)),
                                                 zasady.NAZWA: str(og.plik(zasady.PLIK_OGOLNY)),
-                                                uprawnienia.NAZWA: str(og.plik(uprawnienia.PLIK))},
-                                    "niezacommitowane": []},
+                                                uprawnienia.NAZWA: str(self.ogolne(uprawnienia).plik(uprawnienia.PLIK))},
+                                    "rozjazd": globalne.rozjazd(og), "niezacommitowane": []},
                          "lista": {"plik": str(self.lista),
                                    "wpisy": [{"sciezka": w.sciezka, "stan": w.stan, "miejsce": w.miejsce} for w in wpisy]}}
         if czesci == ["lista", "usun"] and metoda == "POST":
             with self.blokada:
                 M.usun_z_listy(self.lista, dane.get("sciezka", ""))
             return 200, {"usunieta": str(dane.get("sciezka", "")).strip()}
+        if czesci == ["ogolne", "przywroc"] and metoda == "POST":
+            with self.blokada:
+                return 200, {"wgrane": globalne.przywroc(self.ogolne(), dane.get("rodzaj"), dane.get("id"))}
         if czesci == ["commit"] and metoda == "POST":
             if dane.get("miejsce") == M.OGOLNE:
                 raise M.BladUzytkownika(M.BEZ_GITA)
@@ -90,23 +98,30 @@ class Edytor:
         if len(czesci) != 2 or czesci[0] not in RODZAJE:
             return 404, {"blad": "Nie ma takiego adresu."}
         rodzaj, co = RODZAJE[czesci[0]], czesci[1]
-        if rodzaj in Z_OGOLNYMI:  # skille ogólne: zapis odrzuca już plan
-            miejsca = skille.z_ogolnymi(miejsca, self.dom)
+        if rodzaj in Z_OGOLNYMI:
+            miejsca = M.z_ogolnymi(miejsca, self.ogolne(rodzaj))
         if co == "macierz" and metoda == "GET":
             return 200, rodzaj.macierz(miejsca)
         if co == "szczegoly" and metoda == "GET":
             return 200, rodzaj.szczegoly(miejsca, zapytanie.get("miejsce", ""), zapytanie.get("id", ""))
         if co in ("podglad", "zapisz") and metoda == "POST":
             miejsce = M.po_id(miejsca, dane.get("miejsce", ""))
-            plan = rodzaj.plan(miejsca, miejsce.id, dane.get("akcja", ""), dane.get("dane") or {})
+            if miejsce.przekierowania and dane.get("akcja") == "przejmij":
+                plan = globalne.plan_przejecia(miejsce, rodzaj.NAZWA, (dane.get("dane") or {}).get("id"))
+            else:
+                plan = rodzaj.plan(miejsca, miejsce.id, dane.get("akcja", ""), dane.get("dane") or {})
             if co == "podglad":
-                pokaz = (lambda s: "~/" + s) if miejsce.ogolne else (lambda s: s)
-                return 200, {"opis": plan.opis, "poluzowania": plan.poluzowania, "uwagi": plan.uwagi, "znacznik": M.znacznik(miejsce, plan),
+                pokaz = lambda s: M.pokaz(miejsce, s)  # noqa: E731
+                uwagi = plan.uwagi + (globalne.uwagi(miejsce, plan) if miejsce.przekierowania else [])
+                return 200, {"opis": plan.opis, "poluzowania": plan.poluzowania, "uwagi": uwagi, "znacznik": M.znacznik(miejsce, plan),
                              "zmiany": [{"sciezka": pokaz(z.sciezka), "usuniecie": z.nowa is None,
                                          "roznica": roznica(miejsce.czytaj(z.sciezka), z.nowa, pokaz(z.sciezka))}
                                         for z in plan.zmiany]}
             with self.blokada:
-                if miejsce.ogolne and rodzaj is not skille:
+                if miejsce.przekierowania:
+                    sciezki, skrot, wgrane = globalne.zapisz(miejsce, plan, dane.get("znacznik", ""))
+                    return 200, {"zapisane": sciezki, "commit": skrot, "wgrane": wgrane, "niezacommitowane": []}
+                if miejsce.ogolne:
                     sciezki, kopie = M.zapisz_ogolne(miejsce, plan, dane.get("znacznik", ""))
                     return 200, {"zapisane": sciezki, "kopie": kopie, "uwaga": rodzaj.UWAGA_OGOLNE,
                                  "niezacommitowane": []}

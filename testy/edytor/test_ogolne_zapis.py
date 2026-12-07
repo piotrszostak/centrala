@@ -1,4 +1,5 @@
-"""Kolumna ogólnych (~/.claude) w zasadach i ustawieniach: porównanie, plany zmian i zapis z kopią obok pliku."""
+"""Kolumna ogólnych w zasadach (źródło w starterze) i ustawieniach (~/.claude): porównanie, plany zmian i zapis
+w ~/.claude z kopią obok pliku. Zapis zasad ze startera z commitem i wgraniem: test_globalne.py."""
 import json
 import re
 import sys
@@ -17,6 +18,7 @@ import uprawnienia as U  # noqa: E402
 import zasady as Z  # noqa: E402
 from test_uprawnienia import PLIK as USTAWIENIA  # noqa: E402
 from test_uprawnienia import WZOR as WZOR_USTAWIEN  # noqa: E402
+from test_szkielet import git  # noqa: E402
 from test_uprawnienia import Srodowisko as SrodowiskoUprawnien  # noqa: E402
 from test_zasady import KARTA, MALE, OPISUJ, POLSKU  # noqa: E402
 from test_zasady import Srodowisko as SrodowiskoZasad  # noqa: E402
@@ -36,8 +38,13 @@ class ZOgolnymiZasadami(SrodowiskoZasad):
         super().setUp()
         self.dom = self.tmp / "dom"
         (self.dom / ".claude").mkdir(parents=True)
-        self.plik = self.dom / ".claude/CLAUDE.md"
+        (self.dom / ".claude/CLAUDE.md").write_text(OGOLNE_ZASADY)
+        self.plik = self.starter / "skrypty/globalne/osobiste/CLAUDE.md"  # pełna wersja, rozpoznana po treści
+        self.plik.parent.mkdir(parents=True)
         self.plik.write_text(OGOLNE_ZASADY)
+        (self.starter / "skrypty/globalne/CLAUDE.md").write_text("# Krótka\n")
+        git(self.starter, "add", "-A")
+        git(self.starter, "commit", "-qm", "zasady ogólne")
         self.wszystkie = skille.z_ogolnymi(self.miejsca, self.dom)
         self.og = self.wszystkie[1]
 
@@ -49,6 +56,16 @@ class ZOgolnymiZasadami(SrodowiskoZasad):
 
     def kopie(self):
         return sorted(p.name for p in (self.dom / ".claude").iterdir() if KOPIA.search(p.name))
+
+
+class ZasadyWDomu(ZOgolnymiZasadami):
+    """Mechanizm zapisu prosto w ~/.claude (dziś dla ustawień), sprawdzony na zasadach w ~/.claude/CLAUDE.md."""
+
+    def setUp(self):
+        super().setUp()
+        self.plik = self.dom / ".claude/CLAUDE.md"
+        self.wszystkie = M.z_ogolnymi(self.miejsca, M.ogolne(self.dom))
+        self.og = self.wszystkie[1]
 
 
 class TestZasadyOgolne(ZOgolnymiZasadami):
@@ -71,16 +88,16 @@ class TestZasadyOgolne(ZOgolnymiZasadami):
         self.assertEqual(set(z), {".claude/CLAUDE.md", ".claude/zasady-wylaczone.md"})
         self.assertNotIn("Karta decyzji", z[".claude/CLAUDE.md"])
         self.assertEqual(z[".claude/zasady-wylaczone.md"], "# Jak ze mną pracować\n\n- Karta decyzji: zawsze kartą.\n")
-        (self.dom / ".claude/zasady-wylaczone.md").write_text(z[".claude/zasady-wylaczone.md"])
+        (self.plik.parent / "zasady-wylaczone.md").write_text(z[".claude/zasady-wylaczone.md"])
         self.plik.write_text(z[".claude/CLAUDE.md"])
         self.assertEqual(self.wiersze()[KARTA]["komorki"][M.OGOLNE], "wylaczony")
         s = Z.szczegoly(self.wszystkie, M.OGOLNE, KARTA)
         self.assertFalse(s["wlaczony"])
-        self.assertEqual(s["plik"], "~/.claude/zasady-wylaczone.md")
+        self.assertEqual(s["plik"], "skrypty/globalne/osobiste/zasady-wylaczone.md", "obok pliku wersji w starterze")
 
     def test_szczegoly_i_edycja(self):
         s = Z.szczegoly(self.wszystkie, M.OGOLNE, KARTA)
-        self.assertEqual((s["tekst"], s["plik"]), ("- Karta decyzji: zawsze kartą.\n", "~/.claude/CLAUDE.md"))
+        self.assertEqual((s["tekst"], s["plik"]), ("- Karta decyzji: zawsze kartą.\n", "skrypty/globalne/osobiste/CLAUDE.md"))
         p = self.plan_og(M.OGOLNE, "edytuj", id=KARTA, tekst="- Karta decyzji: tylko przy wyglądzie.")
         self.assertEqual(p.zmiany[0].nowa, OGOLNE_ZASADY.replace("zawsze kartą", "tylko przy wyglądzie"))
 
@@ -100,7 +117,7 @@ class TestZasadyOgolne(ZOgolnymiZasadami):
             self.plan_og(M.OGOLNE, "edytuj", id=KARTA, tekst="- Karta decyzji: w __NAZWA__.")
 
 
-class TestZapisOgolnych(ZOgolnymiZasadami):
+class TestZapisOgolnych(ZasadyWDomu):
     def test_zapis_z_kopia_obok_bez_dziennika(self):
         p = self.plan_og(M.OGOLNE, "wylacz", id=KARTA)
         teraz = datetime(2026, 12, 5, 14, 3, 9)
@@ -153,22 +170,22 @@ class TestZapisOgolnych(ZOgolnymiZasadami):
 
 
 class TestSerwerZasad(ZOgolnymiZasadami):
-    def test_api_kolumna_zapis_z_kopia_i_uwaga(self):
+    def test_api_kolumna_zapis_w_starterze_z_wgraniem(self):
         ed = serwer.Edytor(self.starter, self.baza, dom=self.dom)
         _, m = ed.obsluz("GET", "/api/miejsca", {}, {})
         self.assertEqual(m["ogolne"]["rodzaje"], ["skille", "zasady", "uprawnienia"])
-        self.assertEqual(m["ogolne"]["tylko_odczyt"], ["skille"])
-        self.assertEqual(m["ogolne"]["sciezki"]["zasady"], str(self.dom / ".claude/CLAUDE.md"))
+        self.assertEqual(m["ogolne"]["tylko_odczyt"], [])
+        self.assertEqual(m["ogolne"]["sciezki"]["zasady"], str(self.plik.resolve()))
         _, x = ed.obsluz("GET", "/api/zasady/macierz", {}, {})
         self.assertEqual({r["id"]: r for r in x["wiersze"]}[KARTA]["komorki"][M.OGOLNE], "inny")
         dane = {"miejsce": M.OGOLNE, "akcja": "edytuj", "dane": {"id": KARTA, "tekst": "- Karta decyzji: nowa."}}
         _, w = ed.obsluz("POST", "/api/zasady/podglad", {}, dane)
         kod, z = ed.obsluz("POST", "/api/zasady/zapisz", {}, {**dane, "znacznik": w["znacznik"]})
         self.assertEqual(kod, 200)
-        self.assertEqual(len(z["kopie"]), 1)
-        self.assertRegex(z["kopie"][0], KOPIA)
-        self.assertEqual(z["uwaga"], "Uruchom przejmij-globalne, inaczej następne ./zainstaluj-globalne nadpisze "
-                                     "tę zmianę wersją ze startera.")
+        self.assertTrue(z["commit"])
+        self.assertIn("Karta decyzji: nowa.", self.plik.read_text())
+        self.assertEqual((self.dom / ".claude/CLAUDE.md").read_text(), self.plik.read_text())
+        self.assertEqual(self.kopie(), [], "bez kopii obok: poprzednia wersja w skille-poprzednie")
         self.assertEqual(z["niezacommitowane"], [])
         _, m = ed.obsluz("GET", "/api/miejsca", {}, {})
         self.assertTrue(all(not x["niezacommitowane"] for x in m["miejsca"]), "commit pomija ogólne")
@@ -201,7 +218,7 @@ class ZOgolnymiUstawieniami(SrodowiskoUprawnien):
         self.plik.write_text(zwykly_json(OGOLNE_USTAWIENIA))
 
     def wszystkie(self):
-        return skille.z_ogolnymi(self.miejsca(), self.dom)
+        return M.z_ogolnymi(self.miejsca(), M.ogolne(self.dom))
 
     def plan_og(self, miejsce, akcja, **dane):
         return U.plan(self.wszystkie(), miejsce, akcja, dane)
