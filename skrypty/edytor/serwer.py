@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import miejsca as M
+import poziom
 import skille
 import uprawnienia
 import zasady
@@ -68,7 +69,8 @@ class Edytor:
         if czesci == ["miejsca"] and metoda == "GET":
             og = M.ogolne(self.dom)
             return 200, {"miejsca": [{"id": m.id, "nazwa": m.nazwa, "wzor": m.wzor, "sciezka": str(m.repo),
-                                      "niezacommitowane": self.dziennik.stan(m)} for m in miejsca],
+                                      "niezacommitowane": self.dziennik.stan(m),
+                                      "poziom": None if m.wzor else poziom.opis(m.tresc)} for m in miejsca],
                          "ogolne": {"id": og.id, "nazwa": og.nazwa, "wzor": False, "ogolne": True,
                                     "rodzaje": [r.NAZWA for r in Z_OGOLNYMI], "tylko_odczyt": [skille.NAZWA],
                                     "sciezki": {skille.NAZWA: str(og.plik(skille.WLACZONE)),
@@ -87,6 +89,11 @@ class Edytor:
             with self.blokada:
                 skrot = M.zacommituj(M.po_id(miejsca, dane.get("miejsce", "")), self.dziennik)
             return 200, {"commit": skrot}
+        if czesci == ["poziom", "opcje"] and metoda == "GET":  # panel zmiany poziomu projektu
+            return 200, poziom.opcje(self.starter, M.po_id(miejsca, zapytanie.get("miejsce", "")))
+        if czesci == ["poziom", "zmien"] and metoda == "POST":  # ./zabezpiecz-projekt --poziom … i commit
+            with self.blokada:
+                return 200, poziom.zmien(self.starter, M.po_id(miejsca, dane.get("miejsce", "")), dane, self.dziennik)
         if len(czesci) != 2 or czesci[0] not in RODZAJE:
             return 404, {"blad": "Nie ma takiego adresu."}
         rodzaj, co = RODZAJE[czesci[0]], czesci[1]
