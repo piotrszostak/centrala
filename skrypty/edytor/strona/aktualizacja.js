@@ -53,7 +53,7 @@
       }
       const nanies = el('button', { class: 'glowny', disabled: !s.proste.length, onclick: () => podglad(m) },
         `Nanieś proste (${s.proste.length})`);
-      d.replaceChildren(
+      d.replaceChildren(...[ // replaceChildren wstawia null jako tekst „null”, więc puste elementy odpadają
         el('div', { class: 'nazwa' }, `Aktualizacja ze startera: ${m.nazwa}`),
         el('p', { class: 'male' }, `Wersja startera w projekcie ${s.stara}, w starterze ${s.nowa}. Poziom projektu: ${s.poziom}.`),
         el('div', { class: 'nazwa' }, `Proste (${s.proste.length})`),
@@ -68,7 +68,7 @@
         s.komenda ? komendaKonfliktow(s.komenda) : null,
         s.komenda && s.proste.length ? el('p', { class: 'male' }, 'Proste możesz nanieść już teraz: wersja startera '
           + 'w projekcie zostanie stara, a agent zobaczy je jako już naniesione.') : null,
-        el('div', { class: 'rzad' }, nanies, zamknij));
+        el('div', { class: 'rzad' }, nanies, zamknij)].filter(Boolean));
       if (!d.open) d.showModal();
       d.scrollTop = 0;
     } catch (e) {

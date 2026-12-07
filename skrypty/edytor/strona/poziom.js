@@ -64,7 +64,7 @@
         blad.hidden = false;
       }
     });
-    d.replaceChildren(
+    d.replaceChildren(...[ // replaceChildren wstawia null jako tekst „null”, więc puste elementy odpadają
       el('div', { class: 'nazwa' }, `Wpływ Claude'a na komputer: ${m.nazwa}`),
       o.obecny.zrodlo === 'rozpoznany' ? el('p', { class: 'male' },
         `Projekt nie ma zapisanego poziomu; z ustawień wygląda na: ${o.obecny.numer}. ${o.obecny.nazwa}.`) : null,
@@ -74,7 +74,7 @@
       ogolne,
       el('div', { class: 'zdanie-panelu' }, `${RESTART} Edytor uruchomi ./zabezpiecz-projekt i zacommituje jego zmiany w projekcie.`),
       blad,
-      el('div', { class: 'rzad' }, przycisk, el('button', { onclick: () => d.close() }, 'Anuluj')));
+      el('div', { class: 'rzad' }, przycisk, el('button', { onclick: () => d.close() }, 'Anuluj'))].filter(Boolean));
     aktualizuj();
     d.showModal();
     d.scrollTop = 0;
