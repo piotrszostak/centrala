@@ -119,7 +119,8 @@ const Edytor = (() => {
     const t = $('#macierz');
     const kol = kolumny();
     t.replaceChildren(el('tr', {}, el('th', {}, stan.rodzaj[0].toUpperCase() + stan.rodzaj.slice(1)),
-      kol.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, m.nazwa))));
+      kol.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, m.nazwa,
+        Edytor.poziom ? Edytor.poziom.plakietka(m) : null)))); // plakietka poziomu: poziom.js
     if (!stan.macierz.wiersze.length) {
       t.append(el('tr', {}, el('td', { colspan: kol.length + 1, class: 'male' }, 'Nic tu jeszcze nie ma.')));
     }

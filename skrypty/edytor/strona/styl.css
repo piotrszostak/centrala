@@ -81,6 +81,16 @@ aside pre { white-space: pre-wrap; }
 .wpis-listy > span { min-width: 0; flex: 1 1 260px; overflow-wrap: anywhere; }
 .wpis-listy > button { flex: none; }
 code { font: 13px ui-monospace, monospace; overflow-wrap: anywhere; }
+/* Poziom wpływu Claude'a na komputer: plakietka nad kolumną projektu i okno zmiany (poziom.js) */
+.plakietka-poziomu { margin-top: 4px; padding: 1px 8px; font-size: 12px; font-weight: 400; border-radius: 10px; background: #1a2640; color: var(--akcent); border-color: transparent; }
+.plakietka-poziomu.rozpoznany { background: #2b2d33; color: var(--zolty); }
+.poziom-opcja { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; margin-top: 8px; border: 1px solid var(--linia); border-radius: 8px; cursor: pointer; }
+.poziom-opcja:has(input:checked) { border-color: var(--akcent); }
+.poziom-opcja input { margin-top: 5px; }
+.szczegoly-poziomu { list-style: none; margin: 4px 0 0; padding: 0; font-size: 13px; }
+.znak-zaleta { color: var(--zielony); } .znak-wada { color: var(--czerwony); } .znak-ograniczenie { color: var(--zolty); }
+.ogolne-kontenera { margin: 8px 0 0; border: 1px solid var(--linia); border-radius: 8px; }
+.ogolne-kontenera .rzad { flex-wrap: nowrap; align-items: flex-start; margin-top: 6px; }
 @media (max-width: 760px) {
   main { grid-template-columns: minmax(0, 1fr); }
   aside { position: static; max-height: none; }
