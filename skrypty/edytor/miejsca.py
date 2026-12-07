@@ -55,6 +55,7 @@ class Miejsce:
 class Zmiana:
     sciezka: str  # względem Miejsce.tresc
     nowa: "str | None"  # None: usunięcie pliku
+    wykonywalny: "bool | None" = None  # None: prawa pliku bez zmian (nowy plik bez prawa wykonania)
 
 
 @dataclass
@@ -313,6 +314,9 @@ def _zapisz_pliki(miejsce, zmiany):
         else:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(z.nowa, encoding="utf-8")
+            if z.wykonywalny is not None:
+                tryb = p.stat().st_mode & 0o7777
+                os.chmod(p, tryb | (tryb & 0o444) >> 2 if z.wykonywalny else tryb & ~0o111)
 
 
 def _kopia_obok(p, teraz):
