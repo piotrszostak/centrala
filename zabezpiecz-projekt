@@ -23,8 +23,8 @@ WZOR="$STARTER/wzor"
 # Pliki kontenera przygotowuje osobna część startera; zmienna STARTER_KONTENER służy testom.
 KONTENER_ZRODLO="${STARTER_KONTENER:-$STARTER/skrypty/kontener}"
 
-uzycie="Użycie: $(basename "$0") <ścieżka do projektu> [--poziom izolacja|pytania|swobodnie|kontener (albo 1–4)]"
-CEL="" POZIOM=""
+uzycie="Użycie: $(basename "$0") <ścieżka do projektu> [--poziom izolacja|pytania|swobodnie|kontener (albo 1–4)] [--ogolne starter-krotkie|starter-pelne|komputer|brak (przy kontenerze)]"
+CEL="" POZIOM="" OGOLNE_WYBOR=""
 while [ "$#" -gt 0 ]; do
   arg=$1; shift
   case "$arg" in
@@ -36,6 +36,14 @@ while [ "$#" -gt 0 ]; do
         wartosc="${arg#--poziom=}"
       fi
       POZIOM="$(poziom_z_wartosci "$wartosc")" || { printf '%s\n' "$uzycie" >&2; blad "nieznany poziom: $wartosc"; } ;;
+    --ogolne | --ogolne=*)
+      if [ "$arg" = --ogolne ]; then
+        [ "$#" -gt 0 ] || { printf '%s\n' "$uzycie" >&2; blad "po --ogolne podaj źródło zasad i skilli ogólnych dla kontenera."; }
+        wartosc=$1; shift
+      else
+        wartosc="${arg#--ogolne=}"
+      fi
+      OGOLNE_WYBOR="$(ogolne_z_wartosci "$wartosc")" || { printf '%s\n' "$uzycie" >&2; blad "nieznane źródło ogólnych: $wartosc"; } ;;
     --izolacja) POZIOM=izolacja ;;
     --bez-izolacji) POZIOM=pytania ;;
     -*) printf '%s\n' "$uzycie" >&2; blad "nieznana opcja: $arg" ;;
@@ -69,6 +77,10 @@ if [ "$POZIOM" = kontener ]; then
   for plik in claude-w-kontenerze Containerfile; do
     [ -f "$KONTENER_ZRODLO/$plik" ] || blad "brak pliku kontenera w starterze: $KONTENER_ZRODLO/$plik. Niczego nie zmieniono."
   done
+  if [ -z "$OGOLNE_WYBOR" ]; then
+    [ -t 0 ] || blad "bez terminala nie zapytam, skąd kontener ma brać zasady i skille ogólne. Dodaj --ogolne starter-krotkie, starter-pelne, komputer albo brak."
+    przewodnik_ogolnych || blad "nie wybrano źródła zasad i skilli ogólnych. Niczego nie zmieniono."
+  fi
 fi
 POZIOM_NAZWA="$(poziom_nazwa "$POZIOM")"
 
@@ -144,6 +156,10 @@ if [ "$POZIOM" = kontener ]; then
   dodaj_plik "$KONTENER_ZRODLO/claude-w-kontenerze" claude-w-kontenerze "uruchamia Claude Code w kontenerze"
   [ -x "$PROJEKT/claude-w-kontenerze" ] || { chmod +x -- "$PROJEKT/claude-w-kontenerze"; ZMIANY+=("claude-w-kontenerze: wykonywalny"); }
   dodaj_plik "$KONTENER_ZRODLO/Containerfile" .claude/kontener/Containerfile "obraz kontenera"
+  OGOLNE_PLIK="$(mktemp)"; chmod 644 -- "$OGOLNE_PLIK"
+  tresc_ogolnych "$OGOLNE_WYBOR" "$STARTER" > "$OGOLNE_PLIK"
+  dodaj_plik "$OGOLNE_PLIK" .claude/kontener/ogolne "zasady i skille ogólne w kontenerze: $OGOLNE_WYBOR"
+  rm -f -- "$OGOLNE_PLIK"
 fi
 
 if [ ! -e "$USTAWIENIA" ]; then

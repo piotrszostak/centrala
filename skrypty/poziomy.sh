@@ -184,3 +184,42 @@ przewodnik_poziomu() {
     esac
   done
 }
+
+# Zasady i skille ogólne w kontenerze: skąd ./claude-w-kontenerze podpina je tylko do odczytu.
+# Wybór leży w projekcie w .claude/kontener/ogolne (czytany jako dane, nie wykonywany).
+OGOLNE=(starter-krotkie starter-pelne komputer brak)
+
+ogolne_opis() {
+  case "$1" in
+    starter-krotkie) echo "ze startera, krótka wersja zasad (skrypty/globalne/CLAUDE.md) i skille ogólne startera" ;;
+    starter-pelne) echo "ze startera, pełna wersja zasad (skrypty/globalne/osobiste/CLAUDE.md) i skille ogólne startera" ;;
+    komputer) echo "z Twojego ~/.claude (CLAUDE.md i skills), jak w projektach poza kontenerem" ;;
+    brak) echo "bez ogólnych: tylko zasady i skille projektu" ;;
+  esac
+}
+
+# Identyfikator z numeru albo nazwy; kod 1, gdy nie pasuje.
+ogolne_z_wartosci() {
+  local w=$1 o
+  case "$w" in [1-4]) echo "${OGOLNE[$((w - 1))]}"; return 0 ;; esac
+  for o in "${OGOLNE[@]}"; do [ "$o" = "$w" ] && { echo "$o"; return 0; }; done
+  return 1
+}
+
+# Pytanie o źródło zasad i skilli ogólnych dla kontenera; ustawia OGOLNE_WYBOR. Bez domyślnej.
+przewodnik_ogolnych() {
+  local i
+  printf "\nW kontenerze Claude nie widzi Twojego ~/.claude. Skąd ma brać zasady i skille ogólne (tylko do odczytu)?\n"
+  for i in "${!OGOLNE[@]}"; do
+    printf '  %d. %s%s\n' $((i + 1)) "$(ogolne_opis "${OGOLNE[$i]}")" "$([ "$i" -ne 0 ] || echo " (polecane)")"
+  done
+  zapytaj "Odpowiedź (1–4):" "Wpisz numer od 1 do 4." 1=starter-krotkie 2=starter-pelne 3=komputer 4=brak || return 1
+  OGOLNE_WYBOR=$ODP
+}
+
+# Treść pliku .claude/kontener/ogolne: wybór i folder startera, z którego go wziąć.
+tresc_ogolnych() {
+  printf '# Skąd ./claude-w-kontenerze bierze zasady i skille ogólne (podpina je tylko do odczytu).\n'
+  printf '# Zmiana: ./zabezpiecz-projekt <projekt> --poziom kontener --ogolne <%s> w folderze startera.\n' "$(IFS='|'; echo "${OGOLNE[*]}")"
+  printf 'ZRODLO=%s\nSTARTER=%s\n' "$1" "$2"
+}

@@ -288,7 +288,7 @@ test('poziom 3 (swobodnie): bez trybu startowego i bez disableAutoMode, potem z 
 
 test('poziom 4 (kontener): ustawienia jak 2 i pliki kontenera; inna wersja pliku zostaje obok', () => {
   const dir = projekt({ '.claude/kontener/Containerfile': 'FROM moje\n' });
-  const r = uruchom(dir, ['--poziom', 'kontener']);
+  const r = uruchom(dir, ['--poziom', 'kontener', '--ogolne', '1']);
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.strictEqual(ustawienia(dir).sandbox, undefined);
   assert.strictEqual(ustawienia(dir).permissions.defaultMode, 'default');
@@ -296,6 +296,7 @@ test('poziom 4 (kontener): ustawienia jak 2 i pliki kontenera; inna wersja pliku
   assert.ok(fs.statSync(path.join(dir, 'claude-w-kontenerze')).mode & 0o100, 'wykonywalny');
   assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/kontener/Containerfile'), 'utf8'), 'FROM atrapa\n');
   assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/kontener/Containerfile.przed-zabezpieczeniem'), 'utf8'), 'FROM moje\n');
+  assert.match(fs.readFileSync(path.join(dir, '.claude/kontener/ogolne'), 'utf8'), /^ZRODLO=starter-krotkie$/m);
   assert.match(r.stdout, /\.\/claude-w-kontenerze/);
 });
 

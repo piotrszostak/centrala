@@ -12,8 +12,11 @@
 #   (nazwa obrazu zawiera sumę kontrolną pliku). Budowa trwa kilka minut.
 # - Folder projektu jest podpięty pod tę samą ścieżkę co na komputerze i jest katalogiem roboczym,
 #   więc ścieżki w .git/config, hookach i $CLAUDE_PROJECT_DIR się zgadzają.
-# - Nic innego z komputera nie jest podpięte: ani ~/.claude, ani ~/.gitconfig, ~/.ssh, gniazda.
-#   Autor commitów jest w .git/config projektu.
+# - Nic innego z komputera nie jest podpięte (~/.gitconfig, ~/.ssh, gniazda); autor commitów jest
+#   w .git/config projektu. Wyjątek: zasady i skille ogólne wybrane w .claude/kontener/ogolne (ze startera
+#   albo z ~/.claude), tylko do odczytu.
+# - Pliki, które potem działają na komputerze (ten skrypt, .claude/settings*.json, .claude/hooks,
+#   .githooks), są w kontenerze tylko do odczytu: Claude bez pytań o zgodę nie zmieni ich po cichu.
 # - Konto Claude'a leży w wolumenie podmana claude-starter-konto, wspólnym dla projektów z kontenerem:
 #   logujesz się raz, przy pierwszym uruchomieniu (adres z terminala otwierasz w przeglądarce).
 # - Podman bez roota z --userns=keep-id: w środku działasz jako Ty, pliki w projekcie mają Twojego właściciela.
@@ -67,6 +70,33 @@ if [ -n "$przebuduj" ] || ! podman image exists "$OBRAZ"; then
   podman build "${bez_pamieci[@]}" -t "$OBRAZ" -f "$CONTAINERFILE" "$(dirname "$CONTAINERFILE")"
 fi
 
+# Zasady i skille ogólne: plik czytany jako dane (nie „source”), bo Claude w kontenerze może go zmienić.
+ogolne=()
+wartosc() { [ -f "$PROJEKT/.claude/kontener/ogolne" ] && sed -n "s/^$1=//p" "$PROJEKT/.claude/kontener/ogolne" | head -n 1 || true; }
+podepnij_ogolne() {
+  local skille=$1 zasady=$2
+  if [ -d "$skille" ]; then ogolne+=(--volume "$skille:$DOM/.claude/skills:ro")
+  else echo "Uwaga: brak folderu skilli ogólnych $skille – kontener ruszy bez nich." >&2; fi
+  if [ -f "$zasady" ]; then ogolne+=(--volume "$zasady:$DOM/.claude/CLAUDE.md:ro")
+  else echo "Uwaga: brak pliku zasad ogólnych $zasady – kontener ruszy bez nich." >&2; fi
+}
+zrodlo=$(wartosc ZRODLO)
+starter=$(wartosc STARTER)
+case "$zrodlo" in
+  starter-krotkie) podepnij_ogolne "$starter/skrypty/globalne/skills" "$starter/skrypty/globalne/CLAUDE.md" ;;
+  starter-pelne) podepnij_ogolne "$starter/skrypty/globalne/skills" "$starter/skrypty/globalne/osobiste/CLAUDE.md" ;;
+  komputer) podepnij_ogolne "$HOME/.claude/skills" "$HOME/.claude/CLAUDE.md" ;;
+  brak) ;;
+  *) echo "Uwaga: brak wyboru zasad i skilli ogólnych (.claude/kontener/ogolne) – kontener ruszy bez nich." >&2
+     echo "Ustawisz go w folderze startera: ./zabezpiecz-projekt \"$PROJEKT\" --poziom kontener" >&2 ;;
+esac
+
+# Pliki uruchamiane potem na komputerze: w kontenerze tylko do odczytu.
+chronione=()
+for p in claude-w-kontenerze .claude/settings.json .claude/settings.local.json .claude/hooks .githooks; do
+  [ ! -e "$PROJEKT/$p" ] || chronione+=(--volume "$PROJEKT/$p:$PROJEKT/$p:ro")
+done
+
 terminal=(-i)
 [ -t 0 ] && [ -t 1 ] && terminal=(-it)
 
@@ -75,6 +105,8 @@ exec podman run --rm "${terminal[@]}" \
   --security-opt label=disable \
   --volume "$PROJEKT:$PROJEKT" \
   --volume "$WOLUMEN:$DOM/.claude:U" \
+  "${ogolne[@]}" \
+  "${chronione[@]}" \
   --env HOME="$DOM" \
   --env CLAUDE_CONFIG_DIR="$DOM/.claude" \
   --workdir "$PROJEKT" \

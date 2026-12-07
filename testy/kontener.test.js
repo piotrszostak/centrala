@@ -90,7 +90,7 @@ test('pierwsze uruchomienie buduje obraz z Containerfile projektu, a potem uruch
   assert.deepStrictEqual(poObrazie, ['claude', '--dangerously-skip-permissions', '--continue']);
 });
 
-test('obraz istnieje: bez budowania; podpięty tylko folder projektu (ta sama ścieżka) i wolumen konta', () => {
+test('obraz istnieje: bez budowania; podpięty tylko folder projektu (ta sama ścieżka), wolumen konta i skrypt tylko do odczytu', () => {
   const dir = projekt();
   const a = atrapa();
   const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
@@ -101,7 +101,12 @@ test('obraz istnieje: bez budowania; podpięty tylko folder projektu (ta sama ś
   const opcje = run.slice(0, run.findIndex(x => x.startsWith('localhost/claude-starter:')));
   assert.ok(opcje.includes('--rm'));
   assert.ok(opcje.includes('--userns=keep-id'));
-  assert.deepStrictEqual(wartosci(opcje, '--volume'), [`${dir}:${dir}`, 'claude-starter-konto:/home/claude-kontener/.claude:U']);
+  assert.deepStrictEqual(wartosci(opcje, '--volume'), [
+    `${dir}:${dir}`,
+    'claude-starter-konto:/home/claude-kontener/.claude:U',
+    `${dir}/claude-w-kontenerze:${dir}/claude-w-kontenerze:ro`,
+  ]);
+  assert.match(r.stderr, /brak wyboru zasad i skilli ogólnych/);
   for (const zakazana of ['-v', '--mount', '--privileged', '--network=host', '--net=host', '--pid=host', '--userns=host']) {
     assert.ok(!opcje.some(o => o === zakazana || o.startsWith(zakazana + '=')), `niedozwolona opcja ${zakazana}`);
   }
@@ -143,4 +148,64 @@ test('--uruchom podmienia claude na podaną komendę; bez komendy błąd', () =>
   const pusty = uruchom(dir, ['--uruchom'], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
   assert.strictEqual(pusty.status, 1);
   assert.match(pusty.stderr, /Po --uruchom podaj komendę/);
+});
+
+// Podpięcia z opcji `podman run` w kolejności (bez projektu i wolumenu konta).
+function dodatkowePodpiecia(a) {
+  const run = a.wywolania().find(w => w[0] === 'run');
+  const opcje = run.slice(0, run.findIndex(x => x.startsWith('localhost/claude-starter:')));
+  return wartosci(opcje, '--volume').slice(2);
+}
+
+function zOgolnymi(dir, tresc) {
+  fs.writeFileSync(path.join(dir, '.claude', 'kontener', 'ogolne'), tresc);
+}
+
+test('ogólne ze startera, pełna wersja: skille i osobiste zasady tylko do odczytu', () => {
+  const dir = projekt();
+  const starter = fs.mkdtempSync(path.join(os.tmpdir(), 'starter-'));
+  fs.mkdirSync(path.join(starter, 'skrypty', 'globalne', 'skills'), { recursive: true });
+  fs.mkdirSync(path.join(starter, 'skrypty', 'globalne', 'osobiste'), { recursive: true });
+  fs.writeFileSync(path.join(starter, 'skrypty', 'globalne', 'osobiste', 'CLAUDE.md'), '# zasady\n');
+  zOgolnymi(dir, `# komentarz\nZRODLO=starter-pelne\nSTARTER=${starter}\n`);
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.deepStrictEqual(dodatkowePodpiecia(a).slice(0, 2), [
+    `${starter}/skrypty/globalne/skills:/home/claude-kontener/.claude/skills:ro`,
+    `${starter}/skrypty/globalne/osobiste/CLAUDE.md:/home/claude-kontener/.claude/CLAUDE.md:ro`,
+  ]);
+});
+
+test('ogólne z komputera: ~/.claude; brakujący plik zasad tylko z uwagą', () => {
+  const dir = projekt();
+  const dom = fs.mkdtempSync(path.join(os.tmpdir(), 'dom-'));
+  fs.mkdirSync(path.join(dom, '.claude', 'skills'), { recursive: true });
+  zOgolnymi(dir, 'ZRODLO=komputer\nSTARTER=/nie/ma\n');
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1', HOME: dom } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.deepStrictEqual(dodatkowePodpiecia(a)[0], `${dom}/.claude/skills:/home/claude-kontener/.claude/skills:ro`);
+  assert.match(r.stderr, /brak pliku zasad ogólnych/);
+});
+
+test('plik wyboru to dane: komenda w nim się nie wykonuje', () => {
+  const dir = projekt();
+  const slad = path.join(dir, 'wykonane');
+  zOgolnymi(dir, `ZRODLO=brak\ntouch ${slad}\nSTARTER=$(touch ${slad})\n`);
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.ok(!fs.existsSync(slad));
+});
+
+test('pliki uruchamiane potem na komputerze są w kontenerze tylko do odczytu', () => {
+  const dir = projekt();
+  for (const p of ['.claude/hooks', '.githooks']) fs.mkdirSync(path.join(dir, p), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.claude', 'settings.json'), '{}');
+  zOgolnymi(dir, 'ZRODLO=brak\n');
+  const a = atrapa();
+  uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
+  assert.deepStrictEqual(dodatkowePodpiecia(a), ['claude-w-kontenerze', '.claude/settings.json', '.claude/hooks', '.githooks']
+    .map(p => `${dir}/${p}:${dir}/${p}:ro`));
 });

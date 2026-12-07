@@ -19,8 +19,8 @@ STARTER="$(dirname "$(realpath "$0")")"
 # shellcheck source=skrypty/poziomy.sh
 . "$STARTER/skrypty/poziomy.sh"
 
-uzycie="Użycie: $(basename "$0") <folder albo nazwa> [--poziom izolacja|pytania|swobodnie|kontener (albo 1–4)] [--bez-przegladarki]"
-CEL="" POZIOM="" PRZEGLADARKA=1
+uzycie="Użycie: $(basename "$0") <folder albo nazwa> [--poziom izolacja|pytania|swobodnie|kontener (albo 1–4)] [--ogolne starter-krotkie|starter-pelne|komputer|brak (przy kontenerze)] [--bez-przegladarki]"
+CEL="" POZIOM="" OGOLNE_WYBOR="" PRZEGLADARKA=1
 while [ "$#" -gt 0 ]; do
   arg=$1; shift
   case "$arg" in
@@ -32,6 +32,14 @@ while [ "$#" -gt 0 ]; do
         wartosc="${arg#--poziom=}"
       fi
       POZIOM="$(poziom_z_wartosci "$wartosc")" || { printf '%s\n' "$uzycie" >&2; blad "nieznany poziom: $wartosc"; } ;;
+    --ogolne | --ogolne=*)
+      if [ "$arg" = --ogolne ]; then
+        [ "$#" -gt 0 ] || { printf '%s\n' "$uzycie" >&2; blad "po --ogolne podaj źródło zasad i skilli ogólnych dla kontenera."; }
+        wartosc=$1; shift
+      else
+        wartosc="${arg#--ogolne=}"
+      fi
+      OGOLNE_WYBOR="$(ogolne_z_wartosci "$wartosc")" || { printf '%s\n' "$uzycie" >&2; blad "nieznane źródło ogólnych: $wartosc"; } ;;
     --izolacja) POZIOM=izolacja ;;
     --bez-izolacji) POZIOM=pytania ;;
     --bez-przegladarki) PRZEGLADARKA=0 ;;
@@ -107,6 +115,10 @@ if [ "$POZIOM" = kontener ]; then
   for plik in claude-w-kontenerze Containerfile; do
     [ -f "$KONTENER_ZRODLO/$plik" ] || blad "brak pliku kontenera w starterze: $KONTENER_ZRODLO/$plik. Wybierz inny poziom albo uzupełnij starter."
   done
+  if [ -z "$OGOLNE_WYBOR" ]; then
+    [ -t 0 ] || blad "bez terminala nie zapytam, skąd kontener ma brać zasady i skille ogólne. Dodaj --ogolne starter-krotkie, starter-pelne, komputer albo brak."
+    przewodnik_ogolnych || blad "nie wybrano źródła zasad i skilli ogólnych. Niczego nie zmieniono."
+  fi
 fi
 POZIOM_NAZWA="$(poziom_nazwa "$POZIOM")"
 
@@ -142,6 +154,7 @@ if [ "$POZIOM" = kontener ]; then
   cp -- "$KONTENER_ZRODLO/claude-w-kontenerze" "$STAR/wzor/claude-w-kontenerze"
   chmod +x -- "$STAR/wzor/claude-w-kontenerze"
   cp -- "$KONTENER_ZRODLO/Containerfile" "$STAR/wzor/.claude/kontener/Containerfile"
+  tresc_ogolnych "$OGOLNE_WYBOR" "$STARTER" > "$STAR/wzor/.claude/kontener/ogolne"
 fi
 python3 -I "$STARTER/skrypty/wstaw_znaczniki.py" "$STAR/wzor" "$PROJEKT" "$NAZWA"
 WERSJA_INFO="$(zapisz_wersje "$STAR/wzor/.claude/starter-wersja")"

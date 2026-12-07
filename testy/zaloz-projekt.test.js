@@ -124,10 +124,20 @@ test('poziom 3 (swobodnie): bez sandboksa i bez trybu startowego, z blokadą git
   assert.match(r.stdout, /--permission-mode auto/);
 });
 
+test('poziom 4 bez terminala i bez --ogolne: odmowa, folder nie powstaje', () => {
+  const { tmp, env } = srodowisko();
+  const dir = path.join(tmp, 'bez-ogolnych');
+  const r = uruchom(env, dir, '--poziom', 'kontener');
+  assert.notStrictEqual(r.status, 0);
+  assert.match(r.stderr, /--ogolne starter-krotkie/);
+  assert.ok(!fs.existsSync(dir));
+  assert.match(uruchom(env, dir, '--poziom', 'kontener', '--ogolne', 'zle').stderr, /nieznane źródło ogólnych/);
+});
+
 test('poziom 4 (kontener): ustawienia jak 2, pliki kontenera w projekcie i w commicie startu', () => {
   const { tmp, env } = srodowisko();
   const dir = path.join(tmp, 'w-kontenerze');
-  const r = uruchom(env, dir, '--poziom', 'kontener');
+  const r = uruchom(env, dir, '--poziom', 'kontener', '--ogolne', 'starter-pelne');
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.deepStrictEqual(JSON.parse(czytaj(dir, '.claude/settings.json')), JSON.parse(czytaj(BEZ_IZOLACJI)));
   assert.strictEqual(czytaj(dir, 'claude-w-kontenerze'), '#!/bin/sh\necho atrapa\n');
@@ -135,6 +145,8 @@ test('poziom 4 (kontener): ustawienia jak 2, pliki kontenera w projekcie i w com
   assert.strictEqual(czytaj(dir, '.claude/kontener/Containerfile'), 'FROM atrapa\n');
   assert.ok(sledzone(dir).includes('claude-w-kontenerze'));
   assert.ok(sledzone(dir).includes('.claude/kontener/Containerfile'));
+  assert.ok(sledzone(dir).includes('.claude/kontener/ogolne'));
+  assert.match(czytaj(dir, '.claude/kontener/ogolne'), new RegExp(`^ZRODLO=starter-pelne\nSTARTER=${fs.realpathSync(STARTER)}\n`, 'm'));
   assert.strictEqual(git(dir, 'status', '--porcelain'), '');
   assert.deepStrictEqual([projektJs(dir).level, projektJs(dir).levelName, projektJs(dir).isolation], ['kontener', 'Kontener', false]);
   assert.match(r.stdout, /\.\/claude-w-kontenerze/);
