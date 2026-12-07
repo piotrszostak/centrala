@@ -5,8 +5,8 @@ disable-model-invocation: true
 ---
 
 Wzór startera zmienił się od założenia projektu. Skrypt startera `./aktualizuj-projekt` położył w `.starter-aktualizacja/` (poza gitem):
-- `stary/` – wzór z wersji projektu, `nowy/` – obecny wzór; w obu wstawione nazwa i ścieżki projektu;
-- `zmiany.txt` – zmienione pliki wzoru: `A` nowy, `M` zmieniony, `D` usunięty;
+- `stary/` – wzór z wersji projektu, `nowy/` – obecny wzór; w obu wstawione nazwa i ścieżki projektu, a pliki takie, jakie dostaje projekt na swoim poziomie (`.claude/poziom`): `.claude/settings.json` z ustawień poziomu, przy kontenerze także `claude-w-kontenerze` i `.claude/kontener/Containerfile`;
+- `zmiany.txt` – zmienione pliki: `A` nowy, `M` zmieniony (też prawo wykonania), `D` usunięty;
 - `historia.txt` – commity startera z tymi zmianami (po co je zrobiono);
 - `wersja` – nowa wersja startera.
 
@@ -17,8 +17,10 @@ Brak `.starter-aktualizacja/` → powiedz, że najpierw trzeba w terminalu, w fo
 ## 1. Porównanie (tylko odczyt)
 
 Dla każdego wiersza `zmiany.txt` porównaj plik projektu ze `stary/` i `nowy/`:
+- Projekt jak `nowy/` → już naniesione (np. edytorem startera, który nanosi pliki nieruszane przez projekt); pomiń bez pytania.
 - `M`, projekt jak `stary/` → podmiana w całości.
 - `M`, projekt zmieniony → nanieś tylko różnicę `stary/` → `nowy/` w miejscu, które jej odpowiada. Fragment, który zmieniły obie strony, zestaw obok siebie. Zmiana zaślepki (`zbuduj`, bramka, `narzedzia/`), którą projekt zastąpił własnym plikiem (np. przez `/nowy-projekt`), zwykle nie dotyczy projektu: powiedz to.
+- `claude-w-kontenerze` po zmianie zostaje wykonywalny (`chmod +x claude-w-kontenerze`).
 - `M` albo `D`, projekt nie ma pliku → projekt go usunął; nie przywracasz bez pytania.
 - `A` → dodanie; gdy projekt ma już plik o tej nazwie, porównanie jak przy `M`.
 - `D`, projekt jak `stary/` → usunięcie; zmieniony → zostaje, chyba że zdecydujesz inaczej z użytkownikiem.

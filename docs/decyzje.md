@@ -443,3 +443,13 @@ Założenia sesji:
 - Zmiana poziomu w oknie podglądu (dialog), nie w panelu bocznym: panel boczny należy do komórki. Bieżący poziom zaznaczony; przy kontenerze wybór źródła ogólnych wstępnie z `.claude/kontener/ogolne`.
 - Zabezpieczenie zmiany: hasło jak w całym API, a zamiast znacznika podglądu ostatni commit projektu (zmiana wymaga czystego gita, więc on opisuje stan). Niezacommitowane zmiany z edytora w tym projekcie blokują zmianę poziomu.
 - `zabezpiecz-projekt` nie commituje; edytor robi od razu commit „Poziom: N. Nazwa (było: …)” z wypisanymi zmianami skryptu i wpisem w mapie konfiguracji. Kopie `*.przed-zabezpieczeniem` plików z gita edytor usuwa (poprzednia wersja jest w poprzednim commicie); kopia pliku spoza gita zostaje poza commitem z uwagą.
+
+## 2026-12-07 – Edytor: aktualizacja projektów ze startera (proste zmiany)
+
+Realizacja wyboru „edytor pokazuje i nanosi proste zmiany” z wpisu „Starter jako źródło prawdy”. Plakietka „wzór nowszy o N zmian” w nagłówku kolumny projektu (N = proste + konflikty), okno z listą, „Nanieś proste” z podglądem, zapisem i commitem w projekcie; bez konfliktów projekt dostaje też nową `.claude/starter-wersja`, z konfliktami wersja zostaje stara, a okno podaje `./aktualizuj-projekt <ścieżka>` i `/aktualizuj-projekt`. `./aktualizuj-projekt` kładzie w `stary/` i `nowy/` pliki takie, jakie projekt dostaje na swoim poziomie.
+Założenia sesji:
+- Zmiana ustawień liczy się, gdy zmienił się plik ustawień poziomu (`poziom_plik_ustawien`); przy poziomach 2–4 sama zmiana `wzor/.claude/settings.json` się nie liczy, choć scalanie bierze z niego wpisy spoza izolacji.
+- Prosta zmiana to porównanie treści; zmiana samego prawa wykonania przy tej samej treści nie liczy się w edytorze („już jest”), a `./aktualizuj-projekt` pokazuje ją jako `M`.
+- Projekt usunął plik albo wyłączył skill, który zmienił się we wzorze → konflikt (edytor niczego nie przywraca).
+- Naniesienie wymaga czystego repozytorium projektu i braku niezacommitowanych zmian z edytora; commit tylko z aktualizacją i wpisem w mapie.
+- Okno aktualizacji to okno podglądu (dialog), a nie boczny panel komórki.

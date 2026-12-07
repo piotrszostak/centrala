@@ -1,0 +1,287 @@
+"""Aktualizacja projektu ze startera w edytorze: co zmieniło się we wzorze (i w plikach poziomu projektu) od wersji
+startera zapisanej w projekcie, podział na proste (projekt ich nie ruszał) i konflikty oraz naniesienie prostych
+z commitem. Konflikty i ustawienia zostają dla ./aktualizuj-projekt i skilla /aktualizuj-projekt."""
+import difflib
+import re
+import shlex
+import subprocess
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+
+import miejsca as M
+import poziom as P
+
+PLIK_WERSJI = ".claude/starter-wersja"
+USTAWIENIA = ".claude/settings.json"
+# Pliki poziomu kontener: źródło w starterze → ścieżka w projekcie (jak w ./zaloz-projekt i ./zabezpiecz-projekt).
+PLIKI_POZIOMU = {"kontener": {"skrypty/kontener/claude-w-kontenerze": "claude-w-kontenerze",
+                              "skrypty/kontener/Containerfile": ".claude/kontener/Containerfile"}}
+TYLKO_AGENT = "Aktualizacja tego projektu tylko przez ./aktualizuj-projekt i agenta (/aktualizuj-projekt)"
+POWOD_USTAWIEN = ("ustawienia projektu powstają scaleniem ustawień poziomu z ustawieniami projektu, więc zmianę "
+                  "nanosi agent (/aktualizuj-projekt)")
+
+
+@dataclass
+class Plik:
+    sciezka: str  # względem projektu
+    rodzaj: str  # dodany | zmieniony | usuniety
+    stara: "str | None"  # treść we wzorze z wersji projektu (ze znacznikami projektu)
+    nowa: "str | None"  # treść w obecnym wzorze
+    wykonywalny: bool = False  # w obecnym wzorze
+    powod: str = ""  # przy konflikcie
+    roznica: str = ""  # stary wzór → nowy wzór
+
+
+@dataclass
+class Wynik:
+    stan: str  # zmiany | aktualny | brak-wersji | spoza-historii
+    komunikat: str = ""
+    stara: str = ""
+    nowa: str = ""
+    poziom: str = ""
+    proste: list = field(default_factory=list)
+    konflikty: list = field(default_factory=list)
+
+    @property
+    def liczba(self):
+        return len(self.proste) + len(self.konflikty)
+
+
+def _git(repo, *args, wejscie=None):
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, input=wejscie)
+
+
+def _roznica(stara, nowa, sciezka):
+    return "".join(difflib.unified_diff((stara or "").splitlines(True), (nowa or "").splitlines(True),
+                                        f"{sciezka} (wzór w wersji projektu)", f"{sciezka} (wzór teraz)", n=2))
+
+
+def _pominiety(sciezka):
+    """Pliki wzoru, których ./zaloz-projekt nie kładzie w projekcie."""
+    czesci = Path(sciezka).parts
+    return (sciezka.startswith(".claude/skille-wylaczone/") or sciezka == ".claude/zasady-wylaczone.md"
+            or "__pycache__" in czesci)
+
+
+def _wersja_projektu(miejsce):
+    p = miejsce.plik(PLIK_WERSJI)
+    if not p.is_file():
+        return None
+    linie = p.read_text(encoding="utf-8").splitlines()
+    return linie[0].strip() if linie else ""
+
+
+@lru_cache(maxsize=64)
+def _zmiany_startera(starter, stara, nowa, poziom):
+    """Pliki zmienione w starterze od wersji stara do nowa, w ścieżkach projektu: krotki
+    (ścieżka, stare bajty|None, nowe bajty|None, nowy wykonywalny); osobno: czy zmieniło się źródło ustawień."""
+    zrodlo_ustawien = _zrodlo_ustawien(starter, poziom)
+    pliki_poziomu = PLIKI_POZIOMU.get(poziom, {})
+    r = _git(starter, "diff", "--name-only", "--no-renames", "-z", stara, nowa, "--", "wzor", *pliki_poziomu,
+             zrodlo_ustawien)
+    if r.returncode != 0:
+        raise M.BladUzytkownika("Nie udało się policzyć zmian startera: " + r.stderr.decode(errors="replace").strip())
+    zmienione = [s for s in r.stdout.decode().split("\0") if s]
+    ustawienia = zrodlo_ustawien in zmienione
+    pary = []
+    for s in zmienione:
+        if s in pliki_poziomu:
+            pary.append((s, pliki_poziomu[s]))
+        elif s.startswith("wzor/"):
+            cel = s[len("wzor/"):]
+            if cel != USTAWIENIA and not _pominiety(cel):
+                pary.append((s, cel))
+    wynik = []
+    for s, cel in pary:
+        (stare, _), (nowe, tryb) = _blob(starter, stara, s), _blob(starter, nowa, s)
+        wynik.append((cel, stare, nowe, tryb == "100755"))
+    return tuple(sorted(wynik)), ustawienia
+
+
+def _zrodlo_ustawien(starter, poziom):
+    return P.plik_ustawien(starter, poziom).relative_to(Path(starter)).as_posix()
+
+
+def _blob(starter, commit, sciezka):
+    """(bajty, tryb) pliku w commicie albo (None, None), gdy go tam nie ma."""
+    r = _git(starter, "ls-tree", "-z", commit, "--", sciezka)
+    wpis = r.stdout.decode().split("\0")[0]
+    if r.returncode != 0 or not wpis:
+        return None, None
+    tryb, _, reszta = wpis.split(" ", 2)
+    return _git(starter, "cat-file", "blob", reszta.split("\t", 1)[0]).stdout, tryb
+
+
+def _znaczniki(tresc, miejsce):
+    """Jak skrypty/wstaw_znaczniki.py: nazwa i ścieżki projektu w plikach tekstowych."""
+    if tresc is None or b"\0" in tresc:
+        return tresc
+    folder = str(Path(miejsce.tresc).resolve())
+    for znak, wartosc in {"__NAZWA__": Path(folder).name, "__FOLDER_PROJEKTU__": folder,
+                          "__KATALOG_ROZMOW__": re.sub(r"[^A-Za-z0-9]", "-", folder)}.items():
+        tresc = tresc.replace(znak.encode(), wartosc.encode())
+    return tresc
+
+
+def _tekst(tresc):
+    if tresc is None:
+        return None
+    try:
+        return tresc.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+
+
+def _w_projekcie(miejsce, sciezka):
+    p = miejsce.plik(sciezka)
+    if p.is_symlink():
+        return False  # dowiązanie: nie porównujemy, zostaje dla agenta
+    return p.read_bytes() if p.is_file() else None
+
+
+def _powod(miejsce, sciezka, stara, nowa, projekt):
+    if projekt is False:
+        return "w projekcie to dowiązanie, nie plik"
+    if projekt is None:
+        if sciezka.startswith(".claude/skills/") and miejsce.plik(".claude/skille-wylaczone/" + sciezka[len(".claude/skills/"):]).exists():
+            return "skill jest w projekcie wyłączony"
+        return "projekt usunął ten plik"
+    if stara is None:
+        return "projekt ma już własny plik o tej nazwie"
+    if nowa is None:
+        return "wzór usunął ten plik, a projekt go zmienił"
+    return "projekt zmienił ten plik"
+
+
+def policz(starter, miejsce):
+    stara = _wersja_projektu(miejsce)
+    if stara is None:
+        return Wynik("brak-wersji", f"Projekt nie ma zapisanej wersji startera ({PLIK_WERSJI}). {TYLKO_AGENT}.")
+    nowa = _git(starter, "rev-parse", "--verify", "-q", "HEAD").stdout.decode().strip()
+    znana = (re.fullmatch(r"[0-9a-f]{4,40}", stara)
+             and _git(starter, "cat-file", "-e", f"{stara}^{{commit}}").returncode == 0
+             and nowa and _git(starter, "merge-base", "--is-ancestor", stara, nowa).returncode == 0)
+    if not znana:
+        return Wynik("spoza-historii", f"Startera nie zna wersji „{stara[:12]}” z projektu (inna kopia startera?). "
+                     f"{TYLKO_AGENT}.", stara=stara, nowa=nowa)
+    stara = _git(starter, "rev-parse", f"{stara}^{{commit}}").stdout.decode().strip()
+    poziom = P.poziom_projektu(miejsce.tresc)[0]
+    zmiany, ustawienia = _zmiany_startera(str(Path(starter).resolve()), stara, nowa, poziom)
+    proste, konflikty = [], []
+    for sciezka, stare_b, nowe_b, wykonywalny in zmiany:
+        stare_b, nowe_b = _znaczniki(stare_b, miejsce), _znaczniki(nowe_b, miejsce)
+        projekt = _w_projekcie(miejsce, sciezka)
+        if projekt == nowe_b:
+            continue  # już jest
+        rodzaj = "dodany" if stare_b is None else "usuniety" if nowe_b is None else "zmieniony"
+        st, nw = _tekst(stare_b), _tekst(nowe_b)
+        if st is False or nw is False:
+            konflikty.append(Plik(sciezka, rodzaj, None, None, wykonywalny, "plik binarny"))
+            continue
+        plik = Plik(sciezka, rodzaj, st, nw, wykonywalny, roznica=_roznica(st, nw, sciezka))
+        if projekt == stare_b:
+            proste.append(plik)
+        else:
+            plik.powod = _powod(miejsce, sciezka, stare_b, nowe_b, projekt)
+            konflikty.append(plik)
+    if ustawienia:
+        zrodlo = _zrodlo_ustawien(starter, poziom)
+        st = _tekst(_blob(starter, stara, zrodlo)[0])
+        nw = _tekst(_blob(starter, nowa, zrodlo)[0])
+        konflikty.append(Plik(USTAWIENIA, "zmieniony", st or None, nw or None,
+                              powod=f"zmieniło się źródło ustawień poziomu ({zrodlo}); {POWOD_USTAWIEN}",
+                              roznica=_roznica(st or None, nw or None, zrodlo)))
+    stan = "zmiany" if proste or konflikty else "aktualny"
+    return Wynik(stan, "", stara, nowa, poziom, proste, konflikty)
+
+
+def komenda(starter, miejsce):
+    """Dalsza droga dla konfliktów: skrypt w starterze, potem skill w projekcie."""
+    return {"folder": str(Path(starter).resolve()),
+            "terminal": f"./aktualizuj-projekt {shlex.quote(str(Path(miejsce.repo).resolve()))}",
+            "projekt": "/aktualizuj-projekt"}
+
+
+def podsumowanie(starter, miejsca):
+    """Plakietki: dla każdego projektu stan i liczba zmian (proste + konflikty)."""
+    wynik = {}
+    for m in miejsca:
+        if m.wzor or m.ogolne:
+            continue
+        try:
+            w = policz(starter, m)
+        except M.BladUzytkownika as blad:
+            wynik[m.id] = {"stan": "blad", "liczba": 0, "komunikat": str(blad)}
+            continue
+        wynik[m.id] = {"stan": w.stan, "liczba": w.liczba, "proste": len(w.proste), "komunikat": w.komunikat}
+    return wynik
+
+
+def _plik_json(p):
+    return {"sciezka": p.sciezka, "rodzaj": p.rodzaj, "powod": p.powod, "roznica": p.roznica,
+            "wykonywalny": p.wykonywalny}
+
+
+def szczegoly(starter, miejsce):
+    w = policz(starter, miejsce)
+    return {"stan": w.stan, "komunikat": w.komunikat, "stara": w.stara[:7], "nowa": w.nowa[:7], "poziom": w.poziom,
+            "proste": [_plik_json(p) for p in w.proste], "konflikty": [_plik_json(p) for p in w.konflikty],
+            "komenda": komenda(starter, miejsce) if w.konflikty else None}
+
+
+def _plan(starter, miejsce):
+    w = policz(starter, miejsce)
+    if not w.proste:
+        raise M.BladUzytkownika("Nie ma prostych zmian do naniesienia." + (f" {w.komunikat}" if w.komunikat else ""))
+    zmiany = [M.Zmiana(p.sciezka, p.nowa, p.wykonywalny if p.nowa is not None else None) for p in w.proste]
+    if not w.konflikty:
+        zmiany.append(M.Zmiana(PLIK_WERSJI, w.nowa + "\n"))
+    opis = f"aktualizacja ze startera {w.stara[:7]} → {w.nowa[:7]}, naniesione proste zmiany: {len(w.proste)}"
+    if w.konflikty:
+        opis += f" (dla agenta zostały: {len(w.konflikty)})"
+    return M.Plan(opis, zmiany), w
+
+
+def podglad(starter, miejsce):
+    plan, w = _plan(starter, miejsce)
+    return {"opis": plan.opis, "znacznik": M.znacznik(miejsce, plan), "wersja": not w.konflikty,
+            "konflikty": len(w.konflikty),
+            "zmiany": [{"sciezka": z.sciezka, "usuniecie": z.nowa is None, "wykonywalny": bool(z.wykonywalny),
+                        "roznica": _roznica(miejsce.czytaj(z.sciezka), z.nowa, z.sciezka)} for z in plan.zmiany]}
+
+
+def nanies(starter, miejsce, oczekiwany, dziennik):
+    """Zapis prostych zmian (i nowej wersji, gdy nie ma konfliktów) oraz commit w projekcie."""
+    if dziennik.stan(miejsce):
+        raise M.BladUzytkownika("W tym projekcie są niezacommitowane zmiany z edytora: najpierw je zacommituj.")
+    if not M.czysty(miejsce.repo):
+        raise M.BladUzytkownika("Projekt ma niezacommitowane zmiany. Zacommituj je albo odłóż, żeby aktualizacja "
+                                "była osobnym commitem.")
+    plan, w = _plan(starter, miejsce)
+    M.zapisz(miejsce, plan, oczekiwany, dziennik)
+    skrot = M.zacommituj(miejsce, dziennik)
+    return {"commit": skrot, "wersja_zapisana": not w.konflikty, "konflikty": len(w.konflikty),
+            "komenda": komenda(starter, miejsce) if w.konflikty else None}
+
+
+def obsluz(edytor, metoda, czesci, zapytanie, dane, miejsca):
+    """API edytora pod /api/aktualizacja[/szczegoly|/podglad|/nanies]. Zwraca (kod, obiekt JSON)."""
+    if czesci == [] and metoda == "GET":
+        return 200, {"miejsca": podsumowanie(edytor.starter, miejsca)}
+    if czesci == ["szczegoly"] and metoda == "GET":
+        return 200, szczegoly(edytor.starter, _projekt(miejsca, zapytanie.get("miejsce", "")))
+    if czesci == ["podglad"] and metoda == "POST":
+        return 200, podglad(edytor.starter, _projekt(miejsca, dane.get("miejsce", "")))
+    if czesci == ["nanies"] and metoda == "POST":
+        with edytor.blokada:
+            return 200, nanies(edytor.starter, _projekt(miejsca, dane.get("miejsce", "")),
+                               dane.get("znacznik", ""), edytor.dziennik)
+    return 404, {"blad": "Nie ma takiego adresu."}
+
+
+def _projekt(miejsca, id_):
+    m = M.po_id(miejsca, id_)
+    if m.wzor or m.ogolne:
+        raise M.BladUzytkownika("Aktualizacja ze startera dotyczy tylko projektów.")
+    return m

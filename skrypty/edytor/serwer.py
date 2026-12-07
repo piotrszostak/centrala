@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import aktualizacja
 import miejsca as M
 import poziom
 import skille
@@ -94,6 +95,8 @@ class Edytor:
         if czesci == ["poziom", "zmien"] and metoda == "POST":  # ./zabezpiecz-projekt --poziom … i commit
             with self.blokada:
                 return 200, poziom.zmien(self.starter, M.po_id(miejsca, dane.get("miejsce", "")), dane, self.dziennik)
+        if czesci[:1] == ["aktualizacja"]:  # aktualizacja projektu ze startera
+            return aktualizacja.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
         if len(czesci) != 2 or czesci[0] not in RODZAJE:
             return 404, {"blad": "Nie ma takiego adresu."}
         rodzaj, co = RODZAJE[czesci[0]], czesci[1]
