@@ -16,7 +16,7 @@
 #   w .git/config projektu. Wyjątek: zasady i skille ogólne wybrane w .claude/kontener/ogolne (ze startera
 #   albo z ~/.claude), tylko do odczytu.
 # - Pliki, które potem działają na komputerze (ten skrypt, .claude/settings*.json, .claude/hooks,
-#   .githooks), są w kontenerze tylko do odczytu: Claude bez pytań o zgodę nie zmieni ich po cichu.
+#   .githooks, zbuduj, narzedzia), są w kontenerze tylko do odczytu: Claude bez pytań o zgodę nie zmieni ich po cichu.
 # - Konto Claude'a leży w wolumenie podmana claude-starter-konto, wspólnym dla projektów z kontenerem:
 #   logujesz się raz, przy pierwszym uruchomieniu (adres z terminala otwierasz w przeglądarce).
 # - Podman bez roota z --userns=keep-id: w środku działasz jako Ty, pliki w projekcie mają Twojego właściciela.
@@ -91,9 +91,14 @@ case "$zrodlo" in
      echo "Ustawisz go w folderze startera: ./zabezpiecz-projekt \"$PROJEKT\" --poziom kontener" >&2 ;;
 esac
 
-# Pliki uruchamiane potem na komputerze: w kontenerze tylko do odczytu.
+# Pliki uruchamiane potem na komputerze: w kontenerze tylko do odczytu. Brakujące ustawienia i foldery
+# hooków zakładamy puste, bo inaczej Claude bez pytań mógłby je utworzyć (np. hook w settings.local.json).
+for p in .claude/settings.json .claude/settings.local.json; do
+  [ -e "$PROJEKT/$p" ] || { mkdir -p "$(dirname "$PROJEKT/$p")"; printf '{}\n' > "$PROJEKT/$p"; }
+done
+mkdir -p "$PROJEKT/.claude/hooks" "$PROJEKT/.githooks"
 chronione=()
-for p in claude-w-kontenerze .claude/settings.json .claude/settings.local.json .claude/hooks .githooks; do
+for p in claude-w-kontenerze .claude/settings.json .claude/settings.local.json .claude/hooks .githooks zbuduj narzedzia; do
   [ ! -e "$PROJEKT/$p" ] || chronione+=(--volume "$PROJEKT/$p:$PROJEKT/$p:ro")
 done
 

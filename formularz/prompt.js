@@ -9,7 +9,7 @@
   const SCIEZKA = 'path'; // dopisek do ścieżki formularza leży w answerNotes obok dopisków pytań
 
   // Nazwy poziomów dla danych projektu bez levelName; dane sprzed poziomów mają tylko isolation.
-  const POZIOMY = { izolacja: 'Izolacja', pytania: 'Projekt + pytania', swobodnie: 'Swobodnie', kontener: 'Kontener' };
+  const POZIOMY = { izolacja: 'Izolacja', pytania: 'Projekt i pytania', swobodnie: 'Swobodnie', kontener: 'Kontener' };
 
   function poziomProjektu(projekt) {
     if (!projekt) return null;

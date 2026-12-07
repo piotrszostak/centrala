@@ -104,8 +104,10 @@ test('obraz istnieje: bez budowania; podpięty tylko folder projektu (ta sama ś
   assert.deepStrictEqual(wartosci(opcje, '--volume'), [
     `${dir}:${dir}`,
     'claude-starter-konto:/home/claude-kontener/.claude:U',
-    `${dir}/claude-w-kontenerze:${dir}/claude-w-kontenerze:ro`,
+    ...['claude-w-kontenerze', '.claude/settings.json', '.claude/settings.local.json', '.claude/hooks', '.githooks']
+      .map(p => `${dir}/${p}:${dir}/${p}:ro`),
   ]);
+  assert.strictEqual(fs.readFileSync(path.join(dir, '.claude', 'settings.local.json'), 'utf8'), '{}\n');
   assert.match(r.stderr, /brak wyboru zasad i skilli ogólnych/);
   for (const zakazana of ['-v', '--mount', '--privileged', '--network=host', '--net=host', '--pid=host', '--userns=host']) {
     assert.ok(!opcje.some(o => o === zakazana || o.startsWith(zakazana + '=')), `niedozwolona opcja ${zakazana}`);
@@ -199,13 +201,15 @@ test('plik wyboru to dane: komenda w nim się nie wykonuje', () => {
   assert.ok(!fs.existsSync(slad));
 });
 
-test('pliki uruchamiane potem na komputerze są w kontenerze tylko do odczytu', () => {
+test('pliki uruchamiane potem na komputerze są w kontenerze tylko do odczytu, także gdy ich brakowało', () => {
   const dir = projekt();
-  for (const p of ['.claude/hooks', '.githooks']) fs.mkdirSync(path.join(dir, p), { recursive: true });
-  fs.writeFileSync(path.join(dir, '.claude', 'settings.json'), '{}');
+  fs.mkdirSync(path.join(dir, 'narzedzia'));
+  fs.writeFileSync(path.join(dir, 'zbuduj'), '#!/bin/sh\n');
+  fs.writeFileSync(path.join(dir, '.claude', 'settings.json'), '{"moje": 1}');
   zOgolnymi(dir, 'ZRODLO=brak\n');
   const a = atrapa();
   uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
-  assert.deepStrictEqual(dodatkowePodpiecia(a), ['claude-w-kontenerze', '.claude/settings.json', '.claude/hooks', '.githooks']
+  assert.strictEqual(fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8'), '{"moje": 1}');
+  assert.deepStrictEqual(dodatkowePodpiecia(a), ['claude-w-kontenerze', '.claude/settings.json', '.claude/settings.local.json', '.claude/hooks', '.githooks', 'zbuduj', 'narzedzia']
     .map(p => `${dir}/${p}:${dir}/${p}:ro`));
 });
