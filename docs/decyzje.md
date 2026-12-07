@@ -435,3 +435,13 @@ Założenia sesji:
 - Projekt zapisuje poziom w pliku projektu (zakłada go `./zaloz-projekt` i `./zabezpiecz-projekt`); projekt bez zapisu: poziom rozpoznany z ustawień (sandbox → izolacja).
 - Zmiana poziomu w edytorze uruchamia `./zabezpiecz-projekt --poziom …` (jedna logika, bez kopii w Pythonie).
 - Aktualizacja obejmuje też ustawienia poziomów 2–4 i pliki kontenera. Projekt bez zapisanej wersji startera: tylko droga przez agenta.
+
+## 2026-12-07 – Edytor: aktualizacja projektów ze startera (proste zmiany)
+
+Realizacja wyboru „edytor pokazuje i nanosi proste zmiany” z wpisu „Starter jako źródło prawdy”. Plakietka „wzór nowszy o N zmian” w nagłówku kolumny projektu (N = proste + konflikty), okno z listą, „Nanieś proste” z podglądem, zapisem i commitem w projekcie; bez konfliktów projekt dostaje też nową `.claude/starter-wersja`, z konfliktami wersja zostaje stara, a okno podaje `./aktualizuj-projekt <ścieżka>` i `/aktualizuj-projekt`. `./aktualizuj-projekt` kładzie w `stary/` i `nowy/` pliki takie, jakie projekt dostaje na swoim poziomie.
+Założenia sesji:
+- Zmiana ustawień liczy się, gdy zmienił się plik ustawień poziomu (`poziom_plik_ustawien`); przy poziomach 2–4 sama zmiana `wzor/.claude/settings.json` się nie liczy, choć scalanie bierze z niego wpisy spoza izolacji.
+- Prosta zmiana to porównanie treści; zmiana samego prawa wykonania przy tej samej treści nie liczy się w edytorze („już jest”), a `./aktualizuj-projekt` pokazuje ją jako `M`.
+- Projekt usunął plik albo wyłączył skill, który zmienił się we wzorze → konflikt (edytor niczego nie przywraca).
+- Naniesienie wymaga czystego repozytorium projektu i braku niezacommitowanych zmian z edytora; commit tylko z aktualizacją i wpisem w mapie.
+- Okno aktualizacji to okno podglądu (dialog), a nie boczny panel komórki.
