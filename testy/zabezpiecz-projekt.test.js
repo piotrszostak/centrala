@@ -30,9 +30,17 @@ function projekt(pliki = {}) {
   return dir;
 }
 
-function uruchom(dir) {
-  return spawnSync(SKRYPT, [dir], { encoding: 'utf8' });
+// Atrapy plików kontenera (przygotowuje je osobna część startera, skrypty/kontener/).
+const KONTENER = fs.mkdtempSync(path.join(os.tmpdir(), 'kontener-'));
+fs.writeFileSync(path.join(KONTENER, 'claude-w-kontenerze'), '#!/bin/sh\necho atrapa\n');
+fs.writeFileSync(path.join(KONTENER, 'Containerfile'), 'FROM atrapa\n');
+
+// Domyślnie poziom 1 (izolacja), jak dawne zachowanie skryptu; inne poziomy przez flagi.
+function uruchom(dir, flagi = ['--poziom', 'izolacja'], env = {}) {
+  return spawnSync(SKRYPT, [dir, ...flagi], { encoding: 'utf8', input: '',
+    env: { ...process.env, STARTER_KONTENER: KONTENER, ...env } });
 }
+const zacommituj = dir => { git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', 'krok'); };
 
 // Skille globalne i zapisy rozmów (dla /post-mortem) czytane z ~/.claude.
 const SKILLE_I_ROZMOWY = ['~/.claude/skills', '~/.claude/projects'];
@@ -195,5 +203,120 @@ test('zepsuty JSON ustawień: odmowa bez zmian', () => {
   const dir = projekt({ '.claude/settings.json': '{ "permissions": ' });
   const r = uruchom(dir);
   assert.notStrictEqual(r.status, 0);
+  assert.strictEqual(git(dir, 'status', '--porcelain'), '');
+});
+
+// Ustawienia projektu po izolacji z własnymi dodatkami: env, hook projektu, własny zakaz i domena.
+function projektZIzolacja() {
+  const dir = projekt({ '.claude/settings.json': JSON.stringify({
+    env: { FOO: '1' },
+    permissions: { deny: ['Read(./.env)'], allow: ['Bash(npm test)'] },
+    hooks: { PostToolUse: [{ matcher: 'Edit', hooks: [{ type: 'command', command: 'echo ok' }] }] },
+  }) });
+  assert.strictEqual(uruchom(dir).status, 0);
+  zacommituj(dir);
+  return dir;
+}
+
+test('poziom 2 (pytania) po izolacji: sandbox i wpisy izolacji znikają, własne dodatki, blokada gita i bramka zostają', () => {
+  const dir = projektZIzolacja();
+  const r = uruchom(dir, ['--poziom', 'pytania']);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  const s = ustawienia(dir);
+  assert.strictEqual(s.sandbox, undefined);
+  assert.ok(!('blockReadsOutsideWorkingDirectories' in s.permissions));
+  assert.ok(!('blockWritesOutsideWorkingDirectories' in s.permissions));
+  assert.ok(!('disableBypassPermissionsMode' in s.permissions));
+  assert.deepStrictEqual(s.permissions.deny, ['Read(./.env)'], 'zostaje tylko własny zakaz projektu');
+  assert.deepStrictEqual(s.permissions.allow, ['Bash(npm test)']);
+  assert.ok(!s.permissions.ask.includes('mcp__scheduled-tasks__*'));
+  assert.ok(s.permissions.ask.includes('Edit(/.githooks/**)'));
+  assert.strictEqual(s.permissions.defaultMode, 'default');
+  assert.deepStrictEqual(s.env, { FOO: '1' });
+  assert.ok(s.hooks.PostToolUse, 'hook projektu zostaje');
+  assert.ok(JSON.stringify(s.hooks.PreToolUse).includes('blokada-gita.js'));
+  assert.strictEqual(git(dir, 'config', '--get', 'core.hooksPath').trim(), '.githooks');
+  assert.ok(fs.existsSync(path.join(dir, '.githooks', 'pre-commit')));
+  assert.ok(fs.existsSync(path.join(dir, '.claude', 'settings.json.przed-zabezpieczeniem')), 'stary plik obok');
+  assert.match(r.stdout, /2\. Projekt i pytania/);
+  assert.match(r.stdout, /sekcja sandbox/);
+  assert.doesNotMatch(r.stdout, /sprawdz-izolacje/);
+  zacommituj(dir);
+  const drugi = uruchom(dir, ['--poziom', '2']);
+  assert.strictEqual(drugi.status, 0, drugi.stderr);
+  assert.match(drugi.stdout, /już aktualne/);
+  assert.strictEqual(git(dir, 'status', '--porcelain'), '');
+});
+
+test('pytania bez ustawień w projekcie: plik poziomu 2 i bez /sprawdz-izolacje', () => {
+  const dir = projekt();
+  const r = uruchom(dir, ['--bez-izolacji']);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  const wzor2 = JSON.parse(fs.readFileSync(path.join(STARTER, 'skrypty', 'ustawienia-bez-izolacji.json'), 'utf8'));
+  assert.deepStrictEqual(ustawienia(dir), wzor2);
+  assert.ok(!fs.existsSync(path.join(dir, '.claude', 'skills', 'sprawdz-izolacje')));
+  assert.ok(fs.existsSync(path.join(dir, '.claude', 'hooks', 'blokada-gita.js')));
+});
+
+test('własne hooki gita przy poziomie 2: zmiana ich plików wymaga zgody', () => {
+  const dir = projekt({ '.husky/pre-commit': 'npm test\n' });
+  git(dir, 'config', 'core.hooksPath', '.husky');
+  const r = uruchom(dir, ['--poziom', 'pytania']);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.ok(ustawienia(dir).permissions.ask.includes('Edit(/.husky/**)'));
+  assert.ok(!fs.existsSync(path.join(dir, '.githooks')));
+});
+
+test('poziom 3 (swobodnie): bez trybu startowego i bez disableAutoMode, potem z powrotem izolacja', () => {
+  const dir = projekt({ '.claude/settings.json': JSON.stringify({ permissions: { defaultMode: 'default', disableAutoMode: 'disable' } }) });
+  const r = uruchom(dir, ['--poziom', '3']);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  const s = ustawienia(dir);
+  assert.ok(!('defaultMode' in s.permissions));
+  assert.ok(!('disableAutoMode' in s.permissions));
+  assert.strictEqual(s.sandbox, undefined);
+  assert.ok(JSON.stringify(s.hooks.PreToolUse).includes('blokada-gita.js'));
+  assert.match(r.stdout, /disableAutoMode/);
+  assert.match(r.stdout, /--permission-mode auto/);
+  zacommituj(dir);
+  const iz = uruchom(dir, ['--poziom', '1']);
+  assert.strictEqual(iz.status, 0, iz.stderr + iz.stdout);
+  assert.strictEqual(ustawienia(dir).sandbox.enabled, true);
+  assert.strictEqual(ustawienia(dir).permissions.blockWritesOutsideWorkingDirectories, true);
+  assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'sprawdz-izolacje', 'SKILL.md')));
+});
+
+test('poziom 4 (kontener): ustawienia jak 2 i pliki kontenera; inna wersja pliku zostaje obok', () => {
+  const dir = projekt({ '.claude/kontener/Containerfile': 'FROM moje\n' });
+  const r = uruchom(dir, ['--poziom', 'kontener']);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.strictEqual(ustawienia(dir).sandbox, undefined);
+  assert.strictEqual(ustawienia(dir).permissions.defaultMode, 'default');
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'claude-w-kontenerze'), 'utf8'), '#!/bin/sh\necho atrapa\n');
+  assert.ok(fs.statSync(path.join(dir, 'claude-w-kontenerze')).mode & 0o100, 'wykonywalny');
+  assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/kontener/Containerfile'), 'utf8'), 'FROM atrapa\n');
+  assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/kontener/Containerfile.przed-zabezpieczeniem'), 'utf8'), 'FROM moje\n');
+  assert.match(r.stdout, /\.\/claude-w-kontenerze/);
+});
+
+test('poziom 4 bez plików kontenera w starterze: odmowa bez zmian', () => {
+  const pusty = fs.mkdtempSync(path.join(os.tmpdir(), 'kontener-pusty-'));
+  const dir = projekt();
+  const r = uruchom(dir, ['--poziom', '4'], { STARTER_KONTENER: pusty });
+  assert.notStrictEqual(r.status, 0);
+  assert.match(r.stderr, /brak pliku kontenera/);
+  assert.strictEqual(git(dir, 'status', '--porcelain'), '');
+  assert.ok(!fs.existsSync(path.join(dir, '.claude')));
+});
+
+test('bez flagi i bez terminala: błąd z podpowiedzią --poziom, bez zmian; zły poziom: odmowa', () => {
+  const dir = projekt();
+  let r = uruchom(dir, []);
+  assert.notStrictEqual(r.status, 0);
+  assert.match(r.stderr, /--poziom/);
+  assert.ok(!fs.existsSync(path.join(dir, '.claude')));
+  r = uruchom(dir, ['--poziom', '9']);
+  assert.notStrictEqual(r.status, 0);
+  assert.match(r.stderr, /nieznany poziom: 9/);
   assert.strictEqual(git(dir, 'status', '--porcelain'), '');
 });

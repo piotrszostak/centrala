@@ -1,5 +1,9 @@
 # Scala .claude/settings.json projektu z warstwą uprawnień wzoru; wywołuje go ./zabezpiecz-projekt.
 """Użycie: scal_ustawienia.py WZOR PROJEKT_JSON|- WYNIK FOLDER_HOOKOW ISTNIEJACE_SCIEZKI...
+       scal_ustawienia.py --poziom POZIOM WZOR SZABLON PROJEKT_JSON|- WYNIK FOLDER_HOOKOW
+
+Pierwsza postać nakłada izolację (WZOR to ustawienia izolacji). Druga ustawia poziom bez sandboksa
+(pytania, swobodnie, kontener): zdejmuje wpisy izolacji z WZORU i dokłada SZABLON poziomu.
 
 Wypisuje raport (po jednym zdaniu w linii) na standardowe wyjście. Kod 2: zepsuty JSON projektu.
 """
@@ -118,6 +122,85 @@ def scal(wzor, projekt, folder_hookow, istniejace):
     return out, raport
 
 
+def zdejmij_izolacje(wzor, szablon, projekt, poziom, folder_hookow):
+    """Poziom bez sandboksa: wpisy izolacji znikają, własne dodatki projektu i blokada gita zostają."""
+    raport = []
+    zglos = raport.append if projekt is not None else (lambda _: None)
+    out = copy.deepcopy(projekt if projekt is not None else szablon)
+
+    if out.pop("sandbox", None) is not None:
+        zglos("Usunięta sekcja sandbox (poziom bez sandboksa; poprzednia wersja w kopii obok).")
+    perm = out.setdefault("permissions", {})
+    for klucz in ("blockReadsOutsideWorkingDirectories", "blockWritesOutsideWorkingDirectories",
+                  "disableBypassPermissionsMode"):
+        if klucz not in szablon["permissions"] and perm.pop(klucz, None) is not None:
+            zglos(f"Usunięte permissions.{klucz} (wpis izolacji).")
+    for lista in ("deny", "ask"):
+        z_szablonu = szablon["permissions"].get(lista, [])
+        tylko_izolacja = [x for x in wzor["permissions"].get(lista, []) if x not in z_szablonu]
+        zostaja = [x for x in perm.get(lista, []) if x not in tylko_izolacja]
+        usuniete = len(perm.get(lista, [])) - len(zostaja)
+        if usuniete:
+            zglos(f"Usunięte wpisy izolacji z permissions.{lista}: {usuniete}.")
+        wlasne = [f"Edit(/{folder_hookow[2:]}/**)"] if lista == "ask" and folder_hookow.startswith("./") \
+            and folder_hookow not in ("./.githooks", "./.git/hooks") else []
+        zostaja = unia(zostaja, z_szablonu + wlasne)
+        if zostaja:
+            perm[lista] = zostaja
+        else:
+            perm.pop(lista, None)
+
+    tryb = szablon["permissions"].get("defaultMode")
+    stary = perm.get("defaultMode")
+    if tryb and stary != tryb:
+        perm["defaultMode"] = tryb
+        if stary:
+            zglos(f"permissions.defaultMode zmienione z {stary} na {tryb} (Claude Code pyta o zgodę).")
+    elif not tryb and stary:
+        del perm["defaultMode"]
+        zglos(f"Usunięte permissions.defaultMode = {stary} (tryb auto włącza Claude Code, "
+              "a plik projektu nie może go ustawić).")
+    if poziom == "swobodnie" and perm.pop("disableAutoMode", None) is not None:
+        zglos("Usunięte permissions.disableAutoMode (wyłączało tryb auto).")
+
+    for klucz, opis in (("enableAllProjectMcpServers", "serwery MCP z .mcp.json bez pytania"),
+                        ("disableAllHooks", "wyłączało blokadę gita")):
+        if out.pop(klucz, None):
+            zglos(f"Usunięte {klucz} ({opis}).")
+    out.setdefault("attribution", copy.deepcopy(szablon["attribution"]))
+
+    pre = out.setdefault("hooks", {}).setdefault("PreToolUse", [])
+    if HOOK not in json.dumps(pre):
+        pre += copy.deepcopy(szablon["hooks"]["PreToolUse"])
+
+    if "$schema" not in out:
+        out = {"$schema": szablon["$schema"], **out}
+    return out, raport
+
+
+def wczytaj_projekt(sciezka_projektu):
+    """Ustawienia projektu albo None dla „-”; przy zepsutym JSON kończy z kodem 2."""
+    if sciezka_projektu == "-":
+        return None
+    try:
+        with open(sciezka_projektu, encoding="utf-8") as plik:
+            projekt = json.load(plik)
+    except json.JSONDecodeError as blad:
+        print(f"{sciezka_projektu} to niepoprawny JSON: {blad}", file=sys.stderr)
+        raise SystemExit(2)
+    if not isinstance(projekt, dict):
+        print(f"{sciezka_projektu} nie zawiera obiektu JSON.", file=sys.stderr)
+        raise SystemExit(2)
+    return projekt
+
+
+def zapisz(out, raport, wynik):
+    with open(wynik, "w", encoding="utf-8") as plik:
+        plik.write(zwiezle(out) + "\n")
+    for linia in raport:
+        print(linia)
+
+
 def ostrzezenia_lokalne(lokalne):
     """Ustawienia lokalne (poza gitem) wygrywają z projektem poza zakazami: tylko je wskazujemy."""
     uwagi = []
@@ -154,22 +237,19 @@ def main(argv):
     sciezka_wzoru, sciezka_projektu, wynik, folder_hookow, *istniejace = argv
     with open(sciezka_wzoru, encoding="utf-8") as plik:
         wzor = json.load(plik)
-    projekt = None
-    if sciezka_projektu != "-":
-        try:
-            with open(sciezka_projektu, encoding="utf-8") as plik:
-                projekt = json.load(plik)
-        except json.JSONDecodeError as blad:
-            print(f"{sciezka_projektu} to niepoprawny JSON: {blad}", file=sys.stderr)
-            return 2
-        if not isinstance(projekt, dict):
-            print(f"{sciezka_projektu} nie zawiera obiektu JSON.", file=sys.stderr)
-            return 2
-    out, raport = scal(wzor, projekt, folder_hookow, set(istniejace))
-    with open(wynik, "w", encoding="utf-8") as plik:
-        plik.write(zwiezle(out) + "\n")
-    for linia in raport:
-        print(linia)
+    projekt = wczytaj_projekt(sciezka_projektu)
+    zapisz(*scal(wzor, projekt, folder_hookow, set(istniejace)), wynik)
+    return 0
+
+
+def main_poziom(argv):
+    poziom, sciezka_wzoru, sciezka_szablonu, sciezka_projektu, wynik, folder_hookow = argv
+    with open(sciezka_wzoru, encoding="utf-8") as plik:
+        wzor = json.load(plik)
+    with open(sciezka_szablonu, encoding="utf-8") as plik:
+        szablon = json.load(plik)
+    projekt = wczytaj_projekt(sciezka_projektu)
+    zapisz(*zdejmij_izolacje(wzor, szablon, projekt, poziom, folder_hookow), wynik)
     return 0
 
 
@@ -178,4 +258,6 @@ if __name__ == "__main__":
         with open(sys.argv[2], encoding="utf-8") as plik:
             print(", ".join(ostrzezenia_lokalne(json.load(plik))))
         sys.exit(0)
+    if len(sys.argv) >= 2 and sys.argv[1] == "--poziom":
+        sys.exit(main_poziom(sys.argv[2:]))
     sys.exit(main(sys.argv[1:]))

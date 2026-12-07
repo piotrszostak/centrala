@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
-# Nakłada na dowolny projekt warstwę uprawnień startera: blokadę odczytu i zapisu poza
-# projektem, sandbox dla Basha, zakaz narzędzi aplikacji działających poza sandboxem,
-# blokadę groźnych komend gita i bramkę przed commitem. Zasad i skilli startera nie dokłada
-# (poza /sprawdz-izolacje). Istniejące ustawienia scala: zostają, poluzowania znikają z opisem.
-# Użycie: ./zabezpiecz-projekt <ścieżka do projektu>
+# Ustawia w dowolnym projekcie wybrany poziom wpływu Claude'a na komputer, w obie strony
+# (przewodnik z pytaniami o projekt jak w ./zaloz-projekt, teksty w skrypty/poziomy.sh;
+# --poziom go pomija). Zawsze: blokada groźnych komend
+# gita i bramka przed commitem. Poziom 1 (izolacja): blokada odczytu i zapisu poza projektem,
+# sandbox dla Basha, zakaz narzędzi aplikacji działających poza sandboxem i /sprawdz-izolacje.
+# Poziomy 2–4 (pytania, swobodnie, kontener): sandbox i wpisy izolacji znikają, Claude Code pyta
+# o zgodę (2, 4) albo działa w trybie auto (3); kontener dostaje też ./claude-w-kontenerze
+# i .claude/kontener/Containerfile. Zasad i skilli startera nie dokłada. Istniejące ustawienia
+# scala: własne dodatki projektu zostają, poluzowania znikają z opisem, stary plik zostaje obok.
+# Użycie: ./zabezpiecz-projekt <ścieżka do projektu> [--poziom <nazwa albo numer>]
 set -euo pipefail
 
 blad() {
@@ -11,10 +16,35 @@ blad() {
   exit 1
 }
 
-[ "$#" -eq 1 ] || blad "podaj dokładnie jedną ścieżkę projektu, np. ./zabezpiecz-projekt ~/sandbox/moja-aplikacja"
-
 STARTER="$(dirname "$(realpath "$0")")"
 WZOR="$STARTER/wzor"
+# shellcheck source=skrypty/poziomy.sh
+. "$STARTER/skrypty/poziomy.sh"
+# Pliki kontenera przygotowuje osobna część startera; zmienna STARTER_KONTENER służy testom.
+KONTENER_ZRODLO="${STARTER_KONTENER:-$STARTER/skrypty/kontener}"
+
+uzycie="Użycie: $(basename "$0") <ścieżka do projektu> [--poziom izolacja|pytania|swobodnie|kontener (albo 1–4)]"
+CEL="" POZIOM=""
+while [ "$#" -gt 0 ]; do
+  arg=$1; shift
+  case "$arg" in
+    --poziom | --poziom=*)
+      if [ "$arg" = --poziom ]; then
+        [ "$#" -gt 0 ] || { printf '%s\n' "$uzycie" >&2; blad "po --poziom podaj nazwę albo numer poziomu."; }
+        wartosc=$1; shift
+      else
+        wartosc="${arg#--poziom=}"
+      fi
+      POZIOM="$(poziom_z_wartosci "$wartosc")" || { printf '%s\n' "$uzycie" >&2; blad "nieznany poziom: $wartosc"; } ;;
+    --izolacja) POZIOM=izolacja ;;
+    --bez-izolacji) POZIOM=pytania ;;
+    -*) printf '%s\n' "$uzycie" >&2; blad "nieznana opcja: $arg" ;;
+    *) [ -z "$CEL" ] || { printf '%s\n' "$uzycie" >&2; blad "podaj dokładnie jedną ścieżkę projektu."; }; CEL="$arg" ;;
+  esac
+done
+[ -n "$CEL" ] || { printf '%s\n' "$uzycie" >&2; blad "podaj ścieżkę projektu, np. ./zabezpiecz-projekt ~/sandbox/moja-aplikacja --poziom izolacja"; }
+[ -n "$POZIOM" ] || [ -t 0 ] || blad "bez terminala nie zapytam o poziom wpływu Claude'a na komputer. Dodaj --poziom izolacja, pytania, swobodnie albo kontener (lub numer 1–4)."
+set -- "$CEL"
 # shellcheck source=skrypty/autor_gita.sh
 . "$STARTER/skrypty/autor_gita.sh"
 command -v git >/dev/null || blad "brak programu git."
@@ -31,6 +61,16 @@ esac
 if [ -n "$(git -C "$PROJEKT" status --porcelain)" ]; then
   blad "$PROJEKT ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash), żeby zabezpieczenie było osobnym, czytelnym krokiem."
 fi
+if [ -z "$POZIOM" ]; then
+  przewodnik_poziomu || blad "nie wybrano poziomu. Niczego nie zmieniono."
+  printf '\n'
+fi
+if [ "$POZIOM" = kontener ]; then
+  for plik in claude-w-kontenerze Containerfile; do
+    [ -f "$KONTENER_ZRODLO/$plik" ] || blad "brak pliku kontenera w starterze: $KONTENER_ZRODLO/$plik. Niczego nie zmieniono."
+  done
+fi
+POZIOM_NAZWA="$(poziom_nazwa "$POZIOM")"
 
 ZMIANY=()
 UWAGI=()
@@ -38,10 +78,10 @@ UWAGI=()
 # Bramka przed commitem: własnej bramki projektu nie podmieniamy, tylko chronimy jej folder.
 HOOKI_GITA="$(git -C "$PROJEKT" config --local --get core.hooksPath || true)"
 if [ -z "$HOOKI_GITA" ] && [ -x "$PROJEKT/.git/hooks/pre-commit" ]; then
-  UWAGI+=("Projekt ma własną bramkę w .git/hooks/pre-commit: zostaje. Sandbox chroni ten folder sam.")
+  UWAGI+=("Projekt ma własną bramkę w .git/hooks/pre-commit: zostaje.")
   FOLDER_HOOKOW="./.git/hooks"
 elif [ -n "$HOOKI_GITA" ] && [ "$HOOKI_GITA" != ".githooks" ]; then
-  UWAGI+=("Projekt ma własne hooki gita w $HOOKI_GITA: zostają, a Bash w sandboxie nie może ich zmienić.")
+  UWAGI+=("Projekt ma własne hooki gita w $HOOKI_GITA: zostają$([ "$POZIOM" = izolacja ] && echo ", a Bash w sandboxie nie może ich zmienić" || echo ", a zmiana ich plików wymaga Twojej zgody")).")
   case "$HOOKI_GITA" in
     /* | ~*) FOLDER_HOOKOW="$HOOKI_GITA" ;;
     *) FOLDER_HOOKOW="./${HOOKI_GITA#./}" ;;
@@ -61,8 +101,12 @@ WYNIK="$(mktemp)"
 trap 'rm -f "$WYNIK"' EXIT
 ZRODLO=-
 [ -e "$USTAWIENIA" ] && ZRODLO="$USTAWIENIA"
-if ! RAPORT="$(python3 -I "$STARTER/skrypty/scal_ustawienia.py" "$WZOR/.claude/settings.json" "$ZRODLO" "$WYNIK" \
-  "$FOLDER_HOOKOW" "${ISTNIEJACE[@]}")"; then
+if [ "$POZIOM" = izolacja ]; then
+  SCAL=("$WZOR/.claude/settings.json" "$ZRODLO" "$WYNIK" "$FOLDER_HOOKOW" "${ISTNIEJACE[@]}")
+else
+  SCAL=(--poziom "$POZIOM" "$WZOR/.claude/settings.json" "$STARTER/$(poziom_plik_ustawien "$POZIOM")" "$ZRODLO" "$WYNIK" "$FOLDER_HOOKOW")
+fi
+if ! RAPORT="$(python3 -I "$STARTER/skrypty/scal_ustawienia.py" "${SCAL[@]}")"; then
   blad "nie udało się scalić $USTAWIENIA (komunikat wyżej). Niczego nie zmieniono."
 fi
 if [ "$FOLDER_HOOKOW" = "./.githooks" ]; then
@@ -93,18 +137,23 @@ dodaj_plik() {
   fi
 }
 dodaj_plik "$WZOR/.claude/hooks/blokada-gita.js" .claude/hooks/blokada-gita.js "blokada groźnych komend gita"
-if [ ! -e "$PROJEKT/.claude/skills/sprawdz-izolacje" ]; then
+if [ "$POZIOM" = izolacja ] && [ ! -e "$PROJEKT/.claude/skills/sprawdz-izolacje" ]; then
   dodaj_plik "$WZOR/.claude/skills/sprawdz-izolacje/SKILL.md" .claude/skills/sprawdz-izolacje/SKILL.md "test izolacji /sprawdz-izolacje"
+fi
+if [ "$POZIOM" = kontener ]; then
+  dodaj_plik "$KONTENER_ZRODLO/claude-w-kontenerze" claude-w-kontenerze "uruchamia Claude Code w kontenerze"
+  [ -x "$PROJEKT/claude-w-kontenerze" ] || { chmod +x -- "$PROJEKT/claude-w-kontenerze"; ZMIANY+=("claude-w-kontenerze: wykonywalny"); }
+  dodaj_plik "$KONTENER_ZRODLO/Containerfile" .claude/kontener/Containerfile "obraz kontenera"
 fi
 
 if [ ! -e "$USTAWIENIA" ]; then
   mkdir -p "$PROJEKT/.claude"
   cp -- "$WYNIK" "$USTAWIENIA"
-  ZMIANY+=(".claude/settings.json: ustawienia izolacji")
+  ZMIANY+=(".claude/settings.json: ustawienia poziomu $(poziom_numer "$POZIOM"). $POZIOM_NAZWA")
 elif ! cmp -s -- "$WYNIK" "$USTAWIENIA"; then
   cp -p -- "$USTAWIENIA" "$USTAWIENIA.przed-zabezpieczeniem"
   cp -- "$WYNIK" "$USTAWIENIA"
-  ZMIANY+=(".claude/settings.json: scalone z warstwą uprawnień (poprzednie w .claude/settings.json.przed-zabezpieczeniem)")
+  ZMIANY+=(".claude/settings.json: ustawiony poziom $(poziom_numer "$POZIOM"). $POZIOM_NAZWA (poprzednie w .claude/settings.json.przed-zabezpieczeniem)")
 fi
 LOKALNE="$PROJEKT/.claude/settings.local.json"
 if [ -f "$LOKALNE" ]; then
@@ -124,25 +173,34 @@ fi
 AUTOR="$(zapisz_autora "$PROJEKT" || true)"
 
 printf 'Projekt: %s\n' "$PROJEKT"
+printf 'Wpływ Claude'"'"'a na komputer: %s. %s.\n' "$(poziom_numer "$POZIOM")" "$POZIOM_NAZWA"
 if [ "${#ZMIANY[@]}" -eq 0 ] && [ -z "$RAPORT" ]; then
-  printf 'Warstwa uprawnień jest już aktualna. Niczego nie zmieniono.\n'
+  printf 'Ustawienia tego poziomu są już aktualne. Niczego nie zmieniono.\n'
 else
   printf '\nZmienione:\n'
   [ "${#ZMIANY[@]}" -eq 0 ] || printf '  %s\n' "${ZMIANY[@]}"
 fi
 if [ -n "$RAPORT" ]; then
-  printf '\nUsunięte poluzowania z dotychczasowych ustawień:\n'
+  printf '\nUsunięte albo zmienione w dotychczasowych ustawieniach:\n'
   printf '%s\n' "$RAPORT" | sed 's/^/  /'
 fi
 [ "${#UWAGI[@]}" -eq 0 ] || { printf '\nUwagi:\n'; printf '  %s\n' "${UWAGI[@]}"; }
 [ -z "$AUTOR" ] || printf '\n%s\n' "$AUTOR"
 if [ "${#ZMIANY[@]}" -gt 0 ]; then
+  case "$POZIOM" in
+    izolacja) DALEJ="  2. Uruchom Claude Code w tym folderze od nowa (ustawienia działają po restarcie).
+  3. Wpisz /sprawdz-izolacje: sprawdzisz, że blokady działają." ;;
+    pytania) DALEJ="  2. Uruchom Claude Code w tym folderze od nowa (ustawienia działają po restarcie)." ;;
+    swobodnie) DALEJ="  2. Uruchom Claude Code w tym folderze od nowa i sprawdź tryb auto (plik projektu go nie włączy):
+     w terminalu Shift+Tab albo claude --permission-mode auto, w aplikacji przełącznik trybu." ;;
+    kontener) DALEJ="  2. Uruchamiaj Claude Code w kontenerze, w terminalu: cd \"$PROJEKT\" && ./claude-w-kontenerze
+     (pierwszy raz zbuduje obraz podmanem i poprosi o logowanie; aplikacja desktopowa tu nie działa)." ;;
+  esac
   cat <<KONIEC
 
 Następne kroki:
   1. Przejrzyj zmiany: git -C "$PROJEKT" diff, potem je zacommituj.
      Kopie *.przed-zabezpieczeniem usuń, gdy różnica jest jasna.
-  2. Uruchom Claude Code w tym folderze od nowa (ustawienia działają po restarcie).
-  3. Wpisz /sprawdz-izolacje: sprawdzisz, że blokady działają.
+$DALEJ
 KONIEC
 fi

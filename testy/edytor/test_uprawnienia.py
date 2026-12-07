@@ -80,7 +80,7 @@ class TestMacierz(Srodowisko):
     def test_projekt_po_zabezpiecz_projekt_jak_wzor(self):
         p = self.projekt("alfa", pliki={"zbuduj": "#!/bin/sh\n", "narzedzia/x": "x\n",
                                         ".claude/skills/post-mortem/scripts/session_digest.py": "#\n"})
-        r = subprocess.run([str(STARTER / "zabezpiecz-projekt"), str(p)], capture_output=True, text=True)
+        r = subprocess.run([str(STARTER / "zabezpiecz-projekt"), "--poziom", "izolacja", str(p)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         for w in self.wiersze().values():
             oczekiwany = "jak-wzor" if w["komorki"]["wzor"] == "jest" else "brak"
