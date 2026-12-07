@@ -146,6 +146,8 @@ test('poziom 4 (kontener): ustawienia jak 2, pliki kontenera w projekcie i w com
   assert.ok(sledzone(dir).includes('claude-w-kontenerze'));
   assert.ok(sledzone(dir).includes('.claude/kontener/Containerfile'));
   assert.ok(sledzone(dir).includes('.claude/kontener/ogolne'));
+  assert.ok(sledzone(dir).includes('.claude/poziom'));
+  assert.match(czytaj(dir, '.claude/poziom'), /^kontener$/m);
   assert.match(czytaj(dir, '.claude/kontener/ogolne'), new RegExp(`^ZRODLO=starter-pelne\nSTARTER=${fs.realpathSync(STARTER)}\n`, 'm'));
   assert.strictEqual(git(dir, 'status', '--porcelain'), '');
   assert.deepStrictEqual([projektJs(dir).level, projektJs(dir).levelName, projektJs(dir).isolation], ['kontener', 'Kontener', false]);

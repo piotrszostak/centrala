@@ -157,6 +157,7 @@ if [ "$POZIOM" = kontener ]; then
   tresc_ogolnych "$OGOLNE_WYBOR" "$STARTER" > "$STAR/wzor/.claude/kontener/ogolne"
 fi
 python3 -I "$STARTER/skrypty/wstaw_znaczniki.py" "$STAR/wzor" "$PROJEKT" "$NAZWA"
+tresc_poziomu "$POZIOM" > "$STAR/wzor/.claude/poziom"
 WERSJA_INFO="$(zapisz_wersje "$STAR/wzor/.claude/starter-wersja")"
 
 cp -a -- "$STARTER/formularz" "$STAR/formularz"

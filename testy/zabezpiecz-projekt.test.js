@@ -297,6 +297,7 @@ test('poziom 4 (kontener): ustawienia jak 2 i pliki kontenera; inna wersja pliku
   assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/kontener/Containerfile'), 'utf8'), 'FROM atrapa\n');
   assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/kontener/Containerfile.przed-zabezpieczeniem'), 'utf8'), 'FROM moje\n');
   assert.match(fs.readFileSync(path.join(dir, '.claude/kontener/ogolne'), 'utf8'), /^ZRODLO=starter-krotkie$/m);
+  assert.match(fs.readFileSync(path.join(dir, '.claude/poziom'), 'utf8'), /^kontener$/m);
   assert.match(r.stdout, /\.\/claude-w-kontenerze/);
 });
 

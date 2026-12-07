@@ -152,6 +152,12 @@ dodaj_plik "$WZOR/.claude/hooks/blokada-gita.js" .claude/hooks/blokada-gita.js "
 if [ "$POZIOM" = izolacja ] && [ ! -e "$PROJEKT/.claude/skills/sprawdz-izolacje" ]; then
   dodaj_plik "$WZOR/.claude/skills/sprawdz-izolacje/SKILL.md" .claude/skills/sprawdz-izolacje/SKILL.md "test izolacji /sprawdz-izolacje"
 fi
+# Zapisany poziom: czyta go edytor (porównanie uprawnień, aktualizacja).
+if [ "$(sed -n '/^[^#]/{p;q}' "$PROJEKT/.claude/poziom" 2>/dev/null)" != "$POZIOM" ]; then
+  mkdir -p "$PROJEKT/.claude"
+  tresc_poziomu "$POZIOM" > "$PROJEKT/.claude/poziom"
+  ZMIANY+=(".claude/poziom: $POZIOM")
+fi
 if [ "$POZIOM" = kontener ]; then
   dodaj_plik "$KONTENER_ZRODLO/claude-w-kontenerze" claude-w-kontenerze "uruchamia Claude Code w kontenerze"
   [ -x "$PROJEKT/claude-w-kontenerze" ] || { chmod +x -- "$PROJEKT/claude-w-kontenerze"; ZMIANY+=("claude-w-kontenerze: wykonywalny"); }

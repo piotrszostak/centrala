@@ -223,3 +223,10 @@ tresc_ogolnych() {
   printf '# Zmiana: ./zabezpiecz-projekt <projekt> --poziom kontener --ogolne <%s> w folderze startera.\n' "$(IFS='|'; echo "${OGOLNE[*]}")"
   printf 'ZRODLO=%s\nSTARTER=%s\n' "$1" "$2"
 }
+
+# Treść .claude/poziom w projekcie (czyta go edytor: skrypty/edytor/poziom.py).
+tresc_poziomu() {
+  printf "# Poziom wpływu Claude'a na komputer (izolacja|pytania|swobodnie|kontener).\n"
+  printf '# Zmieniasz go ./zabezpiecz-projekt albo w edytorze startera, nie ręcznie.\n'
+  printf '%s\n' "$1"
+}
