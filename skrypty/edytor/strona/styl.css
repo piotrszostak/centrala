@@ -41,7 +41,9 @@ td.kom .data .znacznik { display: inline-block; margin-top: 2px; font-size: 11px
 .s-brak, .s-pokryty { color: var(--szary); }
 .s-tylko-tutaj { background: #15321f; color: var(--zielony); }
 .s-wylaczony, .s-wylaczony-ogolny { background: #2b2d33; color: var(--szary); text-decoration: line-through; }
-.s-luz { background: #3d1a18; color: var(--czerwony); }
+.s-luz, .s-rozjazd, .s-tylko-w-claude { background: #3d1a18; color: var(--czerwony); }
+.s-nie-wgrany { background: #3a2f12; color: var(--zolty); }
+#rozjazd { margin: 8px 12px 0; display: grid; gap: 6px; }
 aside { background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: 12px; position: sticky; top: 60px; max-height: calc(100vh - 80px); overflow: auto; }
 .rzad.naglowek-panelu { justify-content: space-between; align-items: flex-start; flex-wrap: nowrap; margin-top: 0 !important; }
 .naglowek-panelu .nazwa { min-width: 0; }

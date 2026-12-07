@@ -14,10 +14,9 @@ ZNACZNIKI = ("__FOLDER_PROJEKTU__", "__KATALOG_ROZMOW__", "__NAZWA__")
 MAPA = ".claude/MOJA-KONFIGURACJA.md"
 SEKCJA_MAPY = "## Zmiany z edytora"
 LISTA = "projekty.lista"  # w folderze startera: projekty spoza folderu bazowego, jedna ścieżka na linię
-OGOLNE = "ogolne"  # id kolumny ogólnych z ~/.claude (skille tylko do odczytu, zasady i ustawienia z edycją)
-TYLKO_W_STARTERZE = ("Skille ogólne zmieniasz w starterze: w skrypty/globalne/skills/, a potem ./zainstaluj-globalne "
-                     "kopiuje je do ~/.claude/skills. Edytor tylko je pokazuje.")
-BEZ_GITA = "~/.claude nie ma gita: zmiany są już zapisane, a poprzednie wersje leżą obok plików jako kopie z datą."
+OGOLNE = "ogolne"  # id kolumny ogólnych: skille i zasady ze startera (skrypty/globalne/), ustawienia z ~/.claude
+BEZ_GITA = ("Kolumna ogólnych nie ma zbiorczego commita: skille i zasady commitowane są w starterze od razu przy zapisie, "
+            "a ~/.claude/settings.json nie ma gita (poprzednie wersje leżą obok jako kopie z datą).")
 ZNACZNIK_WZORU = re.compile(r"__[A-Z_]+__")
 
 
@@ -32,7 +31,10 @@ class Miejsce:
     repo: Path  # repozytorium, w którym powstaje commit
     tresc: Path  # folder z CLAUDE.md i .claude/ (we wzorze: starter/wzor)
     wzor: bool = False
-    ogolne: bool = False  # ~/.claude (tresc to folder domowy): bez gita, zapis z kopią obok pliku
+    ogolne: bool = False  # kolumna ogólnych: ~/.claude (tresc to folder domowy, bez gita, kopia obok pliku) albo starter
+    # (ścieżka w miejscu, prawdziwa ścieżka): skille i zasady ogólne leżą w starterze, a nie w <tresc>/.claude
+    przekierowania: tuple = ()
+    dom: "Path | None" = None  # ogólne ze startera: folder domowy, do którego ~/.claude edytor wgrywa zmiany
 
     def znaczniki(self):
         """Wartości znaczników dla projektu (we wzorze znaczniki zostają znacznikami)."""
@@ -44,6 +46,9 @@ class Miejsce:
         }
 
     def plik(self, sciezka):
+        for w_miejscu, prawdziwa in self.przekierowania:
+            if sciezka == w_miejscu or sciezka.startswith(w_miejscu + "/"):
+                return Path(prawdziwa) / sciezka[len(w_miejscu):].lstrip("/")
         return self.tresc / sciezka
 
     def czytaj(self, sciezka):
@@ -74,9 +79,21 @@ class WpisListy:
 
 
 def ogolne(dom):
-    """Kolumna ogólnych: folder domowy, w którym .claude/skills to ~/.claude/skills."""
+    """Kolumna ogólnych prosto z ~/.claude (ustawienia): folder domowy, w którym .claude/settings.json to plik ogólny."""
     dom = Path(dom).resolve()
     return Miejsce(OGOLNE, "Ogólne (~/.claude)", dom / ".claude", dom, ogolne=True)
+
+
+def z_ogolnymi(miejsca, og):
+    """Miejsca zakładki z kolumną ogólnych zaraz po wzorze."""
+    return [miejsca[0], og, *miejsca[1:]]
+
+
+def pokaz(miejsce, sciezka):
+    """Ścieżka do pokazania: w ogólnych ze startera względem startera, w ~/.claude od „~/”."""
+    if miejsce.przekierowania:
+        return str(miejsce.plik(sciezka).relative_to(miejsce.repo.resolve()))
+    return "~/" + sciezka if miejsce.ogolne else sciezka
 
 
 def domyslna_lista(starter):
@@ -232,16 +249,26 @@ def bez_znacznikow(tekst):
     return tekst
 
 
+def _w_srodku(p, korzen, albo_rowna=False):
+    korzen = Path(korzen).resolve()
+    return (albo_rowna and p == korzen) or str(p).startswith(str(korzen) + "/")
+
+
 def _bezpieczna(miejsce, sciezka):
-    korzen = miejsce.tresc / ".claude" if miejsce.ogolne else miejsce.tresc  # ogólne: tylko w ~/.claude
-    p = (miejsce.tresc / sciezka).resolve()
-    if not str(p).startswith(str(korzen.resolve()) + "/") or ".git" in Path(sciezka).parts:
+    if ".." in Path(sciezka).parts or ".git" in Path(sciezka).parts:
+        raise BladUzytkownika(f"Ścieżka poza miejscem: {sciezka}")
+    p = miejsce.plik(sciezka).resolve()
+    if miejsce.przekierowania:  # ogólne ze startera: tylko przekierowane pliki i foldery
+        dobra = any(_w_srodku(p, cel, albo_rowna=True) for _, cel in miejsce.przekierowania)
+    else:
+        dobra = _w_srodku(p, miejsce.tresc / ".claude" if miejsce.ogolne else miejsce.tresc)  # ogólne: tylko w ~/.claude
+    if not dobra:
         raise BladUzytkownika(f"Ścieżka poza miejscem: {sciezka}")
     return p
 
 
 def _wpis_w_mapie(miejsce, opis):
-    tekst = miejsce.czytaj(MAPA)
+    tekst = miejsce.czytaj(MAPA) if not miejsce.przekierowania else None  # ogólne ze startera: historia w gicie
     if tekst is None or miejsce.wzor:  # mapa wzoru trafia do nowych projektów; historię wzoru pokazuje git
         return None
     linia = f"- {date.today().isoformat()}: {opis}"
@@ -281,7 +308,7 @@ def _zmienione(repo):
 def zapisz(miejsce, plan, oczekiwany, dziennik):
     """Zapisuje plan (bez commita) i dopisuje go do dziennika. Zwraca listę zapisanych ścieżek."""
     if miejsce.ogolne:
-        raise BladUzytkownika(TYLKO_W_STARTERZE)
+        raise BladUzytkownika("Zmiany ogólnych zapisuje zapisz_ogolne (~/.claude) albo globalne.zapisz (starter).")
     if not plan.zmiany:
         raise BladUzytkownika("Ta zmiana niczego nie zmienia.")
     if znacznik(miejsce, plan) != oczekiwany:
@@ -302,13 +329,14 @@ def zapisz(miejsce, plan, oczekiwany, dziennik):
 
 
 def _zapisz_pliki(miejsce, zmiany):
+    granice = {miejsce.tresc.resolve(), *(Path(cel).resolve() for _, cel in miejsce.przekierowania)}
     for z in zmiany:
         p = _bezpieczna(miejsce, z.sciezka)
         if z.nowa is None:
             if p.is_file():
                 p.unlink()
                 katalog = p.parent
-                while katalog != miejsce.tresc and katalog.is_dir() and not any(katalog.iterdir()):
+                while katalog not in granice and katalog.is_dir() and not any(katalog.iterdir()):
                     katalog.rmdir()
                     katalog = katalog.parent
         else:
@@ -332,8 +360,8 @@ def _kopia_obok(p, teraz):
 def zapisz_ogolne(miejsce, plan, oczekiwany, teraz=None):
     """Zapis w ~/.claude (bez gita i bez dziennika): przed zmianą każdego istniejącego pliku kopia obok niego.
     Zwraca (zapisane ścieżki względem ~/.claude/.., ścieżki kopii)."""
-    if not miejsce.ogolne:
-        raise BladUzytkownika("To nie jest kolumna ogólnych.")
+    if not miejsce.ogolne or miejsce.przekierowania:
+        raise BladUzytkownika("To nie jest kolumna ogólnych z ~/.claude.")
     if not plan.zmiany:
         raise BladUzytkownika("Ta zmiana niczego nie zmienia.")
     if znacznik(miejsce, plan) != oczekiwany:

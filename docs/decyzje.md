@@ -453,3 +453,17 @@ Założenia sesji:
 - Projekt usunął plik albo wyłączył skill, który zmienił się we wzorze → konflikt (edytor niczego nie przywraca).
 - Naniesienie wymaga czystego repozytorium projektu i braku niezacommitowanych zmian z edytora; commit tylko z aktualizacją i wpisem w mapie.
 - Okno aktualizacji to okno podglądu (dialog), a nie boczny panel komórki.
+
+## 2026-12-07 – Edytor: skille i zasady ogólne ze startera z wgraniem do `~/.claude`
+
+Realizacja wyboru „Ogólne skille i zasady: starter z auto-wgrywaniem” z poprzedniego wpisu. Zastępuje w wpisach „Edytor: kolumna skilli ogólnych…” i „Edytor: kolumna ogólnych w zasadach i ustawieniach…” część o skillach tylko do odczytu i o zasadach zapisywanych wprost w `~/.claude`; ustawienia `~/.claude/settings.json` bez zmian (nie mają źródła w starterze).
+
+- Kolumna „Ogólne (~/.claude)” w skillach i zasadach pokazuje pliki startera: `skrypty/globalne/skills/` i wersję zasad (krótka `skrypty/globalne/CLAUDE.md` albo pełna `skrypty/globalne/osobiste/CLAUDE.md`). Zapis: pliki startera, od razu commit tylko tych plików („Edytor (ogólne): …”), potem wgranie do `~/.claude`. Bez zbiorczego commita dla tej kolumny. Odmowa, gdy te pliki startera mają niezacommitowane zmiany spoza edytora. (założenie: commit od razu, bo wgranie niezacommitowanej zmiany rozjechałoby `~/.claude` z historią startera)
+- Wgranie tym samym kodem co `./zainstaluj-globalne`: `skrypty/wgraj_globalne.sh` (funkcje dla skryptu, komenda dla edytora). Poprzednia wersja do `~/.claude/skille-poprzednie/<data i czas>/`; druga w tej samej sekundzie dostaje `-2`. (założenie)
+- Wersja zasad: `./zainstaluj-globalne` zapamiętuje wybór (1/2) w `zasady-globalne.wybor` w starterze (poza gitem). Bez zapisu edytor rozpoznaje wersję po treści `~/.claude/CLAUDE.md`; gdy nie pasuje do żadnej, kolumna pokazuje pełną, zapis trafia tylko do startera, a komunikat mówi, żeby uruchomić `./zainstaluj-globalne`. Edytor sam wyboru nie zapisuje. (założenie)
+- Wyłączenie skilla ogólnego: w starterze do `skrypty/globalne/skille-wylaczone/`, z `~/.claude/skills` zdjęty z odłożeniem; włączenie odwrotnie z wgraniem. Wyłączone zasady ogólne w `zasady-wylaczone.md` obok pliku wersji w starterze, nie w `~/.claude`. Kopiowanie do ogólnych: starter i wgranie; znacznik wzoru odrzucany. (założenie)
+- Zmiana listy skilli ogólnych (nowy, wyłączony, usunięty): podgląd przypomina o wpisie w `formularz/katalog.js` i `KATALOG.md`; edytor nie blokuje, jak przy wzorze. (założenie)
+- Rozjazd: skill w `~/.claude` inny niż w starterze („zmienione w ~/.claude”), brak wgrania („niewgrany”), skill tylko w `~/.claude` („tylko w ~/.claude”) oraz zasady inne niż wybrana wersja. Ramka nad tabelą i stan komórki; akcje „Przejmij do startera” (podgląd, zapis w starterze, commit; jak `przejmij-globalne` dla jednego pliku) i „Przywróć ze startera” (wgranie z odłożeniem). Porównanie bez `__pycache__`. Przejęcie zasad nieznanej wersji idzie do pełnej, jak w `przejmij-globalne`. (założenie)
+- Mapa `~/.claude/MOJA-KONFIGURACJA.md` nie dostaje wpisu przy zmianie ogólnych ze startera: historię ma commit. (założenie)
+- `przejmij-globalne` dalej przejmuje zasady zawsze do pełnej wersji (bez zmian w tym kroku).
+- Testy: `testy/edytor/test_globalne.py` (tymczasowy dom), test wspólnego skryptu i zapamiętanego wyboru w `testy/zainstaluj-globalne.test.js` (wybór w pliku z `GLOBALNE_WYBOR`, nie w starterze).

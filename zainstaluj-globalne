@@ -3,12 +3,16 @@
 # Zmieniony skill o tej samej nazwie odkłada do ~/.claude/skille-poprzednie/<data i czas>/; innych skilli nie rusza.
 # Zakłada dowiązanie ~/.local/bin/przejmij-globalne (komenda zwrotna, z dowolnego folderu).
 # Pyta, którą wersję zasad ogólnych wgrać do ~/.claude/CLAUDE.md (krótka dla innych albo pełna osobista);
-# Enter albo brak odpowiedzi zostawia obecne, poprzednie zasady odkłada obok skilli.
+# Enter albo brak odpowiedzi zostawia obecne, poprzednie zasady odkłada obok skilli. Wybór zapamiętuje
+# w zasady-globalne.wybor (poza gitem): edytor wgrywa potem tę wersję po każdej zmianie zasad.
+# Kopiowanie i odkładanie robi skrypty/wgraj_globalne.sh, z którego korzysta też edytor.
 # Dopisuje w ~/.claude/settings.json odczyt ~/.claude/skills i ~/.claude/projects dla sandboxa projektów.
 # Użycie: ./zainstaluj-globalne
 set -euo pipefail
 
 STARTER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=skrypty/wgraj_globalne.sh
+source "$STARTER/skrypty/wgraj_globalne.sh"
 ZRODLO="$STARTER/skrypty/globalne/skills"
 CEL="$HOME/.claude/skills"
 ODLOZONE="$HOME/.claude/skille-poprzednie/$(date +%F-%H%M%S)"
@@ -20,9 +24,9 @@ WYBOR=""
 read -r -p "Wybór [1/2/Enter]: " WYBOR || true
 echo
 case "$WYBOR" in
-  1) ZASADY_ZRODLO="$STARTER/skrypty/globalne/CLAUDE.md" ZASADY_NAZWA="krótka" ;;
-  2) ZASADY_ZRODLO="$STARTER/skrypty/globalne/osobiste/CLAUDE.md" ZASADY_NAZWA="pełna" ;;
-  "") ZASADY_ZRODLO="" ;;
+  1) WERSJA=krotka ZASADY_NAZWA="krótka" ;;
+  2) WERSJA=pelna ZASADY_NAZWA="pełna" ;;
+  "") WERSJA="" ;;
   *) echo "Nieznany wybór „$WYBOR”: nic nie zmieniono. Wpisz 1, 2 albo naciśnij Enter." >&2; exit 1 ;;
 esac
 
@@ -30,33 +34,21 @@ mkdir -p -- "$CEL"
 NOWE=() ZMIENIONE=() BEZ_ZMIAN=()
 for folder in "$ZRODLO"/*/; do
   nazwa="$(basename -- "$folder")"
-  if [ ! -e "$CEL/$nazwa" ]; then
-    NOWE+=("$nazwa")
-  elif diff -rq -x __pycache__ -- "$folder" "$CEL/$nazwa" >/dev/null 2>&1; then
-    BEZ_ZMIAN+=("$nazwa")
-    continue
-  else
-    mkdir -p -- "$ODLOZONE"
-    mv -- "$CEL/$nazwa" "$ODLOZONE/$nazwa"
-    ZMIENIONE+=("$nazwa")
-  fi
-  cp -a -- "$folder" "$CEL/$nazwa"
-  find "$CEL/$nazwa" -name __pycache__ -type d -prune -exec rm -rf -- {} +
+  case "$(wgraj_skill "$folder" "$CEL" "$ODLOZONE")" in
+    nowy) NOWE+=("$nazwa") ;;
+    zmieniony) ZMIENIONE+=("$nazwa") ;;
+    *) BEZ_ZMIAN+=("$nazwa") ;;
+  esac
 done
 
 ZASADY_WYNIK="CLAUDE.md: zostawione bez zmian (nie wybrano wersji)."
-if [ -n "$ZASADY_ZRODLO" ]; then
-  if [ -e "$ZASADY" ] && cmp -s -- "$ZASADY_ZRODLO" "$ZASADY"; then
-    ZASADY_WYNIK="CLAUDE.md: już ta wersja, bez zmian."
-  else
-    ZASADY_WYNIK="CLAUDE.md: wgrana wersja $ZASADY_NAZWA."
-    if [ -e "$ZASADY" ]; then
-      mkdir -p -- "$ODLOZONE"
-      mv -- "$ZASADY" "$ODLOZONE/CLAUDE.md"
-      ZASADY_WYNIK="$ZASADY_WYNIK Poprzednie zasady w $ODLOZONE/CLAUDE.md"
-    fi
-    cp -- "$ZASADY_ZRODLO" "$ZASADY"
-  fi
+if [ -n "$WERSJA" ]; then
+  echo "$WERSJA" >"$(plik_wyboru "$STARTER")"
+  case "$(wgraj_zasady "$(plik_zasad "$STARTER" "$WERSJA")" "$ZASADY" "$ODLOZONE")" in
+    bez-zmian) ZASADY_WYNIK="CLAUDE.md: już ta wersja, bez zmian." ;;
+    wgrane) ZASADY_WYNIK="CLAUDE.md: wgrana wersja $ZASADY_NAZWA." ;;
+    *) ZASADY_WYNIK="CLAUDE.md: wgrana wersja $ZASADY_NAZWA. Poprzednie zasady w $ODLOZONE/CLAUDE.md" ;;
+  esac
 fi
 
 # Sandbox projektu czyta ~/.claude tylko z wyjątkiem w ustawieniach globalnych (allowRead projektu aplikacja

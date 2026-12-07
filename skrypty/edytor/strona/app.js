@@ -15,6 +15,9 @@ const Edytor = (() => {
     wylaczony: ['wyłączony', 'wyłączony (do włączenia z powrotem)'],
     luz: ['poluzowanie', 'luźniej niż we wzorze'],
     pokryty: ['pokryty', 'brak tego zakazu, ale objęty szerszą blokadą odczytu ~/ (sandbox i blokada odczytu poza projektem)'],
+    rozjazd: ['zmienione w ~/.claude', 'zmienione w ~/.claude, nie w starterze'],
+    'nie-wgrany': ['niewgrany', 'jest w starterze, brak w ~/.claude/skills'],
+    'tylko-w-claude': ['tylko w ~/.claude', 'jest tylko w ~/.claude/skills, nie ze startera'],
   };
   const ZRODLA_DATY = { commit: '', zmiany: ' · niezacommit.', plik: ' · data pliku' };
   const OPIS_ZRODLA = { commit: 'data ostatniego commita', zmiany: 'niezacommitowane zmiany: data pliku', plik: 'bez gita: data pliku' };
@@ -79,6 +82,7 @@ const Edytor = (() => {
       $('#panel').hidden = !stan.wybrana;
       rysujMacierz();
       rysujListe();
+      rysujRozjazd();
       rysujCommity();
       if (stan.wybrana) {
         const { wiersz, miejsce } = stan.wybrana;
@@ -308,7 +312,9 @@ const Edytor = (() => {
         try {
           const w = await api(`${stan.rodzaj}/zapisz`, { miejsce: miejsceId, akcja, dane, znacznik: p.znacznik });
           d.close();
-          komunikat(w.kopie
+          komunikat(w.commit
+            ? `Zapisane w starterze, commit ${w.commit}: ${p.opis}. ${(w.wgrane || []).join(' ')}`
+            : w.kopie
             ? `Zapisane w ~/.claude (bez gita, bez commita): ${p.opis}.`
               + (w.kopie.length ? ` Kopie poprzednich wersji: ${w.kopie.join(', ')}.` : '') + (w.uwaga ? ` ${w.uwaga}` : '')
             : `Zapisane: ${p.opis}. Commit zrobisz przyciskiem na dole strony.`);
@@ -384,6 +390,50 @@ const Edytor = (() => {
     s.hidden = !reszta.length;
   }
 
+  // Rozjazd ogólnych: ~/.claude różni się od startera (zmiana z innego projektu albo ręczna). Ramka nad tabelą
+  // w zakładkach skilli i zasad, z akcjami „Przejmij do startera” (podgląd i commit) i „Przywróć ze startera”.
+  const OPIS_ROZJAZDU = {
+    rozjazd: 'zmienione w ~/.claude, nie w starterze',
+    'nie-wgrany': 'jest w starterze, ale nie ma go w ~/.claude/skills',
+    'tylko-w-claude': 'jest tylko w ~/.claude/skills, nie ze startera',
+    'nie-wgrane': 'brak ~/.claude/CLAUDE.md',
+    'nieznana-wersja': 'treść ~/.claude/CLAUDE.md nie pasuje ani do krótkiej, ani do pełnej wersji ze startera, a wybór wersji nie jest zapamiętany (./zainstaluj-globalne go zapisze); „Przejmij” zapisze ją jako pełną',
+  };
+  const przejmij = (rodzaj, id) => zapisz(stan.ogolne.id, 'przejmij', id ? { id } : {});
+  async function przywroc(rodzaj, id, opis) {
+    if (!confirm(`Przywrócić ze startera: ${opis}? Obecna wersja z ~/.claude trafi do ~/.claude/skille-poprzednie/.`)) return;
+    try {
+      const w = await api('ogolne/przywroc', { rodzaj, id });
+      komunikat(`Przywrócone ze startera: ${w.wgrane.join(' ')}`);
+      odswiez();
+    } catch (e) {
+      komunikat(e.message, true);
+    }
+  }
+  function akcjeRozjazdu(rodzaj, id, st, opis) {
+    return [
+      st === 'nie-wgrany' || st === 'nie-wgrane' ? null
+        : el('button', { class: 'maly', onclick: () => przejmij(rodzaj, id) }, 'Przejmij do startera…'),
+      st === 'tylko-w-claude' || st === 'nieznana-wersja' ? null
+        : el('button', { class: 'maly', onclick: () => przywroc(rodzaj, id, opis) },
+          st === 'nie-wgrany' || st === 'nie-wgrane' ? 'Wgraj ze startera' : 'Przywróć ze startera'),
+    ];
+  }
+  function rysujRozjazd() {
+    const r = (stan.ogolne || {}).rozjazd || {};
+    const wpisy = stan.rodzaj === 'skille'
+      ? Object.entries(r.skille || {}).map(([n, st]) => el('div', { class: 'wpis-listy' },
+        el('span', {}, el('b', {}, n), ` · ${OPIS_ROZJAZDU[st]}`), ...akcjeRozjazdu('skille', n, st, `skill ${n}`)))
+      : stan.rodzaj === 'zasady' && r.zasady ? [el('div', {},
+        el('div', { class: 'wpis-listy' }, el('span', {}, el('b', {}, 'Zasady ogólne'), ` · ${OPIS_ROZJAZDU[r.zasady.stan]}`),
+          ...akcjeRozjazdu('zasady', null, r.zasady.stan, 'zasady ogólne')),
+        r.zasady.roznica ? el('details', {}, el('summary', { class: 'male' }, `Różnice: ${r.zasady.plik} → ~/.claude/CLAUDE.md`),
+          el('pre', {}, ...kolorujRoznice(r.zasady.roznica))) : null)] : [];
+    const s = $('#rozjazd');
+    s.replaceChildren(...(wpisy.length ? [el('div', { class: 'nazwa' }, 'Ogólne: ~/.claude różni się od startera'), ...wpisy] : []));
+    s.hidden = !wpisy.length;
+  }
+
   function rysujCommity() {
     $('#commity').replaceChildren(...stan.miejsca.filter(m => m.niezacommitowane.length).map(m => {
       const przycisk = el('button', { class: 'glowny' }, 'Zacommituj zmiany');
@@ -423,6 +473,7 @@ const Edytor = (() => {
 
   const wiersze = () => stan.macierz.wiersze;
   // Dodatki (np. aktualizacja ze startera): elementy w nagłówkach kolumn i wczytanie danych przy odświeżeniu.
-  return { rodzaje: {}, naglowki: [], przyOdswiezaniu: [], kolorujRoznice, api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane, wiersze, ETYKIETY };
+  return { rodzaje: {}, naglowki: [], przyOdswiezaniu: [], api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane,
+    wiersze, ETYKIETY, akcjeRozjazdu, kolorujRoznice };
 })();
 window.addEventListener('DOMContentLoaded', Edytor.start);
