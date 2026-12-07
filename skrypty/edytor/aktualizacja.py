@@ -14,6 +14,7 @@ import poziom as P
 
 PLIK_WERSJI = ".claude/starter-wersja"
 USTAWIENIA = ".claude/settings.json"
+USTAWIENIA_WZORU = "wzor/" + USTAWIENIA
 # Pliki poziomu kontener: źródło w starterze → ścieżka w projekcie (jak w ./zaloz-projekt i ./zabezpiecz-projekt).
 PLIKI_POZIOMU = {"kontener": {"skrypty/kontener/claude-w-kontenerze": "claude-w-kontenerze",
                               "skrypty/kontener/Containerfile": ".claude/kontener/Containerfile"}}
@@ -75,15 +76,16 @@ def _wersja_projektu(miejsce):
 @lru_cache(maxsize=64)
 def _zmiany_startera(starter, stara, nowa, poziom):
     """Pliki zmienione w starterze od wersji stara do nowa, w ścieżkach projektu: krotki
-    (ścieżka, stare bajty|None, nowe bajty|None, nowy wykonywalny); osobno: czy zmieniło się źródło ustawień."""
+    (ścieżka, stare bajty|None, nowe bajty|None, nowy wykonywalny); osobno: zmienione źródła ustawień projektu
+    (plik poziomu, a przy poziomach 2–4 także ustawienia wzoru, z których scalanie bierze wspólne wpisy)."""
     zrodlo_ustawien = _zrodlo_ustawien(starter, poziom)
     pliki_poziomu = PLIKI_POZIOMU.get(poziom, {})
     r = _git(starter, "diff", "--name-only", "--no-renames", "-z", stara, nowa, "--", "wzor", *pliki_poziomu,
-             zrodlo_ustawien)
+             zrodlo_ustawien, USTAWIENIA_WZORU)
     if r.returncode != 0:
         raise M.BladUzytkownika("Nie udało się policzyć zmian startera: " + r.stderr.decode(errors="replace").strip())
     zmienione = [s for s in r.stdout.decode().split("\0") if s]
-    ustawienia = zrodlo_ustawien in zmienione
+    ustawienia = tuple(z for z in dict.fromkeys((zrodlo_ustawien, USTAWIENIA_WZORU)) if z in zmienione)
     pary = []
     for s in zmienione:
         if s in pliki_poziomu:
@@ -185,12 +187,11 @@ def policz(starter, miejsce):
         else:
             plik.powod = _powod(miejsce, sciezka, stare_b, nowe_b, projekt)
             konflikty.append(plik)
-    if ustawienia:
-        zrodlo = _zrodlo_ustawien(starter, poziom)
+    for zrodlo in ustawienia:
         st = _tekst(_blob(starter, stara, zrodlo)[0])
         nw = _tekst(_blob(starter, nowa, zrodlo)[0])
         konflikty.append(Plik(USTAWIENIA, "zmieniony", st or None, nw or None,
-                              powod=f"zmieniło się źródło ustawień poziomu ({zrodlo}); {POWOD_USTAWIEN}",
+                              powod=f"zmieniło się źródło ustawień ({zrodlo}); {POWOD_USTAWIEN}",
                               roznica=_roznica(st or None, nw or None, zrodlo)))
     stan = "zmiany" if proste or konflikty else "aktualny"
     return Wynik(stan, "", stara, nowa, poziom, proste, konflikty)

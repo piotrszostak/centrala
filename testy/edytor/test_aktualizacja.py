@@ -174,10 +174,14 @@ class Poziomy(Srodowisko):
         self.assertEqual([p.sciezka for p in w.konflikty], [".claude/settings.json"])
         self.assertEqual(A.policz(self.starter, self.miejsce("izo")).stan, "aktualny")
 
-    def test_ustawienia_wzoru_nie_licza_sie_dla_poziomu_z_innym_zrodlem(self):
+    def test_ustawienia_wzoru_licza_sie_dla_poziomu_z_innym_zrodlem(self):
+        # scalanie dla poziomów 2–4 bierze z ustawień wzoru wspólne wpisy (np. attribution, hooki)
         self.projekt("pyt", poziom="pytania")
         self.wersja_b({"wzor/.claude/settings.json": '{"sandbox": {"enabled": true}, "z": 1}\n'})
-        self.assertEqual(A.policz(self.starter, self.miejsce("pyt")).stan, "aktualny")
+        w = A.policz(self.starter, self.miejsce("pyt"))
+        self.assertEqual([(k.sciezka, k.powod.split(";")[0]) for k in w.konflikty],
+                         [(".claude/settings.json", "zmieniło się źródło ustawień (wzor/.claude/settings.json)")])
+        self.assertEqual(w.proste, [])
 
 
 class Naniesienie(Srodowisko):

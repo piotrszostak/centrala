@@ -448,7 +448,7 @@ Założenia sesji:
 
 Realizacja wyboru „edytor pokazuje i nanosi proste zmiany” z wpisu „Starter jako źródło prawdy”. Plakietka „wzór nowszy o N zmian” w nagłówku kolumny projektu (N = proste + konflikty), okno z listą, „Nanieś proste” z podglądem, zapisem i commitem w projekcie; bez konfliktów projekt dostaje też nową `.claude/starter-wersja`, z konfliktami wersja zostaje stara, a okno podaje `./aktualizuj-projekt <ścieżka>` i `/aktualizuj-projekt`. `./aktualizuj-projekt` kładzie w `stary/` i `nowy/` pliki takie, jakie projekt dostaje na swoim poziomie.
 Założenia sesji:
-- Zmiana ustawień liczy się, gdy zmienił się plik ustawień poziomu (`poziom_plik_ustawien`); przy poziomach 2–4 sama zmiana `wzor/.claude/settings.json` się nie liczy, choć scalanie bierze z niego wpisy spoza izolacji.
+- Zmiana ustawień liczy się, gdy zmienił się plik ustawień poziomu (`poziom_plik_ustawien`), a przy poziomach 2–4 także `wzor/.claude/settings.json` (scalanie bierze z niego wspólne wpisy); poprawka sesji głównej po scaleniu, pierwotnie wzór się nie liczył.
 - Prosta zmiana to porównanie treści; zmiana samego prawa wykonania przy tej samej treści nie liczy się w edytorze („już jest”), a `./aktualizuj-projekt` pokazuje ją jako `M`.
 - Projekt usunął plik albo wyłączył skill, który zmienił się we wzorze → konflikt (edytor niczego nie przywraca).
 - Naniesienie wymaga czystego repozytorium projektu i braku niezacommitowanych zmian z edytora; commit tylko z aktualizacją i wpisem w mapie.
