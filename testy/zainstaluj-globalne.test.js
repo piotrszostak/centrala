@@ -15,9 +15,11 @@ function dom() {
   return fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'globalne-')));
 }
 
-// Odpowiedź na pytanie o zasady ogólne idzie na wejście; domyślnie Enter (zostaw).
+// Odpowiedź na pytanie o zasady ogólne idzie na wejście; domyślnie Enter (zostaw). Zapamiętany wybór wersji
+// trafia do pliku w próbnym katalogu domowym zamiast do startera (GLOBALNE_WYBOR).
+const wybor = home => path.join(home, 'zasady-globalne.wybor');
 function uruchom(home, wejscie = '') {
-  return spawnSync(SKRYPT, [], { encoding: 'utf8', input: wejscie, env: { ...process.env, HOME: home } });
+  return spawnSync(SKRYPT, [], { encoding: 'utf8', input: wejscie, env: { ...process.env, HOME: home, GLOBALNE_WYBOR: wybor(home) } });
 }
 
 const KROTKA = path.join(STARTER, 'skrypty', 'globalne', 'CLAUDE.md');
@@ -129,6 +131,45 @@ test('zasady ogólne: Enter albo brak odpowiedzi zostawia obecne, takie same nic
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.ok(!fs.existsSync(path.join(home, '.claude', 'skille-poprzednie')));
   assert.match(r.stdout, /CLAUDE\.md.*bez zmian/);
+});
+
+test('zasady ogólne: wybór wersji zapamiętany dla edytora, Enter go nie zmienia', () => {
+  const home = dom();
+  assert.strictEqual(uruchom(home).status, 0);
+  assert.ok(!fs.existsSync(wybor(home)), 'bez wyboru nic nie zapisuje');
+  assert.strictEqual(uruchom(home, '2\n').status, 0);
+  assert.strictEqual(czytaj(wybor(home)), 'pelna\n');
+  assert.strictEqual(uruchom(home, '\n').status, 0);
+  assert.strictEqual(czytaj(wybor(home)), 'pelna\n');
+  assert.strictEqual(uruchom(home, '1\n').status, 0);
+  assert.strictEqual(czytaj(wybor(home)), 'krotka\n');
+});
+
+test('plik zapamiętanego wyboru jest poza gitem', () => {
+  const r = spawnSync('git', ['-C', STARTER, 'check-ignore', '-q', 'zasady-globalne.wybor']);
+  assert.strictEqual(r.status, 0, 'zasady-globalne.wybor w .gitignore');
+});
+
+test('skille i zasady wgrywa wspólny skrypt, z którego korzysta też edytor', () => {
+  assert.match(czytaj(SKRYPT), /skrypty\/wgraj_globalne\.sh/);
+  const home = dom();
+  const zasady = path.join(home, '.claude', 'CLAUDE.md');
+  fs.mkdirSync(path.join(home, '.claude', 'skills', 'wypytaj'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.claude', 'skills', 'wypytaj', 'SKILL.md'), 'stara\n');
+  fs.writeFileSync(zasady, 'stare\n');
+  const wspolny = path.join(STARTER, 'skrypty', 'wgraj_globalne.sh');
+  const env = { ...process.env, HOME: home };
+  let r = spawnSync('bash', [wspolny, STARTER, 'skill', 'wypytaj'], { encoding: 'utf8', env });
+  assert.strictEqual(r.status, 0, r.stderr);
+  const [stan, odlozone] = r.stdout.trim().split('\n');
+  assert.strictEqual(stan, 'zmieniony');
+  assert.strictEqual(czytaj(path.join(odlozone, 'wypytaj', 'SKILL.md')), 'stara\n');
+  assert.strictEqual(czytaj(path.join(home, '.claude', 'skills', 'wypytaj', 'SKILL.md')), czytaj(path.join(ZRODLO, 'wypytaj', 'SKILL.md')));
+  r = spawnSync('bash', [wspolny, STARTER, 'zasady', 'krotka'], { encoding: 'utf8', env });
+  assert.strictEqual(r.stdout.split('\n')[0], 'wgrane-odlozone', r.stderr);
+  assert.strictEqual(czytaj(zasady), czytaj(KROTKA));
+  r = spawnSync('bash', [wspolny, STARTER, 'skill', '../x'], { encoding: 'utf8', env });
+  assert.notStrictEqual(r.status, 0, 'nazwa skilla bez ukośników');
 });
 
 test('zasady ogólne: zła odpowiedź niczego nie zmienia i kończy błędem', () => {
