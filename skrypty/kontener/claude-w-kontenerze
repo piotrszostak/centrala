@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Claude Code w kontenerze (podman): widzi tylko folder tego projektu i działa bez pytań o zgodę.
+#
+# Użycie (z folderu projektu albo skądkolwiek):
+#   ./claude-w-kontenerze [argumenty dla claude]   np. ./claude-w-kontenerze --continue
+#   ./claude-w-kontenerze --przebuduj [...]         buduje obraz od nowa (najnowszy Claude Code), potem uruchamia
+#   ./claude-w-kontenerze --uruchom KOMENDA [...]   zamiast claude uruchamia w kontenerze inną komendę
+#                                                  (sprawdzenia, np. --uruchom bash, --uruchom git status)
+#
+# Jak działa:
+# - Obraz buduje z .claude/kontener/Containerfile, za pierwszym razem i po każdej zmianie tego pliku
+#   (nazwa obrazu zawiera sumę kontrolną pliku). Budowa trwa kilka minut.
+# - Folder projektu jest podpięty pod tę samą ścieżkę co na komputerze i jest katalogiem roboczym,
+#   więc ścieżki w .git/config, hookach i $CLAUDE_PROJECT_DIR się zgadzają.
+# - Nic innego z komputera nie jest podpięte: ani ~/.claude, ani ~/.gitconfig, ~/.ssh, gniazda.
+#   Autor commitów jest w .git/config projektu.
+# - Konto Claude'a leży w wolumenie podmana claude-starter-konto, wspólnym dla projektów z kontenerem:
+#   logujesz się raz, przy pierwszym uruchomieniu (adres z terminala otwierasz w przeglądarce).
+# - Podman bez roota z --userns=keep-id: w środku działasz jako Ty, pliki w projekcie mają Twojego właściciela.
+# - Claude działa z --dangerously-skip-permissions: granicą jest kontener. Blokada gita (hook)
+#   i bramka przed commitem (.githooks/pre-commit) działają w środku jak na komputerze.
+set -euo pipefail
+
+PROJEKT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+CONTAINERFILE="$PROJEKT/.claude/kontener/Containerfile"
+WOLUMEN=claude-starter-konto
+DOM=/home/claude-kontener
+
+if ! command -v podman >/dev/null 2>&1; then
+  cat >&2 <<'KONIEC'
+Brak podmana – program, który uruchamia kontenery. Zainstaluj go i uruchom ten skrypt ponownie:
+  Arch / CachyOS:  sudo pacman -S podman
+  Debian / Ubuntu: sudo apt install podman
+  Fedora:          sudo dnf install podman
+Więcej: https://podman.io/docs/installation
+KONIEC
+  exit 1
+fi
+
+if [ ! -f "$CONTAINERFILE" ]; then
+  echo "Brak pliku z opisem obrazu: $CONTAINERFILE" >&2
+  echo "Skopiuj go ze startera (skrypty/kontener/Containerfile) albo załóż projekt ponownie przez ./zaloz-projekt." >&2
+  exit 1
+fi
+
+przebuduj=""
+komenda=(claude --dangerously-skip-permissions)
+case "${1:-}" in
+  --przebuduj) przebuduj=1; shift ;;
+  --uruchom)
+    shift
+    if [ $# -eq 0 ]; then
+      echo "Po --uruchom podaj komendę, np. ./claude-w-kontenerze --uruchom bash" >&2
+      exit 1
+    fi
+    komenda=() ;;
+esac
+komenda+=("$@")
+
+suma=$(sha256sum "$CONTAINERFILE" | cut -c1-12)
+OBRAZ="localhost/claude-starter:$suma"
+
+if [ -n "$przebuduj" ] || ! podman image exists "$OBRAZ"; then
+  echo "Buduję obraz $OBRAZ (kilka minut za pierwszym razem)…" >&2
+  bez_pamieci=()
+  [ -n "$przebuduj" ] && bez_pamieci=(--no-cache --pull=always)
+  podman build "${bez_pamieci[@]}" -t "$OBRAZ" -f "$CONTAINERFILE" "$(dirname "$CONTAINERFILE")"
+fi
+
+terminal=(-i)
+[ -t 0 ] && [ -t 1 ] && terminal=(-it)
+
+exec podman run --rm "${terminal[@]}" \
+  --userns=keep-id \
+  --security-opt label=disable \
+  --volume "$PROJEKT:$PROJEKT" \
+  --volume "$WOLUMEN:$DOM/.claude:U" \
+  --env HOME="$DOM" \
+  --env CLAUDE_CONFIG_DIR="$DOM/.claude" \
+  --workdir "$PROJEKT" \
+  "$OBRAZ" "${komenda[@]}"

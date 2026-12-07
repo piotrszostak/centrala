@@ -1,0 +1,27 @@
+# Obraz dla ./claude-w-kontenerze: Claude Code, node i git, bez niczego z komputera.
+# Zmiana tego pliku = nowa suma kontrolna = przy następnym uruchomieniu skrypt buduje obraz od nowa.
+FROM docker.io/library/node:22-bookworm
+
+# git, curl i narzędzia hooków (sh, grep, awk) są w obrazie node; ripgrep do wyszukiwania, less do git log.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ripgrep less \
+ && rm -rf /var/lib/apt/lists/*
+
+# Claude Code oficjalnym instalatorem (https://code.claude.com/docs/en/setup) do /opt, dostępny dla każdego użytkownika.
+# Samoaktualizacja nie przetrwałaby końca kontenera (--rm), więc jest wyłączona; nowszą wersję daje --przebuduj.
+RUN HOME=/opt/claude-instalacja bash -c 'curl -fsSL https://claude.ai/install.sh | bash' \
+ && ln -s /opt/claude-instalacja/.local/bin/claude /usr/local/bin/claude \
+ && rm -rf /opt/claude-instalacja/.claude /opt/claude-instalacja/.claude.json \
+ && chmod -R a+rX /opt/claude-instalacja \
+ && claude --version
+ENV DISABLE_AUTOUPDATER=1
+
+# Dom użytkownika kontenera: zapisywalny dla każdego uid; konto Claude'a (wolumen) trafia do .claude w środku.
+RUN mkdir -p /home/claude-kontener && chmod 1777 /home/claude-kontener
+# Pliki tymczasowe Claude'a w /var/tmp: /tmp/claude-<uid> może już istnieć jako folder nad projektem podpiętym w /tmp.
+ENV HOME=/home/claude-kontener \
+    CLAUDE_CONFIG_DIR=/home/claude-kontener/.claude \
+    CLAUDE_CODE_TMPDIR=/var/tmp
+
+ENTRYPOINT []
+CMD ["claude"]

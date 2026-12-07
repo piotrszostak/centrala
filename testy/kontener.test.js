@@ -1,0 +1,146 @@
+// Testy skrypty/kontener/claude-w-kontenerze bez budowania obrazu: atrapa podmana zapisuje swoje argumenty.
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const KONTENER = path.join(__dirname, '..', 'skrypty', 'kontener');
+const SKRYPT = path.join(KONTENER, 'claude-w-kontenerze');
+const CONTAINERFILE = path.join(KONTENER, 'Containerfile');
+
+// Projekt ułożony jak po ./zaloz-projekt: skrypt w folderze projektu, Containerfile w .claude/kontener.
+function projekt() {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kontener-')));
+  fs.copyFileSync(SKRYPT, path.join(dir, 'claude-w-kontenerze'));
+  fs.chmodSync(path.join(dir, 'claude-w-kontenerze'), 0o755);
+  fs.mkdirSync(path.join(dir, '.claude', 'kontener'), { recursive: true });
+  fs.copyFileSync(CONTAINERFILE, path.join(dir, '.claude', 'kontener', 'Containerfile'));
+  return dir;
+}
+
+// Atrapa podmana: każde wywołanie to linia w dzienniku, argumenty rozdzielone znakiem \x1f.
+// `image exists` odpowiada według OBRAZ_JEST.
+function atrapa() {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'atrapa-podmana-'));
+  const dziennik = path.join(bin, 'wywolania');
+  fs.writeFileSync(
+    path.join(bin, 'podman'),
+    `#!/usr/bin/env bash
+(IFS=$'\\x1f'; printf '%s\\n' "$*") >> "${dziennik}"
+if [ "$1 $2" = "image exists" ]; then [ "\${OBRAZ_JEST:-}" = 1 ]; exit; fi
+exit 0
+`,
+    { mode: 0o755 }
+  );
+  return { bin, wywolania: () => (fs.existsSync(dziennik) ? fs.readFileSync(dziennik, 'utf8').trim().split('\n').map(l => l.split('\x1f')) : []) };
+}
+
+function uruchom(dir, args, { bin, env = {} } = {}) {
+  const PATH = bin ? `${bin}:/usr/bin:/bin` : '/usr/bin:/bin';
+  return spawnSync(path.join(dir, 'claude-w-kontenerze'), args, { encoding: 'utf8', env: { PATH, HOME: os.tmpdir(), ...env }, input: '' });
+}
+
+const wartosci = (args, flaga) => args.flatMap((a, i) => (a === flaga ? [args[i + 1]] : a.startsWith(flaga + '=') ? [a.slice(flaga.length + 1)] : []));
+
+test('składnia skryptu jest poprawna', () => {
+  const r = spawnSync('bash', ['-n', SKRYPT], { encoding: 'utf8' });
+  assert.strictEqual(r.status, 0, r.stderr);
+});
+
+test('brak podmana: komunikat po polsku, co zainstalować, i kod błędu', () => {
+  // PATH tylko z narzędziami, których skrypt używa przed sprawdzeniem podmana.
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'bez-podmana-'));
+  for (const n of ['bash', 'dirname', 'cat']) {
+    fs.symlinkSync(spawnSync('bash', ['-c', `command -v ${n}`], { encoding: 'utf8' }).stdout.trim(), path.join(bin, n));
+  }
+  const dir = projekt();
+  const r = spawnSync(path.join(bin, 'bash'), [path.join(dir, 'claude-w-kontenerze')], { encoding: 'utf8', env: { PATH: bin } });
+  assert.strictEqual(r.status, 1);
+  assert.match(r.stderr, /Brak podmana/);
+  assert.match(r.stderr, /pacman -S podman/);
+});
+
+test('brak Containerfile: czytelny komunikat', () => {
+  const dir = projekt();
+  fs.rmSync(path.join(dir, '.claude', 'kontener', 'Containerfile'));
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin });
+  assert.strictEqual(r.status, 1);
+  assert.match(r.stderr, /Brak pliku z opisem obrazu/);
+  assert.deepStrictEqual(a.wywolania(), []);
+});
+
+test('pierwsze uruchomienie buduje obraz z Containerfile projektu, a potem uruchamia claude bez pytań', () => {
+  const dir = projekt();
+  const a = atrapa();
+  const r = uruchom(dir, ['--continue'], { bin: a.bin });
+  assert.strictEqual(r.status, 0, r.stderr);
+  const [exists, build, run] = a.wywolania();
+  assert.deepStrictEqual(exists.slice(0, 2), ['image', 'exists']);
+  const obraz = exists[2];
+  assert.match(obraz, /^localhost\/claude-starter:[0-9a-f]{12}$/);
+  assert.strictEqual(build[0], 'build');
+  assert.deepStrictEqual(wartosci(build, '-t'), [obraz]);
+  assert.deepStrictEqual(wartosci(build, '-f'), [path.join(dir, '.claude', 'kontener', 'Containerfile')]);
+  assert.strictEqual(run[0], 'run');
+  const poObrazie = run.slice(run.indexOf(obraz) + 1);
+  assert.deepStrictEqual(poObrazie, ['claude', '--dangerously-skip-permissions', '--continue']);
+});
+
+test('obraz istnieje: bez budowania; podpięty tylko folder projektu (ta sama ścieżka) i wolumen konta', () => {
+  const dir = projekt();
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  const wyw = a.wywolania();
+  assert.ok(!wyw.some(w => w[0] === 'build'), 'nie powinno budować');
+  const run = wyw.find(w => w[0] === 'run');
+  const opcje = run.slice(0, run.findIndex(x => x.startsWith('localhost/claude-starter:')));
+  assert.ok(opcje.includes('--rm'));
+  assert.ok(opcje.includes('--userns=keep-id'));
+  assert.deepStrictEqual(wartosci(opcje, '--volume'), [`${dir}:${dir}`, 'claude-starter-konto:/home/claude-kontener/.claude:U']);
+  for (const zakazana of ['-v', '--mount', '--privileged', '--network=host', '--net=host', '--pid=host', '--userns=host']) {
+    assert.ok(!opcje.some(o => o === zakazana || o.startsWith(zakazana + '=')), `niedozwolona opcja ${zakazana}`);
+  }
+  assert.deepStrictEqual(wartosci(opcje, '--workdir'), [dir]);
+  assert.ok(wartosci(opcje, '--env').includes('CLAUDE_CONFIG_DIR=/home/claude-kontener/.claude'));
+  assert.ok(wartosci(opcje, '--env').includes('HOME=/home/claude-kontener'));
+});
+
+test('zmiana Containerfile daje nową nazwę obrazu (przebudowę)', () => {
+  const dir = projekt();
+  const a = atrapa();
+  uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
+  fs.appendFileSync(path.join(dir, '.claude', 'kontener', 'Containerfile'), '# zmiana\n');
+  uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
+  const obrazy = a.wywolania().filter(w => w[0] === 'image').map(w => w[2]);
+  assert.strictEqual(obrazy.length, 2);
+  assert.notStrictEqual(obrazy[0], obrazy[1]);
+});
+
+test('--przebuduj buduje bez pamięci podręcznej, nawet gdy obraz jest', () => {
+  const dir = projekt();
+  const a = atrapa();
+  const r = uruchom(dir, ['--przebuduj'], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  const build = a.wywolania().find(w => w[0] === 'build');
+  assert.ok(build && build.includes('--no-cache'));
+  const run = a.wywolania().find(w => w[0] === 'run');
+  assert.deepStrictEqual(run.slice(-2), ['claude', '--dangerously-skip-permissions']);
+});
+
+test('--uruchom podmienia claude na podaną komendę; bez komendy błąd', () => {
+  const dir = projekt();
+  const a = atrapa();
+  const r = uruchom(dir, ['--uruchom', 'git', 'status'], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  const run = a.wywolania().find(w => w[0] === 'run');
+  assert.deepStrictEqual(run.slice(-2), ['git', 'status']);
+  assert.ok(!run.includes('claude'));
+  const pusty = uruchom(dir, ['--uruchom'], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
+  assert.strictEqual(pusty.status, 1);
+  assert.match(pusty.stderr, /Po --uruchom podaj komendę/);
+});
