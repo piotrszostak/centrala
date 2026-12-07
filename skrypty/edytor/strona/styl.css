@@ -87,3 +87,9 @@ code { font: 13px ui-monospace, monospace; overflow-wrap: anywhere; }
   th, td { padding: 6px; }
   td:first-child { min-width: 150px; }
 }
+/* Aktualizacja ze startera: plakietka w nagłówku kolumny projektu i lista zmian w oknie */
+th .plakietka-aktualizacji { display: block; margin-top: 4px; font-weight: 400; color: var(--zolty); border-color: var(--zolty); }
+th .plakietka-aktualizacji.bez-wersji { color: var(--szary); border-color: var(--linia); }
+.lista-aktualizacji { margin: 4px 0 10px; padding-left: 20px; }
+.lista-aktualizacji li { margin: 4px 0; }
+.lista-aktualizacji summary { cursor: pointer; }

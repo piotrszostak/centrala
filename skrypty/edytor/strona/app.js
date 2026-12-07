@@ -69,7 +69,8 @@ const Edytor = (() => {
 
   async function odswiez() {
     try {
-      const [m, x] = await Promise.all([api('miejsca'), api(`${stan.rodzaj}/macierz`)]);
+      const [m, x] = await Promise.all([api('miejsca'), api(`${stan.rodzaj}/macierz`),
+        ...Edytor.przyOdswiezaniu.map(f => f())]);
       stan.miejsca = m.miejsca;
       stan.ogolne = m.ogolne || null;
       stan.lista = m.lista || { plik: '', wpisy: [] };
@@ -119,7 +120,8 @@ const Edytor = (() => {
     const t = $('#macierz');
     const kol = kolumny();
     t.replaceChildren(el('tr', {}, el('th', {}, stan.rodzaj[0].toUpperCase() + stan.rodzaj.slice(1)),
-      kol.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, m.nazwa))));
+      kol.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, m.nazwa,
+        Edytor.naglowki.map(f => f(m))))));
     if (!stan.macierz.wiersze.length) {
       t.append(el('tr', {}, el('td', { colspan: kol.length + 1, class: 'male' }, 'Nic tu jeszcze nie ma.')));
     }
@@ -419,6 +421,7 @@ const Edytor = (() => {
   }
 
   const wiersze = () => stan.macierz.wiersze;
-  return { rodzaje: {}, api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane, wiersze, ETYKIETY };
+  // Dodatki (np. aktualizacja ze startera): elementy w nagłówkach kolumn i wczytanie danych przy odświeżeniu.
+  return { rodzaje: {}, naglowki: [], przyOdswiezaniu: [], kolorujRoznice, api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane, wiersze, ETYKIETY };
 })();
 window.addEventListener('DOMContentLoaded', Edytor.start);
