@@ -124,7 +124,8 @@ const Edytor = (() => {
     const t = $('#macierz');
     const kol = kolumny();
     t.replaceChildren(el('tr', {}, el('th', {}, stan.rodzaj[0].toUpperCase() + stan.rodzaj.slice(1)),
-      kol.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, m.nazwa,
+      kol.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, el('span', { class: 'naglowek-kolumny' },
+        ikona(m.wzor ? 'wzor' : stan.ogolne && m.id === stan.ogolne.id ? 'ogolne' : 'projekt'), m.nazwa),
         Edytor.poziom ? Edytor.poziom.plakietka(m) : null, // plakietka poziomu: poziom.js
         Edytor.naglowki.map(f => f(m))))));
     if (!stan.macierz.wiersze.length) {
@@ -455,6 +456,7 @@ const Edytor = (() => {
   }
 
   function start() {
+    document.querySelectorAll('[data-ikona]').forEach(e => e.prepend(ikona(e.dataset.ikona)));
     if (!haslo) komunikat('Brak hasła w adresie: otwórz adres wypisany w terminalu przez ./edytor.', true);
     document.querySelectorAll('#zakladki button').forEach(b => b.addEventListener('click', () => {
       if (!moznaPorzucic()) return;

@@ -10,11 +10,11 @@
 <header>
   <b>Edytor</b>
   <nav id="zakladki" aria-label="Rodzaj">
-    <button data-rodzaj="skille">Skille</button>
-    <button data-rodzaj="zasady">Zasady</button>
-    <button data-rodzaj="uprawnienia">Uprawnienia</button>
+    <button data-rodzaj="skille" data-ikona="skille">Skille</button>
+    <button data-rodzaj="zasady" data-ikona="zasady">Zasady</button>
+    <button data-rodzaj="uprawnienia" data-ikona="uprawnienia">Uprawnienia</button>
   </nav>
-  <button id="odswiez" class="maly" title="Wczytaj pliki od nowa">Odśwież</button>
+  <button id="odswiez" class="maly" data-ikona="odswiez" title="Wczytaj pliki od nowa">Odśwież</button>
 </header>
 <p id="wstep">Porównanie skilli, zasad i uprawnień we wzorze startera, w ustawieniach ogólnych (~/.claude) i w projektach. Kliknij komórkę (albo przejdź strzałkami i naciśnij Enter), żeby zobaczyć treść, edytować, wyłączyć albo skopiować do innego miejsca.</p>
 <div class="rzad" id="szukanie">
@@ -33,6 +33,7 @@
 </main>
 <footer id="commity"></footer>
 <dialog id="podglad"></dialog>
+<script src="ikony.js"></script>
 <script src="app.js"></script>
 <script src="aktualizacja.js"></script>
 <script src="skille.js"></script>

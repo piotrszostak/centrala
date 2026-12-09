@@ -14,12 +14,17 @@ button:focus-visible, textarea:focus-visible, input:focus-visible, td.kom:focus-
 nav button[aria-current="true"] { border-color: var(--akcent); color: var(--akcent); font-weight: 600; }
 button.glowny { background: var(--akcent); color: #0b1020; border-color: var(--akcent); font-weight: 600; }
 button.maly { padding: 3px 9px; font-size: 13px; }
+/* Ikony (ikony.js): kreska w kolorze tekstu, obok napisu */
+.ic { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -0.2em; }
+button:has(> .ic) { display: inline-flex; align-items: center; gap: 6px; }
 button:disabled { opacity: .5; cursor: default; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 40%); gap: 12px; padding: 12px; align-items: start; }
 main:has(#panel[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .przewijanie { overflow-x: auto; border: 1px solid var(--linia); border-radius: 8px; }
 table { border-collapse: collapse; width: 100%; background: var(--karta); }
 th, td { border-bottom: 1px solid var(--linia); padding: 8px; text-align: left; vertical-align: top; }
+th .naglowek-kolumny { display: inline-flex; align-items: center; gap: 6px; }
+th .naglowek-kolumny .ic { color: var(--szary); }
 th { position: sticky; top: 0; background: var(--karta2); font-weight: 600; white-space: nowrap; }
 td.kom { text-align: center; cursor: pointer; white-space: nowrap; }
 td.kom:hover { background: var(--karta2); }
