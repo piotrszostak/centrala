@@ -67,7 +67,7 @@ case "$PROJEKT" in
 esac
 [ -d "$PROJEKT/.git" ] || blad "$PROJEKT nie ma gita. Załóż repozytorium (git init) i zrób commit, żeby zmiany dało się przejrzeć i cofnąć."
 if [ -n "$(git -C "$PROJEKT" status --porcelain)" ]; then
-  blad "$PROJEKT ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash), żeby zabezpieczenie było osobnym, czytelnym krokiem."
+  blad "$PROJEKT ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash -u), żeby zabezpieczenie było osobnym, czytelnym krokiem."
 fi
 if [ -z "$POZIOM" ]; then
   przewodnik_poziomu || blad "nie wybrano poziomu. Niczego nie zmieniono."

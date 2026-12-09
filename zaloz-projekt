@@ -94,7 +94,7 @@ if [ -e "$PROJEKT/.git" ]; then
     || blad "$PROJEKT jest wewnątrz innego repozytorium gita albo jego .git jest uszkodzony."
   MIAL_GITA=1
   if [ -n "$(git -C "$PROJEKT" status --porcelain)" ]; then
-    blad "$PROJEKT ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash), żeby start był osobnym, czytelnym krokiem."
+    blad "$PROJEKT ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash -u), żeby start był osobnym, czytelnym krokiem."
   fi
 elif git -C "$PROJEKT" rev-parse --git-dir >/dev/null 2>&1; then
   blad "$PROJEKT leży wewnątrz innego repozytorium gita ($(git -C "$PROJEKT" rev-parse --show-toplevel)). Podaj folder spoza niego."

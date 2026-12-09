@@ -34,7 +34,7 @@ esac
 [ "$PROJEKT" != "$STARTER" ] || blad "to jest sam starter."
 [ -d "$PROJEKT/.git" ] || blad "$PROJEKT nie ma gita."
 if [ -n "$(git -C "$PROJEKT" status --porcelain)" ]; then
-  blad "$PROJEKT ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash), żeby aktualizacja była osobnym, czytelnym krokiem."
+  blad "$PROJEKT ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash -u), żeby aktualizacja była osobnym, czytelnym krokiem."
 fi
 
 # Także przy odmowie niżej: starsze projekty dostają autora, zanim agent spróbuje commita.
