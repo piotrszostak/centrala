@@ -114,6 +114,7 @@ test('istniejące ustawienia: zostają, poluzowania usunięte, kopia obok', () =
   assert.ok(JSON.stringify(s.hooks.PreToolUse).includes('blokada-gita.js'));
   const kopia = path.join(dir, '.claude', 'settings.json.przed-zabezpieczeniem');
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(kopia, 'utf8')), stare);
+  assert.ok(r.stdout.includes('(poprzednie w .claude/settings.json.przed-zabezpieczeniem)'), 'w terminalu wynik wskazuje kopię');
   for (const slowo of ['./x/../../', '$HOME/a', 'defaultMode', 'enableAllProjectMcpServers', 'docker *', '~/.ssh', '/tmp/x', '"*"'])
     assert.ok(r.stdout.includes(slowo), `raport wymienia usunięte: ${slowo}\n${r.stdout}`);
 });
@@ -321,4 +322,21 @@ test('bez flagi i bez terminala: błąd z podpowiedzią --poziom, bez zmian; zł
   assert.notStrictEqual(r.status, 0);
   assert.match(r.stderr, /nieznany poziom: 9/);
   assert.strictEqual(git(dir, 'status', '--porcelain'), '');
+});
+
+test('uwaga o istniejącej bramce tylko, gdy różni się od wzoru', () => {
+  const dir = projekt();
+  assert.strictEqual(uruchom(dir).status, 0);
+  zacommituj(dir);
+  const UWAGA = /Bramka \.githooks\/pre-commit już jest/;
+  const taka_sama = uruchom(dir, ['--poziom', '2']);
+  assert.strictEqual(taka_sama.status, 0, taka_sama.stderr + taka_sama.stdout);
+  assert.doesNotMatch(taka_sama.stdout, UWAGA);
+  zacommituj(dir);
+  fs.appendFileSync(path.join(dir, '.githooks', 'pre-commit'), '# moja zmiana\n');
+  zacommituj(dir);
+  const inna = uruchom(dir, ['--poziom', '3']);
+  assert.strictEqual(inna.status, 0, inna.stderr + inna.stdout);
+  assert.match(inna.stdout, UWAGA);
+  assert.match(fs.readFileSync(path.join(dir, '.githooks', 'pre-commit'), 'utf8'), /# moja zmiana/, 'bramka projektu zostaje');
 });
