@@ -2,15 +2,15 @@
 'use strict';
 const Edytor = (() => {
   const ETYKIETY = {
-    jest: ['✓', 'jest tutaj'],
-    'jak-wzor': ['✓', 'tak jak we wzorze'],
-    'jak-ogolny': ['✓ kopia', 'własna kopia, taka sama jak skill ogólny w ~/.claude/skills'],
+    jest: ['', 'jest tutaj'],
+    'jak-wzor': ['', 'tak jak we wzorze'],
+    'jak-ogolny': ['kopia', 'własna kopia, taka sama jak skill ogólny w ~/.claude/skills'],
     inny: ['inna niż wzór', 'treść różni się od wzoru startera'],
     'inny-ogolny': ['inna niż ogólny', 'nie ma go we wzorze; treść różni się od skilla ogólnego z ~/.claude/skills'],
     'dziala-ogolny': ['działa (ogólny)', 'działa jako skill ogólny z ~/.claude/skills'],
     'tylko-recznie': ['tylko ręcznie', 'skill ogólny tylko na /nazwa: Claude nie użyje go sam (skillOverrides: user-invocable-only)'],
     'wylaczony-ogolny': ['wyłączony', 'skill ogólny wyłączony w ustawieniach projektu (skillOverrides: off)'],
-    brak: ['—', 'brak'],
+    brak: ['', 'brak'],
     'tylko-tutaj': ['tylko tutaj', 'jest tylko w tym miejscu, nie ma go we wzorze'],
     wylaczony: ['wyłączony', 'wyłączony (do włączenia z powrotem)'],
     luz: ['poluzowanie', 'luźniej niż we wzorze'],
@@ -18,6 +18,12 @@ const Edytor = (() => {
     rozjazd: ['zmienione w ~/.claude', 'zmienione w ~/.claude, nie w starterze'],
     'nie-wgrany': ['niewgrany', 'jest w starterze, brak w ~/.claude/skills'],
     'tylko-w-claude': ['tylko w ~/.claude', 'jest tylko w ~/.claude/skills, nie ze startera'],
+  };
+  // Ikona przed krótkim napisem stanu (ikony.js); stan z pustym napisem pokazuje samą ikonę.
+  const IKONY_STANOW = {
+    jest: 'ptaszek', 'jak-wzor': 'ptaszek', 'jak-ogolny': 'ptaszek', 'dziala-ogolny': 'ogolne', brak: 'kreska',
+    inny: 'roznica', 'inny-ogolny': 'roznica', 'tylko-recznie': 'reka', wylaczony: 'wylaczony', 'wylaczony-ogolny': 'wylaczony',
+    luz: 'uwaga', rozjazd: 'uwaga', 'tylko-w-claude': 'uwaga', 'nie-wgrany': 'uwaga', pokryty: 'tarcza',
   };
   const ZRODLA_DATY = { commit: '', zmiany: ' · niezacommit.', plik: ' · data pliku' };
   const OPIS_ZRODLA = { commit: 'data ostatniego commita', zmiany: 'niezacommitowane zmiany: data pliku', plik: 'bez gita: data pliku' };
@@ -67,7 +73,8 @@ const Edytor = (() => {
 
   const znak = s => {
     const [krotko, dlugo] = ETYKIETY[s] || [s, s];
-    return el('span', { class: `znacznik s-${s}`, title: dlugo }, krotko);
+    return el('span', { class: `znacznik s-${s}` + (krotko ? '' : ' sama-ikona'), title: dlugo },
+      IKONY_STANOW[s] ? ikona(IKONY_STANOW[s]) : null, krotko || null);
   };
 
   async function odswiez() {

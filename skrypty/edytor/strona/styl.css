@@ -35,15 +35,18 @@ select { font: inherit; color: var(--tekst); background: #121418; border: 1px so
 td .male { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 td:first-child { min-width: 180px; }
 .male { color: var(--szary); font-size: 13px; }
-.znacznik { font-size: 12px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+.znacznik { font-size: 12px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.znacznik.sama-ikona { padding: 0; }
+.znacznik.sama-ikona .ic { width: 18px; height: 18px; stroke-width: 2.4; }
 .s-jest, .s-jak-wzor, .s-jak-ogolny { color: var(--zielony); }
-.s-dziala-ogolny { background: #15321f; color: var(--zielony); }
+.s-dziala-ogolny { color: var(--szary); }
 .s-tylko-recznie { background: #2b2d33; color: var(--zolty); }
-.s-najnowsza { background: #1a2640; color: var(--akcent); }
+.s-najnowsza { color: var(--akcent); }
 td.kom .data { font-size: 11px; color: var(--szary); margin-top: 3px; }
-td.kom .data .znacznik { display: inline-block; margin-top: 2px; font-size: 11px; }
+td.kom .data .znacznik { margin-top: 1px; padding: 0; font-size: 11px; }
 .s-inny, .s-inny-ogolny { background: #3a2f12; color: var(--zolty); }
 .s-brak, .s-pokryty { color: var(--szary); }
+.s-brak { opacity: .55; }
 .s-tylko-tutaj { background: #15321f; color: var(--zielony); }
 .s-wylaczony, .s-wylaczony-ogolny { background: #2b2d33; color: var(--szary); text-decoration: line-through; }
 .s-luz, .s-rozjazd, .s-tylko-w-claude { background: #3d1a18; color: var(--czerwony); }
