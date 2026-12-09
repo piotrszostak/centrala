@@ -13,6 +13,7 @@
     <button data-rodzaj="skille" data-ikona="skille">Skille</button>
     <button data-rodzaj="zasady" data-ikona="zasady">Zasady</button>
     <button data-rodzaj="uprawnienia" data-ikona="uprawnienia">Uprawnienia</button>
+    <button data-rodzaj="poziomy" data-ikona="tarcza">Poziomy</button>
   </nav>
   <button id="odswiez" class="maly" data-ikona="odswiez" title="Wczytaj pliki od nowa">Odśwież</button>
 </header>
@@ -26,7 +27,8 @@
 <div id="rozjazd" class="ostrzezenie" role="region" aria-label="Rozjazd ogólnych ze starterem" hidden></div>
 <main>
   <section id="macierz-sekcja">
-    <div class="przewijanie"><table id="macierz"></table></div>
+    <div class="przewijanie" id="macierz-tabela"><table id="macierz"></table></div>
+    <div id="widok" hidden></div>
     <section id="lista-sekcja" hidden></section>
   </section>
   <aside id="panel" hidden></aside>

@@ -1,7 +1,9 @@
-// Poziom wpływu Claude'a na komputer: plakietka nad kolumną projektu i okno zmiany poziomu (./zabezpiecz-projekt).
+// Poziom wpływu Claude'a na komputer: plakietka nad kolumną projektu (prowadzi do karty „Poziomy”) i karta „Poziomy”:
+// tabela projektów z panelem zmiany poziomu (./zabezpiecz-projekt).
 'use strict';
 (() => {
   const { el, api, komunikat, odswiez } = Edytor;
+  const widok = { projekt: null, zostaw: false }; // projekt z otwartym panelem; zostaw: nie rysuj panelu przy odświeżeniu
   const RODZAJE = { '+': ['zaleta', 'zaleta'], '−': ['wada', 'wada'], '!': ['ograniczenie', 'ograniczenie albo wymaganie'] };
   const RESTART = 'Nowy poziom działa dopiero po ponownym uruchomieniu Claude Code w tym projekcie.';
 
@@ -11,10 +13,10 @@
     if (!p) return null;
     const rozpoznany = p.zrodlo === 'rozpoznany';
     const opis = `Wpływ Claude'a na komputer: ${p.numer}. ${p.nazwa}`
-      + (rozpoznany ? ' (rozpoznany z ustawień: projekt nie ma zapisanego poziomu)' : '') + '. Kliknij, żeby zmienić.';
+      + (rozpoznany ? ' (rozpoznany z ustawień: projekt nie ma zapisanego poziomu)' : '') + '. Kliknij, żeby zmienić w karcie Poziomy.';
     return el('div', {}, el('button', {
       class: 'plakietka-poziomu' + (rozpoznany ? ' rozpoznany' : ''), title: opis, 'aria-label': opis,
-      onclick: e => { e.stopPropagation(); otworz(m); },
+      onclick: e => { e.stopPropagation(); Edytor.przejdz('poziomy', { projekt: m.id }); },
     }, ikona(rozpoznany ? 'pytanie' : 'tarcza'), `${p.numer}. ${p.nazwa}`));
   }
 
@@ -31,7 +33,8 @@
 
   // poprzedni: wybór i uwaga z okna, które wczytuje stan od nowa po commicie zrobionym w tle.
   async function otworz(m, poprzedni = null) {
-    const d = document.querySelector('#podglad');
+    widok.projekt = m.id;
+    zaznaczWiersz();
     let o;
     try {
       o = await api(`poziom/opcje?miejsce=${encodeURIComponent(m.id)}`);
@@ -66,7 +69,7 @@
       blad.hidden = true;
       try {
         const w = await api('poziom/zmien', { miejsce: m.id, poziom: wybrany, ogolne: zrodlo ? zrodlo.value : null, znacznik: o.znacznik });
-        wynik(d, m, w);
+        wynik(m, w);
         odswiez();
       } catch (e) {
         // Commit zrobiony w tle (np. w terminalu) unieważnia okno: wczytaj stan od nowa, zachowaj wybór.
@@ -75,6 +78,7 @@
           otworz(m, { wybrany, ogolne: zrodlo ? zrodlo.value : null,
             uwaga: 'Projekt zmienił się od otwarcia okna (nowy commit), więc okno wczytało jego stan od nowa. '
               + 'Sprawdź wybór i kliknij jeszcze raz.' });
+          widok.zostaw = true;
           odswiez();
           return;
         }
@@ -83,8 +87,7 @@
         blad.hidden = false;
       }
     });
-    d.replaceChildren(...[ // replaceChildren wstawia null jako tekst „null”, więc puste elementy odpadają
-      el('div', { class: 'nazwa' }, `Wpływ Claude'a na komputer: ${m.nazwa}`),
+    Edytor.pokazPanel(`Wpływ Claude'a na komputer: ${m.nazwa}`,
       uwaga,
       o.obecny.zrodlo === 'rozpoznany' ? el('p', { class: 'male' },
         `Projekt nie ma zapisanego poziomu; z ustawień wygląda na: ${o.obecny.numer}. ${o.obecny.nazwa}.`) : null,
@@ -94,17 +97,15 @@
       ogolne,
       el('div', { class: 'zdanie-panelu' }, `${RESTART} Edytor uruchomi ./zabezpiecz-projekt i zacommituje jego zmiany w projekcie.`),
       blad,
-      el('div', { class: 'rzad' }, przycisk, el('button', { onclick: () => d.close() }, 'Anuluj'))].filter(Boolean));
+      el('div', { class: 'rzad' }, przycisk, el('button', { onclick: () => Edytor.zamknijPanel() }, 'Anuluj')));
     aktualizuj();
-    if (!d.open) d.showModal(); // ponowne wczytanie stanu rysuje okno od nowa, gdy jest już otwarte
-    d.scrollTop = 0;
   }
 
   // Wynik skryptu (zmiany, uwagi, następne kroki) i commit edytora.
-  function wynik(d, m, w) {
-    const zamknij = el('button', { class: 'glowny', onclick: () => d.close() }, 'Zamknij');
-    d.replaceChildren(
-      el('div', { class: 'nazwa' }, `${m.nazwa}: ${w.poziom.numer}. ${w.poziom.nazwa}`),
+  function wynik(m, w) {
+    const zamknij = el('button', { class: 'glowny', onclick: () => Edytor.zamknijPanel() }, 'Zamknij');
+    widok.zostaw = true; // odświeżenie tabeli po zmianie nie rysuje panelu od nowa (wynik zostaje)
+    Edytor.pokazPanel(`${m.nazwa}: ${w.poziom.numer}. ${w.poziom.nazwa}`,
       el('div', { class: 'zdanie-panelu' }, w.commit
         ? `Edytor zacommitował zmiany w projekcie: commit ${w.commit} (różnice: git show ${w.commit}). ${RESTART}`
         : 'Nic się nie zmieniło: ustawienia tego poziomu były aktualne, commita nie ma.'),
@@ -112,9 +113,59 @@
       el('div', { class: 'male' }, 'Wynik ./zabezpiecz-projekt:'),
       el('pre', {}, w.wynik),
       el('div', { class: 'rzad' }, zamknij));
-    d.scrollTop = 0;
     zamknij.focus();
   }
 
+  // --- karta „Poziomy”: tabela projektów -------------------------------------------------------------
+
+  function zaznaczWiersz() {
+    document.querySelectorAll('#widok tr[data-projekt]').forEach(tr =>
+      tr.classList.toggle('wybrany', tr.dataset.projekt === widok.projekt));
+  }
+
+  function komorkaPoziomu(p) {
+    const rozpoznany = p.zrodlo === 'rozpoznany';
+    return el('span', { class: 'znacznik plakietka-poziomu' + (rozpoznany ? ' rozpoznany' : '') },
+      ikona(rozpoznany ? 'pytanie' : 'tarcza'), `${p.numer}. ${p.nazwa}`);
+  }
+
+  function rysuj(kontener, { miejsca }) {
+    const projekty = miejsca.filter(m => m.poziom);
+    const wiersz = m => el('tr', {
+      'data-projekt': m.id, tabindex: 0, class: 'wiersz-projektu',
+      'aria-label': `${m.nazwa}: ${m.poziom.numer}. ${m.poziom.nazwa}, ${m.poziom.zrodlo}. Enter otwiera zmianę poziomu.`,
+      onclick: () => otworz(m),
+      onkeydown: e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); otworz(m); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          const cel = e.key === 'ArrowDown' ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling;
+          if (cel && cel.dataset.projekt) { e.preventDefault(); cel.focus(); }
+        }
+      },
+    },
+    el('td', {}, el('div', { class: 'nazwa' }, m.nazwa), el('div', { class: 'male' }, m.sciezka)),
+    el('td', {}, komorkaPoziomu(m.poziom)),
+    el('td', { class: 'male' }, m.poziom.zrodlo === 'rozpoznany'
+      ? 'rozpoznany z ustawień – kliknij, żeby zapisać' : 'zapisany w projekcie'));
+    kontener.replaceChildren(
+      el('p', { class: 'male opis-widoku' }, 'Wpływ Claude\'a na komputer w każdym projekcie. Kliknij projekt, żeby zobaczyć poziomy z zaletami i wadami i zmienić poziom.'),
+      el('div', { class: 'przewijanie' }, el('table', { class: 'tabela-poziomow' },
+        el('tr', {}, el('th', {}, 'Projekt'), el('th', {}, 'Poziom'), el('th', {}, 'Zapis')),
+        projekty.length ? projekty.map(wiersz)
+          : el('tr', {}, el('td', { colspan: 3, class: 'male' }, 'Nie ma jeszcze projektów.')))));
+    // Panel otwarty przed odświeżeniem (albo projekt z plakietki) rysuje się od nowa; wynik zmiany
+    // i okno wczytane od nowa z uwagą zostają takie, jakie są.
+    const otwarty = projekty.find(m => m.id === widok.projekt);
+    if (widok.zostaw && otwarty) widok.zostaw = false;
+    else if (otwarty) otworz(otwarty);
+    else if (widok.projekt) Edytor.zamknijPanel();
+    zaznaczWiersz();
+  }
+
+  Edytor.widoki.poziomy = {
+    rysuj,
+    ustaw: ({ projekt = null }) => { widok.projekt = projekt; widok.zostaw = false; },
+    przyZamknieciu: () => { widok.projekt = null; widok.zostaw = false; zaznaczWiersz(); },
+  };
   Edytor.poziom = { plakietka };
 })();

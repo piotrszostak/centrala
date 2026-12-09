@@ -115,3 +115,11 @@ th .plakietka-aktualizacji.bez-wersji { color: var(--szary); border-color: var(-
 .lista-aktualizacji summary { cursor: pointer; }
 .kroki { margin: 6px 0; padding-left: 20px; }
 .kroki li { margin: 4px 0; }
+/* Karta „Poziomy” (poziom.js): tabela projektów, wybrany wiersz jak wybrana komórka */
+#widok .opis-widoku { margin: 0 0 8px; }
+tr.wiersz-projektu { cursor: pointer; }
+tr.wiersz-projektu:hover { background: var(--karta2); }
+tr.wiersz-projektu.wybrany { box-shadow: inset 0 0 0 2px var(--akcent); }
+tr.wiersz-projektu:focus-visible { outline: 2px solid var(--akcent); outline-offset: -2px; }
+.tabela-poziomow td { vertical-align: middle; }
+@media (max-width: 760px) { .tabela-poziomow th:nth-child(3), .tabela-poziomow td:nth-child(3) { display: none; } }

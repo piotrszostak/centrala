@@ -79,19 +79,21 @@ const Edytor = (() => {
 
   async function odswiez() {
     try {
-      const [m, x] = await Promise.all([api('miejsca'), api(`${stan.rodzaj}/macierz`),
+      const w = widok();
+      const [m, x] = await Promise.all([api('miejsca'), w ? { wiersze: [] } : api(`${stan.rodzaj}/macierz`),
         ...Edytor.przyOdswiezaniu.map(f => f())]);
       stan.miejsca = m.miejsca;
       stan.ogolne = m.ogolne || null;
       stan.lista = m.lista || { plik: '', wpisy: [] };
       stan.macierz = x;
       if (stan.wybrana && !kolumny().some(m => m.id === stan.wybrana.miejsce.id)) stan.wybrana = null;
-      $('#panel').hidden = !stan.wybrana;
+      if (!w) $('#panel').hidden = !stan.wybrana;
       rysujMacierz();
       rysujListe();
       rysujRozjazd();
       rysujCommity();
-      if (stan.wybrana) {
+      if (w) w.rysuj($('#widok'), { miejsca: stan.miejsca });
+      else if (stan.wybrana) {
         const { wiersz, miejsce } = stan.wybrana;
         const w = stan.macierz.wiersze.find(w => w.id === wiersz.id);
         w ? otworzPanel(w, miejsce, true) : zamknijPanel();
@@ -127,8 +129,20 @@ const Edytor = (() => {
     return s === 'inny' && stan.rodzaj === 'skille' && wzor && (w.komorki[wzor.id] || 'brak') === 'brak' ? 'inny-ogolny' : s;
   }
 
+  // Karta z własnym widokiem (np. „Poziomy”, poziom.js) zamiast macierzy z serwera.
+  const widok = () => Edytor.widoki[stan.rodzaj];
+
   function rysujMacierz() {
     const t = $('#macierz');
+    const w = widok();
+    $('#macierz-tabela').hidden = $('#szukanie').hidden = $('#wstep').hidden = Boolean(w);
+    $('#widok').hidden = !w;
+    if (w) {
+      t.replaceChildren();
+      document.querySelectorAll('#zakladki button').forEach(b =>
+        b.setAttribute('aria-current', b.dataset.rodzaj === stan.rodzaj ? 'true' : 'false'));
+      return;
+    }
     const kol = kolumny();
     t.replaceChildren(el('tr', {}, el('th', {}, stan.rodzaj[0].toUpperCase() + stan.rodzaj.slice(1)),
       kol.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, el('span', { class: 'naglowek-kolumny' },
@@ -192,7 +206,33 @@ const Edytor = (() => {
   const ustawNiezapisane = f => { stan.niezapisane = f; };
 
   function zamknijPanelPytajac() {
-    if (stan.wybrana && moznaPorzucic()) zamknijPanel();
+    if (!$('#panel').hidden && moznaPorzucic()) zamknijPanel();
+  }
+
+  // Panel boczny dla widoków: nagłówek z ✕ i treść; zamknięcie przez zamknijPanel (widok dostaje przyZamknieciu).
+  function pokazPanel(tytul, ...tresc) {
+    stan.niezapisane = null;
+    const panel = $('#panel');
+    panel.hidden = false;
+    panel.replaceChildren(el('div', { class: 'rzad naglowek-panelu' },
+      el('div', { class: 'nazwa' }, tytul),
+      el('button', { class: 'maly', onclick: zamknijPanelPytajac, 'aria-label': 'Zamknij panel' }, '✕')),
+    ...tresc.filter(Boolean));
+    if (matchMedia('(max-width: 760px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else panel.scrollTop = 0;
+    return panel;
+  }
+
+  // Przejście do innej karty (np. z plakietki poziomu do „Poziomy”); opcje dostaje widok przy rysowaniu.
+  function przejdz(rodzaj, opcje = {}) {
+    if (!moznaPorzucic()) return;
+    zamknijPanel();
+    stan.rodzaj = rodzaj;
+    const w = widok();
+    if (w && w.ustaw) w.ustaw(opcje);
+    window.scrollTo(0, 0);
+    komunikat('');
+    odswiez();
   }
 
   async function otworzPanel(wiersz, miejsce, bezPytania = false) {
@@ -299,6 +339,8 @@ const Edytor = (() => {
     stan.wybrana = null;
     stan.niezapisane = null;
     $('#panel').hidden = true;
+    const w = widok();
+    if (w && w.przyZamknieciu) w.przyZamknieciu();
     rysujMacierz();
   }
 
@@ -466,12 +508,7 @@ const Edytor = (() => {
     document.querySelectorAll('[data-ikona]').forEach(e => e.prepend(ikona(e.dataset.ikona)));
     if (!haslo) komunikat('Brak hasła w adresie: otwórz adres wypisany w terminalu przez ./edytor.', true);
     document.querySelectorAll('#zakladki button').forEach(b => b.addEventListener('click', () => {
-      if (!moznaPorzucic()) return;
-      stan.rodzaj = b.dataset.rodzaj;
-      window.scrollTo(0, 0);
-      komunikat('');
-      zamknijPanel();
-      odswiez();
+      przejdz(b.dataset.rodzaj);
     }));
     $('#szukaj').addEventListener('input', filtruj);
     $('#odswiez').addEventListener('click', () => { if (moznaPorzucic()) { stan.niezapisane = null; odswiez(); } });
@@ -482,7 +519,8 @@ const Edytor = (() => {
 
   const wiersze = () => stan.macierz.wiersze;
   // Dodatki (np. aktualizacja ze startera): elementy w nagłówkach kolumn i wczytanie danych przy odświeżeniu.
-  return { rodzaje: {}, naglowki: [], przyOdswiezaniu: [], api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane,
+  return { rodzaje: {}, widoki: {}, naglowki: [], przyOdswiezaniu: [], api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane,
+    pokazPanel, zamknijPanel, przejdz,
     wiersze, ETYKIETY, akcjeRozjazdu, kolorujRoznice };
 })();
 window.addEventListener('DOMContentLoaded', Edytor.start);
