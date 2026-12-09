@@ -486,3 +486,14 @@ Uwaga użytkownika: edytor „trochę nieczytelny”, prośba o ikonki jak w min
 - Ikony SVG 24×24 rysowane kreską w kolorze tekstu (jak w mindmapie), w zakładkach, „Odśwież”, nagłówkach kolumn (wzór, ogólne, projekt), plakietkach (tarcza – poziom, znak zapytania – rozpoznany albo wersja nieznana, strzałka – wzór nowszy) i znacznikach komórek. Kształty ikon (błyskawica – skille, kartka – zasady, kłódka – uprawnienia i inne) (założenie).
 - Komórki: ptaszek i kreska jako ikony; „działa (ogólny)” i „najnowsza w wierszu” szare / niebieskie bez tła – było ich najwięcej i świeciły. (założenie: kreska „brak” przygaszona)
 - Plakietka „aktualizacja przez agenta” → „wersja startera nieznana”. Powód: napis odsyłał do `./aktualizuj-projekt`, który bez znanej wersji od razu odmawia; właściwa droga to raz `./zaloz-projekt <ścieżka>` i prompt z formularza. Okno podaje te trzy kroki z komendą i folderem startera; to samo przy wersji spoza historii startera.
+
+## 2026-12-09 – Karta „Poziomy” w edytorze: wypytanie
+
+Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karcie i „łatwa możliwość zmieniania tych zestawów”. Wybory na kartach (wszystkie polecane):
+- Karta „Poziomy” obok Skille / Zasady / Uprawnienia, u góry przełącznik „Projekty” / „Zestawy”. Odrzucone: obie tabele jedna pod drugą (długie przewijanie).
+- Projekty: tabela (projekt, poziom, zapisany / rozpoznany); klik w wiersz otwiera z boku panel z 4 poziomami i opisami, zmiana jak dotąd (`./zabezpiecz-projekt` i commit). Odrzucone: lista rozwijana w wierszu (bez opisów zalet i wad).
+- Zestawy: wiersze jak w karcie Uprawnienia × 4 kolumny poziomów; klik w komórkę – panel z boku (wartość, edycja, „skopiuj z poziomu…”, różnica przed zapisem). Odrzucone: edycja JSON per poziom, przełączanie tak/nie od razu (łatwo o przypadek).
+- Zestawy poziomów 2 i 4 rozdzielone na dwa pliki, na start identyczne. Odrzucone: wspólny zestaw.
+- Opisy poziomów (zdanie, +/−/!) do edycji pod tabelą zestawów, przypomnienie o opisie po zmianie zestawu. Odrzucone: tylko zestawy (opis mógłby kłamać).
+- Zmiana zestawu trafia tylko do startera; istniejące projekty dostają plakietkę „wzór nowszy” i przejmują ją aktualizacją. Odrzucone: naniesienie od razu we wszystkich projektach poziomu, pytanie przy każdej zmianie.
+- Plakietka poziomu w pozostałych kartach zostaje i prowadzi do „Poziomy → Projekty” z panelem projektu. Odrzucone: dotychczasowe okienko obok karty, usunięcie plakietki.
