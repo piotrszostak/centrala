@@ -242,6 +242,24 @@ class TestZmianaPoziomu(unittest.TestCase):
         self.assertIn("ZRODLO=brak", (self.projekt / ".claude/kontener/ogolne").read_text())
         self.assertEqual(self.opcje()["obecne_ogolne"], "brak")
 
+    def test_zmiana_samego_zrodla_ogolnych_w_tytule_commita(self):
+        self.assertEqual(self.zmien("kontener", ogolne="brak")[0], 200)
+        kod, wynik = self.zmien("kontener", ogolne="starter-krotkie")
+        self.assertEqual(kod, 200, wynik)
+        self.assertTrue(wynik["commit"])
+        self.assertEqual(git(self.projekt, "log", "-1", "--format=%s").strip(),
+                         "Poziom: 4. Kontener (zasady ogólne: ze startera, krótka wersja, było: bez ogólnych)")
+        self.assertIn("zasady ogólne: ze startera, krótka wersja", (self.projekt / ".claude/MOJA-KONFIGURACJA.md").read_text())
+
+    def test_okno_bez_krokow_zrobionych_przez_edytor(self):
+        kod, wynik = self.zmien("izolacja")
+        self.assertEqual(kod, 200, wynik)
+        self.assertNotIn("zacommituj", wynik["wynik"])  # commit edytor już zrobił
+        self.assertNotIn("Kopie *.przed-zabezpieczeniem", wynik["wynik"])  # kopie z gita usunął
+        self.assertIn("Następne kroki:\n  1. Uruchom Claude Code w tym folderze od nowa", wynik["wynik"])
+        self.assertIn("  2. Wpisz /sprawdz-izolacje", wynik["wynik"])
+        self.assertNotIn("Następne kroki", git(self.projekt, "log", "-1", "--format=%b"))
+
     def test_brudny_git_to_blad_bez_zmian(self):
         (self.projekt / "README.md").write_text("zmiana\n")
         kod, wynik = self.zmien("izolacja")
@@ -250,11 +268,18 @@ class TestZmianaPoziomu(unittest.TestCase):
         self.assertFalse((self.projekt / PLIK).exists())
         self.assertFalse((self.projekt / P.PLIK).exists())
 
+    def test_nowy_plik_odradza_zwykly_stash(self):
+        (self.projekt / "nowy.txt").write_text("x\n")  # git stash bez -u nie odłoży nieśledzonego pliku
+        kod, wynik = self.zmien("izolacja")
+        self.assertEqual(kod, 409)
+        self.assertIn("git stash -u", wynik["blad"])
+
     def test_znacznik_i_poziom_sprawdzane(self):
         kod, wynik = self.wywolaj("POST", "/api/poziom/zmien", {},
                                         {"miejsce": "alfa", "poziom": "izolacja", "znacznik": "stary"})
         self.assertEqual(kod, 409)
         self.assertIn("zmienił", wynik["blad"])
+        self.assertIn("otwórz je ponownie", wynik["blad"])
         self.assertEqual(self.zmien("cokolwiek")[0], 409)
         kod, _ = self.wywolaj("POST", "/api/poziom/zmien", {},
                                     {"miejsce": "wzor", "poziom": "izolacja", "znacznik": ""})

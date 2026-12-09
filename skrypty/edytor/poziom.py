@@ -2,6 +2,7 @@
 tu odczyt poziomu projektu, plik ustawień poziomu (to samo przypisanie co poziom_plik_ustawien)
 i zmiana poziomu w edytorze przez ./zabezpiecz-projekt."""
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -60,6 +61,8 @@ def tresc_pliku(poziom):
 # --- w edytorze: plakietka, opcje panelu i zmiana przez ./zabezpiecz-projekt -----------------------
 
 OGOLNE = ("starter-krotkie", "starter-pelne", "komputer", "brak")  # jak OGOLNE w skrypty/poziomy.sh
+OGOLNE_KROTKO = {"starter-krotkie": "ze startera, krótka wersja", "starter-pelne": "ze startera, pełna wersja",
+                 "komputer": "z komputera", "brak": "bez ogólnych"}  # skrót ogolne_opis do tytułu commita
 KOPIA = ".przed-zabezpieczeniem"  # przyrostek kopii, które zostawia ./zabezpiecz-projekt
 _TEKSTY = r'''
 . "$1/skrypty/poziomy.sh"
@@ -144,6 +147,28 @@ def _bez_usunietych_kopii(tekst, usuniete):
     return tekst
 
 
+def _kroki_po_commicie(tekst):
+    """Wynik ./zabezpiecz-projekt do okna edytora: bez kroku 1 („przejrzyj, zacommituj, usuń kopie”), który
+    edytor już zrobił; dalsze kroki (ponowne uruchomienie Claude Code itd.) zostają z nowymi numerami."""
+    poczatek, znalezione, kroki = tekst.partition("\nNastępne kroki:\n")
+    if not znalezione:
+        return tekst
+    linie = kroki.splitlines()
+    drugi = next((i for i, linia in enumerate(linie) if re.match(r"  2\. ", linia)), len(linie))
+    reszta = [re.sub(r"^  (\d+)\. ", lambda m: f"  {int(m.group(1)) - 1}. ", linia) for linia in linie[drugi:]]
+    return poczatek + ("\nNastępne kroki:\n" + "\n".join(reszta) + "\n" if reszta else "\n")
+
+
+def _co_zmienione(przed, po, ogolne_przed, ogolne_po):
+    """Dopisek do tytułu commita: poprzedni poziom, zmiana samego źródła ogólnych kontenera albo odświeżenie."""
+    if przed["id"] != po["id"]:
+        return f"było: {przed['numer']}. {przed['nazwa']}"
+    if ogolne_po and ogolne_przed != ogolne_po:
+        bylo = f", było: {OGOLNE_KROTKO[ogolne_przed]}" if ogolne_przed else ""
+        return f"zasady ogólne: {OGOLNE_KROTKO[ogolne_po]}{bylo}"
+    return "ustawienia poziomu odświeżone"
+
+
 def zmien(starter, miejsce, dane, dziennik):
     """Uruchamia ./zabezpiecz-projekt --poziom … na projekcie i commituje wynik („Poziom: …”).
     Kopie *.przed-zabezpieczeniem plików z gita znikają: poprzednia wersja jest w poprzednim commicie."""
@@ -159,11 +184,11 @@ def zmien(starter, miejsce, dane, dziennik):
         raise M.BladUzytkownika("W tym projekcie są niezacommitowane zmiany z edytora: zacommituj je przyciskiem "
                                 "na dole strony, potem zmień poziom.")
     if _znacznik(miejsce) != dane.get("znacznik"):
-        raise M.BladUzytkownika("Projekt zmienił się od otwarcia panelu (nowy commit). Odśwież i spróbuj jeszcze raz.")
+        raise M.BladUzytkownika("Projekt zmienił się od otwarcia okna (nowy commit): zamknij okno i otwórz je ponownie.")
     if not M.czysty(miejsce.repo):
-        raise M.BladUzytkownika("Projekt ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash): "
+        raise M.BladUzytkownika("Projekt ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash -u): "
                                 "zmiana poziomu ma być osobnym, czytelnym commitem.")
-    przed = opis(miejsce.tresc)
+    przed, ogolne_przed = opis(miejsce.tresc), _obecne_ogolne(miejsce.tresc)
     komenda = [str(Path(starter) / "zabezpiecz-projekt"), "--poziom", poziom]
     komenda += ["--ogolne", ogolne] if ogolne else []
     r = subprocess.run(komenda + [str(miejsce.tresc)], stdin=subprocess.DEVNULL, capture_output=True, text=True,
@@ -180,16 +205,16 @@ def zmien(starter, miejsce, dane, dziennik):
                 zostaja.add(sciezka)
                 uwagi.append(f"Kopia {sciezka} zostaje poza commitem: oryginału nie było w gicie.")
     po = opis(miejsce.tresc)
-    wynik = {"wynik": _bez_usunietych_kopii(r.stdout, usuniete), "uwagi": uwagi, "commit": None, "poziom": po}
+    tekst = _bez_usunietych_kopii(r.stdout, usuniete)
+    wynik = {"wynik": _kroki_po_commicie(tekst), "uwagi": uwagi, "commit": None, "poziom": po}
     if not M._zmienione(miejsce.repo) - zostaja:
         return wynik
-    zmiana = f"{po['numer']}. {po['nazwa']}" + (f" (było: {przed['numer']}. {przed['nazwa']})"
-                                                if przed["id"] != po["id"] else " (ustawienia poziomu odświeżone)")
+    zmiana = f"{po['numer']}. {po['nazwa']} ({_co_zmienione(przed, po, ogolne_przed, ogolne)})"
     mapa = M._wpis_w_mapie(miejsce, f"poziom wpływu Claude'a na komputer: {zmiana}")
     if mapa is not None:
         M._zapisz_pliki(miejsce, [M.Zmiana(M.MAPA, mapa)])
     sciezki = sorted(M._zmienione(miejsce.repo) - zostaja)
-    tresc = wynik["wynik"].split("\nNastępne kroki:")[0].strip()
+    tresc = tekst.split("\nNastępne kroki:")[0].strip()
     c = M._git(miejsce.repo, "add", "-A", "--", *sciezki)
     if c.returncode == 0:
         c = M._git(miejsce.repo, "commit", "-q", "-m", f"Poziom: {zmiana}", "-m", tresc, "--", *sciezki)
