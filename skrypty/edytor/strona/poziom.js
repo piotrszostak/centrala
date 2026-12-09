@@ -53,7 +53,9 @@
     const aktualizuj = () => {
       blad.hidden = true;
       ogolne.hidden = wybrany !== 'kontener';
-      przycisk.textContent = wybrany === o.obecny.id ? 'Ustaw ponownie' : 'Zmień';
+      // Rozpoznany poziom nie jest jeszcze zapisany w .claude/poziom: „ponownie” sugerowałoby, że jest.
+      przycisk.textContent = wybrany !== o.obecny.id ? 'Zmień'
+        : o.obecny.zrodlo === 'rozpoznany' ? 'Zapisz ten poziom' : 'Ustaw ponownie';
     };
     // Uwaga o wczytaniu stanu od nowa znika, gdy użytkownik zmieni wybór, tak jak błąd.
     const zmianaWyboru = () => { if (uwaga) uwaga.hidden = true; aktualizuj(); };

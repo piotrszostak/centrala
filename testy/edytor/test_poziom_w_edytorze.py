@@ -256,6 +256,13 @@ class TestZmianaPoziomu(unittest.TestCase):
         self.assertIn("pliki kontenera usunięte (poprzednia wersja jest w gicie)", git(self.projekt, "log", "-1", "--format=%b"))
         self.assertEqual(P.poziom_projektu(self.projekt), ("pytania", "zapisany"))
 
+    def test_zapis_rozpoznanego_poziomu_w_tytule_commita(self):
+        self.assertEqual(self.opcje()["obecny"]["zrodlo"], "rozpoznany")
+        kod, wynik = self.zmien(self.opcje()["obecny"]["id"])
+        self.assertEqual(kod, 200, wynik)
+        self.assertTrue(git(self.projekt, "log", "-1", "--format=%s").strip().endswith(
+            "(poziom zapisany, był rozpoznany z ustawień)"))
+
     def test_zmiana_samego_zrodla_ogolnych_w_tytule_commita(self):
         self.assertEqual(self.zmien("kontener", ogolne="brak")[0], 200)
         kod, wynik = self.zmien("kontener", ogolne="starter-krotkie")

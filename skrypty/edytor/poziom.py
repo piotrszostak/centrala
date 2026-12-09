@@ -166,6 +166,8 @@ def _co_zmienione(przed, po, ogolne_przed, ogolne_po):
     if ogolne_po and ogolne_przed != ogolne_po:
         bylo = f", było: {OGOLNE_KROTKO[ogolne_przed]}" if ogolne_przed else ""
         return f"zasady ogólne: {OGOLNE_KROTKO[ogolne_po]}{bylo}"
+    if przed.get("zrodlo") == "rozpoznany":
+        return "poziom zapisany, był rozpoznany z ustawień"
     return "ustawienia poziomu odświeżone"
 
 
