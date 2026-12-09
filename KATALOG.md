@@ -44,7 +44,7 @@ Ogólne (wszystkie poza trzema skillami obsługi startera) leżą w `skrypty/glo
 | `sprawdz-izolacje` | Porządek | przechodzi testy izolacji: odczyt i zapis poza projektem blokowane, skille, narzędzia i commit działają | /nazwa | restart Claude Code po zmianie ustawień |
 | `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; tylko rozmowy tego projektu (skrypt w sandboxie z odczytem `~/.claude/projects`), wyniki w `.post-mortem/` |
 
-Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `nowy-projekt` → wzór kontenera, bramka w `.githooks/`, `sprawdz-izolacje`.
+Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `nowy-projekt` → wzór kontenera, bramka w `.githooks/`, `sprawdz-izolacje` (tylko na poziomie Izolacja).
 
 ## Zasady (`wzor/CLAUDE.md`)
 
