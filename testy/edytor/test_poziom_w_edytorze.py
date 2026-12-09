@@ -242,6 +242,20 @@ class TestZmianaPoziomu(unittest.TestCase):
         self.assertIn("ZRODLO=brak", (self.projekt / ".claude/kontener/ogolne").read_text())
         self.assertEqual(self.opcje()["obecne_ogolne"], "brak")
 
+    def test_zejscie_z_kontenera_usuwa_pliki_kontenera_w_commicie(self):
+        self.assertEqual(self.zmien("kontener", ogolne="brak")[0], 200)
+        kod, wynik = self.zmien("pytania")
+        self.assertEqual(kod, 200, wynik)
+        self.assertEqual(git(self.projekt, "status", "--porcelain", "--ignored"), "")
+        self.assertFalse((self.projekt / "claude-w-kontenerze").exists())
+        self.assertFalse((self.projekt / ".claude/kontener").exists())
+        usuniete = git(self.projekt, "show", "--name-status", "--format=", "HEAD")
+        for sciezka in ("claude-w-kontenerze", ".claude/kontener/Containerfile", ".claude/kontener/ogolne"):
+            self.assertIn(f"D\t{sciezka}\n", usuniete)
+        self.assertTrue(git(self.projekt, "log", "-1", "--format=%s").startswith("Poziom: 2."))
+        self.assertIn("pliki kontenera usunięte (poprzednia wersja jest w gicie)", git(self.projekt, "log", "-1", "--format=%b"))
+        self.assertEqual(P.poziom_projektu(self.projekt), ("pytania", "zapisany"))
+
     def test_brudny_git_to_blad_bez_zmian(self):
         (self.projekt / "README.md").write_text("zmiana\n")
         kod, wynik = self.zmien("izolacja")

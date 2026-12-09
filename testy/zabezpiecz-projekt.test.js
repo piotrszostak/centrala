@@ -340,3 +340,45 @@ test('uwaga o istniejącej bramce tylko, gdy różni się od wzoru', () => {
   assert.match(inna.stdout, UWAGA);
   assert.match(fs.readFileSync(path.join(dir, '.githooks', 'pre-commit'), 'utf8'), /# moja zmiana/, 'bramka projektu zostaje');
 });
+
+test('zejście z poziomu 4: pliki kontenera znikają (śledzone bez kopii), powrót na 4 je odtwarza', () => {
+  const dir = projekt({ '.claude/kontener/Containerfile': 'FROM moje\n' });
+  assert.strictEqual(uruchom(dir, ['--poziom', 'kontener', '--ogolne', 'brak']).status, 0);
+  zacommituj(dir);  // z kopią Containerfile.przed-zabezpieczeniem, jak po commicie z terminala
+  const r = uruchom(dir, ['--poziom', 'pytania']);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.ok(!fs.existsSync(path.join(dir, 'claude-w-kontenerze')));
+  assert.ok(!fs.existsSync(path.join(dir, '.claude/kontener')), 'folder kontenera razem z kopiami');
+  assert.strictEqual(git(dir, 'ls-files', '--others').trim(), '', 'bez nowych kopii');
+  assert.match(r.stdout, /claude-w-kontenerze i \.claude\/kontener\/: pliki kontenera usunięte \(poprzednia wersja jest w gicie\)/);
+  assert.match(fs.readFileSync(path.join(dir, '.claude/poziom'), 'utf8'), /^pytania$/m);
+  zacommituj(dir);
+  const znowu = uruchom(dir, ['--poziom', '4', '--ogolne', 'brak']);
+  assert.strictEqual(znowu.status, 0, znowu.stderr + znowu.stdout);
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'claude-w-kontenerze'), 'utf8'), '#!/bin/sh\necho atrapa\n');
+  assert.ok(fs.statSync(path.join(dir, 'claude-w-kontenerze')).mode & 0o100, 'wykonywalny');
+  assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/kontener/Containerfile'), 'utf8'), 'FROM atrapa\n');
+  assert.match(fs.readFileSync(path.join(dir, '.claude/kontener/ogolne'), 'utf8'), /^ZRODLO=brak$/m);
+  assert.ok(!fs.existsSync(path.join(dir, '.claude/kontener/Containerfile.przed-zabezpieczeniem')));
+});
+
+test('zejście z poziomu 4: nieśledzone pliki kontenera zostają obok jako kopie', () => {
+  const dir = projekt({ '.gitignore': '.claude/kontener/\n' });
+  assert.strictEqual(uruchom(dir, ['--poziom', '4', '--ogolne', 'brak']).status, 0);
+  zacommituj(dir);
+  const r = uruchom(dir, ['--poziom', 'izolacja']);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.ok(!fs.existsSync(path.join(dir, 'claude-w-kontenerze')), 'śledzony skrypt usunięty');
+  assert.ok(!fs.existsSync(path.join(dir, 'claude-w-kontenerze.przed-zabezpieczeniem')));
+  assert.ok(!fs.existsSync(path.join(dir, '.claude/kontener/Containerfile')));
+  assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/kontener/Containerfile.przed-zabezpieczeniem'), 'utf8'), 'FROM atrapa\n');
+  assert.ok(fs.existsSync(path.join(dir, '.claude/kontener/ogolne.przed-zabezpieczeniem')));
+  assert.match(r.stdout, /pliki kontenera usunięte \(śledzone są w gicie, nieśledzone zostały obok jako kopie \*\.przed-zabezpieczeniem\)/);
+});
+
+test('poziom bez kontenera w projekcie bez plików kontenera: nic o kontenerze', () => {
+  const dir = projekt();
+  const r = uruchom(dir, ['--poziom', '2']);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.doesNotMatch(r.stdout, /pliki kontenera/);
+});

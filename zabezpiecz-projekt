@@ -6,7 +6,7 @@
 # sandbox dla Basha, zakaz narzędzi aplikacji działających poza sandboxem i /sprawdz-izolacje.
 # Poziomy 2–4 (pytania, swobodnie, kontener): sandbox i wpisy izolacji znikają, Claude Code pyta
 # o zgodę (2, 4) albo działa w trybie auto (3); kontener dostaje też ./claude-w-kontenerze
-# i .claude/kontener/Containerfile. Zasad i skilli startera nie dokłada. Istniejące ustawienia
+# i .claude/kontener/Containerfile, a zejście z kontenera je usuwa. Zasad i skilli startera nie dokłada. Istniejące ustawienia
 # scala: własne dodatki projektu zostają, poluzowania znikają z opisem, stary plik zostaje obok.
 # Użycie: ./zabezpiecz-projekt <ścieżka do projektu> [--poziom <nazwa albo numer>]
 set -euo pipefail
@@ -168,6 +168,38 @@ if [ "$POZIOM" = kontener ]; then
   tresc_ogolnych "$OGOLNE_WYBOR" "$STARTER" > "$OGOLNE_PLIK"
   dodaj_plik "$OGOLNE_PLIK" .claude/kontener/ogolne "zasady i skille ogólne w kontenerze: $OGOLNE_WYBOR"
   rm -f -- "$OGOLNE_PLIK"
+else
+  # Inny poziom niż kontener: pliki kontenera znikają (powrót na 4 odtwarza je ze startera).
+  # Śledzone w gicie usuwamy bez kopii, bo poprzednia wersja jest w gicie. Nieśledzone (przy czystym
+  # gicie tylko ignorowane) zostają obok jako *.przed-zabezpieczeniem, jak inne podmieniane pliki.
+  KONTENER_W_PROJEKCIE=()
+  [ ! -e "$PROJEKT/claude-w-kontenerze" ] && [ ! -L "$PROJEKT/claude-w-kontenerze" ] || KONTENER_W_PROJEKCIE+=(claude-w-kontenerze)
+  [ ! -d "$PROJEKT/.claude/kontener" ] || KONTENER_W_PROJEKCIE+=(.claude/kontener)
+  if [ "${#KONTENER_W_PROJEKCIE[@]}" -gt 0 ]; then
+    NIESLEDZONE=""
+    while IFS= read -r -d '' plik; do
+      wzgledna="${plik#"$PROJEKT"/}"
+      if [ -n "$(git -C "$PROJEKT" ls-files -- ":(literal)$wzgledna")" ]; then
+        rm -f -- "$plik"
+      else
+        NIESLEDZONE=tak
+        case "$plik" in
+          *.przed-zabezpieczeniem) ;;  # już kopia: zostaje
+          *) mv -f -- "$plik" "$plik.przed-zabezpieczeniem" ;;
+        esac
+      fi
+    done < <(find "${KONTENER_W_PROJEKCIE[@]/#/$PROJEKT/}" ! -type d -print0)
+    [ ! -d "$PROJEKT/.claude/kontener" ] || find "$PROJEKT/.claude/kontener" -depth -type d -empty -delete
+    NAZWY="${KONTENER_W_PROJEKCIE[*]}"
+    NAZWY="${NAZWY/ / i }"
+    NAZWY="${NAZWY/%.claude\/kontener/.claude/kontener/}"
+    if [ -n "$NIESLEDZONE" ]; then
+      SKAD="śledzone są w gicie, nieśledzone zostały obok jako kopie *.przed-zabezpieczeniem"
+    else
+      SKAD="poprzednia wersja jest w gicie"
+    fi
+    ZMIANY+=("$NAZWY: pliki kontenera usunięte ($SKAD)")
+  fi
 fi
 
 if [ ! -e "$USTAWIENIA" ]; then
