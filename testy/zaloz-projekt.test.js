@@ -10,6 +10,7 @@ const { spawnSync } = require('child_process');
 const STARTER = path.resolve(__dirname, '..');
 const SKRYPT = path.join(STARTER, 'zaloz-projekt');
 const BEZ_IZOLACJI = path.join(STARTER, 'skrypty', 'ustawienia-bez-izolacji.json');
+const KONTENER = path.join(STARTER, 'skrypty', 'ustawienia-kontener.json');
 const SWOBODNIE = path.join(STARTER, 'skrypty', 'ustawienia-swobodnie.json');
 const POZIOMY = path.join(STARTER, 'skrypty', 'poziomy.sh');
 
@@ -134,12 +135,12 @@ test('poziom 4 bez terminala i bez --ogolne: odmowa, folder nie powstaje', () =>
   assert.match(uruchom(env, dir, '--poziom', 'kontener', '--ogolne', 'zle').stderr, /nieznane źródło ogólnych/);
 });
 
-test('poziom 4 (kontener): ustawienia jak 2, pliki kontenera w projekcie i w commicie startu', () => {
+test('poziom 4 (kontener): własny zestaw ustawień, pliki kontenera w projekcie i w commicie startu', () => {
   const { tmp, env } = srodowisko();
   const dir = path.join(tmp, 'w-kontenerze');
   const r = uruchom(env, dir, '--poziom', 'kontener', '--ogolne', 'starter-pelne');
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
-  assert.deepStrictEqual(JSON.parse(czytaj(dir, '.claude/settings.json')), JSON.parse(czytaj(BEZ_IZOLACJI)));
+  assert.deepStrictEqual(JSON.parse(czytaj(dir, '.claude/settings.json')), JSON.parse(czytaj(KONTENER)));
   assert.strictEqual(czytaj(dir, 'claude-w-kontenerze'), '#!/bin/sh\necho atrapa\n');
   assert.ok(fs.statSync(path.join(dir, 'claude-w-kontenerze')).mode & 0o100, 'wykonywalny');
   assert.strictEqual(czytaj(dir, '.claude/kontener/Containerfile'), 'FROM atrapa\n');

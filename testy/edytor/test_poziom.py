@@ -49,7 +49,15 @@ class Poziom(unittest.TestCase):
     def test_plik_ustawien_poziomu_istnieje_w_starterze(self):
         for p in P.POZIOMY:
             self.assertTrue(P.plik_ustawien(STARTER, p).is_file(), p)
-        self.assertEqual(P.plik_ustawien(STARTER, "kontener"), P.plik_ustawien(STARTER, "pytania"))
+        # zestawy 2 i 4 to osobne pliki (na start o tej samej treści), żeby edytor zmieniał je osobno
+        self.assertNotEqual(P.plik_ustawien(STARTER, "kontener"), P.plik_ustawien(STARTER, "pytania"))
+
+    def test_plik_ustawien_zgodny_ze_skryptem(self):
+        import subprocess
+        for p in P.POZIOMY:
+            wynik = subprocess.run(["bash", "-c", f'. "{STARTER}/skrypty/poziomy.sh"; poziom_plik_ustawien {p}'],
+                                   capture_output=True, text=True, check=True).stdout.strip()
+            self.assertEqual(P.plik_ustawien(STARTER, p), STARTER / wynik, p)
 
     def test_nazwy_zgodne_z_przewodnikiem_w_terminalu(self):
         tekst = (STARTER / "skrypty" / "poziomy.sh").read_text(encoding="utf-8")

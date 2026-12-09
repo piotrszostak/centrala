@@ -497,3 +497,9 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 - Opisy poziomów (zdanie, +/−/!) do edycji pod tabelą zestawów, przypomnienie o opisie po zmianie zestawu. Odrzucone: tylko zestawy (opis mógłby kłamać).
 - Zmiana zestawu trafia tylko do startera; istniejące projekty dostają plakietkę „wzór nowszy” i przejmują ją aktualizacją. Odrzucone: naniesienie od razu we wszystkich projektach poziomu, pytanie przy każdej zmianie.
 - Plakietka poziomu w pozostałych kartach zostaje i prowadzi do „Poziomy → Projekty” z panelem projektu. Odrzucone: dotychczasowe okienko obok karty, usunięcie plakietki.
+
+## 2026-12-09 – Karta „Poziomy”: warstwa danych
+
+- Poziom 4 (kontener) ma własny zestaw ustawień `skrypty/ustawienia-kontener.json`, na start o tej samej treści co zestaw poziomu 2 (`skrypty/ustawienia-bez-izolacji.json`); przypisanie w `poziom_plik_ustawien` i lustrzane w `skrypty/edytor/poziom.py`. Powód: edytor ma zmieniać zestawy osobno (wypytanie wyżej).
+- Projekt kontenera założony przed rozdzieleniem nie dostaje fałszywej „zmiany ustawień”: przy liczeniu zmian wzoru wersja startera bez nowego pliku bierze dawny (`poziom_dawny_plik_ustawien`, `DAWNE_USTAWIENIA`), a edytor porównuje źródło po treści, nie po liście zmienionych plików gita. (założenie) Historia zmian w `.starter-aktualizacja/historia.txt` nie obejmuje dawnego pliku, żeby zmiany samego poziomu 2 nie trafiały do projektów kontenera.
+- Treść ustawień wzoru się nie zmienia, więc bez próby w nowym projekcie (`/sprawdz-izolacje`).

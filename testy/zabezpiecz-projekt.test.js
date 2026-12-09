@@ -287,10 +287,12 @@ test('poziom 3 (swobodnie): bez trybu startowego i bez disableAutoMode, potem z 
   assert.ok(fs.existsSync(path.join(dir, '.claude', 'skills', 'sprawdz-izolacje', 'SKILL.md')));
 });
 
-test('poziom 4 (kontener): ustawienia jak 2 i pliki kontenera; inna wersja pliku zostaje obok', () => {
+test('poziom 4 (kontener): własny zestaw ustawień i pliki kontenera; inna wersja pliku zostaje obok', () => {
   const dir = projekt({ '.claude/kontener/Containerfile': 'FROM moje\n' });
   const r = uruchom(dir, ['--poziom', 'kontener', '--ogolne', '1']);
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  const wzor4 = JSON.parse(fs.readFileSync(path.join(STARTER, 'skrypty', 'ustawienia-kontener.json'), 'utf8'));
+  assert.deepStrictEqual(ustawienia(dir), wzor4);
   assert.strictEqual(ustawienia(dir).sandbox, undefined);
   assert.strictEqual(ustawienia(dir).permissions.defaultMode, 'default');
   assert.strictEqual(fs.readFileSync(path.join(dir, 'claude-w-kontenerze'), 'utf8'), '#!/bin/sh\necho atrapa\n');

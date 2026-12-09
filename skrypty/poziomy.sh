@@ -69,13 +69,23 @@ TEKST
   esac
 }
 
-# Plik ustawień projektu dla poziomu (ścieżka względem startera). Kontener poza kontenerem pyta jak 2;
-# bez pytań w kontenerze załatwia flaga przy uruchomieniu, nie settings.json.
+# Plik ustawień projektu dla poziomu (ścieżka względem startera); każdy poziom ma własny zestaw.
+# Kontener poza kontenerem pyta jak 2 (zestaw na start ten sam co 2); bez pytań w kontenerze załatwia
+# flaga przy uruchomieniu, nie settings.json.
 poziom_plik_ustawien() {
   case "$1" in
     izolacja) echo "wzor/.claude/settings.json" ;;
-    pytania | kontener) echo "skrypty/ustawienia-bez-izolacji.json" ;;
+    pytania) echo "skrypty/ustawienia-bez-izolacji.json" ;;
     swobodnie) echo "skrypty/ustawienia-swobodnie.json" ;;
+    kontener) echo "skrypty/ustawienia-kontener.json" ;;
+  esac
+}
+
+# Dawny plik ustawień poziomu: w wersjach startera bez pliku z poziom_plik_ustawien źródłem był ten
+# (kontener do 2026-12-09 brał zestaw poziomu 2). Pusty, gdy poziom nie zmieniał pliku.
+poziom_dawny_plik_ustawien() {
+  case "$1" in
+    kontener) echo "skrypty/ustawienia-bez-izolacji.json" ;;
   esac
 }
 

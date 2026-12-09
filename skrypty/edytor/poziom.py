@@ -15,8 +15,10 @@ _USTAWIENIA = {
     "izolacja": "wzor/.claude/settings.json",
     "pytania": "skrypty/ustawienia-bez-izolacji.json",
     "swobodnie": "skrypty/ustawienia-swobodnie.json",
-    "kontener": "skrypty/ustawienia-bez-izolacji.json",
+    "kontener": "skrypty/ustawienia-kontener.json",
 }
+# Dawne źródło ustawień poziomu (jak poziom_dawny_plik_ustawien): w wersjach startera bez pliku z _USTAWIENIA.
+DAWNE_USTAWIENIA = {"kontener": "skrypty/ustawienia-bez-izolacji.json"}
 
 
 def plik_ustawien(starter, poziom):

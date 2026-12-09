@@ -78,7 +78,8 @@ def _wersja_projektu(miejsce):
 def _zmiany_startera(starter, stara, nowa, poziom):
     """Pliki zmienione w starterze od wersji stara do nowa, w ścieżkach projektu: krotki
     (ścieżka, stare bajty|None, nowe bajty|None, nowy wykonywalny); osobno: zmienione źródła ustawień projektu
-    (plik poziomu, a przy poziomach 2–4 także ustawienia wzoru, z których scalanie bierze wspólne wpisy)."""
+    (plik poziomu, a przy poziomach 2–4 także ustawienia wzoru, z których scalanie bierze wspólne wpisy).
+    Źródło liczy się po treści, nie po liście gita: nowa nazwa pliku poziomu przy tej samej treści to nie zmiana."""
     zrodlo_ustawien = _zrodlo_ustawien(starter, poziom)
     pliki_poziomu = PLIKI_POZIOMU.get(poziom, {})
     r = _git(starter, "diff", "--name-only", "--no-renames", "-z", stara, nowa, "--", "wzor", *pliki_poziomu,
@@ -86,7 +87,8 @@ def _zmiany_startera(starter, stara, nowa, poziom):
     if r.returncode != 0:
         raise M.BladUzytkownika("Nie udało się policzyć zmian startera: " + r.stderr.decode(errors="replace").strip())
     zmienione = [s for s in r.stdout.decode().split("\0") if s]
-    ustawienia = tuple(z for z in dict.fromkeys((zrodlo_ustawien, USTAWIENIA_WZORU)) if z in zmienione)
+    ustawienia = tuple(z for z in dict.fromkeys((zrodlo_ustawien, USTAWIENIA_WZORU))
+                       if _ustawienia_w_wersji(starter, stara, z, poziom) != _ustawienia_w_wersji(starter, nowa, z, poziom))
     pary = []
     for s in zmienione:
         if s in pliki_poziomu:
@@ -104,6 +106,16 @@ def _zmiany_startera(starter, stara, nowa, poziom):
 
 def _zrodlo_ustawien(starter, poziom):
     return P.plik_ustawien(starter, poziom).relative_to(Path(starter)).as_posix()
+
+
+def _ustawienia_w_wersji(starter, commit, zrodlo, poziom):
+    """Treść źródła ustawień w wersji startera; w wersji sprzed obecnego pliku poziomu – dawny plik
+    (jak w ./aktualizuj-projekt), bo z niego projekt dostał ustawienia."""
+    tresc = _blob(starter, commit, zrodlo)[0]
+    dawny = P.DAWNE_USTAWIENIA.get(poziom)
+    if tresc is None and dawny and zrodlo == _zrodlo_ustawien(starter, poziom):
+        tresc = _blob(starter, commit, dawny)[0]
+    return tresc
 
 
 def _blob(starter, commit, sciezka):
@@ -189,8 +201,8 @@ def policz(starter, miejsce):
             plik.powod = _powod(miejsce, sciezka, stare_b, nowe_b, projekt)
             konflikty.append(plik)
     for zrodlo in ustawienia:
-        st = _tekst(_blob(starter, stara, zrodlo)[0])
-        nw = _tekst(_blob(starter, nowa, zrodlo)[0])
+        st = _tekst(_ustawienia_w_wersji(starter, stara, zrodlo, poziom))
+        nw = _tekst(_ustawienia_w_wersji(starter, nowa, zrodlo, poziom))
         konflikty.append(Plik(USTAWIENIA, "zmieniony", st or None, nw or None,
                               powod=f"zmieniło się źródło ustawień ({zrodlo}); {POWOD_USTAWIEN}",
                               roznica=_roznica(st or None, nw or None, zrodlo)))

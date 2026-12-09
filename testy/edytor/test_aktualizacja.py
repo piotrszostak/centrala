@@ -48,6 +48,7 @@ WZOR_A = {
     "wzor/.claude/settings.json": '{"sandbox": {"enabled": true}}\n',
     "wzor/.claude/MOJA-KONFIGURACJA.md": "# Mapa __NAZWA__\n",
     "skrypty/ustawienia-bez-izolacji.json": '{"permissions": {"defaultMode": "default"}}\n',
+    "skrypty/ustawienia-kontener.json": '{"permissions": {"defaultMode": "default"}}\n',
     "skrypty/ustawienia-swobodnie.json": "{}\n",
     "skrypty/kontener/claude-w-kontenerze": "#!/bin/sh\necho kontener 1\n",
     "skrypty/kontener/Containerfile": "FROM a\n",
@@ -69,12 +70,14 @@ class Srodowisko(unittest.TestCase):
         self.wersja_a = commit(self.starter, "wersja A")
         self.baza = self.tmp / "sandbox"
 
-    def projekt(self, nazwa, poziom="izolacja", wersja=None):
-        """Projekt jak po ./zaloz-projekt z wersji A: wzór ze znacznikami, poziom, wersja startera."""
+    def projekt(self, nazwa, poziom="izolacja", wersja=None, ustawienia=None):
+        """Projekt jak po ./zaloz-projekt z wersji A: wzór ze znacznikami, poziom, wersja startera.
+        ustawienia: plik startera, z którego projekt dostał .claude/settings.json (domyślnie plik poziomu)."""
         d = self.baza / nazwa
         shutil.copytree(self.starter / "wzor", d)
         if poziom != "izolacja":
-            shutil.copy(self.starter / "skrypty/ustawienia-bez-izolacji.json", d / ".claude/settings.json")
+            zrodlo = ustawienia or A.P.plik_ustawien(self.starter, poziom).relative_to(self.starter)
+            shutil.copy(self.starter / zrodlo, d / ".claude/settings.json")
         if poziom == "kontener":
             shutil.copy2(self.starter / "skrypty/kontener/claude-w-kontenerze", d / "claude-w-kontenerze")
             (d / ".claude/kontener").mkdir()
@@ -176,14 +179,45 @@ class Poziomy(Srodowisko):
         self.wersja_b({
             "skrypty/kontener/claude-w-kontenerze": "#!/bin/sh\necho kontener 2\n",
             "skrypty/kontener/Containerfile": "FROM b\n",
-            "skrypty/ustawienia-bez-izolacji.json": '{"permissions": {"defaultMode": "default"}, "y": 1}\n',
+            "skrypty/ustawienia-kontener.json": '{"permissions": {"defaultMode": "default"}, "y": 1}\n',
         })
         w = A.policz(self.starter, self.miejsce("kont"))
         proste = {p.sciezka: p for p in w.proste}
         self.assertEqual(sorted(proste), [".claude/kontener/Containerfile", "claude-w-kontenerze"])
         self.assertTrue(proste["claude-w-kontenerze"].wykonywalny)
-        self.assertEqual([p.sciezka for p in w.konflikty], [".claude/settings.json"])
+        self.assertEqual([(p.sciezka, p.powod.split(";")[0]) for p in w.konflikty],
+                         [(".claude/settings.json", "zmieniło się źródło ustawień (skrypty/ustawienia-kontener.json)")])
         self.assertEqual(A.policz(self.starter, self.miejsce("izo")).stan, "aktualny")
+
+    def test_zestaw_poziomu_2_nie_dotyczy_kontenera(self):
+        self.projekt("kont", poziom="kontener")
+        self.projekt("pyt", poziom="pytania")
+        self.wersja_b({"skrypty/ustawienia-bez-izolacji.json": '{"permissions": {"defaultMode": "default"}, "y": 1}\n'})
+        self.assertEqual(A.policz(self.starter, self.miejsce("kont")).stan, "aktualny")
+        self.assertEqual([k.sciezka for k in A.policz(self.starter, self.miejsce("pyt")).konflikty],
+                         [".claude/settings.json"])
+
+    def stary_starter_bez_zestawu_kontenera(self):
+        """Wersja startera sprzed rozdzielenia: kontener brał ustawienia ze skrypty/ustawienia-bez-izolacji.json."""
+        zapisz(self.starter, {"skrypty/ustawienia-kontener.json": None})
+        stara = commit(self.starter, "przed rozdzieleniem")
+        self.projekt("kont", poziom="kontener", wersja=stara, ustawienia="skrypty/ustawienia-bez-izolacji.json")
+
+    def test_nowa_nazwa_zestawu_kontenera_bez_falszywej_zmiany(self):
+        self.stary_starter_bez_zestawu_kontenera()
+        tresc = (self.starter / "skrypty/ustawienia-bez-izolacji.json").read_text(encoding="utf-8")
+        self.wersja_b({"skrypty/ustawienia-kontener.json": tresc})
+        w = A.policz(self.starter, self.miejsce("kont"))
+        self.assertEqual((w.stan, w.proste, w.konflikty), ("aktualny", [], []))
+
+    def test_nowy_zestaw_kontenera_inny_od_dawnego_to_zmiana_ustawien(self):
+        self.stary_starter_bez_zestawu_kontenera()
+        stary = (self.starter / "skrypty/ustawienia-bez-izolacji.json").read_text(encoding="utf-8")
+        nowy = '{"permissions": {"defaultMode": "default"}, "k": 1}\n'
+        self.wersja_b({"skrypty/ustawienia-kontener.json": nowy})
+        w = A.policz(self.starter, self.miejsce("kont"))
+        self.assertEqual([k.sciezka for k in w.konflikty], [".claude/settings.json"])
+        self.assertEqual((w.konflikty[0].stara, w.konflikty[0].nowa), (stary, nowy))
 
     def test_ustawienia_wzoru_licza_sie_dla_poziomu_z_innym_zrodlem(self):
         # scalanie dla poziomów 2–4 bierze z ustawień wzoru wspólne wpisy (np. attribution, hooki)
