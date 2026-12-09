@@ -155,7 +155,18 @@ class Klasyfikacja(Srodowisko):
         for nazwa, stan in (("alfa", "brak-wersji"), ("beta", "spoza-historii")):
             w = A.policz(self.starter, self.miejsce(nazwa))
             self.assertEqual((w.stan, w.liczba, w.proste, w.konflikty), (stan, 0, [], []))
-            self.assertIn("tylko przez ./aktualizuj-projekt i agenta", w.komunikat)
+            # ./aktualizuj-projekt odmawia bez znanej wersji: droga to raz ./zaloz-projekt i prompt z formularza
+            self.assertNotIn("aktualizuj-projekt", w.komunikat)
+            s = A.szczegoly(self.starter, self.miejsce(nazwa))
+            self.assertIsNone(s["komenda"])
+            self.assertEqual(s["zapis_wersji"], {"folder": str(self.starter.resolve()),
+                                                 "terminal": f"./zaloz-projekt {self.baza / nazwa}"})
+        self.assertIn("nie ma zapisanej wersji startera", A.policz(self.starter, self.miejsce("alfa")).komunikat)
+        self.assertIn("nie zna wersji „0123456789ab”", A.policz(self.starter, self.miejsce("beta")).komunikat)
+
+    def test_zwykly_projekt_bez_zapisu_wersji_w_szczegolach(self):
+        self.projekt("alfa")
+        self.assertIsNone(A.szczegoly(self.starter, self.miejsce("alfa"))["zapis_wersji"])
 
 
 class Poziomy(Srodowisko):

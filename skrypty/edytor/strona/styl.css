@@ -113,3 +113,5 @@ th .plakietka-aktualizacji.bez-wersji { color: var(--szary); border-color: var(-
 .lista-aktualizacji { margin: 4px 0 10px; padding-left: 20px; }
 .lista-aktualizacji li { margin: 4px 0; }
 .lista-aktualizacji summary { cursor: pointer; }
+.kroki { margin: 6px 0; padding-left: 20px; }
+.kroki li { margin: 4px 0; }

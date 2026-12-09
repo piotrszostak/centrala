@@ -479,3 +479,10 @@ Test edytora na kopiach: po zmianie poziomu z 4 na inny `claude-w-kontenerze` i 
 - Edytor: tytuł commita przy zmianie samego źródła ogólnych mówi, na co („zasady ogólne: z komputera, było: …”); okno wyniku bez kroku „przejrzyj i zacommituj”, który edytor zrobił; po commicie w tle okno wczytuje stan od nowa i zachowuje wybór; błąd braku źródła znika po wyborze. (założenia)
 - Napis o bramce tylko, gdy różni się od wzoru; commit z edytora nie odsyła do skasowanych kopii; podpowiedź `git stash -u` (sam `git stash` nie odkłada nowych plików) w skryptach i edytorze, bez bramki projektu.
 - (dopisane tego dnia, po obejrzeniu edytora na prawdziwych projektach) Przy poziomie tylko rozpoznanym przycisk okna to „Zapisz ten poziom”, nie „Ustaw ponownie”; commit: „(poziom zapisany, był rozpoznany z ustawień)”. Wybór użytkownika.
+
+## 2026-12-09 – Edytor czytelniejszy: ikonki jak w mindmapie; plakietka „wersja startera nieznana”
+
+Uwaga użytkownika: edytor „trochę nieczytelny”, prośba o ikonki jak w mindmap-project. Plan przyjęty („ok”).
+- Ikony SVG 24×24 rysowane kreską w kolorze tekstu (jak w mindmapie), w zakładkach, „Odśwież”, nagłówkach kolumn (wzór, ogólne, projekt), plakietkach (tarcza – poziom, znak zapytania – rozpoznany albo wersja nieznana, strzałka – wzór nowszy) i znacznikach komórek. Kształty ikon (błyskawica – skille, kartka – zasady, kłódka – uprawnienia i inne) (założenie).
+- Komórki: ptaszek i kreska jako ikony; „działa (ogólny)” i „najnowsza w wierszu” szare / niebieskie bez tła – było ich najwięcej i świeciły. (założenie: kreska „brak” przygaszona)
+- Plakietka „aktualizacja przez agenta” → „wersja startera nieznana”. Powód: napis odsyłał do `./aktualizuj-projekt`, który bez znanej wersji od razu odmawia; właściwa droga to raz `./zaloz-projekt <ścieżka>` i prompt z formularza. Okno podaje te trzy kroki z komendą i folderem startera; to samo przy wersji spoza historii startera.

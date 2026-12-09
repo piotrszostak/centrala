@@ -18,7 +18,8 @@ USTAWIENIA_WZORU = "wzor/" + USTAWIENIA
 # Pliki poziomu kontener: źródło w starterze → ścieżka w projekcie (jak w ./zaloz-projekt i ./zabezpiecz-projekt).
 PLIKI_POZIOMU = {"kontener": {"skrypty/kontener/claude-w-kontenerze": "claude-w-kontenerze",
                               "skrypty/kontener/Containerfile": ".claude/kontener/Containerfile"}}
-TYLKO_AGENT = "Aktualizacja tego projektu tylko przez ./aktualizuj-projekt i agenta (/aktualizuj-projekt)"
+# Bez znanej wersji ./aktualizuj-projekt odmawia: wersję zapisuje raz ./zaloz-projekt <ścieżka> z promptem z formularza.
+BEZ_ZMIAN = "więc edytor nie policzy zmian wzoru"
 POWOD_USTAWIEN = ("ustawienia projektu powstają scaleniem ustawień poziomu z ustawieniami projektu, więc zmianę "
                   "nanosi agent (/aktualizuj-projekt)")
 
@@ -159,14 +160,14 @@ def _powod(miejsce, sciezka, stara, nowa, projekt):
 def policz(starter, miejsce):
     stara = _wersja_projektu(miejsce)
     if stara is None:
-        return Wynik("brak-wersji", f"Projekt nie ma zapisanej wersji startera ({PLIK_WERSJI}). {TYLKO_AGENT}.")
+        return Wynik("brak-wersji", f"Projekt nie ma zapisanej wersji startera ({PLIK_WERSJI}), {BEZ_ZMIAN}.")
     nowa = _git(starter, "rev-parse", "--verify", "-q", "HEAD").stdout.decode().strip()
     znana = (re.fullmatch(r"[0-9a-f]{4,40}", stara)
              and _git(starter, "cat-file", "-e", f"{stara}^{{commit}}").returncode == 0
              and nowa and _git(starter, "merge-base", "--is-ancestor", stara, nowa).returncode == 0)
     if not znana:
-        return Wynik("spoza-historii", f"Startera nie zna wersji „{stara[:12]}” z projektu (inna kopia startera?). "
-                     f"{TYLKO_AGENT}.", stara=stara, nowa=nowa)
+        return Wynik("spoza-historii", f"Starter nie zna wersji „{stara[:12]}” z projektu (inna kopia startera?), "
+                     f"{BEZ_ZMIAN}.", stara=stara, nowa=nowa)
     stara = _git(starter, "rev-parse", f"{stara}^{{commit}}").stdout.decode().strip()
     poziom = P.poziom_projektu(miejsce.tresc)[0]
     zmiany, ustawienia = _zmiany_startera(str(Path(starter).resolve()), stara, nowa, poziom)
@@ -204,6 +205,12 @@ def komenda(starter, miejsce):
             "projekt": "/aktualizuj-projekt"}
 
 
+def komenda_zapisu_wersji(starter, miejsce):
+    """Projekt bez znanej wersji: raz przez ./zaloz-projekt (zapisze wersję), potem prompt z formularza w projekcie."""
+    return {"folder": str(Path(starter).resolve()),
+            "terminal": f"./zaloz-projekt {shlex.quote(str(Path(miejsce.repo).resolve()))}"}
+
+
 def podsumowanie(starter, miejsca):
     """Plakietki: dla każdego projektu stan i liczba zmian (proste + konflikty)."""
     wynik = {}
@@ -228,7 +235,8 @@ def szczegoly(starter, miejsce):
     w = policz(starter, miejsce)
     return {"stan": w.stan, "komunikat": w.komunikat, "stara": w.stara[:7], "nowa": w.nowa[:7], "poziom": w.poziom,
             "proste": [_plik_json(p) for p in w.proste], "konflikty": [_plik_json(p) for p in w.konflikty],
-            "komenda": komenda(starter, miejsce) if w.konflikty else None}
+            "komenda": komenda(starter, miejsce) if w.konflikty else None,
+            "zapis_wersji": komenda_zapisu_wersji(starter, miejsce) if w.stan in ("brak-wersji", "spoza-historii") else None}
 
 
 def _plan(starter, miejsce):
@@ -263,7 +271,8 @@ def nanies(starter, miejsce, oczekiwany, dziennik):
     M.zapisz(miejsce, plan, oczekiwany, dziennik)
     skrot = M.zacommituj(miejsce, dziennik)
     return {"commit": skrot, "wersja_zapisana": not w.konflikty, "konflikty": len(w.konflikty),
-            "komenda": komenda(starter, miejsce) if w.konflikty else None}
+            "komenda": komenda(starter, miejsce) if w.konflikty else None,
+            "zapis_wersji": komenda_zapisu_wersji(starter, miejsce) if w.stan in ("brak-wersji", "spoza-historii") else None}
 
 
 def obsluz(edytor, metoda, czesci, zapytanie, dane, miejsca):

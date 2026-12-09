@@ -26,7 +26,7 @@
       ikona('wgore'), `wzór nowszy o ${s.liczba} ${zmian(s.liczba)}`);
     }
     return el('button', { class: 'maly plakietka-aktualizacji bez-wersji', title: s.komunikat, onclick: () => panel(m) },
-      ikona('pytanie'), 'aktualizacja przez agenta');
+      ikona('pytanie'), 'wersja startera nieznana');
   });
 
   function roznica(tekst) {
@@ -40,14 +40,26 @@
       el('pre', {}, k.terminal), 'potem w projekcie w Claude Code: ', el('code', {}, k.projekt), '.');
   }
 
+  // Projekt bez znanej wersji startera: raz przez ./zaloz-projekt, który zapisze wersję i dołoży brakujące pliki wzoru.
+  function krokiZapisuWersji(k) {
+    return el('div', { class: 'zdanie-panelu' },
+      el('div', { class: 'nazwa' }, 'Jak to naprawić (raz):'),
+      el('ol', { class: 'kroki' },
+        el('li', {}, 'W zwykłym terminalu, w folderze startera (', el('code', {}, k.folder), '):', el('pre', {}, k.terminal)),
+        el('li', {}, 'Skrypt poda ścieżkę formularza startu: wypełnij go i kliknij „Kopiuj prompt”.'),
+        el('li', {}, 'Wklej prompt w Claude Code w tym projekcie. Agent pokaże plan i po Twoim „ok” go wykona.')),
+      el('div', { class: 'male' }, 'Potem edytor sam policzy zmiany wzoru, a proste naniesie bez agenta.'));
+  }
+
   async function panel(m) {
     const d = $podglad();
     try {
       const s = await api(`aktualizacja/szczegoly?miejsce=${encodeURIComponent(m.id)}`);
       const zamknij = el('button', { onclick: () => d.close() }, 'Zamknij');
       if (s.stan !== 'zmiany') {
-        d.replaceChildren(el('div', { class: 'nazwa' }, `Aktualizacja ze startera: ${m.nazwa}`),
-          el('p', {}, s.komunikat || 'Projekt ma obecny wzór startera.'), el('div', { class: 'rzad' }, zamknij));
+        d.replaceChildren(...[el('div', { class: 'nazwa' }, `Aktualizacja ze startera: ${m.nazwa}`),
+          el('p', {}, s.komunikat || 'Projekt ma obecny wzór startera.'),
+          s.zapis_wersji ? krokiZapisuWersji(s.zapis_wersji) : null, el('div', { class: 'rzad' }, zamknij)].filter(Boolean));
         if (!d.open) d.showModal();
         return;
       }
