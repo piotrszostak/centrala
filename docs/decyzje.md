@@ -471,3 +471,10 @@ Realizacja wyboru „Ogólne skille i zasady: starter z auto-wgrywaniem” z pop
 ## 2026-12-09 – przejmij-globalne według zapamiętanej wersji zasad
 
 `przejmij-globalne` przejmował `~/.claude/CLAUDE.md` zawsze do pełnej wersji, także gdy użytkownik wgrał krótką – wtedy krótka treść nadpisywała pełne zasady. Teraz bierze wersję z `zasady-globalne.wybor` (jak edytor); bez zapamiętanego wyboru albo z nieznaną treścią – pełna, jak dotąd. (założenie: bez wyboru skrypt nie zgaduje po treści, w przeciwieństwie do edytora – zostaje dotychczasowe zachowanie)
+
+## 2026-12-09 – Zejście z kontenera usuwa pliki kontenera; napisy zmiany poziomu
+
+Test edytora na kopiach: po zmianie poziomu z 4 na inny `claude-w-kontenerze` i `.claude/kontener/` zostawały bez słowa (edytor pokazywał stare źródło ogólnych, pliki by się starzały). Wybór użytkownika (karta): **usuwać w tej samej zmianie**. Odrzucone: zostawiać z informacją, pytać w oknie.
+- `./zabezpiecz-projekt` na poziomie innym niż kontener usuwa te pliki; śledzone bez kopii (są w gicie), ignorowane zostają jako `*.przed-zabezpieczeniem`. Powrót na 4 odtwarza je ze startera. (założenie: kopie jak przy innych podmienianych plikach)
+- Edytor: tytuł commita przy zmianie samego źródła ogólnych mówi, na co („zasady ogólne: z komputera, było: …”); okno wyniku bez kroku „przejrzyj i zacommituj”, który edytor zrobił; po commicie w tle okno wczytuje stan od nowa i zachowuje wybór; błąd braku źródła znika po wyborze. (założenia)
+- Napis o bramce tylko, gdy różni się od wzoru; commit z edytora nie odsyła do skasowanych kopii; podpowiedź `git stash -u` (sam `git stash` nie odkłada nowych plików) w skryptach i edytorze, bez bramki projektu.
