@@ -133,6 +133,17 @@ def _sledzony(repo, sciezka):
     return M._git(repo, "cat-file", "-e", f"HEAD:{sciezka}").returncode == 0
 
 
+def _bez_usunietych_kopii(tekst, usuniete):
+    """Wynik ./zabezpiecz-projekt bez odesłań do kopii, które edytor usunął (poprzednia wersja jest w gicie)."""
+    w_gicie = "poprzednia wersja w poprzednim commicie"
+    for kopia in usuniete:
+        tekst = tekst.replace(f"(poprzednie w {kopia})", f"({w_gicie})")
+        tekst = tekst.replace(f"(poprzednia wersja w {kopia})", f"({w_gicie})")
+        if kopia == ".claude/settings.json" + KOPIA:  # raport scalania ustawień (skrypty/scal_ustawienia.py)
+            tekst = tekst.replace("poprzednia wersja w kopii obok", w_gicie)
+    return tekst
+
+
 def zmien(starter, miejsce, dane, dziennik):
     """Uruchamia ./zabezpiecz-projekt --poziom … na projekcie i commituje wynik („Poziom: …”).
     Kopie *.przed-zabezpieczeniem plików z gita znikają: poprzednia wersja jest w poprzednim commicie."""
@@ -159,16 +170,17 @@ def zmien(starter, miejsce, dane, dziennik):
                        timeout=300)
     if r.returncode != 0:
         raise M.BladUzytkownika("./zabezpiecz-projekt się nie udał:\n" + (r.stderr or r.stdout).strip())
-    uwagi, zostaja = [], set()
+    uwagi, zostaja, usuniete = [], set(), []
     for sciezka in sorted(M._zmienione(miejsce.repo)):
         if sciezka.endswith(KOPIA):
             if _sledzony(miejsce.repo, sciezka[:-len(KOPIA)]):
                 (miejsce.repo / sciezka).unlink()
+                usuniete.append((miejsce.repo / sciezka).relative_to(miejsce.tresc).as_posix())
             else:
                 zostaja.add(sciezka)
                 uwagi.append(f"Kopia {sciezka} zostaje poza commitem: oryginału nie było w gicie.")
     po = opis(miejsce.tresc)
-    wynik = {"wynik": r.stdout, "uwagi": uwagi, "commit": None, "poziom": po}
+    wynik = {"wynik": _bez_usunietych_kopii(r.stdout, usuniete), "uwagi": uwagi, "commit": None, "poziom": po}
     if not M._zmienione(miejsce.repo) - zostaja:
         return wynik
     zmiana = f"{po['numer']}. {po['nazwa']}" + (f" (było: {przed['numer']}. {przed['nazwa']})"
@@ -177,7 +189,7 @@ def zmien(starter, miejsce, dane, dziennik):
     if mapa is not None:
         M._zapisz_pliki(miejsce, [M.Zmiana(M.MAPA, mapa)])
     sciezki = sorted(M._zmienione(miejsce.repo) - zostaja)
-    tresc = r.stdout.split("\nNastępne kroki:")[0].strip()
+    tresc = wynik["wynik"].split("\nNastępne kroki:")[0].strip()
     c = M._git(miejsce.repo, "add", "-A", "--", *sciezki)
     if c.returncode == 0:
         c = M._git(miejsce.repo, "commit", "-q", "-m", f"Poziom: {zmiana}", "-m", tresc, "--", *sciezki)
