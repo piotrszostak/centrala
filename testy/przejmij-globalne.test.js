@@ -20,6 +20,7 @@ function srodowisko() {
   const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'przejmij-')));
   const starter = path.join(tmp, 'starter');
   fs.cpSync(STARTER, starter, { recursive: true, filter: z => !z.split(path.sep).includes('.git') && !z.includes('__pycache__') });
+  fs.rmSync(path.join(starter, 'zasady-globalne.wybor'), { force: true });  // wybór wersji zasad ustawia test
   git(starter, 'init', '-q', '-b', 'main');
   git(starter, 'config', 'user.name', 'Test');
   git(starter, 'config', 'user.email', 'test@example.com');
@@ -188,4 +189,34 @@ test('zasady ogólne: bez ~/.claude/CLAUDE.md nic się nie dzieje; odmowa zostaw
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.strictEqual(fs.existsSync(ZASADY(s)) ? czytaj(ZASADY(s)) : null, przed);
   assert.strictEqual(commity(s), '1');
+});
+
+const KROTKA = s => path.join(s.starter, 'skrypty', 'globalne', 'CLAUDE.md');
+
+test('zasady ogólne: zapamiętany wybór „krotka” – przejęcie do krótkiej wersji, pełna nietknięta', () => {
+  const s = srodowisko();
+  fs.writeFileSync(path.join(s.starter, 'zasady-globalne.wybor'), 'krotka\n');
+  const pelna = fs.existsSync(ZASADY(s)) ? czytaj(ZASADY(s)) : null;
+  fs.copyFileSync(KROTKA(s), path.join(s.home, '.claude', 'CLAUDE.md'));
+  assert.match(uruchom(s).stdout, /Już zgodne/);
+  fs.appendFileSync(path.join(s.home, '.claude', 'CLAUDE.md'), '- KROTKA-NOWA\n');
+  const r = uruchom(s, 't\n');
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stdout, /\+- KROTKA-NOWA/);
+  assert.match(r.stdout, /krótka/);
+  assert.match(czytaj(KROTKA(s)), /KROTKA-NOWA/);
+  assert.strictEqual(fs.existsSync(ZASADY(s)) ? czytaj(ZASADY(s)) : null, pelna);
+  assert.deepStrictEqual(git(s.starter, 'show', '--name-only', '--format=', 'HEAD').trim().split('\n'),
+    ['skrypty/globalne/CLAUDE.md']);
+});
+
+test('zasady ogólne: zapamiętany wybór „pelna” – przejęcie do pełnej wersji', () => {
+  const s = srodowisko();
+  fs.writeFileSync(path.join(s.starter, 'zasady-globalne.wybor'), 'pelna\n');
+  const krotka = czytaj(KROTKA(s));
+  fs.writeFileSync(path.join(s.home, '.claude', 'CLAUDE.md'), '- PELNA-NOWA\n');
+  const r = uruchom(s, 't\n');
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.match(czytaj(ZASADY(s)), /PELNA-NOWA/);
+  assert.strictEqual(czytaj(KROTKA(s)), krotka);
 });

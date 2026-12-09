@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Odwrotność ./zainstaluj-globalne: przejmuje do startera (skrypty/globalne/skills/) skille zmienione albo dodane
 # w ~/.claude/skills/, np. w sesji innego projektu. Pokazuje różnice, pyta i robi commit w starterze.
-# Przejmuje też Twoje pełne zasady ogólne ~/.claude/CLAUDE.md do skrypty/globalne/osobiste/ (krótka wersja dla
-# innych, skrypty/globalne/CLAUDE.md, zostaje). Skilli usuniętych z ~/.claude nie usuwa ze startera. Działa z dowolnego folderu (dowiązanie w ~/.local/bin).
+# Przejmuje też zasady ogólne ~/.claude/CLAUDE.md do wersji wybranej przy ./zainstaluj-globalne (zasady-globalne.wybor):
+# krótkiej (skrypty/globalne/CLAUDE.md) albo pełnej (skrypty/globalne/osobiste/); bez zapamiętanego wyboru – do pełnej. Skilli usuniętych z ~/.claude nie usuwa ze startera. Działa z dowolnego folderu (dowiązanie w ~/.local/bin).
 # Użycie: przejmij-globalne
 set -euo pipefail
 
@@ -11,7 +11,11 @@ ZRODLO="$STARTER/skrypty/globalne/skills"
 WZGLEDNE="skrypty/globalne/skills"
 CEL="$HOME/.claude/skills"
 ZASADY="$HOME/.claude/CLAUDE.md"
-ZASADY_W_STARTERZE="skrypty/globalne/osobiste/CLAUDE.md"
+# shellcheck source=skrypty/wgraj_globalne.sh
+. "$STARTER/skrypty/wgraj_globalne.sh"
+WERSJA="$(tr -d '[:space:]' < "$(plik_wyboru "$STARTER")" 2>/dev/null || true)"
+case "$WERSJA" in krotka) WERSJA_OPIS="krótka" ;; *) WERSJA=pelna WERSJA_OPIS="pełna" ;; esac
+ZASADY_W_STARTERZE="$(plik_zasad . "$WERSJA")"; ZASADY_W_STARTERZE="${ZASADY_W_STARTERZE#./}"
 
 tak() {  # pytanie z odpowiedzią domyślną „nie”; brak wejścia to „nie”
   local odp=""
@@ -56,10 +60,10 @@ kopiuj() {
 
 if [ "$ZASADY_ROZNE" -eq 1 ]; then
   if [ -f "$STARTER/$ZASADY_W_STARTERZE" ]; then
-    echo "=== Zmienione zasady ogólne: ~/.claude/CLAUDE.md (- starter, + ~/.claude)"
+    echo "=== Zmienione zasady ogólne ($WERSJA_OPIS wersja): ~/.claude/CLAUDE.md (- starter, + ~/.claude)"
     diff -u --label "starter/$ZASADY_W_STARTERZE" --label "~/.claude/CLAUDE.md" -- "$STARTER/$ZASADY_W_STARTERZE" "$ZASADY" || true
   else
-    echo "=== Zasady ogólne ~/.claude/CLAUDE.md nie mają jeszcze kopii w starterze ($ZASADY_W_STARTERZE)."
+    echo "=== Zasady ogólne ~/.claude/CLAUDE.md ($WERSJA_OPIS wersja) nie mają jeszcze kopii w starterze ($ZASADY_W_STARTERZE)."
   fi
   echo
   if tak "Przejąć zasady ogólne (CLAUDE.md) do startera?"; then

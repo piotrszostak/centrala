@@ -467,3 +467,7 @@ Realizacja wyboru „Ogólne skille i zasady: starter z auto-wgrywaniem” z pop
 - Mapa `~/.claude/MOJA-KONFIGURACJA.md` nie dostaje wpisu przy zmianie ogólnych ze startera: historię ma commit. (założenie)
 - `przejmij-globalne` dalej przejmuje zasady zawsze do pełnej wersji (bez zmian w tym kroku).
 - Testy: `testy/edytor/test_globalne.py` (tymczasowy dom), test wspólnego skryptu i zapamiętanego wyboru w `testy/zainstaluj-globalne.test.js` (wybór w pliku z `GLOBALNE_WYBOR`, nie w starterze).
+
+## 2026-12-09 – przejmij-globalne według zapamiętanej wersji zasad
+
+`przejmij-globalne` przejmował `~/.claude/CLAUDE.md` zawsze do pełnej wersji, także gdy użytkownik wgrał krótką – wtedy krótka treść nadpisywała pełne zasady. Teraz bierze wersję z `zasady-globalne.wybor` (jak edytor); bez zapamiętanego wyboru albo z nieznaną treścią – pełna, jak dotąd. (założenie: bez wyboru skrypt nie zgaduje po treści, w przeciwieństwie do edytora – zostaje dotychczasowe zachowanie)
