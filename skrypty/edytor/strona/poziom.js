@@ -46,10 +46,13 @@
         `${i + 1}. ${g.opis}${i === 0 ? ' (polecane)' : ''}`)));
     const blad = el('div', { class: 'ostrzezenie', hidden: true });
     const przycisk = el('button', { class: 'glowny', disabled: !o.czysty });
+    // Błąd z poprzedniego „Zmień” dotyczy poprzedniego wyboru: każda zmiana wyboru go chowa.
     const aktualizuj = () => {
+      blad.hidden = true;
       ogolne.hidden = wybrany !== 'kontener';
       przycisk.textContent = wybrany === o.obecny.id ? 'Ustaw ponownie' : 'Zmień';
     };
+    ogolne.addEventListener('change', aktualizuj);
     przycisk.addEventListener('click', async () => {
       const zrodlo = ogolne.querySelector('input:checked');
       przycisk.disabled = true;
