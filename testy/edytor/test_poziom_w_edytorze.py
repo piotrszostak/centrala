@@ -225,6 +225,12 @@ class TestZmianaPoziomu(unittest.TestCase):
         self.assertNotIn("sandbox", json.loads((self.projekt / PLIK).read_text()))
         self.assertEqual(list(self.projekt.rglob("*.przed-zabezpieczeniem")), [])  # poprzednia wersja jest w gicie
         self.assertIn("settings.json", git(self.projekt, "show", "--stat", "HEAD"))
+        tresc = git(self.projekt, "log", "-1", "--format=%b")
+        self.assertIn(".claude/settings.json: ustawiony poziom", tresc)
+        self.assertNotIn("przed-zabezpieczeniem", tresc)  # kopię edytor usunął, commit do niej nie odsyła
+        self.assertIn("poprzednim commicie", tresc)
+        self.assertNotIn("kopii obok", tresc)
+        self.assertNotIn("Bramka .githooks/pre-commit już jest", tresc)  # bramka taka jak we wzorze
 
     def test_kontener_wymaga_zrodla_ogolnych(self):
         kod, wynik = self.zmien("kontener")

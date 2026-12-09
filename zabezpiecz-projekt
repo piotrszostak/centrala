@@ -122,7 +122,9 @@ if ! RAPORT="$(python3 -I "$STARTER/skrypty/scal_ustawienia.py" "${SCAL[@]}")"; 
   blad "nie udało się scalić $USTAWIENIA (komunikat wyżej). Niczego nie zmieniono."
 fi
 if [ "$FOLDER_HOOKOW" = "./.githooks" ]; then
-  if [ -e "$PROJEKT/.githooks/pre-commit" ]; then
+  if cmp -s -- "$WZOR/.githooks/pre-commit" "$PROJEKT/.githooks/pre-commit"; then
+    :  # taka sama jak we wzorze: nie ma o czym mówić
+  elif [ -e "$PROJEKT/.githooks/pre-commit" ]; then
     UWAGI+=("Bramka .githooks/pre-commit już jest: zostaje bez zmian (nowszą wersję znajdziesz w starterze, wzor/.githooks/).")
   else
     mkdir -p "$PROJEKT/.githooks"
