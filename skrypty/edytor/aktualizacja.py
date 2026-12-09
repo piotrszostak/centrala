@@ -271,8 +271,7 @@ def nanies(starter, miejsce, oczekiwany, dziennik):
     M.zapisz(miejsce, plan, oczekiwany, dziennik)
     skrot = M.zacommituj(miejsce, dziennik)
     return {"commit": skrot, "wersja_zapisana": not w.konflikty, "konflikty": len(w.konflikty),
-            "komenda": komenda(starter, miejsce) if w.konflikty else None,
-            "zapis_wersji": komenda_zapisu_wersji(starter, miejsce) if w.stan in ("brak-wersji", "spoza-historii") else None}
+            "komenda": komenda(starter, miejsce) if w.konflikty else None}
 
 
 def obsluz(edytor, metoda, czesci, zapytanie, dane, miejsca):
