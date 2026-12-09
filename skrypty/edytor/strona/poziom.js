@@ -15,7 +15,7 @@
     return el('div', {}, el('button', {
       class: 'plakietka-poziomu' + (rozpoznany ? ' rozpoznany' : ''), title: opis, 'aria-label': opis,
       onclick: e => { e.stopPropagation(); otworz(m); },
-    }, `${p.numer}. ${p.nazwa}`, rozpoznany ? el('span', { 'aria-hidden': 'true' }, ' ?') : null));
+    }, ikona(rozpoznany ? 'pytanie' : 'tarcza'), `${p.numer}. ${p.nazwa}`));
   }
 
   function opcjaPoziomu(p, obecny, wybrany, onchange) {

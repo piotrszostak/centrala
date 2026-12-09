@@ -23,10 +23,10 @@
     if (s.stan === 'zmiany') {
       return el('button', { class: 'maly plakietka-aktualizacji', onclick: () => panel(m),
         title: 'Wzór startera zmienił się od wersji zapisanej w projekcie. Kliknij, żeby zobaczyć zmiany.' },
-      `wzór nowszy o ${s.liczba} ${zmian(s.liczba)}`);
+      ikona('wgore'), `wzór nowszy o ${s.liczba} ${zmian(s.liczba)}`);
     }
     return el('button', { class: 'maly plakietka-aktualizacji bez-wersji', title: s.komunikat, onclick: () => panel(m) },
-      'aktualizacja przez agenta');
+      ikona('pytanie'), 'aktualizacja przez agenta');
   });
 
   function roznica(tekst) {
