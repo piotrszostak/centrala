@@ -1,0 +1,32 @@
+[izolacja]
+Claude czyta i zapisuje tylko folder projektu, komendy działają w sandboksie.
+  + Claude nie czyta ani nie zapisuje niczego poza folderem projektu, także przez komendy.
+  + Komendy w sandboksie idą bez pytania; sieć tylko do npm, PyPI, crates.io i GitHuba.
+  + Blokada groźnych komend gita i bramka przed commitem.
+  − Inne domeny i programy spoza sandboksa (np. podman, adb) trzeba dopisywać jako wyjątki.
+  − Na starcie restart Claude Code i sprawdzenie /sprawdz-izolacje.
+  ! Wymaga sandboksa Claude Code (na Linuksie bubblewrap i socat); bez niego komendy nie ruszą.
+[pytania]
+bez sandboksa; Claude Code pyta o zgodę przed zmianami i komendami.
+  + Bez wyjątków do dopisywania: każdy program i domena, ale po Twojej zgodzie.
+  + Blokada groźnych komend gita i bramka przed commitem zostają.
+  − Dużo pytań o zgodę; łatwo odruchowo klikać „tak”.
+  − Po zgodzie komenda działa z Twoimi uprawnieniami na całym komputerze (pliki, klucze, sieć).
+  ! Projekt ustawia tryb startowy z pytaniami; tryb wybrany ręcznie w aplikacji desktop ma pierwszeństwo.
+[swobodnie]
+tryb auto: Claude działa bez pytania, Claude Code sam ocenia ryzyko komend.
+  + Claude pracuje bez przerw na pytania, także przy długich zadaniach.
+  + Claude Code blokuje ryzykowne akcje (np. curl | bash, force push, kasowanie istniejących plików).
+  + Blokada groźnych komend gita i bramka przed commitem zostają.
+  − Claude może zmienić pliki poza projektem i korzystać z sieci; ocenia to automat, który może się pomylić.
+  ! Tryb auto włącza Claude Code, nie plik projektu: w terminalu (od wersji 2.1.283) jest domyślny,
+    poza tym Shift+Tab, claude --permission-mode auto albo przełącznik trybu w aplikacji.
+  ! Wymaga nowszego modelu (np. Opus 4.6 lub Sonnet 4.6 i nowsze); bez niego Claude Code pyta jak w 2.
+[kontener]
+Claude Code w kontenerze (podman), który widzi tylko folder projektu.
+  + Claude widzi tylko folder projektu; reszta komputera (klucze, ~/.claude, inne projekty) jest poza zasięgiem.
+  + W środku bez pytań o zgodę; blokada groźnych komend gita i bramka przed commitem zostają.
+  − W kontenerze Claude ma pełną sieć i może zmienić wszystko w folderze projektu (cofniesz to gitem).
+  − Narzędzia, których projekt potrzebuje, muszą być w obrazie (.claude/kontener/Containerfile).
+  ! Wymaga podmana; uruchamiasz komendą ./claude-w-kontenerze w terminalu, nie w aplikacji desktop.
+  ! Logujesz się raz, w osobnym wolumenie podmana wspólnym dla projektów z kontenerem.

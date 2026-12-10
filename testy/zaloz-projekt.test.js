@@ -341,3 +341,16 @@ test('rekomendacja: wszystkie 16 kombinacji odpowiedzi', () => {
   });
   assert.ok(!wyniki.some(([p]) => p === 'swobodnie'), 'swobodnie nigdy nie jest polecane automatycznie');
 });
+
+// Stałe zapisy sprzed przeniesienia opisów do skrypty/poziomy-opisy.txt: przewodnik ma wyglądać tak samo.
+test('opisy poziomów z pliku danych: zdania, szczegóły i ekran przewodnika bez zmian', () => {
+  const dane = path.join(STARTER, 'testy', 'dane');
+  const opisy = spawnSync('bash', ['-c',
+    `. "${POZIOMY}"; for p in "\${POZIOMY[@]}"; do printf '[%s]\\n' "$p"; poziom_zdanie "$p"; poziom_szczegoly "$p"; done`],
+  { encoding: 'utf8' });
+  assert.strictEqual(opisy.status, 0, opisy.stderr);
+  assert.strictEqual(opisy.stdout, czytaj(dane, 'opisy-poziomow.txt'));
+  const r = przewodnik('?1\n?2\n?3\n?4\n1\n');
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.strictEqual(r.stdout, czytaj(dane, 'przewodnik-poziomow.txt') + 'POZIOM=izolacja\n');
+});
