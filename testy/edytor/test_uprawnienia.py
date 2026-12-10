@@ -112,7 +112,7 @@ class TestMacierz(Srodowisko):
         self.assertEqual(w["sandbox.enabled"]["wartosci"], {"wzor": "true", "alfa": "false"})
         self.assertEqual(w["inne|attribution"]["wartosci"]["wzor"][0], "{")
         dluga = w["inne|nowy"]["wartosci"]["alfa"]
-        self.assertLessEqual(len(dluga), 24)
+        self.assertLessEqual(len(dluga), 18)
         self.assertTrue(dluga.endswith("…"))
         self.assertNotIn("wartosci", w["permissions.deny|mcp__terminal__*"], "wpis listy: sam znacznik")
 

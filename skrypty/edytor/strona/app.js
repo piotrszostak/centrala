@@ -27,7 +27,8 @@ const Edytor = (() => {
   };
   const ZRODLA_DATY = { commit: '', zmiany: ' · niezacommit.', plik: ' · data pliku' };
   const OPIS_ZRODLA = { commit: 'data ostatniego commita', zmiany: 'niezacommitowane zmiany: data pliku', plik: 'bez gita: data pliku' };
-  const stan = { rodzaj: 'skille', miejsca: [], ogolne: null, lista: { plik: '', wpisy: [] }, macierz: { wiersze: [] }, wybrana: null, niezapisane: null };
+  const stan = { rodzaj: 'skille', miejsca: [], ogolne: null, lista: { plik: '', wpisy: [] }, macierz: { wiersze: [] }, wybrana: null, niezapisane: null,
+    zwiniete: {} }; // zwiniete: `${rodzaj}|${grupa}` → czy grupa wierszy zwinięta (domyślnie z serwera)
   const $ = s => document.querySelector(s);
   const el = (tag, wlasciwosci = {}, ...dzieci) => {
     const e = document.createElement(tag);
@@ -169,24 +170,55 @@ const Edytor = (() => {
     if (!stan.macierz.wiersze.length) {
       t.append(el('tr', {}, el('td', { colspan: kol.length + 1, class: 'male' }, 'Nic tu jeszcze nie ma.')));
     }
+    const grupy = new Map((stan.macierz.grupy || []).map(g => [g.id, g]));
+    let grupa = null;
     for (const w of stan.macierz.wiersze) {
-      t.append(el('tr', { 'data-szukaj': `${w.nazwa}\n${w.opis || ''}`.toLowerCase() },
+      if (w.grupa && w.grupa !== grupa && grupy.has(w.grupa)) {
+        grupa = w.grupa;
+        t.append(naglowekGrupy(grupy.get(grupa), kol.length + 1));
+      }
+      t.append(el('tr', { 'data-szukaj': `${w.nazwa}\n${w.opis || ''}`.toLowerCase(), 'data-grupa': w.grupa || null },
         el('td', {}, el('div', { class: 'nazwa' }, w.nazwa), w.opis ? el('div', { class: 'male' }, w.opis) : null),
         kol.map(m => {
           const s = stanKomorki(w, kol, m.id);
           const wybrana = stan.wybrana && stan.wybrana.wiersz.id === w.id && stan.wybrana.miejsce.id === m.id;
           const [data, opisDaty] = dataKomorki(w, m.id);
+          const wartosc = (w.wartosci || {})[m.id];
           return el('td', {
             class: 'kom' + (wybrana ? ' wybrana' : ''), tabindex: 0,
-            'aria-label': `${w.nazwa}, ${m.nazwa}: ${(ETYKIETY[s] || [s, s])[1]}` + (opisDaty ? `, ${opisDaty}` : ''),
+            'aria-label': `${w.nazwa}, ${m.nazwa}: ${wartosc !== undefined ? `${wartosc}, ` : ''}${(ETYKIETY[s] || [s, s])[1]}`
+              + (opisDaty ? `, ${opisDaty}` : ''),
             onclick: () => otworzPanel(w, m),
             onkeydown: e => {
               if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); otworzPanel(w, m); } else przesunFokus(e);
             },
-          }, znak(s), data);
+          }, wartosc !== undefined ? znakWartosci(s, wartosc) : znak(s), data);
         })));
     }
     filtruj();
+  }
+
+  // Ustawienie z wartością (np. tryb uprawnień): komórka pokazuje wartość; stan inny niż „jest” zostaje znacznikiem obok.
+  function znakWartosci(s, wartosc) {
+    const tekst = el('code', { class: `wartosc-komorki s-${s}`, title: (ETYKIETY[s] || [s, s])[1] }, wartosc);
+    return ['jest', 'jak-wzor'].includes(s) ? tekst : el('span', { class: 'z-wartoscia' }, znak(s), tekst);
+  }
+
+  // Grupy wierszy (uprawnienia, zestawy): nagłówek z licznikiem zwija i rozwija wiersze grupy.
+  const kluczGrupy = id => `${stan.rodzaj}|${id}`;
+  const zwinieta = g => stan.zwiniete[kluczGrupy(g.id)] ?? g.zwinieta;
+
+  function naglowekGrupy(g, kolumn) {
+    const przycisk = el('button', {
+      class: 'grupa-przycisk', 'aria-expanded': String(!zwinieta(g)), 'data-grupa': g.id,
+      onclick: () => {
+        stan.zwiniete[kluczGrupy(g.id)] = !zwinieta(g);
+        filtruj();
+      },
+    }, ikona('rozwin'), el('span', {}, g.nazwa), el('span', { class: 'male' }, `(${g.ile})`),
+    g.luz ? el('span', { class: 'znacznik s-luz', title: 'wiersze z poluzowaniem w tej grupie' }, ikona('uwaga'), `${g.luz}`) : null);
+    return el('tr', { class: 'grupa-wierszy', 'data-naglowek-grupy': g.id },
+      el('th', { colspan: kolumn, scope: 'colgroup' }, przycisk));
   }
 
   // Strzałki przesuwają fokus po komórkach tabeli (tylko widoczne wiersze); Enter otwiera komórkę.
@@ -203,16 +235,29 @@ const Edytor = (() => {
     }
   }
 
-  // Szukanie: wiersze, których nazwa albo opis zawiera wpisany tekst (bez wielkości liter).
-  function filtruj() {
+  // Szukanie: wiersze, których nazwa albo opis zawiera wpisany tekst (bez wielkości liter). Wpisanie tekstu rozwija
+  // grupy z trafieniami (zostają rozwinięte po wyczyszczeniu pola); nagłówek grupy bez trafień znika na czas szukania.
+  function filtruj(rozwin = false) {
     const fraza = $('#szukaj').value.trim().toLowerCase();
-    let widoczne = 0;
-    for (const tr of $('#macierz').rows) {
-      if (!tr.dataset.szukaj) continue;
-      tr.hidden = Boolean(fraza) && !tr.dataset.szukaj.includes(fraza);
-      if (!tr.hidden) widoczne++;
+    const grupy = new Map((stan.macierz.grupy || []).map(g => [g.id, g]));
+    const wiersze = [...$('#macierz').rows].filter(tr => tr.dataset.szukaj);
+    const trafienia = new Set();
+    let pasuje = 0;
+    for (const tr of wiersze) {
+      tr.dataset.pasuje = !fraza || tr.dataset.szukaj.includes(fraza) ? '1' : '';
+      if (tr.dataset.pasuje) { pasuje++; trafienia.add(tr.dataset.grupa); }
     }
-    $('#szukaj-wynik').textContent = fraza ? `Pasuje: ${widoczne} z ${stan.macierz.wiersze.length}` : '';
+    if (fraza && rozwin) for (const id of trafienia) if (grupy.has(id)) stan.zwiniete[kluczGrupy(id)] = false;
+    for (const tr of wiersze) {
+      const g = grupy.get(tr.dataset.grupa);
+      tr.hidden = !tr.dataset.pasuje || Boolean(g && zwinieta(g));
+    }
+    for (const tr of $('#macierz').querySelectorAll('tr[data-naglowek-grupy]')) {
+      const g = grupy.get(tr.dataset.naglowekGrupy);
+      tr.hidden = Boolean(fraza) && !trafienia.has(g.id);
+      tr.querySelector('button').setAttribute('aria-expanded', String(!zwinieta(g)));
+    }
+    $('#szukaj-wynik').textContent = fraza ? `Pasuje: ${pasuje} z ${stan.macierz.wiersze.length}` : '';
   }
 
   // Panel z niezapisanym tekstem pyta przed porzuceniem; panele zgłaszają zmiany przez ustawNiezapisane.
@@ -528,7 +573,7 @@ const Edytor = (() => {
     document.querySelectorAll('#podkarty button').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.pod !== stan.rodzaj) przejdz(b.dataset.pod);
     }));
-    $('#szukaj').addEventListener('input', filtruj);
+    $('#szukaj').addEventListener('input', () => filtruj(true));
     $('#odswiez').addEventListener('click', () => { if (moznaPorzucic()) { stan.niezapisane = null; odswiez(); } });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#podglad').open) zamknijPanelPytajac(); });
     window.addEventListener('beforeunload', e => { if (maNiezapisane()) e.preventDefault(); });

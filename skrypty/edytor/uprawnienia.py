@@ -427,7 +427,7 @@ def grupy(wiersze):
     return wynik
 
 
-def _krotko(v, ile=24):
+def _krotko(v, ile=18):
     """Krótka wartość do komórki tabeli: tekst bez cudzysłowów, reszta jako zwarty JSON."""
     tekst = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, separators=(",", ":"))
     return _skrot(tekst, ile)

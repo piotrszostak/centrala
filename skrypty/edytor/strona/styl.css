@@ -29,6 +29,15 @@ th { position: sticky; top: 0; background: var(--karta2); font-weight: 600; whit
 td.kom { text-align: center; cursor: pointer; white-space: nowrap; }
 td.kom:hover { background: var(--karta2); }
 td.kom.wybrana { box-shadow: inset 0 0 0 2px var(--akcent); }
+/* Wartość ustawienia w komórce (np. „plan”, „true”) i grupy wierszy z nagłówkiem do zwijania (app.js) */
+td.kom .wartosc-komorki { font: 12px ui-monospace, monospace; padding: 1px 6px; border-radius: 6px; background: #121418; }
+td.kom .wartosc-komorki.s-brak { opacity: 1; }
+td.kom .z-wartoscia { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+tr.grupa-wierszy th { position: static; background: var(--tlo); padding: 4px; }
+.grupa-przycisk { display: inline-flex; align-items: center; gap: 8px; background: none; border-color: transparent; font-weight: 600; text-align: left; white-space: normal; }
+.grupa-przycisk > .ic { transition: transform .15s; }
+.grupa-przycisk[aria-expanded="true"] > .ic { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .grupa-przycisk > .ic { transition: none; } }
 .nazwa { font-weight: 600; word-break: break-word; }
 td .male, aside .male, pre { overflow-wrap: anywhere; }
 select { font: inherit; color: var(--tekst); background: #121418; border: 1px solid var(--linia); border-radius: 6px; padding: 5px; }
