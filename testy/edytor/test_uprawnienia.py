@@ -103,6 +103,49 @@ class TestMacierz(Srodowisko):
         self.assertIn("blokada-gita.js", hook["id"])
         self.assertLess(ids.index("permissions.deny|mcp__terminal__*"), ids.index("inne|attribution"))
 
+    def test_wartosci_przelacznikow_i_innych_w_komorkach(self):
+        s = kopia(**{"permissions.defaultMode": "plan", "sandbox.enabled": False})
+        s["nowy"] = {"bardzo": "długa wartość, która nie zmieści się w komórce tabeli"}
+        self.projekt("alfa", s)
+        w = self.wiersze()
+        self.assertEqual(w["permissions.defaultMode"]["wartosci"], {"alfa": "plan"}, "wzór bez klucza: bez wartości")
+        self.assertEqual(w["sandbox.enabled"]["wartosci"], {"wzor": "true", "alfa": "false"})
+        self.assertEqual(w["inne|attribution"]["wartosci"]["wzor"][0], "{")
+        dluga = w["inne|nowy"]["wartosci"]["alfa"]
+        self.assertLessEqual(len(dluga), 18)
+        self.assertTrue(dluga.endswith("…"))
+        self.assertNotIn("wartosci", w["permissions.deny|mcp__terminal__*"], "wpis listy: sam znacznik")
+
+    def test_grupy_wierszy_po_kluczach(self):
+        self.projekt("alfa", WZOR)
+        m = U.macierz(self.miejsca())
+        grupa = {w["id"]: w["grupa"] for w in m["wiersze"]}
+        self.assertEqual(grupa["permissions.defaultMode"], "ogolne")
+        self.assertEqual(grupa["sandbox.enabled"], "ogolne")
+        self.assertEqual(grupa["permissions.deny|mcp__terminal__*"], "narzedzia")
+        self.assertEqual(grupa["sandbox.filesystem.denyRead|/mnt"], "pliki")
+        self.assertEqual(grupa["sandbox.network.allowedDomains|registry.npmjs.org"], "siec")
+        self.assertEqual(grupa["sandbox.credentials.envVars|GITHUB_TOKEN"], "komendy")
+        self.assertTrue(next(i for i, g in grupa.items() if i.startswith("hooks.PreToolUse|") and g == "hooki"))
+        self.assertEqual(grupa["inne|attribution"], "inne")
+        kolejnosc = [w["grupa"] for w in m["wiersze"]]
+        ids = [g["id"] for g in m["grupy"]]
+        self.assertEqual(kolejnosc, sorted(kolejnosc, key=ids.index), "wiersze grupy obok siebie, w kolejności grup")
+        g = {x["id"]: x for x in m["grupy"]}
+        self.assertEqual(g["ogolne"]["ile"], kolejnosc.count("ogolne"))
+        self.assertFalse(g["ogolne"]["zwinieta"], "krótka grupa rozwinięta")
+        self.assertTrue(g["pliki"]["zwinieta"], "długa lista wpisów zwinięta")
+        self.assertTrue(all(x["nazwa"] for x in m["grupy"]))
+        self.assertTrue(all(x["ile"] > 0 for x in m["grupy"]), "grupa bez wierszy nie trafia do listy")
+
+    def test_grupa_z_poluzowaniem_rozwinieta(self):
+        s = kopia()
+        s["sandbox"]["filesystem"]["denyRead"] = []
+        self.projekt("alfa", s)
+        g = {x["id"]: x for x in U.macierz(self.miejsca())["grupy"]}
+        self.assertGreater(g["pliki"]["luz"], 0)
+        self.assertFalse(g["pliki"]["zwinieta"], "poluzowań nie chowamy")
+
     def test_bypass_i_cala_siec_to_luz(self):
         s = kopia(**{"permissions.defaultMode": "bypassPermissions"})
         s["sandbox"]["network"]["allowedDomains"].append("*")

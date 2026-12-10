@@ -385,6 +385,54 @@ def _nazwa(id_):
     return f"{etykieta}: {klucz}", OPISY.get(klucz, opis)
 
 
+# Grupy wierszy tabeli (zwijane na stronie): id, nazwa; wiersze trafiają do grup po kluczu ustawienia.
+GRUPY = [
+    ("ogolne", "Ustawienia ogólne"),
+    ("narzedzia", "Narzędzia: zakazy i zgody"),
+    ("hooki", "Hooki"),
+    ("komendy", "Sandbox: komendy i zmienne"),
+    ("pliki", "Sandbox: odczyt i zapis"),
+    ("siec", "Sieć: domeny i gniazda"),
+    ("inne", "Inne ustawienia (tylko podgląd)"),
+]
+GRUPA_LISTY = {
+    "permissions.deny": "narzedzia", "permissions.ask": "narzedzia", "permissions.allow": "narzedzia",
+    "permissions.additionalDirectories": "narzedzia", HOOKI: "hooki",
+    "sandbox.excludedCommands": "komendy", ENV: "komendy",
+    "sandbox.filesystem.denyRead": "pliki", "sandbox.filesystem.denyWrite": "pliki",
+    "sandbox.filesystem.allowRead": "pliki", "sandbox.filesystem.allowWrite": "pliki",
+    "sandbox.network.allowedDomains": "siec", "sandbox.network.allowUnixSockets": "siec",
+}
+KROTKA_GRUPA = 8  # tyle wierszy grupa pokazuje od razu; dłuższa lista wpisów startuje zwinięta
+
+
+def _grupa(id_):
+    if id_ in PRZELACZNIKI or id_ == "blad|json":
+        return "ogolne"
+    rodzaj = id_.split("|", 1)[0]
+    return "inne" if rodzaj == "inne" else GRUPA_LISTY[rodzaj]
+
+
+def grupy(wiersze):
+    """Grupy w kolejności GRUPY (bez pustych): liczba wierszy, liczba wierszy z poluzowaniem i czy startuje zwinięta.
+    Ustawienia ogólne i grupy z poluzowaniem są zawsze rozwinięte."""
+    wynik = []
+    for gid, nazwa in GRUPY:
+        nalezace = [w for w in wiersze if w["grupa"] == gid]
+        if not nalezace:
+            continue
+        luz = sum(1 for w in nalezace if "luz" in w["komorki"].values())
+        wynik.append({"id": gid, "nazwa": nazwa, "ile": len(nalezace), "luz": luz,
+                      "zwinieta": gid != "ogolne" and not luz and len(nalezace) > KROTKA_GRUPA})
+    return wynik
+
+
+def _krotko(v, ile=18):
+    """Krótka wartość do komórki tabeli: tekst bez cudzysłowów, reszta jako zwarty JSON."""
+    tekst = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    return _skrot(tekst, ile)
+
+
 def macierz(miejsca):
     st = _Stan(miejsca)
     wiersze = []
@@ -394,9 +442,17 @@ def macierz(miejsca):
                         "komorki": {m.id: "luz" if m.id in st.bledy else "brak" for m in miejsca}})
     for id_ in _wiersze_id(st):
         nazwa, opis = _nazwa(id_)
-        wiersze.append({"id": id_, "nazwa": nazwa, "opis": opis,
-                        "komorki": {m.id: st.stan(id_, m) for m in miejsca}})
-    return {"wiersze": wiersze}
+        w = {"id": id_, "nazwa": nazwa, "opis": opis, "komorki": {m.id: st.stan(id_, m) for m in miejsca}}
+        if id_ in PRZELACZNIKI or id_.startswith("inne|"):  # ustawienie z wartością: komórka pokazuje wartość
+            klucz = id_.split("|", 1)[-1]
+            w["wartosci"] = {m.id: _krotko(v) for m in miejsca if m.id not in st.bledy
+                             for v in [_pobierz(st.dane[m.id], klucz)] if v is not None}
+        wiersze.append(w)
+    for w in wiersze:
+        w["grupa"] = _grupa(w["id"])
+    kolejnosc = [g for g, _ in GRUPY]
+    wiersze.sort(key=lambda w: kolejnosc.index(w["grupa"]))  # stabilnie: w grupie kolejność jak dotąd
+    return {"wiersze": wiersze, "grupy": grupy(wiersze)}
 
 
 def _plik(m):
