@@ -220,3 +220,15 @@ test('zasada o drobiazgach technicznych w rozmowie najwyżej raz', () => {
     }
   }
 });
+
+test('bez formularza: krótki prompt z danymi projektu, pytania na czacie', () => {
+  const { zbudujPromptCzatu } = require(path.join(FORMULARZ, 'prompt.js'));
+  const p = zbudujPromptCzatu(katalog, PROJEKT);
+  assert.match(p, /^Przeczytaj `\.starter\/START\.md`/);
+  assert.match(p, /„Bez formularza”/);
+  assert.ok(p.includes(`=== WYBORY STARTU PROJEKTU (katalog ${katalog.version}) ===`));
+  assert.ok(p.includes('Ścieżka formularza: bez formularza (pytania na czacie)'));
+  assert.ok(p.includes('mapa-mysli'));
+  assert.ok(p.trimEnd().endsWith('=== KONIEC WYBORÓW ==='));
+  assert.ok(!p.includes('## Praktyki') && !p.includes('## O mnie'), 'wybory zbiera agent na czacie');
+});

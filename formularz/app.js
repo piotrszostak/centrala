@@ -73,8 +73,9 @@
   form.addEventListener('input', zmianaKontrolki);
   form.addEventListener('click', akcjaSekcji);
   form.addEventListener('submit', e => e.preventDefault());
-  document.getElementById('copy-button').addEventListener('click', kopiuj);
-  document.getElementById('copy-button-start').addEventListener('click', kopiuj);
+  document.getElementById('copy-button').addEventListener('click', () => kopiuj());
+  document.getElementById('copy-button-start').addEventListener('click', () => kopiuj());
+  document.getElementById('copy-chat-button').addEventListener('click', () => kopiuj(P.zbudujPromptCzatu(katalog, projekt)));
   document.getElementById('reset-button').addEventListener('click', odNowa);
 
   function zmianaKontrolki(e) {
@@ -102,9 +103,9 @@
     ogloszenie(akcja.komunikat(grupa));
   }
 
-  async function kopiuj() {
+  async function kopiuj(tekst = pole.value) {
     try {
-      await navigator.clipboard.writeText(pole.value);
+      await navigator.clipboard.writeText(tekst);
       ogloszenie('Skopiowane. Wklej to teraz w Claude Code w folderze projektu.');
     } catch {
       pole.focus();

@@ -212,6 +212,21 @@
     ].join('\n');
   }
 
-  eksport.StarterPrompt = { zbudujPrompt, domyslnyStan, trybPraktyki, scalZapis, poziomProjektu };
+  // „Bez formularza”: same dane projektu; wybory agent zbiera na czacie według START.md.
+  function zbudujPromptCzatu(katalog, projekt) {
+    return [
+      'Przeczytaj `.starter/START.md` i poprowadź mnie. Nie wypełniałem formularza: zapytaj mnie o wybory na czacie (START.md, „Bez formularza”).',
+      '',
+      `=== WYBORY STARTU PROJEKTU (katalog ${katalog.version}) ===`,
+      'Ścieżka formularza: bez formularza (pytania na czacie)',
+      '',
+      '## Projekt',
+      ...liniaProjektu(projekt),
+      '',
+      '=== KONIEC WYBORÓW ===',
+    ].join('\n');
+  }
+
+  eksport.StarterPrompt = { zbudujPrompt, zbudujPromptCzatu, domyslnyStan, trybPraktyki, scalZapis, poziomProjektu };
   if (typeof module !== 'undefined' && module.exports) module.exports = eksport.StarterPrompt;
 })(typeof window !== 'undefined' ? window : globalThis);
