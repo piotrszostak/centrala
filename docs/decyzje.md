@@ -554,3 +554,9 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 - `CLAUDE.md` startera: prawdziwe projekty zakłada użytkownik, próbne (`~/sandbox/proba-*`, kopie w scratchpadzie) agent sam (`--poziom`, `--bez-przegladarki`, kopia listy); użytkownikowi zostaje tylko to, czego technicznie nie da się zrobić, nazwane jednym zdaniem. W zasadach ogólnych (obie wersje i `~/.claude/CLAUDE.md`) wyjątek od „sam jej nie uruchamiaj” dla projektów próbnych w sesji startera. Wpis z 2026-11-29 o wklejaniu wyjątków ustawień w prawdziwych projektach zostaje.
 - `/sprawdz-izolacje` zapisuje pełny raport do `.izolacja-wynik.md` w głównym folderze projektu; sesja startera czyta go zamiast wklejki. Plik w `.gitignore` wzoru, a `./zabezpiecz-projekt` dopisuje go jak `.post-mortem/`. Odrzucone (założenie): `.starter/izolacja-wynik.md` z propozycji post-mortem – `.starter/` blokuje ponowny `./zaloz-projekt` i nie istnieje w projektach zabezpieczonych samym `./zabezpiecz-projekt`.
 - (założenie) `version` katalogu formularza bez zmian: zmienił się tylko opis praktyki, nie jej skład.
+
+## 2026-12-10 – Gwiazdka bez dopasowań w komendach agenta (post-mortem)
+
+- Post-mortem: komendy narzędzia Bash (zsh) przerywał błąd „no matches found” przy wzorcu z gwiazdką bez dopasowań – 6 razy w 6 sesjach.
+- Wybór: linia `[[ -o interactive ]] || setopt nonomatch` w `~/.zshenv` użytkownika (plik nowy). Powłoka agenta to `zsh -c` bez `-f`, więc czyta `~/.zshenv`; terminal interaktywny zachowuje `nomatch`. Wpis w mapie `~/.claude/MOJA-KONFIGURACJA.md`.
+- Odrzucone: dopisywanie tej linii przez `./zainstaluj-globalne` – zmiana tylko na tym komputerze (wybór użytkownika); przełączanie narzędzia na bash – niepotrzebne, skoro zsh czyta `~/.zshenv`.
