@@ -100,16 +100,21 @@ Edytor.rodzaje.skille = {
         Edytor.zapisz(miejsce.id, 'edytuj', { id: nazwa, pliki });
       },
     }, 'Zapisz…');
+    // Kolumna ogólnych: zmiana idzie do startera (commit) i od razu do ~/.claude/skills (stara wersja do skille-poprzednie).
+    const og = Boolean(miejsce.ogolne);
     const przelacz = szczegoly.wlaczony
-      ? el('button', { onclick: () => Edytor.zapisz(miejsce.id, 'wylacz', { id: nazwa }) }, 'Wyłącz…')
-      : el('button', { onclick: () => Edytor.zapisz(miejsce.id, 'wlacz', { id: nazwa }) }, 'Włącz…');
+      ? el('button', { onclick: () => Edytor.zapisz(miejsce.id, 'wylacz', { id: nazwa }) },
+        og ? 'Wyłącz w starterze i zdejmij z ~/.claude…' : 'Wyłącz…')
+      : el('button', { onclick: () => Edytor.zapisz(miejsce.id, 'wlacz', { id: nazwa }) },
+        og ? 'Włącz w starterze i wgraj do ~/.claude…' : 'Włącz…');
     const usun = el('button', {
       onclick: () => {
-        if (confirm(`Usunąć skill ${nazwa} z miejsca ${miejsce.nazwa}? Zobaczysz jeszcze podgląd zmian.`)) {
-          Edytor.zapisz(miejsce.id, 'usun', { id: nazwa });
-        }
+        const pytanie = og
+          ? `Usunąć skill ${nazwa} ze startera (commit) i z ~/.claude/skills? Wersja z ~/.claude trafi do ~/.claude/skille-poprzednie/. Zobaczysz jeszcze podgląd zmian.`
+          : `Usunąć skill ${nazwa} z miejsca ${miejsce.nazwa}? Zobaczysz jeszcze podgląd zmian.`;
+        if (confirm(pytanie)) Edytor.zapisz(miejsce.id, 'usun', { id: nazwa });
       },
-    }, 'Usuń…');
+    }, og ? 'Usuń ze startera i z ~/.claude…' : 'Usuń…');
 
     const kopiujDo = przyciskiKopii('Kopiuj do:', inne, m => [
       `Kopiuj skill ${nazwa} z ${miejsce.nazwa} do ${m.nazwa}`, [m.id, 'kopiuj', { id: nazwa, z: miejsce.id }]]);
