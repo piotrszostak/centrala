@@ -105,6 +105,7 @@ const Edytor = (() => {
 
   // Kolumny macierzy: po wzorze dochodzi kolumna ogólnych (~/.claude); skille ogólne są w niej tylko do odczytu.
   function kolumny() {
+    if (stan.macierz.kolumny) return stan.macierz.kolumny; // zestawy poziomów: kolumny z odpowiedzi serwera
     const og = stan.ogolne;
     if (!og || !(og.rodzaje || []).includes(stan.rodzaj)) return stan.miejsca;
     const kolumna = { ...og, sciezka: (og.sciezki || {})[stan.rodzaj] || '' };
@@ -131,22 +132,37 @@ const Edytor = (() => {
 
   // Karta z własnym widokiem (np. „Poziomy”, poziom.js) zamiast macierzy z serwera.
   const widok = () => Edytor.widoki[stan.rodzaj];
+  // Karta „Poziomy” ma dwie części z przełącznikiem; opis pod nim mówi, co widać.
+  const PODKARTY = {
+    poziomy: 'Wpływ Claude\'a na komputer w każdym projekcie. Kliknij projekt, żeby zobaczyć poziomy z zaletami i wadami i zmienić poziom.',
+    zestawy: 'Co każdy poziom ustawia w nowym projekcie (.claude/settings.json). Kliknij komórkę, żeby zmienić albo skopiować z innego poziomu. '
+      + 'Zmiana trafia do startera; istniejące projekty przejmą ją aktualizacją (plakietka „wzór nowszy”).',
+  };
 
   function rysujMacierz() {
     const t = $('#macierz');
     const w = widok();
-    $('#macierz-tabela').hidden = $('#szukanie').hidden = $('#wstep').hidden = Boolean(w);
+    const poziomy = PODKARTY[stan.rodzaj];
+    $('#macierz-tabela').hidden = $('#szukanie').hidden = Boolean(w);
+    $('#wstep').hidden = Boolean(poziomy);
     $('#widok').hidden = !w;
+    $('#podkarty').hidden = !poziomy;
+    if (poziomy) {
+      document.querySelectorAll('#podkarty button').forEach(b =>
+        b.setAttribute('aria-pressed', b.dataset.pod === stan.rodzaj ? 'true' : 'false'));
+      $('#podkarty-opis').textContent = poziomy;
+    }
+    const karta = poziomy ? 'poziomy' : stan.rodzaj; // „Zestawy” to część karty „Poziomy”
+    document.querySelectorAll('#zakladki button').forEach(b =>
+      b.setAttribute('aria-current', b.dataset.rodzaj === karta ? 'true' : 'false'));
     if (w) {
       t.replaceChildren();
-      document.querySelectorAll('#zakladki button').forEach(b =>
-        b.setAttribute('aria-current', b.dataset.rodzaj === stan.rodzaj ? 'true' : 'false'));
       return;
     }
     const kol = kolumny();
     t.replaceChildren(el('tr', {}, el('th', {}, stan.rodzaj[0].toUpperCase() + stan.rodzaj.slice(1)),
       kol.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, el('span', { class: 'naglowek-kolumny' },
-        ikona(m.wzor ? 'wzor' : stan.ogolne && m.id === stan.ogolne.id ? 'ogolne' : 'projekt'), m.nazwa),
+        ikona(stan.rodzaj === 'zestawy' ? 'tarcza' : m.wzor ? 'wzor' : stan.ogolne && m.id === stan.ogolne.id ? 'ogolne' : 'projekt'), m.nazwa),
         Edytor.poziom ? Edytor.poziom.plakietka(m) : null, // plakietka poziomu: poziom.js
         Edytor.naglowki.map(f => f(m))))));
     if (!stan.macierz.wiersze.length) {
@@ -169,8 +185,6 @@ const Edytor = (() => {
           }, znak(s), data);
         })));
     }
-    document.querySelectorAll('#zakladki button').forEach(b =>
-      b.setAttribute('aria-current', b.dataset.rodzaj === stan.rodzaj ? 'true' : 'false'));
     filtruj();
   }
 
@@ -509,6 +523,9 @@ const Edytor = (() => {
     if (!haslo) komunikat('Brak hasła w adresie: otwórz adres wypisany w terminalu przez ./edytor.', true);
     document.querySelectorAll('#zakladki button').forEach(b => b.addEventListener('click', () => {
       przejdz(b.dataset.rodzaj);
+    }));
+    document.querySelectorAll('#podkarty button').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.pod !== stan.rodzaj) przejdz(b.dataset.pod);
     }));
     $('#szukaj').addEventListener('input', filtruj);
     $('#odswiez').addEventListener('click', () => { if (moznaPorzucic()) { stan.niezapisane = null; odswiez(); } });

@@ -103,4 +103,5 @@
   }
 
   Edytor.rodzaje.uprawnienia = { panel };
+  Edytor.rodzaje.zestawy = { panel }; // zestawy poziomów: te same ustawienia, kolumny to poziomy
 })();

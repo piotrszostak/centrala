@@ -148,7 +148,6 @@
     el('td', { class: 'male' }, m.poziom.zrodlo === 'rozpoznany'
       ? 'rozpoznany z ustawień – kliknij, żeby zapisać' : 'zapisany w projekcie'));
     kontener.replaceChildren(
-      el('p', { class: 'male opis-widoku' }, 'Wpływ Claude\'a na komputer w każdym projekcie. Kliknij projekt, żeby zobaczyć poziomy z zaletami i wadami i zmienić poziom.'),
       el('div', { class: 'przewijanie' }, el('table', { class: 'tabela-poziomow' },
         el('tr', {}, el('th', {}, 'Projekt'), el('th', {}, 'Poziom'), el('th', {}, 'Zapis')),
         projekty.length ? projekty.map(wiersz)

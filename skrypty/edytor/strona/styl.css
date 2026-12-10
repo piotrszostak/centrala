@@ -116,7 +116,10 @@ th .plakietka-aktualizacji.bez-wersji { color: var(--szary); border-color: var(-
 .kroki { margin: 6px 0; padding-left: 20px; }
 .kroki li { margin: 4px 0; }
 /* Karta „Poziomy” (poziom.js): tabela projektów, wybrany wiersz jak wybrana komórka */
-#widok .opis-widoku { margin: 0 0 8px; }
+#podkarty { margin: 10px 12px 0; }
+#podkarty .rzad { margin-top: 0; }
+#podkarty p { margin: 6px 0 0; }
+#podkarty button[aria-pressed="true"] { border-color: var(--akcent); color: var(--akcent); font-weight: 600; }
 tr.wiersz-projektu { cursor: pointer; }
 tr.wiersz-projektu:hover { background: var(--karta2); }
 tr.wiersz-projektu.wybrany { box-shadow: inset 0 0 0 2px var(--akcent); }

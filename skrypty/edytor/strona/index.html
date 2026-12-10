@@ -18,6 +18,13 @@
   <button id="odswiez" class="maly" data-ikona="odswiez" title="Wczytaj pliki od nowa">Odśwież</button>
 </header>
 <p id="wstep">Porównanie skilli, zasad i uprawnień we wzorze startera, w ustawieniach ogólnych (~/.claude) i w projektach. Kliknij komórkę (albo przejdź strzałkami i naciśnij Enter), żeby zobaczyć treść, edytować, wyłączyć albo skopiować do innego miejsca.</p>
+<div id="podkarty" hidden>
+  <div class="rzad" role="group" aria-label="Część karty Poziomy">
+    <button class="maly" data-pod="poziomy">Projekty</button>
+    <button class="maly" data-pod="zestawy">Zestawy</button>
+  </div>
+  <p id="podkarty-opis" class="male"></p>
+</div>
 <div class="rzad" id="szukanie">
   <input type="search" id="szukaj" placeholder="Szukaj w nazwach i opisach" aria-label="Szukaj w nazwach i opisach wierszy">
   <span id="szukaj-wynik" class="male" role="status"></span>
