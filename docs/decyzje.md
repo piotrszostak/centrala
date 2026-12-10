@@ -525,3 +525,12 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 
 - Użytkownik: dwa kroki (skrypt w terminalu, potem skill w projekcie) są dziwne. Wybór: w edytorze jeden przycisk „Aktualizuj”. Proste zmiany nanosi jak dotąd (podgląd, commit), a gdy zostają konflikty, edytor sam uruchamia `./aktualizuj-projekt` i pokazuje dwa kroki: otworzyć projekt w Claude Code, wpisać `/aktualizuj-projekt`. Skrypt z terminala zostaje jako droga zapasowa i nie ma go już w instrukcji ani w edytorze. Odrzucone: zostawienie komendy terminala w oknie edytora.
 - (założenie) Gdy `.starter-aktualizacja/` już leży w projekcie, edytor jej nie nadpisuje, tylko przypomina o `/aktualizuj-projekt`. Projekt bez znanej wersji startera dalej prowadzi przez `./zaloz-projekt` (bez zmian).
+
+## 2026-12-10 – Formularz startu: uproszczenie (wypytanie)
+
+- Użytkownik: formularz jest skomplikowany (za dużo praktyk, niejasne nazwy, pytania „O Tobie”).
+- Jeden ekran: od razu „Kopiuj prompt” z polecanymi ustawieniami; pytania o osobę i praktyki pod „Dostosuj”. Odrzucone: same mniej kroków (bez wyboru ścieżki), sam brak formularza.
+- Druga opcja „Bez formularza”: prompt, po którym Claude w projekcie pyta na czacie. Odpowiedzi trafiają do zasad projektu i do pliku, z którego edytor startera proponuje nowe „polecane” (po zgodzie). Odrzucone: tylko do projektu.
+- Tryby praktyk zostają trzy (zawsze / proponuj / pomiń). Odrzucone: tylko wł./wył.
+- Praktyki zostają wszystkie, pogrupowane: sekcja to jedno zdanie, karty po kliknięciu. Odrzucone: skrócenie listy.
+- Nazwy: termin techniczny zostaje, gdy jest potrzebny, obok proste wyjaśnienie z przykładem.
