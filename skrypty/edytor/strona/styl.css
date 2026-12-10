@@ -2,6 +2,7 @@
   color-scheme: dark;
   --tlo: #16181c; --karta: #1f2228; --karta2: #262a31; --tekst: #e6e6e6; --szary: #9aa0a8; --linia: #343941;
   --akcent: #6d9bff; --czerwony: #ff7b72; --zielony: #6fd18a; --zolty: #e3b341;
+  --kolumna-ogolnych: #1c2333; --naglowek-ogolnych: #222c42; --linia-ogolnych: #34477a;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--tlo); color: var(--tekst); }
@@ -28,6 +29,10 @@ th .naglowek-kolumny .ic { color: var(--szary); }
 th { position: sticky; top: 0; background: var(--karta2); font-weight: 600; white-space: nowrap; }
 td.kom { text-align: center; cursor: pointer; white-space: nowrap; }
 td.kom:hover { background: var(--karta2); }
+/* Kolumna ogólnych (~/.claude): delikatne tło w odcieniu akcentu i linie z boków */
+th.kol-ogolne, td.kol-ogolne { background: var(--kolumna-ogolnych); border-left: 1px solid var(--linia-ogolnych); border-right: 1px solid var(--linia-ogolnych); }
+th.kol-ogolne { background: var(--naglowek-ogolnych); }
+td.kom.kol-ogolne:hover { background: var(--naglowek-ogolnych); }
 td.kom.wybrana { box-shadow: inset 0 0 0 2px var(--akcent); }
 .nazwa { font-weight: 600; word-break: break-word; }
 td .male, aside .male, pre { overflow-wrap: anywhere; }
@@ -39,7 +44,7 @@ td:first-child { min-width: 180px; }
 .znacznik.sama-ikona { padding: 0; }
 .znacznik.sama-ikona .ic { width: 18px; height: 18px; stroke-width: 2.4; }
 .s-jest, .s-jak-wzor, .s-jak-ogolny { color: var(--zielony); }
-.s-dziala-ogolny { color: var(--szary); }
+.s-dziala-ogolny { color: var(--szary); opacity: .6; }
 .s-tylko-recznie { background: #2b2d33; color: var(--zolty); }
 .s-najnowsza { color: var(--akcent); }
 td.kom .data { font-size: 11px; color: var(--szary); margin-top: 3px; }

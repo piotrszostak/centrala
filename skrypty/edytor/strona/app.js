@@ -7,7 +7,7 @@ const Edytor = (() => {
     'jak-ogolny': ['kopia', 'własna kopia, taka sama jak skill ogólny w ~/.claude/skills'],
     inny: ['inna niż wzór', 'treść różni się od wzoru startera'],
     'inny-ogolny': ['inna niż ogólny', 'nie ma go we wzorze; treść różni się od skilla ogólnego z ~/.claude/skills'],
-    'dziala-ogolny': ['działa (ogólny)', 'działa jako skill ogólny z ~/.claude/skills'],
+    'dziala-ogolny': ['', 'działa (ogólny): skill ogólny z ~/.claude/skills'],
     'tylko-recznie': ['tylko ręcznie', 'skill ogólny tylko na /nazwa: Claude nie użyje go sam (skillOverrides: user-invocable-only)'],
     'wylaczony-ogolny': ['wyłączony', 'skill ogólny wyłączony w ustawieniach projektu (skillOverrides: off)'],
     brak: ['', 'brak'],
@@ -71,9 +71,11 @@ const Edytor = (() => {
     k.hidden = !tekst;
   }
 
-  const znak = s => {
+  // dopisek: dodatkowa linia dymka (np. data ukryta pod znacznikiem).
+  const znak = (s, dopisek) => {
     const [krotko, dlugo] = ETYKIETY[s] || [s, s];
-    return el('span', { class: `znacznik s-${s}` + (krotko ? '' : ' sama-ikona'), title: dlugo },
+    return el('span', { class: `znacznik s-${s}` + (krotko ? '' : ' sama-ikona'), title: dopisek ? `${dlugo}\n${dopisek}` : dlugo,
+      'aria-label': krotko ? null : dlugo, role: krotko ? null : 'img' },
       IKONY_STANOW[s] ? ikona(IKONY_STANOW[s]) : null, krotko || null);
   };
 
@@ -103,6 +105,8 @@ const Edytor = (() => {
     }
   }
 
+  const czyOgolne = m => Boolean(stan.ogolne && m.id === stan.ogolne.id);
+
   // Kolumny macierzy: po wzorze dochodzi kolumna ogólnych (~/.claude); skille ogólne są w niej tylko do odczytu.
   function kolumny() {
     if (stan.macierz.kolumny) return stan.macierz.kolumny; // zestawy poziomów: kolumny z odpowiedzi serwera
@@ -113,11 +117,15 @@ const Edytor = (() => {
   }
 
   // Mała data ostatniej zmiany pod znacznikiem i „najnowsza”, gdy treści w wierszu się różnią.
-  function dataKomorki(w, id) {
-    const d = (w.daty || {})[id];
+  // Ukryta (zostaje w dymku): wzór i ogólne w wierszu bez rozjazdu, czyli gdy wszystko jest zgodne.
+  const ROZJAZDY = ['inny', 'inny-ogolny', 'rozjazd', 'nie-wgrany', 'tylko-w-claude'];
+  const zgodnyWiersz = w => !(w.najnowsza || []).length && !Object.values(w.komorki).some(s => ROZJAZDY.includes(s));
+  function dataKomorki(w, m) {
+    const d = (w.daty || {})[m.id];
     if (!d) return [null, ''];
-    const najnowsza = (w.najnowsza || []).includes(id);
+    const najnowsza = (w.najnowsza || []).includes(m.id);
     const opis = `${OPIS_ZRODLA[d.zrodlo] || ''} ${d.data}` + (najnowsza ? ', najnowsza z różniących się wersji w tym wierszu' : '');
+    if ((m.wzor || czyOgolne(m)) && zgodnyWiersz(w)) return [null, opis];
     return [el('div', { class: 'data', title: opis }, d.data + (ZRODLA_DATY[d.zrodlo] || ''),
       najnowsza ? el('div', {}, el('span', { class: 'znacznik s-najnowsza', title: 'Najnowsza z różniących się wersji w tym wierszu' },
         'najnowsza w wierszu')) : null), opis];
@@ -162,8 +170,9 @@ const Edytor = (() => {
     }
     const kol = kolumny();
     t.replaceChildren(el('tr', {}, el('th', {}, stan.rodzaj[0].toUpperCase() + stan.rodzaj.slice(1)),
-      kol.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka }, el('span', { class: 'naglowek-kolumny' },
-        ikona(stan.rodzaj === 'zestawy' ? 'tarcza' : m.wzor ? 'wzor' : stan.ogolne && m.id === stan.ogolne.id ? 'ogolne' : 'projekt'), m.nazwa),
+      kol.map(m => el('th', { scope: 'col', title: m.wzor ? null : m.sciezka, class: czyOgolne(m) ? 'kol-ogolne' : null },
+        el('span', { class: 'naglowek-kolumny' },
+          ikona(stan.rodzaj === 'zestawy' ? 'tarcza' : m.wzor ? 'wzor' : czyOgolne(m) ? 'ogolne' : 'projekt'), m.nazwa),
         Edytor.poziom ? Edytor.poziom.plakietka(m) : null, // plakietka poziomu: poziom.js
         Edytor.naglowki.map(f => f(m))))));
     if (!stan.macierz.wiersze.length) {
@@ -175,15 +184,15 @@ const Edytor = (() => {
         kol.map(m => {
           const s = stanKomorki(w, kol, m.id);
           const wybrana = stan.wybrana && stan.wybrana.wiersz.id === w.id && stan.wybrana.miejsce.id === m.id;
-          const [data, opisDaty] = dataKomorki(w, m.id);
+          const [data, opisDaty] = dataKomorki(w, m);
           return el('td', {
-            class: 'kom' + (wybrana ? ' wybrana' : ''), tabindex: 0,
+            class: 'kom' + (wybrana ? ' wybrana' : '') + (czyOgolne(m) ? ' kol-ogolne' : ''), tabindex: 0,
             'aria-label': `${w.nazwa}, ${m.nazwa}: ${(ETYKIETY[s] || [s, s])[1]}` + (opisDaty ? `, ${opisDaty}` : ''),
             onclick: () => otworzPanel(w, m),
             onkeydown: e => {
               if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); otworzPanel(w, m); } else przesunFokus(e);
             },
-          }, znak(s), data);
+          }, znak(s, data ? null : opisDaty), data);
         })));
     }
     filtruj();
@@ -250,6 +259,18 @@ const Edytor = (() => {
     odswiez();
   }
 
+  function pokazWybrana() {
+    const k = $('td.kom.wybrana');
+    if (!k) return;
+    const c = k.closest('.przewijanie'), r = k.getBoundingClientRect();
+    if (c) {
+      const cr = c.getBoundingClientRect();
+      if (r.right > cr.right) c.scrollLeft += r.right - cr.right + 8;
+      else if (r.left < cr.left) c.scrollLeft -= cr.left - r.left + 8;
+    }
+    if (!matchMedia('(max-width: 760px)').matches && (r.top < 60 || r.bottom > innerHeight)) k.scrollIntoView({ block: 'center', inline: 'nearest' });
+  }
+
   async function otworzPanel(wiersz, miejsce, bezPytania = false) {
     if (!bezPytania && !moznaPorzucic()) return;
     stan.niezapisane = null;
@@ -257,14 +278,9 @@ const Edytor = (() => {
     rysujMacierz();
     const panel = $('#panel');
     panel.hidden = false;
-    // Panel zwęża tabelę: kliknięta komórka zostaje w widoku (na telefonie strona przewija się do panelu).
-    if (!matchMedia('(max-width: 760px)').matches) {
-      requestAnimationFrame(() => {
-        const k = $('td.kom.wybrana');
-        const r = k && k.getBoundingClientRect();
-        if (r && (r.top < 60 || r.bottom > innerHeight)) k.scrollIntoView({ block: 'center', inline: 'nearest' });
-      });
-    }
+    // Panel zwęża tabelę: kliknięta komórka zostaje w widoku – tabela przewija się w poziomie (panel zasłaniał
+    // ostatnie kolumny), a na komputerze strona także w pionie (na telefonie strona przewija się do panelu).
+    requestAnimationFrame(pokazWybrana);
     panel.replaceChildren(el('p', { class: 'male' }, 'Wczytuję…'));
     try {
       const szczegoly = await api(`${stan.rodzaj}/szczegoly?miejsce=${encodeURIComponent(miejsce.id)}&id=${encodeURIComponent(wiersz.id)}`);
@@ -320,17 +336,27 @@ const Edytor = (() => {
     const kol = kolumny();
     const s = stanKomorki(wiersz, kol, miejsce.id);
     const nazwa = id => (kol.find(m => m.id === id) || {}).nazwa || id;
-    const data = id => ((wiersz.daty || {})[id] || {}).data;
+    const daty = wiersz.daty || {};
+    const tutaj = daty[miejsce.id];
+    // Dzień; przy tym samym dniu co data tej komórki także godzina z sekundami, żeby dało się porównać.
+    const kiedy = id => {
+      const d = daty[id];
+      return d && (tutaj && d.data === tutaj.data && d.czas ? `${d.data} ${d.czas}` : d.data);
+    };
     const p = szczegoly.odniesienie;
+    const najnowsze = wiersz.najnowsza || [];
     const czesci = [];
     if (s === 'inny' || s === 'inny-ogolny') {
       const z = p ? p.z : (kol.find(m => m.wzor) || {}).id;
-      const daty = data(z) && data(miejsce.id) ? ` (${nazwa(z)}: ${data(z)}, tutaj: ${data(miejsce.id)})` : '';
-      czesci.push(`Treść różni się od: ${nazwa(z)}${daty}.`);
-    }
-    const najnowsze = wiersz.najnowsza || [];
-    if (najnowsze.includes(miejsce.id)) czesci.push('To najnowsza z różniących się wersji w tym wierszu.');
-    else if (najnowsze.length) czesci.push(`Najnowsza wersja w wierszu: ${najnowsze.map(nazwa).join(', ')} (${data(najnowsze[0])}).`);
+      const tam = daty[z];
+      const inna = najnowsze.find(id => id !== z && id !== miejsce.id);
+      const dalej = najnowsze.includes(miejsce.id) && !najnowsze.includes(z) ? ', tutaj najnowsza wersja w wierszu'
+        : inna && !najnowsze.includes(z) ? `; najnowsza w wierszu: ${najnowsze.map(nazwa).join(', ')} (${kiedy(inna)})` : '';
+      czesci.push(!tam || !tutaj ? `Treść inna niż: ${nazwa(z)}${dalej}.`
+        : tam.t === tutaj.t ? `Treść inna niż: ${nazwa(z)}, zmienione w tej samej sekundzie (${kiedy(z)}): różnica jest tylko w treści, zobacz różnice${dalej}.`
+        : `Treść inna niż: ${nazwa(z)} (tam ${kiedy(z)}, tutaj ${kiedy(miejsce.id)})${dalej}.`);
+    } else if (najnowsze.includes(miejsce.id)) czesci.push('To najnowsza z różniących się wersji w tym wierszu.');
+    else if (najnowsze.length) czesci.push(`Najnowsza wersja w wierszu: ${najnowsze.map(nazwa).join(', ')} (${kiedy(najnowsze[0])}).`);
     const wynik = czesci.length ? [el('div', { class: 'zdanie-panelu' }, czesci.join(' '))] : [];
     if (!p) return wynik;
     const roznice = el('div', {},
