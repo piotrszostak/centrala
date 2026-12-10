@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -17,6 +18,11 @@ from test_szkielet import SKILL, Srodowisko, git  # noqa: E402
 
 STARA = 1600000000  # 2020-09-13
 NOWA = 1900000000  # 2030-03-17
+
+
+def czas(t):
+    """Godzina z sekundami w czasie lokalnym, jak w API (do porównania dwóch dat z tego samego dnia)."""
+    return datetime.fromtimestamp(t).strftime("%H:%M:%S")
 
 
 def commit_z_data(repo, opis, kiedy):
@@ -172,7 +178,7 @@ class TestDaty(ZOgolnymi):
 
     def test_data_commita_i_najnowsza(self):
         w = self.wiersze()["prototyp"]
-        self.assertEqual(w["daty"]["alfa"], {"data": "2030-03-17", "zrodlo": "commit", "t": NOWA})
+        self.assertEqual(w["daty"]["alfa"], {"data": "2030-03-17", "czas": czas(NOWA), "zrodlo": "commit", "t": NOWA})
         self.assertEqual(w["daty"]["wzor"]["zrodlo"], "commit")
         self.assertNotIn("beta", w["daty"], "komórka bez treści nie ma daty")
         self.assertEqual(w["najnowsza"], ["alfa"])
@@ -185,7 +191,8 @@ class TestDaty(ZOgolnymi):
         plik.write_text(SKILL.format(n="prototyp") + "zmiana\n")
         os.utime(plik, (NOWA + 100, NOWA + 100))
         w = self.wiersze()
-        self.assertEqual(w["prototyp"]["daty"]["wzor"], {"data": "2030-03-17", "zrodlo": "zmiany", "t": NOWA + 100})
+        self.assertEqual(w["prototyp"]["daty"]["wzor"], {"data": "2030-03-17", "czas": czas(NOWA + 100), "zrodlo": "zmiany",
+                                                    "t": NOWA + 100})
         self.assertEqual(w["prototyp"]["najnowsza"], ["wzor"])
         self.assertEqual(w["budget"]["daty"][M.OGOLNE]["zrodlo"], "commit", "data z commita w starterze")
         self.assertEqual(w["budget"]["daty"][M.OGOLNE]["t"], STARA)

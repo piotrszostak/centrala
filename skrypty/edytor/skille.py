@@ -143,7 +143,8 @@ def _historia(miejsce):
 
 
 def _data(miejsce, folder, nazwa, historia):
-    """Data ostatniej zmiany plików skilla: z commita, a przy niezacommitowanych zmianach albo bez gita z pliku."""
+    """Data ostatniej zmiany plików skilla (dzień, godzina z sekundami, znacznik t): z commita, a przy
+    niezacommitowanych zmianach albo bez gita z pliku."""
     korzen = miejsce.plik(f"{folder}/{nazwa}")
     pliki = [p for p in korzen.rglob("*")
              if p.is_file() and not p.is_symlink() and "__pycache__" not in p.relative_to(korzen).parts]
@@ -159,7 +160,8 @@ def _data(miejsce, folder, nazwa, historia):
             zrodlo, t = "commit", max(daty[s] for s in sciezki)
     if t is None:
         t = int(max(p.stat().st_mtime for p in pliki))
-    return {"data": datetime.fromtimestamp(t).date().isoformat(), "zrodlo": zrodlo, "t": t}
+    kiedy = datetime.fromtimestamp(t)
+    return {"data": kiedy.date().isoformat(), "czas": kiedy.strftime("%H:%M:%S"), "zrodlo": zrodlo, "t": t}
 
 
 def macierz(miejsca):
