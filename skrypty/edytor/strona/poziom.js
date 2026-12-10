@@ -13,7 +13,7 @@
     if (!p) return null;
     const rozpoznany = p.zrodlo === 'rozpoznany';
     const opis = `Wpływ Claude'a na komputer: ${p.numer}. ${p.nazwa}`
-      + (rozpoznany ? ' (rozpoznany z ustawień: projekt nie ma zapisanego poziomu)' : '') + '. Kliknij, żeby zmienić w karcie Poziomy.';
+      + (rozpoznany ? ' (rozpoznany z ustawień: projekt nie ma zapisanego poziomu)' : '') + '. Kliknij, żeby otworzyć panel poziomu tego projektu w karcie Poziomy.';
     return el('div', {}, el('button', {
       class: 'plakietka-poziomu' + (rozpoznany ? ' rozpoznany' : ''), title: opis, 'aria-label': opis,
       onclick: e => { e.stopPropagation(); Edytor.przejdz('poziomy', { projekt: m.id }); },
@@ -52,6 +52,10 @@
     const blad = el('div', { class: 'ostrzezenie', hidden: true });
     const uwaga = poprzedni ? el('div', { class: 'ostrzezenie', role: 'status' }, poprzedni.uwaga) : null;
     const przycisk = el('button', { class: 'glowny', disabled: !o.czysty });
+    const rozpoznany = o.obecny.zrodlo === 'rozpoznany';
+    // Poziom tylko rozpoznany z ustawień: wyraźny zapis na górze (ten sam ./zabezpiecz-projekt co „Zmień”, wymaga czystego gita).
+    const zapiszObecny = rozpoznany ? el('button', { class: 'glowny', disabled: !o.czysty }, 'Zapisz ten poziom w projekcie') : null;
+    const bladZapisu = el('div', { class: 'ostrzezenie', hidden: true });
     // Błąd z poprzedniego „Zmień” dotyczy poprzedniego wyboru: każda zmiana wyboru go chowa.
     const aktualizuj = () => {
       blad.hidden = true;
@@ -63,12 +67,13 @@
     // Uwaga o wczytaniu stanu od nowa znika, gdy użytkownik zmieni wybór, tak jak błąd.
     const zmianaWyboru = () => { if (uwaga) uwaga.hidden = true; aktualizuj(); };
     ogolne.addEventListener('change', zmianaWyboru);
-    przycisk.addEventListener('click', async () => {
+    // Zapis wybranego (albo rozpoznanego) poziomu; błąd pokazuje się przy klikniętym przycisku.
+    async function wykonaj(poziom, guzik, bladGuzika) {
       const zrodlo = ogolne.querySelector('input:checked');
-      przycisk.disabled = true;
-      blad.hidden = true;
+      guzik.disabled = true;
+      blad.hidden = bladZapisu.hidden = true;
       try {
-        const w = await api('poziom/zmien', { miejsce: m.id, poziom: wybrany, ogolne: zrodlo ? zrodlo.value : null, znacznik: o.znacznik });
+        const w = await api('poziom/zmien', { miejsce: m.id, poziom, ogolne: zrodlo ? zrodlo.value : null, znacznik: o.znacznik });
         wynik(m, w);
         odswiez();
       } catch (e) {
@@ -82,17 +87,23 @@
           odswiez();
           return;
         }
-        przycisk.disabled = false;
-        blad.textContent = e.message;
-        blad.hidden = false;
+        guzik.disabled = false;
+        bladGuzika.textContent = e.message;
+        bladGuzika.hidden = false;
       }
-    });
+    }
+    przycisk.addEventListener('click', () => wykonaj(wybrany, przycisk, blad));
+    if (zapiszObecny) zapiszObecny.addEventListener('click', () => wykonaj(o.obecny.id, zapiszObecny, bladZapisu));
     Edytor.pokazPanel(`Wpływ Claude'a na komputer: ${m.nazwa}`,
       uwaga,
-      o.obecny.zrodlo === 'rozpoznany' ? el('p', { class: 'male' },
-        `Projekt nie ma zapisanego poziomu; z ustawień wygląda na: ${o.obecny.numer}. ${o.obecny.nazwa}.`) : null,
       o.czysty ? null : el('div', { class: 'ostrzezenie' },
         'Projekt ma niezacommitowane zmiany: zacommituj je (także zmiany z edytora, przycisk na dole strony), potem zmień poziom.'),
+      rozpoznany ? el('div', { class: 'zapis-poziomu' },
+        el('p', {}, `Poziom niezapisany: projekt nie ma pliku z poziomem, a z ustawień wygląda na `,
+          el('b', {}, `${o.obecny.numer}. ${o.obecny.nazwa}`), '. Zapis utrwali go w projekcie (osobny commit).'),
+        el('div', { class: 'rzad' }, zapiszObecny,
+          o.czysty ? null : el('span', { class: 'male' }, 'Nieaktywny: najpierw zacommituj zmiany w projekcie (wyżej).')),
+        bladZapisu) : null,
       ...o.poziomy.map(p => opcjaPoziomu(p, o.obecny, wybrany, () => { wybrany = p.id; zmianaWyboru(); })),
       ogolne,
       el('div', { class: 'zdanie-panelu' }, `${RESTART} Edytor uruchomi ./zabezpiecz-projekt i zacommituje jego zmiany w projekcie.`),
@@ -123,17 +134,29 @@
       tr.classList.toggle('wybrany', tr.dataset.projekt === widok.projekt));
   }
 
-  function komorkaPoziomu(p) {
+  // Plakietka poziomu, dopisek „niezapisany” przy rozpoznanym i ostrzeżenie o niezacommitowanych zmianach
+  // (blokują zmianę i zapis poziomu).
+  function komorkaPoziomu(m) {
+    const p = m.poziom;
     const rozpoznany = p.zrodlo === 'rozpoznany';
-    return el('span', { class: 'znacznik plakietka-poziomu' + (rozpoznany ? ' rozpoznany' : '') },
-      ikona(rozpoznany ? 'pytanie' : 'tarcza'), `${p.numer}. ${p.nazwa}`);
+    return el('div', { class: 'komorka-poziomu' },
+      el('span', { class: 'znacznik plakietka-poziomu' + (rozpoznany ? ' rozpoznany' : '') },
+        ikona(rozpoznany ? 'pytanie' : 'tarcza'), `${p.numer}. ${p.nazwa}`),
+      rozpoznany ? el('span', { class: 'male', title: 'Rozpoznany z ustawień: projekt nie ma zapisanego poziomu' }, 'niezapisany') : null,
+      m.czysty === false ? el('span', { class: 'znacznik s-niezacommitowane', title: 'Zmiana i zapis poziomu wymagają zacommitowania tych zmian' },
+        ikona('uwaga'), 'niezacommitowane zmiany') : null);
+  }
+
+  function opisWiersza(m) {
+    return `${m.nazwa}: ${m.poziom.numer}. ${m.poziom.nazwa}` + (m.poziom.zrodlo === 'rozpoznany' ? ', niezapisany' : '')
+      + (m.czysty === false ? ', niezacommitowane zmiany' : '') + '. Enter otwiera zmianę poziomu.';
   }
 
   function rysuj(kontener, { miejsca }) {
     const projekty = miejsca.filter(m => m.poziom);
     const wiersz = m => el('tr', {
       'data-projekt': m.id, tabindex: 0, class: 'wiersz-projektu',
-      'aria-label': `${m.nazwa}: ${m.poziom.numer}. ${m.poziom.nazwa}, ${m.poziom.zrodlo}. Enter otwiera zmianę poziomu.`,
+      'aria-label': opisWiersza(m),
       onclick: () => otworz(m),
       onkeydown: e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); otworz(m); }
@@ -144,14 +167,12 @@
       },
     },
     el('td', {}, el('div', { class: 'nazwa' }, m.nazwa), el('div', { class: 'male' }, m.sciezka)),
-    el('td', {}, komorkaPoziomu(m.poziom)),
-    el('td', { class: 'male' }, m.poziom.zrodlo === 'rozpoznany'
-      ? 'rozpoznany z ustawień – kliknij, żeby zapisać' : 'zapisany w projekcie'));
+    el('td', {}, komorkaPoziomu(m)));
     kontener.replaceChildren(
       el('div', { class: 'przewijanie' }, el('table', { class: 'tabela-poziomow' },
-        el('tr', {}, el('th', {}, 'Projekt'), el('th', {}, 'Poziom'), el('th', {}, 'Zapis')),
+        el('tr', {}, el('th', {}, 'Projekt'), el('th', {}, 'Poziom')),
         projekty.length ? projekty.map(wiersz)
-          : el('tr', {}, el('td', { colspan: 3, class: 'male' }, 'Nie ma jeszcze projektów.')))));
+          : el('tr', {}, el('td', { colspan: 2, class: 'male' }, 'Nie ma jeszcze projektów.')))));
     // Panel otwarty przed odświeżeniem (albo projekt z plakietki) rysuje się od nowa; wynik zmiany
     // i okno wczytane od nowa z uwagą zostają takie, jakie są.
     const otwarty = projekty.find(m => m.id === widok.projekt);
