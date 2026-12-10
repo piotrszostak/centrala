@@ -1,0 +1,99 @@
+"""Zestawy poziomów w edytorze (karta „Poziomy” → „Zestawy”): kolumny to pliki ustawień poziomów w starterze,
+wiersze jak w karcie Uprawnienia, edycja przez plan uprawnień, commit razem ze zmianami wzoru."""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+STARTER = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
+
+import miejsca as M  # noqa: E402
+import poziom as P  # noqa: E402
+import serwer  # noqa: E402
+import zestawy as Z  # noqa: E402
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout
+
+
+class Zestawy(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.starter = self.tmp / "starter"
+        for p in P.POZIOMY:
+            cel = self.starter / P.plik_ustawien(STARTER, p).relative_to(STARTER)
+            cel.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(P.plik_ustawien(STARTER, p), cel)
+        (self.starter / "wzor/CLAUDE.md").write_text("# __NAZWA__\n")
+        git(self.starter, "init", "-q", "-b", "main")
+        git(self.starter, "config", "user.name", "Test")
+        git(self.starter, "config", "user.email", "test@example.com")
+        git(self.starter, "add", "-A")
+        git(self.starter, "commit", "-q", "-m", "start")
+        (self.tmp / "sandbox").mkdir()
+        self.edytor = serwer.Edytor(self.starter, self.tmp / "sandbox", self.tmp / "lista", self.tmp / "dom")
+
+    def api(self, metoda, sciezka, dane=None, zapytanie=None):
+        return self.edytor.obsluz(metoda, sciezka, zapytanie or {}, dane or {})
+
+    def test_macierz_kolumny_poziomow_i_obecnosc_ustawien(self):
+        kod, m = self.api("GET", "/api/zestawy/macierz")
+        self.assertEqual(kod, 200)
+        self.assertEqual([k["id"] for k in m["kolumny"]], [f"zestaw-{p}" for p in P.POZIOMY])
+        self.assertEqual(m["kolumny"][1]["nazwa"], "2. Projekt i pytania")
+        self.assertTrue(all(k["wzor"] for k in m["kolumny"]))
+        sandbox = next(w for w in m["wiersze"] if w["id"] == "sandbox.enabled")
+        self.assertEqual(sandbox["komorki"], {"zestaw-izolacja": "jest", "zestaw-pytania": "brak",
+                                              "zestaw-swobodnie": "brak", "zestaw-kontener": "brak"})
+
+    def test_zapis_w_pliku_poziomu_i_commit_razem_ze_wzorem(self):
+        dane = {"miejsce": "zestaw-swobodnie", "akcja": "dodaj",
+                "dane": {"lista": "permissions.deny", "wpis": "WebFetch"}}
+        kod, p = self.api("POST", "/api/zestawy/podglad", dane)
+        self.assertEqual(kod, 200)
+        self.assertIn("3. Swobodnie", p["opis"])
+        self.assertEqual([z["sciezka"] for z in p["zmiany"]], ["skrypty/ustawienia-swobodnie.json"])
+        kod, w = self.api("POST", "/api/zestawy/zapisz", {**dane, "znacznik": p["znacznik"]})
+        self.assertEqual(kod, 200)
+        plik = P.plik_ustawien(self.starter, "swobodnie")
+        self.assertIn("WebFetch", json.loads(plik.read_text())["permissions"]["deny"])
+        self.assertNotIn("WebFetch", json.dumps(json.loads(P.plik_ustawien(self.starter, "pytania").read_text())))
+        # Zmiana czeka na commit pod wzorem startera (przycisk na dole strony), nie pod osobną kolumną.
+        wzor = next(m for m in M.znajdz(self.starter, self.tmp / "sandbox") if m.wzor)
+        _, miejsca = self.api("GET", "/api/miejsca")
+        self.assertEqual(next(m for m in miejsca["miejsca"] if m["wzor"])["niezacommitowane"],
+                         [p["opis"]])
+        kod, c = self.api("POST", "/api/commit", {"miejsce": wzor.id})
+        self.assertEqual(kod, 200)
+        self.assertIn("ustawienia-swobodnie.json", git(self.starter, "show", "--name-only", "--format=", "HEAD"))
+        self.assertEqual(git(self.starter, "status", "--porcelain"), "")
+
+    def test_szczegoly_i_kopiowanie_miedzy_poziomami(self):
+        kod, s = self.api("GET", "/api/zestawy/szczegoly", zapytanie={"miejsce": "zestaw-pytania", "id": "sandbox.enabled"})
+        self.assertEqual(kod, 200)
+        dane = {"miejsce": "zestaw-pytania", "akcja": "kopiuj", "dane": {"z": "zestaw-izolacja", "id": "sandbox.enabled"}}
+        kod, p = self.api("POST", "/api/zestawy/podglad", dane)
+        self.assertEqual(kod, 200)
+        self.api("POST", "/api/zestawy/zapisz", {**dane, "znacznik": p["znacznik"]})
+        self.assertIs(json.loads(P.plik_ustawien(self.starter, "pytania").read_text())["sandbox"]["enabled"], True)
+
+    def test_znaczniki_wzoru_zostaja(self):
+        m = Z.miejsca(self.starter)[1]
+        self.assertEqual(M.przenies_tekst("__FOLDER_PROJEKTU__/x", Z.miejsca(self.starter)[0], m), "__FOLDER_PROJEKTU__/x")
+
+    def test_nieznane_miejsce_i_sciezka_poza_plikiem_poziomu(self):
+        with self.assertRaises(M.BladUzytkownika):  # 409 zwraca dopiero handler HTTP
+            self.api("POST", "/api/zestawy/podglad", {"miejsce": "nie-ma", "akcja": "dodaj",
+                                                     "dane": {"lista": "permissions.deny", "wpis": "X"}})
+        with self.assertRaises(M.BladUzytkownika):
+            M._bezpieczna(Z.miejsca(self.starter)[2], "../poza.json")
+
+
+if __name__ == "__main__":
+    unittest.main()

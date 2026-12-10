@@ -18,6 +18,7 @@ import poziom
 import skille
 import uprawnienia
 import zasady
+import zestawy
 
 RODZAJE = {r.NAZWA: r for r in (skille, zasady, uprawnienia)}
 Z_OGOLNYMI = (skille, zasady, uprawnienia)  # zakładki z kolumną ogólnych (skille i zasady ze startera, ustawienia z ~/.claude)
@@ -103,6 +104,8 @@ class Edytor:
         if czesci == ["poziom", "zmien"] and metoda == "POST":  # ./zabezpiecz-projekt --poziom … i commit
             with self.blokada:
                 return 200, poziom.zmien(self.starter, M.po_id(miejsca, dane.get("miejsce", "")), dane, self.dziennik)
+        if czesci[:1] == ["zestawy"]:  # zestawy poziomów: pliki ustawień poziomów w starterze
+            return zestawy.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
         if czesci[:1] == ["aktualizacja"]:  # aktualizacja projektu ze startera
             return aktualizacja.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
         if len(czesci) != 2 or czesci[0] not in RODZAJE:
