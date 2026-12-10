@@ -86,6 +86,17 @@ class TestPlakietka(Srodowisko):
         self.assertEqual(poziomy["beta"], {"id": "izolacja", "numer": 1, "nazwa": "Izolacja", "zrodlo": "rozpoznany"})
         self.assertNotIn("poziom", wynik["ogolne"])
 
+    def test_czysty_git_projektu_w_miejscach(self):
+        """Tabela poziomów ostrzega przed niezacommitowanymi zmianami, zanim panel odmówi zapisu poziomu."""
+        self.projekt("alfa", po_zmianie_poziomu("pytania"), poziom="pytania")
+        beta = self.projekt("beta", WZOR)
+        (beta / "nowy.txt").write_text("x\n")
+        edytor = serwer.Edytor(self.starter, self.baza, self.tmp / "lista", self.tmp / "dom")
+        kod, wynik = edytor.obsluz("GET", "/api/miejsca", {}, {})
+        self.assertEqual(kod, 200)
+        czyste = {m["id"]: m.get("czysty") for m in wynik["miejsca"]}
+        self.assertEqual(czyste, {"wzor": None, "alfa": True, "beta": False})
+
 
 class TestUprawnieniaWzgledemPoziomu(Srodowisko):
     def test_projekt_na_pytaniach_bez_falszywych_poluzowan(self):
