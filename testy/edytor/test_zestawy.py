@@ -99,6 +99,27 @@ class Zestawy(unittest.TestCase):
         with self.assertRaises(M.BladUzytkownika):
             self.api("POST", "/api/zestawy/opis", {"poziom": "swobodnie", "zdanie": "", "szczegoly": []})
 
+    def test_obca_zmiana_w_pliku_opisow_blokuje_zapis_opisu(self):
+        # Ręczna, niezacommitowana poprawka pliku opisów nie może wejść do commita edytora po cichu.
+        plik = self.starter / P.PLIK_OPISOW
+        plik.write_text(plik.read_text() + "\n# ręczna poprawka\n")
+        swob = self.api("GET", "/api/zestawy/opisy")[1]["poziomy"][2]
+        with self.assertRaisesRegex(M.BladUzytkownika, "spoza edytora"):
+            self.api("POST", "/api/zestawy/opis", {"poziom": "swobodnie", "zdanie": "nowe zdanie.",
+                                                  "szczegoly": swob["szczegoly"]})
+        self.assertIn("# ręczna poprawka", plik.read_text())
+        self.assertNotIn("nowe zdanie.", plik.read_text())
+        _, miejsca = self.api("GET", "/api/miejsca")
+        self.assertEqual(next(m for m in miejsca["miejsca"] if m["wzor"])["niezacommitowane"], [])
+
+    def test_drugi_zapis_opisu_po_pierwszym_przechodzi(self):
+        # Zmiana zapisana wcześniej przez edytor nie jest obca.
+        swob = self.api("GET", "/api/zestawy/opisy")[1]["poziomy"][2]
+        for zdanie in ("pierwsze.", "drugie."):
+            kod, _ = self.api("POST", "/api/zestawy/opis", {"poziom": "swobodnie", "zdanie": zdanie,
+                                                           "szczegoly": swob["szczegoly"]})
+            self.assertEqual(kod, 200)
+
     def test_zmiana_zestawu_przypomina_o_opisie(self):
         _, p = self.api("POST", "/api/zestawy/podglad", {"miejsce": "zestaw-swobodnie", "akcja": "dodaj",
                                                         "dane": {"lista": "permissions.deny", "wpis": "WebFetch"}})

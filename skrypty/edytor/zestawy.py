@@ -67,6 +67,7 @@ def obsluz(edytor, metoda, czesci, zapytanie, dane, wszystkie):
         wzor = next(m for m in wszystkie if m.wzor)
         poziom = str(dane.get("poziom", ""))
         with edytor.blokada:
+            M.sprawdz_obce(wzor, [P.PLIK_OPISOW], edytor.dziennik)
             wynik = P.zapisz_opis_poziomu(edytor.starter, poziom, dane.get("zdanie", ""), dane.get("szczegoly"))
             edytor.dziennik.dodaj(wzor, f"opis poziomu {wynik['numer']}. {wynik['nazwa']}", [P.PLIK_OPISOW])
         return 200, {"poziom": wynik, "niezacommitowane": edytor.dziennik.stan(wzor)}

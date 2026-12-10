@@ -305,6 +305,14 @@ def _zmienione(repo):
     return wynik - {""}
 
 
+def sprawdz_obce(miejsce, sciezki, dziennik):
+    """Odmawia, gdy któraś ścieżka ma niezacommitowane zmiany spoza edytora: commit edytora wciągnąłby je po cichu."""
+    obce = (_zmienione(miejsce.repo) - dziennik.sciezki(miejsce)) & set(sciezki)
+    if obce:
+        raise BladUzytkownika("Te pliki mają niezacommitowane zmiany spoza edytora: " + ", ".join(sorted(obce))
+                              + ". Zacommituj je albo odłóż i spróbuj jeszcze raz.")
+
+
 def zapisz(miejsce, plan, oczekiwany, dziennik):
     """Zapisuje plan (bez commita) i dopisuje go do dziennika. Zwraca listę zapisanych ścieżek."""
     if miejsce.ogolne:
@@ -319,10 +327,7 @@ def zapisz(miejsce, plan, oczekiwany, dziennik):
         zmiany.append(Zmiana(MAPA, mapa))
     repo = miejsce.repo.resolve()
     sciezki = [str(_bezpieczna(miejsce, z.sciezka).relative_to(repo)) for z in zmiany]
-    obce = (_zmienione(miejsce.repo) - dziennik.sciezki(miejsce)) & set(sciezki)
-    if obce:
-        raise BladUzytkownika("Te pliki mają niezacommitowane zmiany spoza edytora: " + ", ".join(sorted(obce))
-                              + ". Zacommituj je albo odłóż i spróbuj jeszcze raz.")
+    sprawdz_obce(miejsce, sciezki, dziennik)
     _zapisz_pliki(miejsce, zmiany)
     dziennik.dodaj(miejsce, plan.opis, sciezki)
     return sciezki
