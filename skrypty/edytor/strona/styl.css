@@ -90,6 +90,9 @@ aside pre { white-space: pre-wrap; }
 #lista-problemy .ostrzezenie { margin: 0 0 6px; }
 #lista-sekcja { margin-top: 14px; background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: 10px 12px; }
 #lista-sekcja p { margin: 4px 0 8px; }
+#lista-sekcja.zwiezla { padding: 4px 12px; }
+#lista-sekcja.zwiezla .wpis-listy + .wpis-listy { border-top: 1px solid var(--linia); }
+#lista-sekcja.zwiezla .wpis-listy { padding: 4px 0; }
 #lista-sekcja ul { list-style: none; margin: 0; padding: 0; }
 #lista-sekcja li { padding: 6px 0; border-top: 1px solid var(--linia); }
 .wpis-listy { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
@@ -130,7 +133,12 @@ tr.wiersz-projektu:hover { background: var(--karta2); }
 tr.wiersz-projektu.wybrany { box-shadow: inset 0 0 0 2px var(--akcent); }
 tr.wiersz-projektu:focus-visible { outline: 2px solid var(--akcent); outline-offset: -2px; }
 .tabela-poziomow td { vertical-align: middle; }
-@media (max-width: 760px) { .tabela-poziomow th:nth-child(3), .tabela-poziomow td:nth-child(3) { display: none; } }
+.komorka-poziomu { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.komorka-poziomu .plakietka-poziomu { margin-top: 0; }
+.s-niezacommitowane { background: #3d1a18; color: var(--czerwony); }
+.zapis-poziomu { border: 1px solid var(--zolty); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.zapis-poziomu p { margin: 0 0 6px; }
+.zapis-poziomu .rzad { margin-top: 0; align-items: center; }
 /* Opisy poziomów pod tabelą zestawów (opisy.js) */
 #opisy-sekcja { margin-top: 14px; background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: 10px 12px; }
 .opisy-poziomow { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-top: 8px; }
