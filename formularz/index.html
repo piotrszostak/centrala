@@ -32,44 +32,21 @@
           <section class="view" data-view="start">
             <h1 tabindex="-1">Jak agent ma pracować w tym projekcie</h1>
             <p class="lead">
-              Wybierz, jak Claude ma z Tobą rozmawiać i czego pilnować. Na końcu skopiujesz prompt i wkleisz go
-              w nowej rozmowie z Claude Code w folderze projektu.
+              Polecane ustawienia są już wybrane. Wystarczy skopiować prompt i wkleić go w Claude Code.
             </p>
-
             <ol class="steps">
-              <li>Przechodzisz kilka krótkich kroków. Polecane ustawienia są już zaznaczone.</li>
-              <li>W ostatnim kroku klikasz „Kopiuj prompt” i wklejasz go w Claude Code otwartym w folderze projektu.</li>
-              <li>Claude pokazuje plan i zmienia pliki dopiero po Twojej zgodzie.</li>
+              <li>Kliknij „Kopiuj prompt”.</li>
+              <li id="start-open">Otwórz Claude Code w folderze projektu.</li>
+              <li>Wklej prompt jako pierwszą wiadomość. Claude pokaże plan i zmieni pliki dopiero po Twojej zgodzie.</li>
             </ol>
-
-            <fieldset class="question">
-              <legend class="field-label">Którą ścieżką chcesz iść?</legend>
-              <div class="path-options">
-                <label class="path-option">
-                  <input type="radio" name="setting:path" value="quick" />
-                  <span class="path-option__title">Szybka</span>
-                  <span class="path-option__text">
-                    Kilka pytań i polecane ustawienia przyjmowane całymi sekcjami. Szczegóły otwierasz tylko
-                    tam, gdzie Cię ciekawią.
-                  </span>
-                </label>
-                <label class="path-option">
-                  <input type="radio" name="setting:path" value="full" />
-                  <span class="path-option__title">Pełna</span>
-                  <span class="path-option__text">Wszystkie pytania i każda praktyka osobno, sekcja po sekcji.</span>
-                </label>
-              </div>
-              <div class="answer-note">
-                <label class="answer-note__label" for="answer-note-path">Dopowiedz (nieobowiązkowe)</label>
-                <div class="answer-note__field">
-                  <textarea id="answer-note-path" name="answerNote:path" rows="2"></textarea>
-                </div>
-              </div>
-              <p class="hint">
-                Ścieżkę możesz zmienić w każdej chwili, wracając do tego kroku. Dotychczasowe wybory zostają.
-              </p>
-            </fieldset>
-
+            <div class="actions">
+              <button type="button" class="button button--primary" id="copy-button-start">Kopiuj prompt</button>
+              <a class="button" href="#about-you">Dostosuj</a>
+            </div>
+            <p class="hint">
+              „Dostosuj” prowadzi przez pytania o Ciebie i praktyki: jak Claude ma z Tobą rozmawiać i czego pilnować.
+              Polecane są tam już zaznaczone, więc zmieniasz tylko to, co chcesz.
+            </p>
             <p class="notice">
               Strona działa z dysku i nic nie wysyła w sieć. Odpowiedzi zapisują się tylko w tej przeglądarce,
               więc możesz przerwać i wrócić.

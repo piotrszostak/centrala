@@ -117,6 +117,16 @@ p {
   padding: 2rem 1.25rem 4rem;
 }
 
+/* Start to jeden ekran: lista kroków i licznik pojawiają się dopiero po „Dostosuj”. */
+body[data-view='start'] .layout {
+  grid-template-columns: minmax(0, 44rem);
+}
+
+body[data-view='start'] .step-nav,
+body[data-view='start'] .step-progress {
+  display: none;
+}
+
 .step-nav {
   position: sticky;
   inset-block-start: 1.5rem;

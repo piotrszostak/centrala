@@ -18,7 +18,7 @@ Na każdym poziomie działa blokada gita i bramka przed commitem. W kontenerze z
 ## Nowy projekt
 
 1. Załóż folder albo weź istniejący, także z kodem, w dowolnym miejscu. W terminalu, w tym folderze: `./zaloz-projekt <folder>`. Sama nazwa, bez `/`, zakłada folder w `~/sandbox/` (inny folder bazowy ustawisz zmienną `PROJEKTY_DIR`). Skrypt zapyta o poziom wpływu na komputer (bez pytań: `--poziom izolacja|pytania|swobodnie|kontener`, przy kontenerze też `--ogolne starter-krotkie|starter-pelne|komputer|brak`). Niczego nie nadpisuje: Twoje pliki zostają, a wersja ze wzoru leży obok do porównania w `.starter/wzor/`. Gita zakłada tylko wtedy, gdy go nie ma.
-2. Skrypt otworzy w przeglądarce formularz startu. Odpowiadasz na kilka pytań o sobie i wybierasz praktyki: zawsze, proponuj albo pomiń. Ścieżka szybka przyjmuje polecane ustawienia całymi sekcjami. Na końcu klikasz „Kopiuj prompt”.
+2. Skrypt otworzy w przeglądarce formularz startu. Polecane ustawienia są już wybrane: wystarczy kliknąć „Kopiuj prompt”. „Dostosuj” prowadzi przez pytania o Tobie i praktyki (zawsze, proponuj albo pomiń).
 3. Otwórz folder w Claude Code (w terminalu `cd <folder>` i `claude`, w aplikacji desktopowej wybierz go jako folder sesji; przy kontenerze w terminalu `./claude-w-kontenerze`), potwierdź zaufanie i wklej prompt. Claude obejrzy projekt i pokaże jeden plan. Po Twoim „ok” zostawi wybrane skille, resztę wyłączy (włączysz ją w edytorze), zapisze zasady Twoimi słowami, opisze aplikację i usunie `.starter/`.
 4. Z izolacją: restart Claude Code w projekcie i `/sprawdz-izolacje`, żeby sprawdzić, że blokady działają.
 

@@ -1,11 +1,11 @@
-// Formularz startu projektu: kroki, ścieżka szybka i pełna, tryby praktyk, zapis w przeglądarce, kopiowanie promptu.
+// Formularz startu projektu: start na jednym ekranie (od razu „Kopiuj prompt”), „Dostosuj” z krokami, tryby praktyk, zapis w przeglądarce, kopiowanie promptu.
 'use strict';
 (function formularz() {
   const KLUCZ_ZAPISU = 'starter-formularz';
   const POMIN = 'skip';
   const PRAKTYKI = 'practices';
   const WIDOKI = [
-    { id: 'start', tytul: 'Jak to działa' },
+    { id: 'start', tytul: 'Start' },
     { id: 'about-you', tytul: 'O Tobie' },
     { id: PRAKTYKI, tytul: 'Praktyki' },
     { id: 'summary', tytul: 'Podsumowanie' },
@@ -74,6 +74,7 @@
   form.addEventListener('click', akcjaSekcji);
   form.addEventListener('submit', e => e.preventDefault());
   document.getElementById('copy-button').addEventListener('click', kopiuj);
+  document.getElementById('copy-button-start').addEventListener('click', kopiuj);
   document.getElementById('reset-button').addEventListener('click', odNowa);
 
   function zmianaKontrolki(e) {
@@ -172,7 +173,7 @@
   }
 
   function otworzDlaSciezki() {
-    for (const d of form.querySelectorAll('[data-opens-on-full-path]')) d.open = stan.settings.path === 'full';
+    for (const d of form.querySelectorAll('[data-opens-on-full-path]')) d.open = false;
   }
 
   function widokSekcji(g) {
@@ -180,8 +181,7 @@
   }
 
   function kolejnosc() {
-    const sekcje = stan.settings.path === 'full' ? katalog.practiceGroups.map(widokSekcji) : [];
-    return WIDOKI.flatMap(({ id }) => (id === PRAKTYKI ? [id, ...sekcje] : [id]));
+    return WIDOKI.map(({ id }) => id); // karty sekcji to wycieczki z przeglądu praktyk
   }
 
   function tytul(id) {
@@ -204,6 +204,7 @@
     const wiersz = sekcja && form.querySelector(`[data-group-row="${CSS.escape(sekcja.id)}"]`);
     biezacy = id;
     for (const w of form.querySelectorAll('[data-view]')) w.hidden = w.dataset.view !== id;
+    document.body.dataset.view = id; // start to jeden ekran: bez listy kroków (styles.css)
     nawigacja();
     ogloszenie('');
     if (!fokus) return;
@@ -223,7 +224,8 @@
     const wycieczka = pozycja === -1;
     postep.textContent = wycieczka ? `${tytul(PRAKTYKI)}: szczegóły sekcji` : `Krok ${pozycja + 1} z ${k.length}`;
     const poprzedni = wycieczka ? undefined : k[pozycja - 1];
-    const nastepny = wycieczka ? PRAKTYKI : k[pozycja + 1];
+    // Na starcie „Dalej” zastępują przyciski „Kopiuj prompt” i „Dostosuj”.
+    const nastepny = wycieczka ? PRAKTYKI : biezacy === WIDOKI[0].id ? undefined : k[pozycja + 1];
     wskaz(wstecz, poprzedni, 'Wstecz');
     wskaz(dalej, nastepny, wycieczka ? 'Wróć do przeglądu praktyk' : nastepny && `Dalej: ${tytul(nastepny)}`);
     for (const a of linkiKrokow.querySelectorAll('a')) {
@@ -249,7 +251,7 @@
     rysujStale();
     linkiKrokow.replaceChildren(...WIDOKI.map(linkKroku));
     if (projekt) {
-      document.getElementById('summary-open').replaceChildren(...(poziom.id === 'kontener'
+      for (const id of ['summary-open', 'start-open']) document.getElementById(id).replaceChildren(...(poziom.id === 'kontener'
         ? ['W terminalu, w folderze ', el('code', { text: projekt.path }), ', uruchom ', el('code', { text: './claude-w-kontenerze' }), '.']
         : ['Otwórz Claude Code w folderze ', el('code', { text: projekt.path }), '.']));
     }
@@ -428,13 +430,6 @@
 
   function widokGrupy(g) {
     const uwagaId = `note-${g.id}`;
-    // Na ścieżce szybkiej ten sam powrót daje już przycisk nawigacji pod spodem.
-    const powrot = el('div', { class: 'actions' }, [
-      el('a', { class: 'button', href: `#${PRAKTYKI}`, text: 'Wróć do przeglądu' }),
-    ]);
-    odswiezacze.push(() => {
-      powrot.hidden = stan.settings.path !== 'full';
-    });
     return el('section', { class: 'view', 'data-view': widokSekcji(g), hidden: 'hidden' }, [
       el('h1', { tabindex: '-1', text: g.title }),
       el('p', { class: 'view__intro', text: g.intro }),
@@ -445,7 +440,6 @@
         el('label', { class: 'field-label', for: uwagaId, text: 'Uwagi do tej sekcji (nieobowiązkowe)' }),
         el('textarea', { id: uwagaId, name: `note:${g.id}`, rows: '2' }),
       ]),
-      powrot,
     ]);
   }
 
