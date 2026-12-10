@@ -53,6 +53,15 @@ class Zestawy(unittest.TestCase):
         self.assertEqual(sandbox["komorki"], {"zestaw-izolacja": "jest", "zestaw-pytania": "brak",
                                               "zestaw-swobodnie": "brak", "zestaw-kontener": "brak"})
 
+    def test_macierz_z_grupami_i_wartosciami(self):
+        kod, m = self.api("GET", "/api/zestawy/macierz")
+        self.assertEqual(m["grupy"][0]["id"], "ogolne")
+        tryb = next(w for w in m["wiersze"] if w["id"] == "permissions.defaultMode")
+        self.assertEqual(tryb["grupa"], "ogolne")
+        self.assertTrue(all(isinstance(v, str) for v in tryb.get("wartosci", {}).values()))
+        sandbox = next(w for w in m["wiersze"] if w["id"] == "sandbox.enabled")
+        self.assertEqual(sandbox["wartosci"]["zestaw-izolacja"], "true")
+
     def test_zapis_w_pliku_poziomu_i_commit_razem_ze_wzorem(self):
         dane = {"miejsce": "zestaw-swobodnie", "akcja": "dodaj",
                 "dane": {"lista": "permissions.deny", "wpis": "WebFetch"}}
