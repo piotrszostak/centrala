@@ -511,3 +511,12 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 - Zestawy: kolumny to pliki ustawień poziomów udające miejsca wzoru, więc tabela, panel, „kopiuj z”, podgląd różnicy i ostrzeżenia o poluzowaniach są te same co w karcie Uprawnienia; komórka pokazuje obecność ustawienia (✓ / —), bez porównania ze wzorem. Zapis zestawu i opisu trafia pod commit wzoru startera (przycisk na dole). (założenie)
 - Opisy poziomów pod tabelą: pole zdania i punkty po jednym w linii; łącznik „-” na początku to wada „−”. Podgląd zmiany zestawu ma uwagę „Sprawdź opis poziomu …”. (założenie)
 - Zapis zestawu przepisuje plik formatem edytora (np. hook w kilku liniach) – tak jak dotąd w karcie Uprawnienia.
+
+## 2026-12-10 – Edytor: poprawki z nagrania użytkownika (karty Skille i Poziomy)
+
+- Skille: panel „inna niż wzór” w jednym zdaniu; przy dwóch datach z tego samego dnia godzina z sekundami (pole `czas` w API), przy tej samej sekundzie „różnica tylko w treści”; „najnowsza w wierszu” tylko, gdy to trzecie miejsce. Powód: użytkownik nie mógł porównać dwóch identycznych dat.
+- Kolumna „Ogólne (~/.claude)” ma własne tło i linie z boków (wszystkie karty z tą kolumną) – prośba użytkownika.
+- Komórki „działa (ogólny)” to blada ikonka globu; daty wzoru i ogólnych tylko w wierszach z rozjazdem (reszta w dymku). Po otwarciu panelu tabela przewija się do wybranej komórki. Przyciski skilla ogólnego mówią, skąd usuwają/wyłączają. (założenia)
+- Poziomy → Projekty: bez kolumny „Zapis”; w kolumnie Poziom dopisek „niezapisany” i plakietka „niezacommitowane zmiany” (pole `czysty` w API); w panelu przycisk „Zapisz ten poziom w projekcie”. „Projekty z listy” z samymi duplikatami – po linii na wpis. (założenia)
+- Zestawy i Uprawnienia: przełączniki i „inne” pokazują krótką wartość zamiast ✓; wiersze w zwijanych grupach z licznikiem (dłuższe niż 8 wierszy zwinięte, chyba że mają poluzowanie), szukanie rozwija grupy z trafieniami. (założenia)
+- Odrzucone: prototyp wariantów (użytkownik: „przystąp do napraw”).
