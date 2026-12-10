@@ -547,3 +547,10 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 - Post-mortem: 9 razy w 8 sesjach dopytywanie „co mam kliknąć”, „podaj komendy”. Wybór: jedno zdanie w „Jak ze mną pracować” – numerowane kroki, komenda gotowa do skopiowania, przycisk z nazwą i miejscem, na końcu co ma być widać. Miejsca: `CLAUDE.md` startera, zasady ogólne (pełne i krótkie), `wzor/CLAUDE.md`.
 - (założenie) W formularzu reguła należy do praktyki „Prosty język” (jedno zdanie dopisane do jej opisu); bez zmiany `version` katalogu, bo wybory użytkownika się nie zmieniają.
 - Odrzucone: osobny skill – `terminal-walkthrough` prowadzi po komendach z czekaniem, a ta zasada dotyczy tylko formatu każdej ręcznej czynności.
+
+## 2026-12-10 – Projekty próbne zakłada agent; raport izolacji w pliku (post-mortem)
+
+- Post-mortem: użytkownik ok. 20 razy przeklejał wyniki między sesją projektu próbnego a starterem i 7 razy przypominał, że testy i projekty próbne ma robić agent.
+- `CLAUDE.md` startera: prawdziwe projekty zakłada użytkownik, próbne (`~/sandbox/proba-*`, kopie w scratchpadzie) agent sam (`--poziom`, `--bez-przegladarki`, kopia listy); użytkownikowi zostaje tylko to, czego technicznie nie da się zrobić, nazwane jednym zdaniem. W zasadach ogólnych (obie wersje i `~/.claude/CLAUDE.md`) wyjątek od „sam jej nie uruchamiaj” dla projektów próbnych w sesji startera. Wpis z 2026-11-29 o wklejaniu wyjątków ustawień w prawdziwych projektach zostaje.
+- `/sprawdz-izolacje` zapisuje pełny raport do `.izolacja-wynik.md` w głównym folderze projektu; sesja startera czyta go zamiast wklejki. Plik w `.gitignore` wzoru, a `./zabezpiecz-projekt` dopisuje go jak `.post-mortem/`. Odrzucone (założenie): `.starter/izolacja-wynik.md` z propozycji post-mortem – `.starter/` blokuje ponowny `./zaloz-projekt` i nie istnieje w projektach zabezpieczonych samym `./zabezpiecz-projekt`.
+- (założenie) `version` katalogu formularza bez zmian: zmienił się tylko opis praktyki, nie jej skład.

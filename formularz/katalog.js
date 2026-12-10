@@ -234,7 +234,7 @@ window.STARTER_CATALOG = {
   },
   "isolation": {
     "title": "Izolacja",
-    "summary": "Izolacja to odgrodzenie agenta od reszty komputera. To polecany z czterech poziomów wpływu Claude'a na komputer, które wybierasz w terminalu przy zakładaniu projektu: agent nie czyta ani nie zapisuje niczego poza folderem projektu, komendy działają w sandboksie (odgrodzonym środowisku, z którego nie sięgną do Twoich plików), a sieć bez pytania działa tylko do npm, PyPI, crates.io i GitHuba (serwisów z bibliotekami i kodem). Zasady o granicach pracy i skill /sprawdz-izolacje (procedura sprawdzająca te blokady) działają tylko na tym poziomie.",
+    "summary": "Izolacja to odgrodzenie agenta od reszty komputera. To polecany z czterech poziomów wpływu Claude'a na komputer, które wybierasz w terminalu przy zakładaniu projektu: agent nie czyta ani nie zapisuje niczego poza folderem projektu, komendy działają w sandboksie (odgrodzonym środowisku, z którego nie sięgną do Twoich plików), a sieć bez pytania działa tylko do npm, PyPI, crates.io i GitHuba (serwisów z bibliotekami i kodem). Zasady o granicach pracy i skill /sprawdz-izolacje (procedura sprawdzająca te blokady, z raportem w pliku poza gitem) działają tylko na tym poziomie.",
     "skills": [
       "sprawdz-izolacje"
     ],

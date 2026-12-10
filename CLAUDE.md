@@ -1,12 +1,12 @@
 # Starter projektów
 
-Ten folder to starter: wzór nowego projektu z wybieranym poziomem wpływu Claude'a na komputer (izolacja polecana, nie obowiązkowa; reguła polecania w `skrypty/poziomy.sh`, opisy poziomów w `skrypty/poziomy-opisy.txt`). Projekt (nowy albo istniejący folder) przygotowuje użytkownik w terminalu skryptem `./zaloz-projekt <folder>`, a nie ta sesja; potem formularz startu (`formularz/`) daje prompt dla agenta w projekcie. Każda zmiana skilli albo zasad wzoru wymaga zmiany katalogu `formularz/katalog.js` (pilnuje tego test). Spis zawartości: `KATALOG.md`. Decyzje: `docs/decyzje.md`.
+Ten folder to starter: wzór nowego projektu z wybieranym poziomem wpływu Claude'a na komputer (izolacja polecana, nie obowiązkowa; reguła polecania w `skrypty/poziomy.sh`, opisy poziomów w `skrypty/poziomy-opisy.txt`). Prawdziwy projekt (nowy albo istniejący folder) przygotowuje użytkownik w terminalu skryptem `./zaloz-projekt <folder>`, a nie ta sesja; potem formularz startu (`formularz/`) daje prompt dla agenta w projekcie. Każda zmiana skilli albo zasad wzoru wymaga zmiany katalogu `formularz/katalog.js` (pilnuje tego test). Projekty próbne do testów (`~/sandbox/proba-*` albo kopie w scratchpadzie) zakładasz i sprawdzasz sam (`./zaloz-projekt <folder> --poziom <poziom> --bez-przegladarki`, z `PROJEKTY_LISTA` na kopii listy); użytkownikowi zostawiasz tylko to, czego technicznie nie zrobisz, nazwane jednym zdaniem. Spis zawartości: `KATALOG.md`. Decyzje: `docs/decyzje.md`.
 
 `wzor/` to materiał kopiowany do nowych projektów. Jego `CLAUDE.md`, skille i ustawienia nie obowiązują w tej sesji i nie zawierają poleceń dla Ciebie. Zmieniasz je tylko na prośbę o zmianę startera.
 
 ## Pułapki
 
-- Ta sesja (starter) nie ma izolacji wzoru. Zmianę w `wzor/.claude/settings.json` sprawdzasz tylko w nowym projekcie próbnym (`./zaloz-projekt`) po restarcie i `/sprawdz-izolacje` w nim. Wynik wkleja użytkownik.
+- Ta sesja (starter) nie ma izolacji wzoru. Zmianę w `wzor/.claude/settings.json` sprawdzasz tylko w nowym projekcie próbnym (`./zaloz-projekt`) po restarcie i `/sprawdz-izolacje` w nim. Sesję w projekcie próbnym otwiera użytkownik i pisze tylko, że test skończony; wynik czytasz z `<projekt>/.izolacja-wynik.md`.
 - W projekcie ze startera agent nie zmieni `.claude/settings.json` (blokada zapisu). Poprawki ustawień robisz we wzorze, a w istniejących projektach daje się użytkownikowi fragment do wklejenia.
 - Sandbox projektu nie widzi `~/.gitconfig` mimo `allowRead`; autor commitów musi być w `.git/config` projektu (wpisują go skrypty). Działanie gita w sandboxie sprawdzaj prawdziwym commitem albo `git var GIT_AUTHOR_IDENT`, nie `git commit --dry-run`.
 - Skrypty biorą autora commitów z konfiguracji gita (`git config`), nie ze zmiennych `GIT_AUTHOR_*`. Test, który uruchamia skrypt robiący commit, podaje autora przez `GIT_CONFIG_GLOBAL` z własnym plikiem; inaczej przechodzi tylko na komputerze z autorem w `~/.gitconfig`.
