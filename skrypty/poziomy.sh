@@ -1,4 +1,5 @@
-# Poziomy wpływu Claude'a na komputer: teksty, plik ustawień i przewodnik w terminalu.
+# Poziomy wpływu Claude'a na komputer: nazwy, opisy (z poziomy-opisy.txt), plik ustawień i przewodnik
+# w terminalu.
 # Wczytują go ./zaloz-projekt i ./zabezpiecz-projekt (source). Identyfikatory i numery to kontrakt
 # z formularzem i skryptami kontenera: 1 izolacja, 2 pytania, 3 swobodnie, 4 kontener.
 
@@ -18,64 +19,53 @@ poziom_numer() {
   for i in "${!POZIOMY[@]}"; do [ "${POZIOMY[$i]}" != "$1" ] || echo $((i + 1)); done
 }
 
+# Opisy poziomów leżą w pliku danych obok (format opisany na jego początku); edytor zmienia je tam.
+POZIOMY_OPISY="$(dirname -- "${BASH_SOURCE[0]}")/poziomy-opisy.txt"
+
+# Linie sekcji poziomu z pliku opisów, bez komentarzy i nagłówków.
+_poziom_sekcja() {
+  local linia w=0
+  while IFS= read -r linia || [ -n "$linia" ]; do
+    case "$linia" in
+      "#"*) continue ;;
+      "["*"]") if [ "$linia" = "[$1]" ]; then w=1; else w=0; fi; continue ;;
+    esac
+    [ "$w" -eq 0 ] || printf '%s\n' "$linia"
+  done < "$POZIOMY_OPISY"
+}
+
 poziom_zdanie() {
-  case "$1" in
-    izolacja) echo "Claude czyta i zapisuje tylko folder projektu, komendy działają w sandboksie." ;;
-    pytania) echo "bez sandboksa; Claude Code pyta o zgodę przed zmianami i komendami." ;;
-    swobodnie) echo "tryb auto: Claude działa bez pytania, Claude Code sam ocenia ryzyko komend." ;;
-    kontener) echo "Claude Code w kontenerze (podman), który widzi tylko folder projektu." ;;
-  esac
+  local linia
+  while IFS= read -r linia; do
+    case "$linia" in "zdanie: "*) printf '%s\n' "${linia#zdanie: }"; return 0 ;; esac
+  done < <(_poziom_sekcja "$1")
 }
 
-# Linie „+ zaleta”, „− wada”, „! ograniczenie albo wymaganie”.
+# Linie „+ zaleta”, „− wada”, „! ograniczenie albo wymaganie” z wcięciem; dalszy ciąg punktu głębiej.
 poziom_szczegoly() {
-  case "$1" in
-    izolacja) cat <<'TEKST'
-  + Claude nie czyta ani nie zapisuje niczego poza folderem projektu, także przez komendy.
-  + Komendy w sandboksie idą bez pytania; sieć tylko do npm, PyPI, crates.io i GitHuba.
-  + Blokada groźnych komend gita i bramka przed commitem.
-  − Inne domeny i programy spoza sandboksa (np. podman, adb) trzeba dopisywać jako wyjątki.
-  − Na starcie restart Claude Code i sprawdzenie /sprawdz-izolacje.
-  ! Wymaga sandboksa Claude Code (na Linuksie bubblewrap i socat); bez niego komendy nie ruszą.
-TEKST
-      ;;
-    pytania) cat <<'TEKST'
-  + Bez wyjątków do dopisywania: każdy program i domena, ale po Twojej zgodzie.
-  + Blokada groźnych komend gita i bramka przed commitem zostają.
-  − Dużo pytań o zgodę; łatwo odruchowo klikać „tak”.
-  − Po zgodzie komenda działa z Twoimi uprawnieniami na całym komputerze (pliki, klucze, sieć).
-  ! Projekt ustawia tryb startowy z pytaniami; tryb wybrany ręcznie w aplikacji desktop ma pierwszeństwo.
-TEKST
-      ;;
-    swobodnie) cat <<'TEKST'
-  + Claude pracuje bez przerw na pytania, także przy długich zadaniach.
-  + Claude Code blokuje ryzykowne akcje (np. curl | bash, force push, kasowanie istniejących plików).
-  + Blokada groźnych komend gita i bramka przed commitem zostają.
-  − Claude może zmienić pliki poza projektem i korzystać z sieci; ocenia to automat, który może się pomylić.
-  ! Tryb auto włącza Claude Code, nie plik projektu: w terminalu (od wersji 2.1.283) jest domyślny,
-    poza tym Shift+Tab, claude --permission-mode auto albo przełącznik trybu w aplikacji.
-  ! Wymaga nowszego modelu (np. Opus 4.6 lub Sonnet 4.6 i nowsze); bez niego Claude Code pyta jak w 2.
-TEKST
-      ;;
-    kontener) cat <<'TEKST'
-  + Claude widzi tylko folder projektu; reszta komputera (klucze, ~/.claude, inne projekty) jest poza zasięgiem.
-  + W środku bez pytań o zgodę; blokada groźnych komend gita i bramka przed commitem zostają.
-  − W kontenerze Claude ma pełną sieć i może zmienić wszystko w folderze projektu (cofniesz to gitem).
-  − Narzędzia, których projekt potrzebuje, muszą być w obrazie (.claude/kontener/Containerfile).
-  ! Wymaga podmana; uruchamiasz komendą ./claude-w-kontenerze w terminalu, nie w aplikacji desktop.
-  ! Logujesz się raz, w osobnym wolumenie podmana wspólnym dla projektów z kontenerem.
-TEKST
-      ;;
-  esac
+  local linia
+  while IFS= read -r linia; do
+    case "$linia" in "" | "zdanie: "*) ;; *) printf '  %s\n' "$linia" ;; esac
+  done < <(_poziom_sekcja "$1")
 }
 
-# Plik ustawień projektu dla poziomu (ścieżka względem startera). Kontener poza kontenerem pyta jak 2;
-# bez pytań w kontenerze załatwia flaga przy uruchomieniu, nie settings.json.
+# Plik ustawień projektu dla poziomu (ścieżka względem startera); każdy poziom ma własny zestaw.
+# Kontener poza kontenerem pyta jak 2 (zestaw na start ten sam co 2); bez pytań w kontenerze załatwia
+# flaga przy uruchomieniu, nie settings.json.
 poziom_plik_ustawien() {
   case "$1" in
     izolacja) echo "wzor/.claude/settings.json" ;;
-    pytania | kontener) echo "skrypty/ustawienia-bez-izolacji.json" ;;
+    pytania) echo "skrypty/ustawienia-bez-izolacji.json" ;;
     swobodnie) echo "skrypty/ustawienia-swobodnie.json" ;;
+    kontener) echo "skrypty/ustawienia-kontener.json" ;;
+  esac
+}
+
+# Dawny plik ustawień poziomu: w wersjach startera bez pliku z poziom_plik_ustawien źródłem był ten
+# (kontener do 2026-12-09 brał zestaw poziomu 2). Pusty, gdy poziom nie zmieniał pliku.
+poziom_dawny_plik_ustawien() {
+  case "$1" in
+    kontener) echo "skrypty/ustawienia-bez-izolacji.json" ;;
   esac
 }
 

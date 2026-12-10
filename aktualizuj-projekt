@@ -101,8 +101,13 @@ for para in "stary:$STARA" "nowy:$NOWA"; do
   for plik in "${POZA_WZOREM[@]}"; do
     zrodlo="${plik%%:*}"
     w_projekcie="${plik#*:}"
-    # Starsza wersja bez tego pliku: zostaje to, co dał wzór (ustawienia) albo brak pliku (kontener).
-    git -C "$STARTER" cat-file -e "$wersja:$zrodlo" 2>/dev/null || continue
+    # Starsza wersja bez tego pliku: ustawienia z dawnego pliku poziomu, gdy był (kontener brał zestaw
+    # poziomu 2), inaczej zostaje to, co dał wzór (ustawienia) albo brak pliku (pliki kontenera).
+    if ! git -C "$STARTER" cat-file -e "$wersja:$zrodlo" 2>/dev/null; then
+      [ "$w_projekcie" = .claude/settings.json ] || continue
+      zrodlo="$(poziom_dawny_plik_ustawien "$POZIOM")"
+      [ -n "$zrodlo" ] && git -C "$STARTER" cat-file -e "$wersja:$zrodlo" 2>/dev/null || continue
+    fi
     mkdir -p -- "$(dirname -- "$cel/$w_projekcie")"
     git -C "$STARTER" show "$wersja:$zrodlo" > "$cel/$w_projekcie"
     if [ "$(git -C "$STARTER" ls-tree "$wersja" -- "$zrodlo" | cut -c1-6)" = 100755 ]; then chmod +x -- "$cel/$w_projekcie"; fi

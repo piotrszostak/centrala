@@ -3,7 +3,7 @@
 # pliki wzoru, nic nie nadpisuje, kładzie formularz startu w .starter/ (poza gitem) i dopisuje
 # projekt do listy edytora. Gita zakłada, gdy go brak. Przewodnik zadaje cztery pytania o projekt,
 # poleca poziom wpływu Claude'a na komputer i prosi o wybór (1 izolacja, 2 pytania, 3 swobodnie,
-# 4 kontener; teksty i reguła w skrypty/poziomy.sh; --poziom pomija przewodnik). Kładzie pasujące
+# 4 kontener; reguła w skrypty/poziomy.sh, opisy w poziomy-opisy.txt; --poziom pomija przewodnik). Kładzie pasujące
 # ustawienia, a przy kontenerze także ./claude-w-kontenerze i .claude/kontener/Containerfile.
 # Użycie: ./zaloz-projekt <folder albo nazwa> [--poziom <nazwa albo numer>] [--bez-przegladarki]
 # Dawne --izolacja i --bez-izolacji znaczą --poziom izolacja i --poziom pytania.

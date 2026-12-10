@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Ustawia w dowolnym projekcie wybrany poziom wpływu Claude'a na komputer, w obie strony
-# (przewodnik z pytaniami o projekt jak w ./zaloz-projekt, teksty w skrypty/poziomy.sh;
+# (przewodnik z pytaniami o projekt jak w ./zaloz-projekt, skrypty/poziomy.sh, opisy w poziomy-opisy.txt;
 # --poziom go pomija). Zawsze: blokada groźnych komend
 # gita i bramka przed commitem. Poziom 1 (izolacja): blokada odczytu i zapisu poza projektem,
 # sandbox dla Basha, zakaz narzędzi aplikacji działających poza sandboxem i /sprawdz-izolacje.

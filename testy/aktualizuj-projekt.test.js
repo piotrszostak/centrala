@@ -237,9 +237,9 @@ test('poziom kontener: pliki kontenera i źródło ustawień poziomu w stary/, n
   const izo = path.join(s.tmp, 'projekt-izolacja');
   zaloz(kont, '--poziom', 'kontener', '--ogolne', 'brak');
   zaloz(izo, '--poziom', 'izolacja');
-  const stareUstawienia = czytaj(st, 'skrypty', 'ustawienia-bez-izolacji.json');
+  const stareUstawienia = czytaj(st, 'skrypty', 'ustawienia-kontener.json');
   fs.appendFileSync(path.join(st, 'skrypty', 'kontener', 'claude-w-kontenerze'), '# nowa linia\n');
-  fs.writeFileSync(path.join(st, 'skrypty', 'ustawienia-bez-izolacji.json'), stareUstawienia.replace('{', '{ "nowy": 1,'));
+  fs.writeFileSync(path.join(st, 'skrypty', 'ustawienia-kontener.json'), stareUstawienia.replace('{', '{ "nowy": 1,'));
   git(st, 'commit', '-q', '-am', 'kontener: poprawka skryptu i ustawień');
   const uruchomTu = dir => spawnSync(path.join(st, 'aktualizuj-projekt'), [dir], { encoding: 'utf8', env: s.env });
 
@@ -260,4 +260,35 @@ test('poziom kontener: pliki kontenera i źródło ustawień poziomu w stary/, n
   assert.strictEqual(ri.status, 0, ri.stderr + ri.stdout);
   assert.match(ri.stdout, /Nic do aktualizacji/);
   assert.ok(!fs.existsSync(path.join(izo, '.starter-aktualizacja')));
+});
+
+test('poziom kontener z wersji sprzed osobnego zestawu ustawień: nowa nazwa pliku to nie zmiana', () => {
+  // Kopia startera cofnięta do stanu, w którym kontener brał ustawienia z pliku poziomu 2.
+  const st = path.join(s.tmp, 'starter-rozdzielenie');
+  fs.cpSync(s.starter, st, { recursive: true });
+  fs.rmSync(path.join(st, 'skrypty', 'ustawienia-kontener.json'));
+  fs.appendFileSync(path.join(st, 'skrypty', 'poziomy.sh'), `
+poziom_plik_ustawien() {
+  case "$1" in
+    izolacja) echo "wzor/.claude/settings.json" ;;
+    pytania | kontener) echo "skrypty/ustawienia-bez-izolacji.json" ;;
+    swobodnie) echo "skrypty/ustawienia-swobodnie.json" ;;
+  esac
+}
+`);
+  git(st, 'add', '-A');
+  git(st, 'commit', '-q', '-m', 'przed rozdzieleniem');
+  const kont = path.join(s.tmp, 'projekt-kontener-dawny');
+  const z = spawnSync(path.join(st, 'zaloz-projekt'), [kont, '--poziom', 'kontener', '--ogolne', 'brak', '--bez-przegladarki'],
+    { encoding: 'utf8', env: s.env, input: '' });
+  assert.strictEqual(z.status, 0, z.stderr + z.stdout);
+  fs.rmSync(path.join(kont, '.starter'), { recursive: true });
+  assert.strictEqual(git(kont, 'status', '--porcelain'), '');
+  git(st, 'checkout', 'HEAD~1', '--', 'skrypty');
+  git(st, 'commit', '-q', '-m', 'osobny zestaw kontenera');
+
+  const r = spawnSync(path.join(st, 'aktualizuj-projekt'), [kont], { encoding: 'utf8', env: s.env });
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stdout, /Nic do aktualizacji/);
+  assert.ok(!fs.existsSync(path.join(kont, '.starter-aktualizacja')));
 });

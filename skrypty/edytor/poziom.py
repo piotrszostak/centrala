@@ -1,9 +1,11 @@
-"""Poziom wpływu Claude'a na komputer w projekcie. Teksty i przewodnik są w skrypty/poziomy.sh;
-tu odczyt poziomu projektu, plik ustawień poziomu (to samo przypisanie co poziom_plik_ustawien)
-i zmiana poziomu w edytorze przez ./zabezpiecz-projekt."""
+"""Poziom wpływu Claude'a na komputer w projekcie. Przewodnik jest w skrypty/poziomy.sh, opisy poziomów
+w skrypty/poziomy-opisy.txt; tu odczyt poziomu projektu, plik ustawień poziomu (to samo przypisanie co
+poziom_plik_ustawien), odczyt i zapis opisów oraz zmiana poziomu w edytorze przez ./zabezpiecz-projekt."""
 import json
+import os
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 
 import miejsca as M
@@ -15,8 +17,10 @@ _USTAWIENIA = {
     "izolacja": "wzor/.claude/settings.json",
     "pytania": "skrypty/ustawienia-bez-izolacji.json",
     "swobodnie": "skrypty/ustawienia-swobodnie.json",
-    "kontener": "skrypty/ustawienia-bez-izolacji.json",
+    "kontener": "skrypty/ustawienia-kontener.json",
 }
+# Dawne źródło ustawień poziomu (jak poziom_dawny_plik_ustawien): w wersjach startera bez pliku z _USTAWIENIA.
+DAWNE_USTAWIENIA = {"kontener": "skrypty/ustawienia-bez-izolacji.json"}
 
 
 def plik_ustawien(starter, poziom):
@@ -58,16 +62,118 @@ def tresc_pliku(poziom):
             f"{poziom}\n")
 
 
+# --- opisy poziomów: skrypty/poziomy-opisy.txt (format na początku pliku; czyta go też poziomy.sh) -----
+
+PLIK_OPISOW = "skrypty/poziomy-opisy.txt"
+RODZAJE = ("+", "−", "!")  # zaleta, wada, ograniczenie albo wymaganie
+_ZDANIE = "zdanie: "
+
+
+def _sekcje_opisow(starter):
+    """(linie pliku, {poziom: (indeks nagłówka, indeks końca sekcji)})."""
+    plik = Path(starter) / PLIK_OPISOW
+    try:
+        linie = plik.read_text(encoding="utf-8").split("\n")
+    except OSError as e:
+        raise M.BladUzytkownika(f"Nie da się odczytać opisów poziomów ({PLIK_OPISOW}): {e.strerror}.")
+    naglowki = [(i, linia[1:-1]) for i, linia in enumerate(linie) if linia.startswith("[") and linia.endswith("]")]
+    sekcje = {p: (i, naglowki[n + 1][0] if n + 1 < len(naglowki) else len(linie)) for n, (i, p) in enumerate(naglowki)}
+    brak = [p for p in POZIOMY if p not in sekcje]
+    if brak:
+        raise M.BladUzytkownika(f"W {PLIK_OPISOW} brak sekcji poziomu: {', '.join(brak)}.")
+    return linie, sekcje
+
+
+def _opis_z_linii(poziom, linie):
+    """Opis poziomu z linii jego sekcji; punkt z wciętym dalszym ciągiem to jeden tekst (linie łączy spacja)."""
+    opis = {"id": poziom, "numer": POZIOMY.index(poziom) + 1, "nazwa": NAZWY[poziom], "zdanie": "", "szczegoly": []}
+    for linia in linie:
+        if not linia.strip() or linia.startswith("#"):
+            continue
+        if linia.startswith(_ZDANIE):
+            opis["zdanie"] = linia[len(_ZDANIE):]
+        elif linia[:1] in RODZAJE:
+            opis["szczegoly"].append({"rodzaj": linia[0], "tekst": linia[1:].strip()})
+        elif linia[:1].isspace() and opis["szczegoly"]:
+            opis["szczegoly"][-1]["tekst"] += " " + linia.strip()
+        else:
+            raise M.BladUzytkownika(f"Nie rozumiem linii w sekcji [{poziom}] pliku {PLIK_OPISOW}: „{linia}”.")
+    return opis
+
+
+def opisy_poziomow(starter):
+    """Opisy czterech poziomów w kolejności numerów:
+    [{id, numer, nazwa, zdanie, szczegoly: [{rodzaj: "+"|"−"|"!", tekst}]}]."""
+    linie, sekcje = _sekcje_opisow(starter)
+    return [_opis_z_linii(p, linie[sekcje[p][0] + 1:sekcje[p][1]]) for p in POZIOMY]
+
+
+def _jedna_linia(tekst, co):
+    if not isinstance(tekst, str) or not tekst.strip():
+        raise M.BladUzytkownika(f"{co} nie może być puste.")
+    if tekst.splitlines() != [tekst] or any(ord(z) < 32 for z in tekst):
+        raise M.BladUzytkownika(f"{co} musi być jedną linią tekstu (bez znaków nowej linii).")
+    return tekst.strip()
+
+
+def zapisz_opis_poziomu(starter, poziom, zdanie, szczegoly):
+    """Zapisuje zdanie i punkty jednego poziomu w PLIK_OPISOW; reszta pliku zostaje co do znaku. Punkt
+    o niezmienionym rodzaju i tekście zachowuje swoje dawne linie (np. łamanie na ekranie przewodnika).
+    Zwraca nowy opis poziomu jak w opisy_poziomow."""
+    if poziom not in POZIOMY:
+        raise M.BladUzytkownika(f"Nie znam poziomu „{poziom}”.")
+    zdanie = _jedna_linia(zdanie, "Zdanie poziomu")
+    if not isinstance(szczegoly, list):
+        raise M.BladUzytkownika("Punkty poziomu muszą być listą.")
+    punkty = []
+    for punkt in szczegoly:
+        if not isinstance(punkt, dict) or punkt.get("rodzaj") not in RODZAJE:
+            raise M.BladUzytkownika("Każdy punkt ma rodzaj „+” (zaleta), „−” (wada) albo „!” (ograniczenie).")
+        punkty.append((punkt["rodzaj"], _jedna_linia(punkt.get("tekst"), "Tekst punktu")))
+    linie, sekcje = _sekcje_opisow(starter)
+    poczatek, koniec = sekcje[poziom]
+    stare = linie[poczatek + 1:koniec]
+    tresc = [i for i, linia in enumerate(stare) if linia.strip() and not linia.startswith("#")]
+    ogon = stare[tresc[-1] + 1:] if tresc else stare  # puste linie i komentarze przed następną sekcją
+    grupy = []  # linie każdego dawnego punktu: linia z rodzajem i wcięty dalszy ciąg
+    for i in tresc:
+        if stare[i][:1] in RODZAJE:
+            grupy.append([stare[i]])
+        elif stare[i][:1].isspace() and grupy:
+            grupy[-1].append(stare[i])
+    dawne = {}  # (rodzaj, tekst) → linie punktu w pliku
+    for grupa in grupy:
+        punkt = _opis_z_linii(poziom, grupa)["szczegoly"][0]
+        dawne.setdefault((punkt["rodzaj"], punkt["tekst"]), grupa)
+    nowe = [_ZDANIE + zdanie]
+    for rodzaj, tekst in punkty:
+        nowe += dawne.get((rodzaj, tekst), [f"{rodzaj} {tekst}"])
+    wynik = linie[:poczatek + 1] + nowe + ogon + linie[koniec:]
+    _zapisz_atomowo(Path(starter) / PLIK_OPISOW, "\n".join(wynik))
+    return opisy_poziomow(starter)[POZIOMY.index(poziom)]
+
+
+def _zapisz_atomowo(cel, tekst):
+    fd, tymczasowy = tempfile.mkstemp(dir=cel.parent, prefix=f".{cel.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(tekst)
+        os.chmod(tymczasowy, cel.stat().st_mode & 0o7777)
+        os.replace(tymczasowy, cel)
+    except BaseException:
+        Path(tymczasowy).unlink(missing_ok=True)
+        raise
+
+
 # --- w edytorze: plakietka, opcje panelu i zmiana przez ./zabezpiecz-projekt -----------------------
 
 OGOLNE = ("starter-krotkie", "starter-pelne", "komputer", "brak")  # jak OGOLNE w skrypty/poziomy.sh
 OGOLNE_KROTKO = {"starter-krotkie": "ze startera, krótka wersja", "starter-pelne": "ze startera, pełna wersja",
                  "komputer": "z komputera", "brak": "bez ogólnych"}  # skrót ogolne_opis do tytułu commita
 KOPIA = ".przed-zabezpieczeniem"  # przyrostek kopii, które zostawia ./zabezpiecz-projekt
-_TEKSTY = r'''
+_OGOLNE_OPISY = r'''
 . "$1/skrypty/poziomy.sh"
-for p in "${POZIOMY[@]}"; do printf '@poziom %s\n@zdanie %s\n' "$p" "$(poziom_zdanie "$p")"; poziom_szczegoly "$p"; done
-for o in "${OGOLNE[@]}"; do printf '@ogolne %s %s\n' "$o" "$(ogolne_opis "$o")"; done
+for o in "${OGOLNE[@]}"; do printf '%s %s\n' "$o" "$(ogolne_opis "$o")"; done
 '''
 
 
@@ -77,27 +183,12 @@ def opis(tresc):
     return {"id": p, "numer": POZIOMY.index(p) + 1, "nazwa": NAZWY[p], "zrodlo": zrodlo}
 
 
-def _teksty(starter):
-    """Zdania, zalety, wady i ograniczenia poziomów oraz opisy źródeł ogólnych prosto ze skrypty/poziomy.sh."""
-    r = subprocess.run(["bash", "-c", _TEKSTY, "bash", str(starter)], capture_output=True, text=True, timeout=30)
+def _ogolne_opisy(starter):
+    """Opisy źródeł zasad i skilli ogólnych dla kontenera prosto ze skrypty/poziomy.sh (ogolne_opis)."""
+    r = subprocess.run(["bash", "-c", _OGOLNE_OPISY, "bash", str(starter)], capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
-        raise M.BladUzytkownika(f"Nie udało się wczytać opisów poziomów (skrypty/poziomy.sh):\n{r.stderr.strip()}")
-    poziomy, ogolne = [], []
-    for linia in r.stdout.splitlines():
-        punkt = linia.strip()
-        if linia.startswith("@poziom "):
-            p = linia.split(" ", 1)[1]
-            poziomy.append({"id": p, "numer": POZIOMY.index(p) + 1, "nazwa": NAZWY[p], "zdanie": "", "szczegoly": []})
-        elif linia.startswith("@zdanie "):
-            poziomy[-1]["zdanie"] = linia.split(" ", 1)[1]
-        elif linia.startswith("@ogolne "):
-            _, o, tekst = linia.split(" ", 2)
-            ogolne.append({"id": o, "opis": tekst})
-        elif punkt[:1] in ("+", "−", "!"):  # „+ zaleta”, „− wada”, „! ograniczenie albo wymaganie”
-            poziomy[-1]["szczegoly"].append({"rodzaj": punkt[0], "tekst": punkt[1:].strip()})
-        elif punkt and poziomy and poziomy[-1]["szczegoly"]:  # dalszy ciąg punktu w następnej linii
-            poziomy[-1]["szczegoly"][-1]["tekst"] += " " + punkt
-    return poziomy, ogolne
+        raise M.BladUzytkownika(f"Nie udało się wczytać opisów zasad ogólnych (skrypty/poziomy.sh):\n{r.stderr.strip()}")
+    return [dict(zip(("id", "opis"), linia.split(" ", 1))) for linia in r.stdout.splitlines() if linia]
 
 
 def _projekt(miejsce):
@@ -126,8 +217,7 @@ def _obecne_ogolne(tresc):
 def opcje(starter, miejsce):
     """Dane panelu zmiany poziomu: cztery poziomy z opisami, źródła ogólnych dla kontenera, stan projektu."""
     _projekt(miejsce)
-    poziomy, ogolne = _teksty(starter)
-    return {"poziomy": poziomy, "ogolne": ogolne, "obecny": opis(miejsce.tresc),
+    return {"poziomy": opisy_poziomow(starter), "ogolne": _ogolne_opisy(starter), "obecny": opis(miejsce.tresc),
             "obecne_ogolne": _obecne_ogolne(miejsce.tresc), "znacznik": _znacznik(miejsce),
             "czysty": M.czysty(miejsce.repo)}
 

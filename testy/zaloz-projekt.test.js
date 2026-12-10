@@ -10,6 +10,7 @@ const { spawnSync } = require('child_process');
 const STARTER = path.resolve(__dirname, '..');
 const SKRYPT = path.join(STARTER, 'zaloz-projekt');
 const BEZ_IZOLACJI = path.join(STARTER, 'skrypty', 'ustawienia-bez-izolacji.json');
+const KONTENER = path.join(STARTER, 'skrypty', 'ustawienia-kontener.json');
 const SWOBODNIE = path.join(STARTER, 'skrypty', 'ustawienia-swobodnie.json');
 const POZIOMY = path.join(STARTER, 'skrypty', 'poziomy.sh');
 
@@ -134,12 +135,12 @@ test('poziom 4 bez terminala i bez --ogolne: odmowa, folder nie powstaje', () =>
   assert.match(uruchom(env, dir, '--poziom', 'kontener', '--ogolne', 'zle').stderr, /nieznane źródło ogólnych/);
 });
 
-test('poziom 4 (kontener): ustawienia jak 2, pliki kontenera w projekcie i w commicie startu', () => {
+test('poziom 4 (kontener): własny zestaw ustawień, pliki kontenera w projekcie i w commicie startu', () => {
   const { tmp, env } = srodowisko();
   const dir = path.join(tmp, 'w-kontenerze');
   const r = uruchom(env, dir, '--poziom', 'kontener', '--ogolne', 'starter-pelne');
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
-  assert.deepStrictEqual(JSON.parse(czytaj(dir, '.claude/settings.json')), JSON.parse(czytaj(BEZ_IZOLACJI)));
+  assert.deepStrictEqual(JSON.parse(czytaj(dir, '.claude/settings.json')), JSON.parse(czytaj(KONTENER)));
   assert.strictEqual(czytaj(dir, 'claude-w-kontenerze'), '#!/bin/sh\necho atrapa\n');
   assert.ok(fs.statSync(path.join(dir, 'claude-w-kontenerze')).mode & 0o100, 'wykonywalny');
   assert.strictEqual(czytaj(dir, '.claude/kontener/Containerfile'), 'FROM atrapa\n');
@@ -339,4 +340,17 @@ test('rekomendacja: wszystkie 16 kombinacji odpowiedzi', () => {
     if (poziom === 'pytania' && sekrety === 't') assert.match(powod, /sekret/);
   });
   assert.ok(!wyniki.some(([p]) => p === 'swobodnie'), 'swobodnie nigdy nie jest polecane automatycznie');
+});
+
+// Stałe zapisy sprzed przeniesienia opisów do skrypty/poziomy-opisy.txt: przewodnik ma wyglądać tak samo.
+test('opisy poziomów z pliku danych: zdania, szczegóły i ekran przewodnika bez zmian', () => {
+  const dane = path.join(STARTER, 'testy', 'dane');
+  const opisy = spawnSync('bash', ['-c',
+    `. "${POZIOMY}"; for p in "\${POZIOMY[@]}"; do printf '[%s]\\n' "$p"; poziom_zdanie "$p"; poziom_szczegoly "$p"; done`],
+  { encoding: 'utf8' });
+  assert.strictEqual(opisy.status, 0, opisy.stderr);
+  assert.strictEqual(opisy.stdout, czytaj(dane, 'opisy-poziomow.txt'));
+  const r = przewodnik('?1\n?2\n?3\n?4\n1\n');
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.strictEqual(r.stdout, czytaj(dane, 'przewodnik-poziomow.txt') + 'POZIOM=izolacja\n');
 });
