@@ -520,3 +520,8 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 - Poziomy → Projekty: bez kolumny „Zapis”; w kolumnie Poziom dopisek „niezapisany” i plakietka „niezacommitowane zmiany” (pole `czysty` w API); w panelu przycisk „Zapisz ten poziom w projekcie”. „Projekty z listy” z samymi duplikatami – po linii na wpis. (założenia)
 - Zestawy i Uprawnienia: przełączniki i „inne” pokazują krótką wartość zamiast ✓; wiersze w zwijanych grupach z licznikiem (dłuższe niż 8 wierszy zwinięte, chyba że mają poluzowanie), szukanie rozwija grupy z trafieniami. (założenia)
 - Odrzucone: prototyp wariantów (użytkownik: „przystąp do napraw”).
+
+## 2026-12-10 – Aktualizacja projektu z jednego miejsca (edytor)
+
+- Użytkownik: dwa kroki (skrypt w terminalu, potem skill w projekcie) są dziwne. Wybór: w edytorze jeden przycisk „Aktualizuj”. Proste zmiany nanosi jak dotąd (podgląd, commit), a gdy zostają konflikty, edytor sam uruchamia `./aktualizuj-projekt` i pokazuje dwa kroki: otworzyć projekt w Claude Code, wpisać `/aktualizuj-projekt`. Skrypt z terminala zostaje jako droga zapasowa i nie ma go już w instrukcji ani w edytorze. Odrzucone: zostawienie komendy terminala w oknie edytora.
+- (założenie) Gdy `.starter-aktualizacja/` już leży w projekcie, edytor jej nie nadpisuje, tylko przypomina o `/aktualizuj-projekt`. Projekt bez znanej wersji startera dalej prowadzi przez `./zaloz-projekt` (bez zmian).

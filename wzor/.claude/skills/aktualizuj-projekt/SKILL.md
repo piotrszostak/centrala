@@ -4,7 +4,7 @@ description: Nanosi na projekt zmiany wzoru startera od wersji zapisanej w proje
 disable-model-invocation: true
 ---
 
-Wzór startera zmienił się od założenia projektu. Skrypt startera `./aktualizuj-projekt` położył w `.starter-aktualizacja/` (poza gitem):
+Wzór startera zmienił się od założenia projektu. Skrypt startera `./aktualizuj-projekt` (uruchamiany przez edytor startera przyciskiem „Aktualizuj”) położył w `.starter-aktualizacja/` (poza gitem):
 - `stary/` – wzór z wersji projektu, `nowy/` – obecny wzór; w obu wstawione nazwa i ścieżki projektu, a pliki takie, jakie dostaje projekt na swoim poziomie (`.claude/poziom`): `.claude/settings.json` z ustawień poziomu, przy kontenerze także `claude-w-kontenerze` i `.claude/kontener/Containerfile`;
 - `zmiany.txt` – zmienione pliki: `A` nowy, `M` zmieniony (też prawo wykonania), `D` usunięty;
 - `historia.txt` – commity startera z tymi zmianami (po co je zrobiono);
@@ -12,7 +12,7 @@ Wzór startera zmienił się od założenia projektu. Skrypt startera `./aktuali
 
 Niczego nie zmieniasz bez akceptacji. Zmiany projektu (opis aplikacji, kontener, bramka, własne zasady i wyjątki) zostają.
 
-Brak `.starter-aktualizacja/` → powiedz, że najpierw trzeba w terminalu, w folderze startera, uruchomić `./aktualizuj-projekt <ścieżka do tego projektu>`, i przerwij.
+Brak `.starter-aktualizacja/` → powiedz, że najpierw trzeba w edytorze startera kliknąć przy tym projekcie plakietkę „wzór nowszy”, potem „Aktualizuj” (zapasowo: w terminalu, w folderze startera, `./aktualizuj-projekt <ścieżka do tego projektu>`), i przerwij.
 
 ## 1. Porównanie (tylko odczyt)
 

@@ -1,6 +1,7 @@
 """Aktualizacja projektu ze startera w edytorze: co zmieniło się we wzorze (i w plikach poziomu projektu) od wersji
 startera zapisanej w projekcie, podział na proste (projekt ich nie ruszał) i konflikty oraz naniesienie prostych
-z commitem. Konflikty i ustawienia zostają dla ./aktualizuj-projekt i skilla /aktualizuj-projekt."""
+z commitem. Dla konfliktów i ustawień edytor sam uruchamia ./aktualizuj-projekt (materiał w .starter-aktualizacja/),
+a nanosi je skill /aktualizuj-projekt w projekcie."""
 import difflib
 import re
 import shlex
@@ -13,6 +14,7 @@ import miejsca as M
 import poziom as P
 
 PLIK_WERSJI = ".claude/starter-wersja"
+MATERIAL = ".starter-aktualizacja"  # kładzie go ./aktualizuj-projekt, usuwa skill /aktualizuj-projekt
 USTAWIENIA = ".claude/settings.json"
 USTAWIENIA_WZORU = "wzor/" + USTAWIENIA
 # Pliki poziomu kontener: źródło w starterze → ścieżka w projekcie (jak w ./zaloz-projekt i ./zabezpiecz-projekt).
@@ -211,10 +213,26 @@ def policz(starter, miejsce):
 
 
 def komenda(starter, miejsce):
-    """Dalsza droga dla konfliktów: skrypt w starterze, potem skill w projekcie."""
-    return {"folder": str(Path(starter).resolve()),
-            "terminal": f"./aktualizuj-projekt {shlex.quote(str(Path(miejsce.repo).resolve()))}",
-            "projekt": "/aktualizuj-projekt"}
+    """Dalsza droga dla konfliktów: skill w projekcie (materiał przygotowuje edytor przez przygotuj())."""
+    return {"folder": str(Path(miejsce.repo).resolve()), "projekt": "/aktualizuj-projekt"}
+
+
+def _przygotowane(miejsce):
+    return (Path(miejsce.repo) / MATERIAL).is_dir()
+
+
+def przygotuj(starter, miejsce):
+    """Konflikty dla agenta: uruchamia ./aktualizuj-projekt na projekcie (projekt zostaje nietknięty, poza
+    brakującym skillem). Gdy materiał już leży w projekcie, nie robi nic."""
+    if _przygotowane(miejsce):
+        return {**komenda(starter, miejsce), "przygotowane": True, "wyjscie": ""}
+    if not policz(starter, miejsce).konflikty:
+        raise M.BladUzytkownika("Nie ma zmian dla agenta: wszystko da się nanieść w edytorze.")
+    r = subprocess.run([str(Path(starter) / "aktualizuj-projekt"), str(Path(miejsce.repo).resolve())],
+                       stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
+    if r.returncode != 0:
+        raise M.BladUzytkownika("Nie udało się przygotować zmian dla agenta:\n" + (r.stderr or r.stdout).strip())
+    return {**komenda(starter, miejsce), "przygotowane": _przygotowane(miejsce), "wyjscie": r.stdout.strip()}
 
 
 def komenda_zapisu_wersji(starter, miejsce):
@@ -247,7 +265,7 @@ def szczegoly(starter, miejsce):
     w = policz(starter, miejsce)
     return {"stan": w.stan, "komunikat": w.komunikat, "stara": w.stara[:7], "nowa": w.nowa[:7], "poziom": w.poziom,
             "proste": [_plik_json(p) for p in w.proste], "konflikty": [_plik_json(p) for p in w.konflikty],
-            "komenda": komenda(starter, miejsce) if w.konflikty else None,
+            "komenda": komenda(starter, miejsce) if w.konflikty else None, "przygotowane": _przygotowane(miejsce),
             "zapis_wersji": komenda_zapisu_wersji(starter, miejsce) if w.stan in ("brak-wersji", "spoza-historii") else None}
 
 
@@ -287,7 +305,7 @@ def nanies(starter, miejsce, oczekiwany, dziennik):
 
 
 def obsluz(edytor, metoda, czesci, zapytanie, dane, miejsca):
-    """API edytora pod /api/aktualizacja[/szczegoly|/podglad|/nanies]. Zwraca (kod, obiekt JSON)."""
+    """API edytora pod /api/aktualizacja[/szczegoly|/podglad|/nanies|/przygotuj]. Zwraca (kod, obiekt JSON)."""
     if czesci == [] and metoda == "GET":
         return 200, {"miejsca": podsumowanie(edytor.starter, miejsca)}
     if czesci == ["szczegoly"] and metoda == "GET":
@@ -298,6 +316,9 @@ def obsluz(edytor, metoda, czesci, zapytanie, dane, miejsca):
         with edytor.blokada:
             return 200, nanies(edytor.starter, _projekt(miejsca, dane.get("miejsce", "")),
                                dane.get("znacznik", ""), edytor.dziennik)
+    if czesci == ["przygotuj"] and metoda == "POST":
+        with edytor.blokada:
+            return 200, przygotuj(edytor.starter, _projekt(miejsca, dane.get("miejsce", "")))
     return 404, {"blad": "Nie ma takiego adresu."}
 
 

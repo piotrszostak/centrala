@@ -272,13 +272,13 @@ class Naniesienie(Srodowisko):
         wynik = self.nanies("alfa")
         self.assertFalse(wynik["wersja_zapisana"])
         self.assertEqual((d / ".claude/starter-wersja").read_text(), f"{self.wersja_a}\n")
-        self.assertEqual(wynik["komenda"]["terminal"], f"./aktualizuj-projekt {d}")
-        self.assertEqual(wynik["komenda"]["projekt"], "/aktualizuj-projekt")
+        self.assertEqual(wynik["komenda"], {"folder": str(d), "projekt": "/aktualizuj-projekt"})
         self.assertEqual(git(d, "status", "--porcelain"), "")
         w = A.policz(self.starter, self.miejsce("alfa"))  # naniesione liczą się jako „już jest”
         self.assertEqual(([p.sciezka for p in w.proste], [p.sciezka for p in w.konflikty]), ([], ["docs/decyzje.md"]))
-        self.assertEqual(A.szczegoly(self.starter, self.miejsce("alfa"))["komenda"]["terminal"],
-                         f"./aktualizuj-projekt {d}")
+        szczegoly = A.szczegoly(self.starter, self.miejsce("alfa"))
+        self.assertEqual(szczegoly["komenda"], {"folder": str(d), "projekt": "/aktualizuj-projekt"})
+        self.assertFalse(szczegoly["przygotowane"])
 
     def test_odmowa_przy_niezacommitowanych_zmianach_i_po_zmianie_od_podgladu(self):
         d = self.projekt("alfa")
@@ -298,6 +298,59 @@ class Naniesienie(Srodowisko):
         self.wersja_b({"wzor/.claude/settings.json": "{}\n"})
         with self.assertRaisesRegex(M.BladUzytkownika, "Nie ma prostych"):
             A.podglad(self.starter, self.miejsce("alfa"))
+
+
+class PrzygotowanieDlaAgenta(Srodowisko):
+    """Konflikty: edytor sam uruchamia ./aktualizuj-projekt, więc zostaje tylko /aktualizuj-projekt w projekcie."""
+
+    def setUp(self):
+        super().setUp()
+        pliki = ["aktualizuj-projekt", "skrypty/wersja_startera.sh", "skrypty/autor_gita.sh", "skrypty/poziomy.sh",
+                 "skrypty/wstaw_znaczniki.py", *(f"skrypty/edytor/{p.name}" for p in (STARTER / "skrypty/edytor").glob("*.py"))]
+        for plik in pliki:
+            (self.starter / plik).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(STARTER / plik, self.starter / plik)
+        self.wersja_a = commit(self.starter, "skrypty")
+
+    def test_konflikty_przygotowane_dla_agenta(self):
+        d = self.projekt("alfa")
+        zapisz(d, {"docs/decyzje.md": "# Decyzje\n- własna\n"})
+        commit(d, "projekt")
+        self.wersja_b({"wzor/docs/decyzje.md": "# Decyzje 2\n"})
+        wynik = A.przygotuj(self.starter, self.miejsce("alfa"))
+        self.assertEqual(wynik["projekt"], "/aktualizuj-projekt")
+        self.assertEqual(wynik["folder"], str(d))
+        self.assertIn("docs/decyzje.md", (d / ".starter-aktualizacja/zmiany.txt").read_text())
+        self.assertEqual(git(d, "status", "--porcelain"), "")
+        self.assertTrue(A.szczegoly(self.starter, self.miejsce("alfa"))["przygotowane"])
+        self.assertTrue(A.przygotuj(self.starter, self.miejsce("alfa"))["przygotowane"])  # drugi raz: już gotowe
+
+    def test_bez_konfliktow_nie_ma_czego_przygotowac(self):
+        self.projekt("alfa")
+        self.wersja_b({"wzor/CLAUDE.md": "# __NAZWA__\nZasada 2.\n"})
+        with self.assertRaisesRegex(M.BladUzytkownika, "Nie ma zmian dla agenta"):
+            A.przygotuj(self.starter, self.miejsce("alfa"))
+
+    def test_blad_skryptu_trafia_do_komunikatu(self):
+        d = self.projekt("alfa")
+        zapisz(d, {"docs/decyzje.md": "# Decyzje\n- własna\n"})
+        commit(d, "projekt")
+        self.wersja_b({"wzor/docs/decyzje.md": "# Decyzje 2\n"})
+        (d / ".starter").mkdir()  # poza gitem, jak po ./zaloz-projekt
+        (d / ".starter/.gitignore").write_text("*\n")
+        with self.assertRaisesRegex(M.BladUzytkownika, "dokończ start projektu"):
+            A.przygotuj(self.starter, self.miejsce("alfa"))
+
+    def test_przez_serwer(self):
+        d = self.projekt("alfa")
+        zapisz(d, {"docs/decyzje.md": "# Decyzje\n- własna\n"})
+        commit(d, "projekt")
+        self.wersja_b({"wzor/docs/decyzje.md": "# Decyzje 2\n"})
+        e = serwer.Edytor(self.starter, self.baza, self.tmp / "brak.lista", self.tmp / "dom")
+        kod, w = e.obsluz("POST", "/api/aktualizacja/przygotuj", {}, {"miejsce": "alfa"})
+        self.assertEqual(kod, 200)
+        self.assertTrue(w["przygotowane"])
+        self.assertTrue((d / ".starter-aktualizacja").is_dir())
 
 
 class Api(Srodowisko):

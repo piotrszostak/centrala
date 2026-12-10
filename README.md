@@ -38,13 +38,13 @@ Tak samo: `./zaloz-projekt <ścieżka>`. Twoje pliki zostają, a agent po wkleje
 
 Nad kolumną każdego projektu są dwie plakietki:
 - **Poziom** (np. „4. Kontener”; żółta ze znakiem „?”, gdy rozpoznany z ustawień, bo projekt nie ma `.claude/poziom`). Kliknięcie pokazuje cztery poziomy z zaletami i wadami; „Zmień” uruchamia `./zabezpiecz-projekt --poziom …` i robi commit w projekcie. Uprawnienia projektu na poziomach 2–4 są porównywane z ustawieniami jego poziomu, więc zamierzone różnice nie są czerwone.
-- **„wzór nowszy o N zmian”**, gdy starter zmienił się od wersji zapisanej w projekcie (`.claude/starter-wersja`). Pliki, których projekt nie zmieniał, edytor nanosi jednym przyciskiem, z podglądem i commitem; resztę (konflikty i zawsze `.claude/settings.json`) wymienia i podaje komendę: `./aktualizuj-projekt <ścieżka>`, potem w projekcie `/aktualizuj-projekt`.
+- **„wzór nowszy o N zmian”**, gdy starter zmienił się od wersji zapisanej w projekcie (`.claude/starter-wersja`). Pliki, których projekt nie zmieniał, edytor nanosi jednym przyciskiem, z podglądem i commitem; resztę (konflikty i zawsze `.claude/settings.json`) tym samym przyciskiem przygotowuje dla Claude'a i mówi, co dalej: otworzyć projekt w Claude Code i wpisać `/aktualizuj-projekt`.
 
 Prawdą są pliki każdego miejsca: edytor nie ma własnej bazy, czyta pliki przy każdym widoku. Działa tylko na Twoim komputerze, z jednorazowym hasłem w adresie wypisanym w terminalu. Claude Code nie może go uruchomić, bo edytor zmienia ustawienia izolacji. Zmiany działają w nowej sesji Claude Code w danym projekcie.
 
 ## Aktualizacja projektu ze startera
 
-Projekt pamięta, z której wersji startera powstał (`.claude/starter-wersja`). Po zmianach wzoru: `./aktualizuj-projekt <ścieżka>` w terminalu, potem `/aktualizuj-projekt` w tamtym projekcie. Claude pokaże każdą zmianę wzoru i naniesie ją po akceptacji. Projekt bez zapisanej wersji przechodzi raz przez dopasowanie.
+Projekt pamięta, z której wersji startera powstał (`.claude/starter-wersja`). Po zmianach wzoru edytor pokaże przy projekcie plakietkę „wzór nowszy o N zmian”: kliknij ją, potem „Aktualizuj”. Zmiany wymagające decyzji edytor przygotuje dla Claude'a; wtedy w tamtym projekcie wpisujesz `/aktualizuj-projekt`. Claude pokaże każdą zmianę wzoru i naniesie ją po akceptacji. Projekt bez zapisanej wersji przechodzi raz przez dopasowanie.
 
 ## Porządek w `~/.claude`
 

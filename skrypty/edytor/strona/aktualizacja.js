@@ -1,5 +1,6 @@
 // Aktualizacja projektu ze startera: plakietka w nagłówku kolumny projektu, panel ze zmianami wzoru
-// i naniesienie prostych zmian (podgląd różnic, zapis i commit w projekcie).
+// i jeden przycisk „Aktualizuj”: proste zmiany (podgląd różnic, zapis i commit w projekcie), a konflikty
+// edytor przygotowuje dla agenta (./aktualizuj-projekt po stronie serwera), więc zostaje /aktualizuj-projekt.
 'use strict';
 (() => {
   const { el, api, komunikat, kolorujRoznice } = Edytor;
@@ -34,10 +35,41 @@
       el('pre', {}, ...kolorujRoznice(tekst))) : null;
   }
 
-  function komendaKonfliktow(k) {
-    return el('div', { class: 'zdanie-panelu' },
-      'Konflikty nanosi agent. W terminalu, w folderze startera (', el('code', {}, k.folder), '):',
-      el('pre', {}, k.terminal), 'potem w projekcie w Claude Code: ', el('code', {}, k.projekt), '.');
+  function krokiAgenta(k) {
+    return el('ol', { class: 'kroki' },
+      el('li', {}, 'Otwórz projekt w Claude Code (', el('code', {}, k.folder), ').'),
+      el('li', {}, 'Wpisz ', el('code', {}, k.projekt), ': Claude pokaże każdą zmianę i naniesie ją po Twojej zgodzie.'));
+  }
+
+  function zdanieKonfliktow(s) {
+    return s.przygotowane
+      ? el('div', { class: 'zdanie-panelu' }, el('div', { class: 'nazwa' }, 'Przygotowane dla Claude\'a:'),
+        krokiAgenta(s.komenda))
+      : el('div', { class: 'zdanie-panelu' }, '„Aktualizuj” naniesie proste zmiany, a te wymagające decyzji '
+        + 'przygotuje dla Claude\'a i powie, co dalej.');
+  }
+
+  // Konflikty: serwer uruchamia ./aktualizuj-projekt; potem okno z dwoma krokami w Claude Code.
+  async function przygotuj(m, naglowek) {
+    const d = $podglad();
+    try {
+      const w = await api('aktualizacja/przygotuj', { miejsce: m.id });
+      d.replaceChildren(el('div', { class: 'nazwa' }, naglowek || `Aktualizacja: ${m.nazwa}`),
+        el('p', {}, 'Zostały zmiany, które wymagają Twojej decyzji. Są przygotowane dla Claude\'a:'),
+        krokiAgenta(w), el('div', { class: 'rzad' }, el('button', { onclick: () => d.close() }, 'Zamknij')));
+      if (!d.open) d.showModal();
+      Edytor.odswiez();
+    } catch (e) {
+      if (naglowek) { // po commicie prostych: stary podgląd byłby nieaktualny
+        d.close();
+        Edytor.odswiez();
+      }
+      komunikat(e.message, true);
+    }
+  }
+
+  function aktualizuj(m, s) {
+    return s.proste.length ? podglad(m) : przygotuj(m);
   }
 
   // Projekt bez znanej wersji startera: raz przez ./zaloz-projekt, który zapisze wersję i dołoży brakujące pliki wzoru.
@@ -63,8 +95,8 @@
         if (!d.open) d.showModal();
         return;
       }
-      const nanies = el('button', { class: 'glowny', disabled: !s.proste.length, onclick: () => podglad(m) },
-        `Nanieś proste (${s.proste.length})`);
+      const gotowe = s.przygotowane && !s.proste.length;
+      const nanies = gotowe ? null : el('button', { class: 'glowny', onclick: () => aktualizuj(m, s) }, 'Aktualizuj');
       d.replaceChildren(...[ // replaceChildren wstawia null jako tekst „null”, więc puste elementy odpadają
         el('div', { class: 'nazwa' }, `Aktualizacja ze startera: ${m.nazwa}`),
         el('p', { class: 'male' }, `Wersja startera w projekcie ${s.stara}, w starterze ${s.nowa}. Poziom projektu: ${s.poziom}.`),
@@ -77,9 +109,7 @@
         s.konflikty.length ? el('ul', { class: 'lista-aktualizacji' }, s.konflikty.map(p => el('li', {},
           el('code', {}, p.sciezka), el('div', { class: 'male' }, p.powod), roznica(p.roznica))))
           : el('p', { class: 'male' }, 'Brak: po naniesieniu projekt dostanie nową wersję startera.'),
-        s.komenda ? komendaKonfliktow(s.komenda) : null,
-        s.komenda && s.proste.length ? el('p', { class: 'male' }, 'Proste możesz nanieść już teraz: wersja startera '
-          + 'w projekcie zostanie stara, a agent zobaczy je jako już naniesione.') : null,
+        s.komenda ? zdanieKonfliktow(s) : null,
         el('div', { class: 'rzad' }, nanies, zamknij)].filter(Boolean));
       if (!d.open) d.showModal();
       d.scrollTop = 0;
@@ -98,12 +128,13 @@
         zapisz.disabled = true;
         try {
           const w = await api('aktualizacja/nanies', { miejsce: m.id, znacznik: p.znacznik });
-          d.close();
-          komunikat(`Commit ${w.commit} w: ${m.nazwa}. ` + (w.wersja_zapisana
-            ? 'Projekt ma nową wersję startera.'
-            : `Zostały konflikty (${w.konflikty}): w terminalu, w folderze startera, ${w.komenda.terminal}, `
-              + `potem w projekcie ${w.komenda.projekt}.`));
-          Edytor.odswiez();
+          if (w.wersja_zapisana) {
+            d.close();
+            komunikat(`Commit ${w.commit} w: ${m.nazwa}. Projekt ma nową wersję startera.`);
+            Edytor.odswiez();
+          } else {
+            await przygotuj(m, `Proste zmiany zapisane (commit ${w.commit})`);
+          }
         } catch (e) {
           zapisz.disabled = false;
           blad.textContent = e.message;
@@ -114,7 +145,7 @@
         el('div', { class: 'nazwa' }, 'Podgląd: ' + p.opis),
         el('div', { class: p.wersja ? 'male' : 'zdanie-panelu' }, p.wersja
           ? 'Bez konfliktów: projekt dostaje też nową wersję startera.'
-          : `Wersja startera zostaje stara, bo zostały konflikty dla agenta: ${p.konflikty}.`),
+          : `Zostają zmiany wymagające decyzji (${p.konflikty}): po zapisie edytor przygotuje je dla Claude'a.`),
         ...p.zmiany.map(z => el('div', {},
           el('div', { class: 'male' }, (z.usuniecie ? `usunięcie: ${z.sciezka}` : z.sciezka)
             + (z.wykonywalny ? ' (wykonywalny)' : '')),
