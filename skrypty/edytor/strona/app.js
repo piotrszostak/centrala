@@ -147,6 +147,7 @@ const Edytor = (() => {
     $('#wstep').hidden = Boolean(poziomy);
     $('#widok').hidden = !w;
     $('#podkarty').hidden = !poziomy;
+    $('#opisy-sekcja').hidden = stan.rodzaj !== 'zestawy';
     if (poziomy) {
       document.querySelectorAll('#podkarty button').forEach(b =>
         b.setAttribute('aria-pressed', b.dataset.pod === stan.rodzaj ? 'true' : 'false'));
@@ -537,7 +538,7 @@ const Edytor = (() => {
   const wiersze = () => stan.macierz.wiersze;
   // Dodatki (np. aktualizacja ze startera): elementy w nagłówkach kolumn i wczytanie danych przy odświeżeniu.
   return { rodzaje: {}, widoki: {}, naglowki: [], przyOdswiezaniu: [], api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane,
-    pokazPanel, zamknijPanel, przejdz,
+    pokazPanel, zamknijPanel, przejdz, rodzaj: () => stan.rodzaj,
     wiersze, ETYKIETY, akcjeRozjazdu, kolorujRoznice };
 })();
 window.addEventListener('DOMContentLoaded', Edytor.start);

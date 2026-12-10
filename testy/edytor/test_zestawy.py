@@ -26,10 +26,11 @@ class Zestawy(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
         self.starter = self.tmp / "starter"
-        for p in P.POZIOMY:
-            cel = self.starter / P.plik_ustawien(STARTER, p).relative_to(STARTER)
+        pliki = [P.plik_ustawien(STARTER, p) for p in P.POZIOMY] + [STARTER / P.PLIK_OPISOW]
+        for zrodlo in pliki:
+            cel = self.starter / zrodlo.relative_to(STARTER)
             cel.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(P.plik_ustawien(STARTER, p), cel)
+            shutil.copy(zrodlo, cel)
         (self.starter / "wzor/CLAUDE.md").write_text("# __NAZWA__\n")
         git(self.starter, "init", "-q", "-b", "main")
         git(self.starter, "config", "user.name", "Test")
@@ -82,6 +83,26 @@ class Zestawy(unittest.TestCase):
         self.assertEqual(kod, 200)
         self.api("POST", "/api/zestawy/zapisz", {**dane, "znacznik": p["znacznik"]})
         self.assertIs(json.loads(P.plik_ustawien(self.starter, "pytania").read_text())["sandbox"]["enabled"], True)
+
+    def test_opisy_poziomow_odczyt_zapis_i_commit_pod_wzorem(self):
+        kod, o = self.api("GET", "/api/zestawy/opisy")
+        self.assertEqual(kod, 200)
+        self.assertEqual([p["id"] for p in o["poziomy"]], list(P.POZIOMY))
+        swob = o["poziomy"][2]
+        dane = {"poziom": "swobodnie", "zdanie": "nowe zdanie.", "szczegoly": swob["szczegoly"][:1] + [{"rodzaj": "!", "tekst": "uwaga testowa"}]}
+        kod, w = self.api("POST", "/api/zestawy/opis", dane)
+        self.assertEqual(kod, 200)
+        self.assertEqual(w["poziom"]["zdanie"], "nowe zdanie.")
+        self.assertIn("uwaga testowa", (self.starter / P.PLIK_OPISOW).read_text())
+        _, miejsca = self.api("GET", "/api/miejsca")
+        self.assertEqual(next(m for m in miejsca["miejsca"] if m["wzor"])["niezacommitowane"], ["opis poziomu 3. Swobodnie"])
+        with self.assertRaises(M.BladUzytkownika):
+            self.api("POST", "/api/zestawy/opis", {"poziom": "swobodnie", "zdanie": "", "szczegoly": []})
+
+    def test_zmiana_zestawu_przypomina_o_opisie(self):
+        _, p = self.api("POST", "/api/zestawy/podglad", {"miejsce": "zestaw-swobodnie", "akcja": "dodaj",
+                                                        "dane": {"lista": "permissions.deny", "wpis": "WebFetch"}})
+        self.assertTrue(any("opis poziomu 3. Swobodnie" in u for u in p["uwagi"]))
 
     def test_znaczniki_wzoru_zostaja(self):
         m = Z.miejsca(self.starter)[1]

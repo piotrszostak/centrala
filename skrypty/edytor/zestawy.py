@@ -47,17 +47,29 @@ class _DziennikWzoru:
 def _plan(kolumny, miejsce, akcja, dane):
     plan = U.plan(kolumny, miejsce.id, akcja, dane)
     plan.opis = f"zestaw {miejsce.nazwa}: {plan.opis}"
+    if plan.zmiany:
+        plan.uwagi.append(f"Sprawdź opis poziomu {miejsce.nazwa} pod tabelą: czy zalety, wady i wymagania "
+                          "dalej zgadzają się z ustawieniami.")
     return plan
 
 
 def obsluz(edytor, metoda, czesci, zapytanie, dane, wszystkie):
-    """/api/zestawy/(macierz|szczegoly|podglad|zapisz)."""
+    """/api/zestawy/(macierz|szczegoly|podglad|zapisz|opisy|opis)."""
     kolumny = miejsca(edytor.starter)
     co = czesci[0] if len(czesci) == 1 else None
     if co == "macierz" and metoda == "GET":
         wynik = U.macierz(kolumny)
         wynik["kolumny"] = [{"id": m.id, "nazwa": m.nazwa, "wzor": True, "sciezka": str(m.plik_poziomu)} for m in kolumny]
         return 200, wynik
+    if co == "opisy" and metoda == "GET":
+        return 200, {"poziomy": P.opisy_poziomow(edytor.starter), "plik": P.PLIK_OPISOW}
+    if co == "opis" and metoda == "POST":  # opis jednego poziomu; commit przyciskiem na dole, pod wzorem
+        wzor = next(m for m in wszystkie if m.wzor)
+        poziom = str(dane.get("poziom", ""))
+        with edytor.blokada:
+            wynik = P.zapisz_opis_poziomu(edytor.starter, poziom, dane.get("zdanie", ""), dane.get("szczegoly"))
+            edytor.dziennik.dodaj(wzor, f"opis poziomu {wynik['numer']}. {wynik['nazwa']}", [P.PLIK_OPISOW])
+        return 200, {"poziom": wynik, "niezacommitowane": edytor.dziennik.stan(wzor)}
     if co == "szczegoly" and metoda == "GET":
         return 200, U.szczegoly(kolumny, zapytanie.get("miejsce", ""), zapytanie.get("id", ""))
     if co in ("podglad", "zapisz") and metoda == "POST":
