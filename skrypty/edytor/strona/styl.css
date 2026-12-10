@@ -96,6 +96,8 @@ mark.usuniete { background: #3d1a18; color: var(--czerwony); text-decoration: li
 aside pre { white-space: pre-wrap; }
 .ostrzezenie { background: #3d1a18; color: var(--czerwony); padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
 #lista-problemy { margin: 10px 12px 0; }
+#polecane { background: var(--karta); border: 1px solid var(--linia); border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+#polecane p { margin: 4px 0 8px; }
 #lista-problemy .ostrzezenie { margin: 0 0 6px; }
 #lista-sekcja { margin-top: 14px; background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: 10px 12px; }
 #lista-sekcja p { margin: 4px 0 8px; }

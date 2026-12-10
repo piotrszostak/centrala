@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import aktualizacja
+import polecane
 import globalne
 import miejsca as M
 import poziom
@@ -107,6 +108,8 @@ class Edytor:
                 return 200, poziom.zmien(self.starter, M.po_id(miejsca, dane.get("miejsce", "")), dane, self.dziennik)
         if czesci[:1] == ["zestawy"]:  # zestawy poziomów: pliki ustawień poziomów w starterze
             return zestawy.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
+        if czesci[:1] == ["polecane"]:  # polecane w formularzu startu z odpowiedzi projektów
+            return polecane.obsluz(self, metoda, czesci[1:], dane, miejsca)
         if czesci[:1] == ["aktualizacja"]:  # aktualizacja projektu ze startera
             return aktualizacja.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
         if len(czesci) != 2 or czesci[0] not in RODZAJE:

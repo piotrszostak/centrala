@@ -1,0 +1,117 @@
+"""Polecane ustawienia formularza startu z odpowiedzi projektów: agent zapisuje je przy starcie „Bez formularza”
+w .claude/odpowiedzi-startu.json (formularz/START.md). Gdy większość projektów, i co najmniej dwa, wybrała inaczej
+niż „polecane” w formularz/katalog.js, edytor to proponuje; przyjęcie zmienia katalog i robi commit w starterze."""
+import json
+from collections import Counter
+from pathlib import Path
+
+import miejsca as M
+
+PLIK = ".claude/odpowiedzi-startu.json"
+KATALOG = "formularz/katalog.js"
+POCZATEK = "window.STARTER_CATALOG ="
+MIN_GLOSOW = 2
+
+
+def czytaj_katalog(starter):
+    """(tekst przed JSON-em, dane): reszta pliku po znaku równości to czysty JSON (jak w testach formularza)."""
+    tekst = (Path(starter) / KATALOG).read_text(encoding="utf-8")
+    i = tekst.index(POCZATEK) + len(POCZATEK)
+    return tekst[:i], json.loads(tekst[i:].strip().removesuffix(";"))
+
+
+def _zapisz_katalog(starter, poczatek, dane):
+    (Path(starter) / KATALOG).write_text(f"{poczatek} {json.dumps(dane, indent=2, ensure_ascii=False)};\n",
+                                         encoding="utf-8")
+
+
+def _odpowiedzi(miejsca):
+    wynik = []
+    for m in miejsca:
+        if m.wzor or m.ogolne:
+            continue
+        try:
+            dane = json.loads(m.plik(PLIK).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue  # brak pliku albo zepsuty: projekt się nie liczy
+        if isinstance(dane, dict):
+            wynik.append({k: dane.get(k) if isinstance(dane.get(k), dict) else {} for k in ("answers", "practiceModes")})
+    return wynik
+
+
+def _glosowanie(wartosci, obecna, dozwolone):
+    """(wartość, głosy, z ilu) albo None: wygrywa wartość inna niż obecna, z większością i co najmniej MIN_GLOSOW."""
+    wartosci = [w for w in wartosci if isinstance(w, str) and w in dozwolone]  # zły zapis projektu się nie liczy
+    if not wartosci:
+        return None
+    wartosc, glosy = Counter(wartosci).most_common(1)[0]
+    if wartosc == obecna or glosy < MIN_GLOSOW or glosy * 2 <= len(wartosci):
+        return None
+    return wartosc, glosy, len(wartosci)
+
+
+def _kandydaci(katalog):
+    """(id propozycji, tytuł, obecna, {wartość: etykieta}, część odpowiedzi, id w odpowiedziach, ustaw(wartość))."""
+    tryby = {m["id"]: m["label"] for m in katalog["modes"]}
+    for g in katalog["practiceGroups"]:
+        for p in g["practices"]:
+            yield (f"praktyka:{p['id']}", p["title"], p["recommended"], tryby, "practiceModes", p["id"],
+                   lambda w, p=p: p.__setitem__("recommended", w))
+    for q in katalog["profileQuestions"]:
+        if q["type"] != "single":
+            continue
+        obecna = next((o["value"] for o in q["options"] if o.get("recommended")), None)
+        yield (f"pytanie:{q['id']}", q["label"], obecna, {o["value"]: o["label"] for o in q["options"]}, "answers",
+               q["id"], lambda w, q=q: _polec_opcje(q, w))
+
+
+def _polec_opcje(pytanie, wartosc):
+    for o in pytanie["options"]:
+        if o["value"] == wartosc:
+            o["recommended"] = True
+        else:
+            o.pop("recommended", None)
+
+
+def _policz(katalog, miejsca):
+    odpowiedzi = _odpowiedzi(miejsca)
+    for id_, tytul, obecna, etykiety, czesc, klucz, ustaw in _kandydaci(katalog):
+        g = _glosowanie([o[czesc].get(klucz) for o in odpowiedzi], obecna, etykiety)
+        if g:
+            yield {"id": id_, "rodzaj": id_.split(":")[0], "tytul": tytul, "obecne": etykiety.get(obecna, "brak"),
+                   "wartosc": g[0], "etykieta": etykiety[g[0]], "glosy": g[1], "z": g[2]}, ustaw
+
+
+def propozycje(starter, miejsca):
+    return [p for p, _ in _policz(czytaj_katalog(starter)[1], miejsca)]
+
+
+def przyjmij(starter, miejsca, id_, wartosc):
+    repo = Path(starter).resolve()
+    if KATALOG in M._zmienione(repo):
+        raise M.BladUzytkownika(f"{KATALOG} ma niezacommitowane zmiany. Zacommituj je albo odłóż i spróbuj jeszcze raz.")
+    poczatek, katalog = czytaj_katalog(starter)
+    trafienie = next(((p, ustaw) for p, ustaw in _policz(katalog, miejsca)
+                      if p["id"] == id_ and p["wartosc"] == wartosc), None)
+    if not trafienie:
+        raise M.BladUzytkownika("Ta propozycja jest już nieaktualna. Odśwież edytor.")
+    p, ustaw = trafienie
+    ustaw(wartosc)
+    _zapisz_katalog(starter, poczatek, katalog)
+    opis = f"Formularz: polecane z odpowiedzi projektów – {p['tytul']}: {p['etykieta']} ({p['glosy']} z {p['z']})"
+    r = M._git(repo, "add", "--", KATALOG)
+    if r.returncode == 0:
+        r = M._git(repo, "commit", "-q", "-m", opis, "--", KATALOG)
+    if r.returncode != 0:
+        raise M.BladUzytkownika(f"Katalog zapisany, ale commit się nie udał (sprawdź git status):\n{(r.stderr or r.stdout).strip()}")
+    return {"commit": M._git(repo, "rev-parse", "--short", "HEAD").stdout.strip(), "opis": opis}
+
+
+def obsluz(edytor, metoda, czesci, dane, miejsca):
+    """API edytora pod /api/polecane[/przyjmij]. Zwraca (kod, obiekt JSON)."""
+    if czesci == [] and metoda == "GET":
+        return 200, {"propozycje": propozycje(edytor.starter, miejsca)}
+    if czesci == ["przyjmij"] and metoda == "POST":
+        with edytor.blokada:
+            return 200, przyjmij(edytor.starter, miejsca, dane.get("id", ""), dane.get("wartosc", ""))
+    return 404, {"blad": "Nie ma takiego adresu."}

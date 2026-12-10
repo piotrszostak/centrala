@@ -534,3 +534,5 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 - Tryby praktyk zostają trzy (zawsze / proponuj / pomiń). Odrzucone: tylko wł./wył.
 - Praktyki zostają wszystkie, pogrupowane: sekcja to jedno zdanie, karty po kliknięciu. Odrzucone: skrócenie listy.
 - Nazwy: termin techniczny zostaje, gdy jest potrzebny, obok proste wyjaśnienie z przykładem.
+- Wykonanie (2026-12-10): start na jednym ekranie („Kopiuj prompt”, „Dostosuj”, „Bez formularza”), lista kroków dopiero po „Dostosuj”; wybór ścieżki szybka/pełna zniknął z ekranu (dawny zapis „pełna” dalej się wczytuje). (założenie) Odpowiedzi zapisuje tylko droga „Bez formularza”, w formacie stanu formularza (`answers`, `practiceModes`).
+- Edytor: pasek nad tabelą z propozycjami nowych polecanych, gdy większość projektów z odpowiedziami, co najmniej dwa, wybrała inaczej (praktyki i pytania jednokrotnego wyboru). (założenie) Bez „Odrzuć”: propozycja zostaje, dopóki odpowiedzi się nie zmienią. (założenie) Przyjęcie nie zmienia `version` katalogu, żeby nie kasować wyborów zapisanych w przeglądarce.

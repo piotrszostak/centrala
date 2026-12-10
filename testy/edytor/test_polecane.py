@@ -1,0 +1,117 @@
+"""Polecane ustawienia formularza startu z odpowiedzi projektów (.claude/odpowiedzi-startu.json): propozycje i przyjęcie."""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+STARTER = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
+
+import miejsca as M  # noqa: E402
+import polecane as PL  # noqa: E402
+import serwer  # noqa: E402
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout
+
+
+class Polecane(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.starter = self.tmp / "starter"
+        (self.starter / "formularz").mkdir(parents=True)
+        shutil.copy(STARTER / PL.KATALOG, self.starter / PL.KATALOG)
+        (self.starter / "wzor").mkdir()
+        (self.starter / "wzor/CLAUDE.md").write_text("# wzór\n")
+        git(self.starter, "init", "-q", "-b", "main")
+        git(self.starter, "config", "user.name", "Test")
+        git(self.starter, "config", "user.email", "test@example.com")
+        git(self.starter, "add", "-A")
+        git(self.starter, "commit", "-qm", "start")
+        self.baza = self.tmp / "sandbox"
+        self.katalog = PL.czytaj_katalog(self.starter)[1]
+        self.praktyka = self.katalog["practiceGroups"][0]["practices"][0]
+        self.inny_tryb = next(m["id"] for m in self.katalog["modes"] if m["id"] != self.praktyka["recommended"])
+        self.pytanie = next(q for q in self.katalog["profileQuestions"] if q["type"] == "single")
+        self.inna_opcja = next(o["value"] for o in self.pytanie["options"] if not o.get("recommended"))
+
+    def projekt(self, nazwa, tryb=None, odpowiedz=None, tresc=None):
+        d = self.baza / nazwa / ".claude"
+        d.mkdir(parents=True)
+        (self.baza / nazwa / ".git").mkdir()  # edytor widzi tylko projekty z gitem
+        dane = {"catalogVersion": self.katalog["version"], "source": "czat", "date": "2026-12-10",
+                "answers": {self.pytanie["id"]: odpowiedz} if odpowiedz else {},
+                "practiceModes": {self.praktyka["id"]: tryb} if tryb else {}}
+        (d / "odpowiedzi-startu.json").write_text(tresc if tresc is not None else json.dumps(dane), encoding="utf-8")
+
+    def miejsca(self):
+        return M.znajdz(self.starter, self.baza, self.tmp / "brak.lista")
+
+    def test_wiekszosc_z_co_najmniej_dwoch_projektow_daje_propozycje(self):
+        self.projekt("a", self.inny_tryb, self.inna_opcja)
+        self.projekt("b", self.inny_tryb, self.inna_opcja)
+        self.projekt("c", self.praktyka["recommended"])
+        self.projekt("zepsuty", tresc="{nie json")
+        self.projekt("lista", tresc=json.dumps({"answers": {self.pytanie["id"]: [self.inna_opcja]},
+                                                "practiceModes": {self.praktyka["id"]: ["x"]}}))
+        p = {x["id"]: x for x in PL.propozycje(self.starter, self.miejsca())}
+        prak = p[f"praktyka:{self.praktyka['id']}"]
+        self.assertEqual((prak["wartosc"], prak["glosy"], prak["z"]), (self.inny_tryb, 2, 3))
+        self.assertEqual(prak["tytul"], self.praktyka["title"])
+        pyt = p[f"pytanie:{self.pytanie['id']}"]
+        self.assertEqual((pyt["wartosc"], pyt["glosy"], pyt["z"]), (self.inna_opcja, 2, 2))
+
+    def test_jeden_projekt_albo_brak_wiekszosci_to_brak_propozycji(self):
+        self.projekt("a", self.inny_tryb)
+        self.assertEqual(PL.propozycje(self.starter, self.miejsca()), [])
+        self.projekt("b", self.praktyka["recommended"])
+        self.projekt("c", self.inny_tryb)
+        self.projekt("d", self.praktyka["recommended"])
+        self.assertEqual(PL.propozycje(self.starter, self.miejsca()), [])
+
+    def test_przyjecie_zmienia_polecane_w_katalogu_i_robi_commit(self):
+        self.projekt("a", self.inny_tryb, self.inna_opcja)
+        self.projekt("b", self.inny_tryb, self.inna_opcja)
+        przed = (self.starter / PL.KATALOG).read_text(encoding="utf-8")
+        w = PL.przyjmij(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+        self.assertTrue(w["commit"])
+        self.assertEqual(git(self.starter, "status", "--porcelain"), "")
+        self.assertIn("polecane", git(self.starter, "log", "-1", "--format=%s"))
+        po = PL.czytaj_katalog(self.starter)[1]
+        self.assertEqual(po["practiceGroups"][0]["practices"][0]["recommended"], self.inny_tryb)
+        po_tekst = (self.starter / PL.KATALOG).read_text(encoding="utf-8")
+        self.assertEqual(len(po_tekst.splitlines()), len(przed.splitlines()), "format pliku bez zmian poza wartością")
+        PL.przyjmij(self.starter, self.miejsca(), f"pytanie:{self.pytanie['id']}", self.inna_opcja)
+        opcje = next(q for q in PL.czytaj_katalog(self.starter)[1]["profileQuestions"] if q["id"] == self.pytanie["id"])["options"]
+        self.assertEqual([o["value"] for o in opcje if o.get("recommended")], [self.inna_opcja])
+        self.assertEqual(PL.propozycje(self.starter, self.miejsca()), [])
+
+    def test_nieaktualna_propozycja_i_obce_zmiany_katalogu_to_odmowa(self):
+        self.projekt("a", self.inny_tryb)
+        self.projekt("b", self.inny_tryb)
+        with self.assertRaisesRegex(M.BladUzytkownika, "nieaktualna"):
+            PL.przyjmij(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", "cos-innego")
+        with open(self.starter / PL.KATALOG, "a", encoding="utf-8") as f:
+            f.write("\n")
+        with self.assertRaisesRegex(M.BladUzytkownika, "niezacommitowane"):
+            PL.przyjmij(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+
+    def test_przez_serwer(self):
+        self.projekt("a", self.inny_tryb)
+        self.projekt("b", self.inny_tryb)
+        e = serwer.Edytor(self.starter, self.baza, self.tmp / "brak.lista", self.tmp / "dom")
+        kod, w = e.obsluz("GET", "/api/polecane", {}, {})
+        self.assertEqual((kod, [p["id"] for p in w["propozycje"]]), (200, [f"praktyka:{self.praktyka['id']}"]))
+        kod, w = e.obsluz("POST", "/api/polecane/przyjmij", {}, {"id": f"praktyka:{self.praktyka['id']}",
+                                                                  "wartosc": self.inny_tryb})
+        self.assertEqual(kod, 200)
+        self.assertTrue(w["commit"])
+
+
+if __name__ == "__main__":
+    unittest.main()
