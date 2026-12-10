@@ -4,6 +4,8 @@ _prototyp/
 # Raporty połączeń kontenera i wyniki /post-mortem
 .narzedzia/
 .post-mortem/
+# Raport /sprawdz-izolacje (czyta go sesja startera)
+.izolacja-wynik.md
 # Ustawienia lokalne Claude Code
 .claude/settings.local.json
 # Sekrety

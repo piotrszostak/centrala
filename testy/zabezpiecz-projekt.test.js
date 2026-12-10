@@ -73,6 +73,7 @@ test('pusty projekt dostaje pełną warstwę uprawnień', () => {
   assert.ok(fs.statSync(path.join(dir, '.githooks', 'pre-commit')).mode & 0o100);
   assert.strictEqual(git(dir, 'config', '--get', 'core.hooksPath').trim(), '.githooks');
   assert.match(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8'), /^\.claude\/settings\.local\.json$/m);
+  assert.match(fs.readFileSync(path.join(dir, '.gitignore'), 'utf8'), /^\.izolacja-wynik\.md$/m, 'raport /sprawdz-izolacje poza gitem');
 });
 
 test('istniejące ustawienia: zostają, poluzowania usunięte, kopia obok', () => {

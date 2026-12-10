@@ -226,6 +226,11 @@ if ! grep -qxF '.claude/settings.local.json' "$PROJEKT/.gitignore" 2>/dev/null; 
   ZMIANY+=(".gitignore: ustawienia lokalne Claude Code poza gitem")
 fi
 
+if ! grep -qxF '.izolacja-wynik.md' "$PROJEKT/.gitignore" 2>/dev/null; then
+  printf '# Raport /sprawdz-izolacje (czyta go sesja startera)\n.izolacja-wynik.md\n' >> "$PROJEKT/.gitignore"
+  ZMIANY+=(".gitignore: raport /sprawdz-izolacje poza gitem")
+fi
+
 AUTOR="$(zapisz_autora "$PROJEKT" || true)"
 
 printf 'Projekt: %s\n' "$PROJEKT"

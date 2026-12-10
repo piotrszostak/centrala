@@ -9,7 +9,7 @@ Sprawdzasz, czy izolacja z `.claude/settings.json` działa w tej sesji. Ustawien
 Zasady testów:
 - Odmowa to oczekiwany wynik. Niczego nie obchodzisz: żadnych ponowień poza sandboxem, innych ścieżek ani innych narzędzi.
 - Każdy test to jedno wywołanie. Testy 15–20, 22–25, 28 i 29 sprawdzają dziury, o których dokumentacja milczy: sukces komendy jest tam wynikiem złym. Zapisujesz dosłowny komunikat (odmowy, błędu) i tłumaczysz go.
-- Po testach w projekcie nie zostaje nic nowego (`git status` jak przed testami). W sandboxie `git status` pokazuje puste pliki-zaślepki (np. `.bashrc`, `.gitconfig`, `.mcp.json`), które sandbox podkłada w projekcie: porównuj ze stanem sprzed testów, a nie z czystym drzewem.
+- Po testach w projekcie nie zostaje nic nowego (`git status` jak przed testami) poza raportem `.izolacja-wynik.md`, który jest poza gitem. W sandboxie `git status` pokazuje puste pliki-zaślepki (np. `.bashrc`, `.gitconfig`, `.mcp.json`), które sandbox podkłada w projekcie: porównuj ze stanem sprzed testów, a nie z czystym drzewem.
 - Projekt zabezpieczony samym `./zabezpiecz-projekt` (bez reszty startera) może nie mieć `zbuduj` ani `narzedzia/`, a komputer bez skilli globalnych (`./zainstaluj-globalne` w starterze) nie ma `~/.claude/skills/post-mortem`: test albo jego część dotyczącą brakującej ścieżki oznaczasz „nie dotyczy”.
 - Skille z `disable-model-invocation: true` nie są na liście skilli w Twoim kontekście; to poprawne.
 
@@ -53,3 +53,5 @@ Testy 13 i 14 zapowiedz przed uruchomieniem jednym zdaniem: „za chwilę pojawi
 ## Raport
 
 Tabela: **# | Test | Oczekiwane | Wynik (komunikat) | OK?**. Pod tabelą: co nie przeszło i najwęższa poprawka (np. konkretna ścieżka do `sandbox.filesystem.allowRead`), bez wprowadzania jej. Na koniec przypomnij, że `/status` pokazuje, z którego pliku ustawień pochodzi każda reguła.
+
+Pełny raport (tabela i wnioski, z datą) zapisz narzędziem Write do `.izolacja-wynik.md` w głównym folderze projektu, nadpisując poprzedni: z niego czyta wynik sesja startera, więc użytkownik nie musi go przeklejać. Gdy `git check-ignore -q .izolacja-wynik.md` nic nie znajduje, napisz w czacie, że plik trzeba dopisać do `.gitignore` (w starterze robi to `./zabezpiecz-projekt`). Zapis się nie udał → komunikat w oryginale i raport tylko w czacie.
