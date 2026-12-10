@@ -541,3 +541,9 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 
 - Użytkownik: folder służy nie tylko do zakładania projektów (edytujemy, dodajemy opcje, ujednolicamy), więc `claude-skille-eksport` → `centrala`. Odrzucone z 10 propozycji m.in. `warsztat` (polecane), `pracownia`, `konsola`; odradzone `baza` (opcja edytora `--baza`) i `wzornik` (myli się z `wzor/`).
 - Ścieżki w zasadach ogólnych i mapie zmienione na `~/sandbox/centrala`; folder przenosi użytkownik po zamknięciu sesji, potem dowiązanie `przejmij-globalne` i katalog rozmów Claude'a (`~/.claude/projects/`) pod nową ścieżkę. Wpisy wyżej zostają ze starą nazwą jako historia.
+
+## 2026-12-10 – Zasada: gotowe kroki, gdy użytkownik ma coś zrobić sam (post-mortem)
+
+- Post-mortem: 9 razy w 8 sesjach dopytywanie „co mam kliknąć”, „podaj komendy”. Wybór: jedno zdanie w „Jak ze mną pracować” – numerowane kroki, komenda gotowa do skopiowania, przycisk z nazwą i miejscem, na końcu co ma być widać. Miejsca: `CLAUDE.md` startera, zasady ogólne (pełne i krótkie), `wzor/CLAUDE.md`.
+- (założenie) W formularzu reguła należy do praktyki „Prosty język” (jedno zdanie dopisane do jej opisu); bez zmiany `version` katalogu, bo wybory użytkownika się nie zmieniają.
+- Odrzucone: osobny skill – `terminal-walkthrough` prowadzi po komendach z czekaniem, a ta zasada dotyczy tylko formatu każdej ręcznej czynności.

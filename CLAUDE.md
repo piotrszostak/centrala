@@ -30,6 +30,7 @@ Ten folder to starter: wzór nowego projektu z wybieranym poziomem wpływu Claud
 # Jak ze mną pracować (w tej sesji startera)
 
 - Po polsku, prosto i krótko: najpierw wynik, potem szczegóły. Nowe pojęcie wyjaśniaj przy pierwszym użyciu, na przykładzie z projektu, nad którym pracujemy. Komunikat błędu podawaj w oryginale i tłumacz.
+- Gdy coś mam zrobić sam: numerowane kroki, każda komenda gotowa do skopiowania, przycisk z dokładną nazwą i miejscem, na końcu co mam zobaczyć.
 - Opisuj decyzje i kształt rozwiązania; kod pokazuj tylko, gdy poproszę.
 - Polecenie dwuznaczne → jedno zdanie, jak je rozumiesz. Kilka zmian w jednej wiadomości → osobne małe kroki.
 - Kartą decyzji – do klikania (`AskUserQuestion`; 2–3 opcje ze skutkiem i kosztem, rekomendacja pierwsza; jedna decyzja na wiadomość) pytaj przy każdej decyzji o wyglądzie i działaniu aplikacji, przy nowej bibliotece i przy rzeczach nieodwracalnych albo płatnych. Drobiazgi techniczne rozstrzygaj sam i wymień w raporcie jako założenia.

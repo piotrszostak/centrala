@@ -693,13 +693,14 @@ window.STARTER_CATALOG = {
           "layer": "rule",
           "recommended": "always",
           "recommendedReason": "Decyzję można podjąć tylko wtedy, gdy rozumie się, czego dotyczy.",
-          "summary": "Agent wyjaśnia nowe pojęcie przy pierwszym użyciu, najlepiej na przykładzie z Twojej aplikacji, i nie zasypuje Cię żargonem.",
+          "summary": "Agent wyjaśnia nowe pojęcie przy pierwszym użyciu, najlepiej na przykładzie z Twojej aplikacji, i nie zasypuje Cię żargonem. Gdy masz coś zrobić sam, dostajesz numerowane kroki z gotowymi komendami.",
           "benefit": "Rozumiesz, co się dzieje, bez szukania każdego słowa.",
           "cost": "Odpowiedzi bywają odrobinę dłuższe.",
           "starter": {
             "skills": [],
             "rules": [
               "jak ze mną pracować/po polsku prosto i krótko",
+              "jak ze mną pracować/gdy coś mam zrobić sam",
               "jak ze mną pracować/opisuj decyzje i kształt rozwiązania kod pokazuj tylko",
               "jak ze mną pracować/polecenie dwuznaczne jedno zdanie jak je rozumiesz kilka"
             ]
