@@ -444,6 +444,17 @@ const Edytor = (() => {
     p.hidden = !problemy.length;
     const s = $('#lista-sekcja');
     const nazwa = id => (stan.miejsca.find(m => m.id === id) || {}).nazwa;
+    // Same zbędne wpisy (projekt i tak jest w folderze bazowym, powtórka, starter): po linii na wpis, bez opisu sekcji.
+    s.classList.toggle('zwiezla', reszta.length > 0 && !reszta.some(w => w.stan === 'projekt'));
+    if (s.classList.contains('zwiezla')) {
+      s.replaceChildren(...reszta.map(w => el('div', { class: 'wpis-listy', title: `${w.sciezka} (z pliku ${stan.lista.plik})` },
+        el('span', { class: 'male' }, w.stan === 'w-bazie'
+          ? [el('b', {}, nazwa(w.miejsce) || w.sciezka), ' jest na liście i w folderze bazowym']
+          : [el('code', {}, w.sciezka), ' · ' + STANY_LISTY[w.stan]]),
+        przyciskUsun(w.sciezka))));
+      s.hidden = false;
+      return;
+    }
     s.replaceChildren(
       el('div', { class: 'nazwa' }, 'Projekty z listy'),
       el('p', { class: 'male' }, 'Projekty spoza folderu bazowego, z pliku ', el('code', {}, stan.lista.plik),

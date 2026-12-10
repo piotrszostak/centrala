@@ -85,6 +85,9 @@ aside pre { white-space: pre-wrap; }
 #lista-problemy .ostrzezenie { margin: 0 0 6px; }
 #lista-sekcja { margin-top: 14px; background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: 10px 12px; }
 #lista-sekcja p { margin: 4px 0 8px; }
+#lista-sekcja.zwiezla { padding: 4px 12px; }
+#lista-sekcja.zwiezla .wpis-listy + .wpis-listy { border-top: 1px solid var(--linia); }
+#lista-sekcja.zwiezla .wpis-listy { padding: 4px 0; }
 #lista-sekcja ul { list-style: none; margin: 0; padding: 0; }
 #lista-sekcja li { padding: 6px 0; border-top: 1px solid var(--linia); }
 .wpis-listy { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
