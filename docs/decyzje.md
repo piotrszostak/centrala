@@ -633,3 +633,7 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 ## 2026-12-12 – Edytor: komunikat zamiast „Failed to fetch” przy błędzie serwera (założenia)
 - Powód: „Odrzuć” (polecane), „Pomiń”, „Przejmij” i inne przyciski przy błędzie zapisu pliku (np. brak uprawnień) pokazywały tylko „Failed to fetch”: serwer na wyjątek inny niż `BladUzytkownika` zrywał połączenie bez odpowiedzi.
 - (założenie) Jedno miejsce dla wszystkich akcji: serwer łapie każdy inny wyjątek i odpowiada 500 z „Nie dokończono: <plik> – <powód po polsku>. Popraw to … i spróbuj jeszcze raz; co zdążyło się zmienić, pokaże git status.” (plik startera ścieżką względną; inny błąd – nazwa i treść wyjątku, ślad w terminalu edytora). Strona przy braku odpowiedzi pisze, że edytor nie odpowiada i trzeba go uruchomić ponownie. Odrzucone: osobne komunikaty w każdej akcji (wiele miejsc, łatwo pominąć nowe).
+
+## 2026-12-12 – 6 poluzowań w projektach zostaje; stary katalog rozmów usunięty
+- Wybór użytkownika (rekomendacje): zostają poluzowania z przeglądu 2026-12-05 – w budget-project komendy poza sandboxem (skrypt post-mortem, `./zbuduj *`, `git commit *`) i edycja `narzedzia/zrzut.sh` bez pytania; w mindme domeny playwright (`cdn.playwright.dev`, `playwright.download.prss.microsoft.com`). Powód: bez nich narzędzia projektów nie działają, wpisy wkleił użytkownik. Temat zamknięty.
+- Usunięty `~/.claude/projects/-home-sz-sandbox-claude-skille-eksport` (7 MB, stare rozmowy) za zgodą użytkownika.
