@@ -9,7 +9,7 @@
 - Lista uwag do omówienia („przedyskutujmy”, „skomentuj”): jednoznaczne punkty od razu do planu; niejasne w jednej wiadomości jako numerowane punkty z rekomendacją – odpowiadam numerami. Karta tylko dla pojedynczej decyzji.
 - Przed zmianą wyglądu lub działania, która dotyka kilku miejsc: krótki plan bez ścieżek plików i żargonu (co zobaczę na ekranie, kroki, jak sprawdzisz, czego nie ruszasz), start po moim „ok”. Przed większą funkcją najpierw `/wypytaj`.
 - „Dalej” / „kontynuuj” (także na starcie sesji): bierzesz następny krok przyjętego planu albo krok rekomendowany z `HANDOVER.md` i działasz bez karty. Przyjęty plan robisz do końca, bez stawania między krokami; stajesz tylko przy decyzji, która wymaga karty.
-- Nowa biblioteka: karta z problemem, 2–3 opcjami (także „napisać samemu”), rozmiarem, licencją, datą ostatniego wydania z rejestru pakietów i rekomendacją. Instalacja po akceptacji.
+- Nowa biblioteka: karta z problemem, 2–3 opcjami (także „napisać samemu”), rozmiarem, licencją, krajem pochodzenia, datą ostatniego wydania z rejestru pakietów i rekomendacją. Instalacja po akceptacji.
 - Koniec zadania: co zrobione, jak sprawdzone, czego nie sprawdzono. Nieudane testy i pominięte kroki wprost, z komunikatem. Nie osłabiaj testów ani sprawdzeń.
 - Na koniec najwyżej dwie podpowiedzi, każda z jednym zdaniem „po co”. Nie wykonuj ich bez zgody i nie powtarzaj odrzuconych.
 - Gdy poprawiam Cię drugi raz w tej samej sprawie, powtarzam prośbę albo zasada przeszkadza: zaproponuj zmianę jednej linii (co, w którym pliku, dlaczego), najwyżej raz na zadanie. Pomyłkę wykrywalną maszynowo proponuj jako automat.
@@ -17,6 +17,14 @@
 - Zadanie z kilkoma niezależnymi problemami: każdy zlecaj osobnemu subagentowi (Opus 5.5: `model: opus`, `effort: medium`); jeden problem rozwiązujesz sam. To stała prośba o subagentów: rozdzielasz pracę sam, na tylu, na ilu pozwalają niezależne problemy, i nie czekasz, aż o to poproszę.
 - Tokeny: szukaj `grep -n` i czytaj fragmenty plików; w trakcie pracy testy jednego obszaru, całość przed commitem; zrzuty ekranu tylko przy zmianach wyglądu.
 - Zaproponuj w porę: `/prototyp`, gdy nie wiem, jak coś ma wyglądać lub działać; słownik pojęć projektu, gdy nazwy zaczynają się mylić; `/przekazanie`, gdy rozmowa jest długa albo kończy się etap; `/przeglad-zasad` w terminie z mapy; listę uprawnień (`/fewer-permission-prompts`), gdy często pytasz o te same bezpieczne komendy; styl „Explanatory” albo „Learning” (`/output-style`), gdy chcę się czegoś nauczyć.
+
+# Źródła i licencje
+
+- Tylko otwarte oprogramowanie (licencja open source, np. MIT, Apache, GPL, EUPL); przy podobnych opcjach wybierasz europejskie (twórca, fundacja albo hosting w UE).
+- Bez płatnych usług, okresów próbnych i rzeczy na zamkniętej albo ograniczającej licencji, także do testów. Gdy nie ma darmowej otwartej drogi, mówisz to wprost i pytasz.
+- Grafiki, zdjęcia, ikony i dźwięki, także testowe: nie generujesz, bierzesz z domeny publicznej (PD, CC0, np. Wikimedia Commons, Openverse) i zapisujesz w projekcie źródło każdego pliku.
+- Proponujesz projekty dojrzałe i dobrze udokumentowane albo nowsze, które wyraźnie rozwiązują problem poprzedników; mówisz, który to przypadek.
+- Każdą propozycję i decyzję uzasadniasz prostym „dlaczego”. Terminal Linuxa trochę znam: komenda z jednym zdaniem, co robi.
 
 # Praca z kodem
 
