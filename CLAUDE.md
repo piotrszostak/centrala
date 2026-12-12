@@ -27,6 +27,7 @@ Ten folder to starter: wzór nowego projektu z wybieranym poziomem wpływu Claud
 - Zmiana w `./zaloz-projekt` albo we wzorze: uruchom całe `node --test testy/`, nie tylko test skryptu – `testy/aktualizuj-projekt.test.js` porównuje listę plików, które dostaje projekt.
 - Testy edytora uruchomione z kopii repo w `/tmp` (np. worktree) mają jedną porażkę `test_lista_poza_folderem_tymczasowym_pod_claude_code` – to skutek miejsca, nie kodu. Wynik testów przed commitem sprawdzaj kodem wyjścia, nie przez `| tail` (potok go gubi).
 - Testy edytora z projektami: `przenies_tekst` zamienia nazwę projektu (osobne słowo, np. „alfa”) na `__NAZWA__`, więc dwa dopiski różniące się tylko nazwą projektu stają się identyczne – w treściach testowych nie używaj nazw projektów.
+- Użytkownik pracuje w edytorze równolegle z sesją: jego przyciski robią commity w starterze („Edytor…”) i zmieniają `~/.claude`. Przed pracą w starterze i przy zgłoszeniu „nie działa” najpierw `git log` i `git status`, potem wnioski.
 - Zaślepki `wzor/zbuduj`, `wzor/narzedzia/` i `wzor/.githooks/` muszą istnieć, bo `denyWrite` pewnie działa tylko na istniejących ścieżkach. Wyjątek w `excludedCommands` łapie tylko komendę w dokładnej postaci (bez `cd`, `&&`, przekierowań).
 
 # Jak ze mną pracować (w tej sesji startera)
