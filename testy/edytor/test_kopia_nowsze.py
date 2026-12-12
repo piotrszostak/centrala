@@ -46,8 +46,9 @@ class Skille(Baza):
         uwagi = self.nowsze(self.uwagi_skilla("wzor", "alfa"))
         self.assertEqual(len(uwagi), 1, uwagi)
         self.assertIn("starsza wersja", uwagi[0])
-        self.assertIn("Nowsze we wzorze.", uwagi[0])
-        self.assertIn("Wzór startera", uwagi[0])
+        self.assertIn("Nowsze we wzorze", uwagi[0])
+        self.assertIn("niż w miejscu „Wzór startera”", uwagi[0])
+        self.assertNotIn(".”.", uwagi[0])
 
     def test_nowsza_wersja_bez_uwagi(self):
         zapisz(self.a, self.SKILL_MD, NAPRAWA.replace("__NAZWA__", "alfa") + "Własne alfa.\n")

@@ -74,8 +74,9 @@ def uwaga_kopii(cel, zrodlo, pliki):
     forma = 0 if ile == 1 else 1 if 2 <= ile % 10 <= 4 and not 12 <= ile % 100 <= 14 else 2
     linie, nowsze = ("linię", "linie", "linii")[forma], ("nowszą linię", "nowsze linie", "nowszych linii")[forma]
     przyklad = brakujace[0] if len(brakujace[0]) <= 80 else brakujace[0][:79] + "…"
+    kropka = "" if przyklad.endswith((".", "…", "!", "?")) else "."  # bez „….”. na końcu cytatu
     if nowe:
-        return (f"oba miejsca mają własne zmiany: kopia z {zrodlo.nazwa} usunie z {cel.nazwa} {ile} {linie}, "
-                f"których {zrodlo.nazwa} nie ma, np. „{przyklad}”. Sprawdź różnicę niżej albo scal ręcznie.")
-    return (f"to starsza wersja niż w {cel.nazwa}: kopia usunie {ile} {nowsze}, np. „{przyklad}”. "
+        return (f"oba miejsca mają własne zmiany: kopia z miejsca „{zrodlo.nazwa}” usunie z „{cel.nazwa}” {ile} {linie}, "
+                f"których „{zrodlo.nazwa}” nie ma, np. „{przyklad}”{kropka} Sprawdź różnicę niżej albo scal ręcznie.")
+    return (f"to starsza wersja niż w miejscu „{cel.nazwa}”: kopia usunie {ile} {nowsze}, np. „{przyklad}”{kropka} "
             "Kopiuj tylko, jeśli chcesz cofnąć te zmiany.")
