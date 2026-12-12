@@ -619,3 +619,7 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - Wybór użytkownika: tak. Projekty znają zasadę `.claude/do-startera/` jeszcze przed aktualizacją ze startera (wzór miał ją od `6826cef`).
 - Krótka wersja: osobna linia; pełna: dopisek do linii „Moje zasady i skille”. Obie z krótkim opisem formatu, bo sandbox projektu nie czyta wzoru startera. (założenie) Warunek „ma `.claude/starter-wersja`”, żeby foldery spoza startera nie zapisywały propozycji.
 - Pełna wersja wgrana do `~/.claude/CLAUDE.md` samym `wgraj_zasady` (bez skilli); poprzednia odłożona w `~/.claude/skille-poprzednie/`.
+
+## 2026-12-12 – Pliki poziomów raz w formacie edytora
+- Wybór użytkownika (karta): zapis zestawu w edytorze przepisywał plik po swojemu (hook w kilku liniach), więc commity miały różnice bez zmian treści. Trzy pliki `skrypty/ustawienia-*.json` przepisane raz formatem `scal_ustawienia.zwiezle`; kolejne zapisy zmieniają tylko poprawione wpisy. Odrzucone: zapis zachowujący układ co do znaku (więcej kodu, ryzyko), zostawienie.
+- (założenie) `wzor/.claude/settings.json` bez zmian: każdy projekt dostałby przy aktualizacji zmianę samego formatu. Wszystkie projekty z listy są na poziomie izolacja, więc ujednolicenie plików poziomów nie daje im zmian.
