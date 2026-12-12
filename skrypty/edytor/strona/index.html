@@ -3,17 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Edytor skilli, zasad i uprawnień</title>
+<title>Edytor startera</title>
 <link rel="stylesheet" href="styl.css">
 </head>
 <body>
 <header>
   <b>Edytor</b>
   <nav id="zakladki" aria-label="Rodzaj">
+    <button data-rodzaj="start" data-ikona="wgore">Aktualizacje</button>
+    <button id="wiecej" aria-expanded="false" aria-controls="zakladki-wiecej" data-ikona="rozwin">Więcej</button>
+    <span id="zakladki-wiecej" hidden>
     <button data-rodzaj="skille" data-ikona="skille">Skille</button>
     <button data-rodzaj="zasady" data-ikona="zasady">Zasady</button>
     <button data-rodzaj="uprawnienia" data-ikona="uprawnienia">Uprawnienia</button>
     <button data-rodzaj="poziomy" data-ikona="tarcza">Poziomy</button>
+    </span>
   </nav>
   <button id="odswiez" class="maly" data-ikona="odswiez" title="Wczytaj pliki od nowa">Odśwież</button>
 </header>
@@ -47,6 +51,7 @@
 <script src="ikony.js"></script>
 <script src="app.js"></script>
 <script src="aktualizacja.js"></script>
+<script src="start.js"></script>
 <script src="polecane.js"></script>
 <script src="skille.js"></script>
 <script src="zasady.js"></script>

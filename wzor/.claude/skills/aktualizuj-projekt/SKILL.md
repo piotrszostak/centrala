@@ -12,7 +12,7 @@ Wzór startera zmienił się od założenia projektu. Skrypt startera `./aktuali
 
 Niczego nie zmieniasz bez akceptacji. Zmiany projektu (opis aplikacji, kontener, bramka, własne zasady i wyjątki) zostają.
 
-Brak `.starter-aktualizacja/` → powiedz, że najpierw trzeba w edytorze startera kliknąć przy tym projekcie plakietkę „wzór nowszy”, potem „Aktualizuj” (zapasowo: w terminalu, w folderze startera, `./aktualizuj-projekt <ścieżka do tego projektu>`), i przerwij.
+Brak `.starter-aktualizacja/` → powiedz, że najpierw trzeba w edytorze startera, na ekranie „Aktualizacje”, kliknąć „Aktualizuj” przy tym projekcie (zapasowo: w terminalu, w folderze startera, `./aktualizuj-projekt <ścieżka do tego projektu>`), i przerwij.
 
 ## 1. Porównanie (tylko odczyt)
 

@@ -252,7 +252,8 @@ def podsumowanie(starter, miejsca):
         except M.BladUzytkownika as blad:
             wynik[m.id] = {"stan": "blad", "liczba": 0, "komunikat": str(blad)}
             continue
-        wynik[m.id] = {"stan": w.stan, "liczba": w.liczba, "proste": len(w.proste), "komunikat": w.komunikat}
+        wynik[m.id] = {"stan": w.stan, "liczba": w.liczba, "proste": len(w.proste), "komunikat": w.komunikat,
+                       "przygotowane": _przygotowane(m)}
     return wynik
 
 
@@ -304,8 +305,23 @@ def nanies(starter, miejsce, oczekiwany, dziennik):
             "komenda": komenda(starter, miejsce) if w.konflikty else None}
 
 
+def aktualizuj(starter, miejsce, dziennik):
+    """„Aktualizuj” bez podglądu: proste zmiany z commitem, potem konflikty przygotowane dla agenta."""
+    w = policz(starter, miejsce)
+    if w.stan != "zmiany":
+        raise M.BladUzytkownika(w.komunikat or "Projekt jest aktualny.")
+    wynik = {"commit": None, "wersja_zapisana": False, "komenda": None, "przygotowane": False}
+    if w.proste:
+        plan, _ = _plan(starter, miejsce)
+        wynik.update(nanies(starter, miejsce, M.znacznik(miejsce, plan), dziennik))
+    if w.konflikty:
+        wynik["przygotowane"] = przygotuj(starter, miejsce)["przygotowane"]
+        wynik["komenda"] = komenda(starter, miejsce)
+    return wynik
+
+
 def obsluz(edytor, metoda, czesci, zapytanie, dane, miejsca):
-    """API edytora pod /api/aktualizacja[/szczegoly|/podglad|/nanies|/przygotuj]. Zwraca (kod, obiekt JSON)."""
+    """API edytora pod /api/aktualizacja[/szczegoly|/podglad|/nanies|/aktualizuj|/przygotuj]. Zwraca (kod, obiekt JSON)."""
     if czesci == [] and metoda == "GET":
         return 200, {"miejsca": podsumowanie(edytor.starter, miejsca)}
     if czesci == ["szczegoly"] and metoda == "GET":
@@ -316,6 +332,9 @@ def obsluz(edytor, metoda, czesci, zapytanie, dane, miejsca):
         with edytor.blokada:
             return 200, nanies(edytor.starter, _projekt(miejsca, dane.get("miejsce", "")),
                                dane.get("znacznik", ""), edytor.dziennik)
+    if czesci == ["aktualizuj"] and metoda == "POST":
+        with edytor.blokada:
+            return 200, aktualizuj(edytor.starter, _projekt(miejsca, dane.get("miejsce", "")), edytor.dziennik)
     if czesci == ["przygotuj"] and metoda == "POST":
         with edytor.blokada:
             return 200, przygotuj(edytor.starter, _projekt(miejsca, dane.get("miejsce", "")))

@@ -305,6 +305,9 @@ class PrzygotowanieDlaAgenta(Srodowisko):
 
     def setUp(self):
         super().setUp()
+        self.skopiuj_skrypty()
+
+    def skopiuj_skrypty(self):
         pliki = ["aktualizuj-projekt", "skrypty/wersja_startera.sh", "skrypty/autor_gita.sh", "skrypty/poziomy.sh",
                  "skrypty/wstaw_znaczniki.py", *(f"skrypty/edytor/{p.name}" for p in (STARTER / "skrypty/edytor").glob("*.py"))]
         for plik in pliki:
@@ -323,6 +326,7 @@ class PrzygotowanieDlaAgenta(Srodowisko):
         self.assertIn("docs/decyzje.md", (d / ".starter-aktualizacja/zmiany.txt").read_text())
         self.assertEqual(git(d, "status", "--porcelain"), "")
         self.assertTrue(A.szczegoly(self.starter, self.miejsce("alfa"))["przygotowane"])
+        self.assertTrue(A.podsumowanie(self.starter, [self.miejsce("alfa")])["alfa"]["przygotowane"])
         self.assertTrue(A.przygotuj(self.starter, self.miejsce("alfa"))["przygotowane"])  # drugi raz: już gotowe
 
     def test_bez_konfliktow_nie_ma_czego_przygotowac(self):
@@ -351,6 +355,68 @@ class PrzygotowanieDlaAgenta(Srodowisko):
         self.assertEqual(kod, 200)
         self.assertTrue(w["przygotowane"])
         self.assertTrue((d / ".starter-aktualizacja").is_dir())
+
+
+class JednymKliknieciem(Srodowisko):
+    """„Aktualizuj” bez podglądu: proste zmiany z commitem, konflikty od razu przygotowane dla agenta."""
+
+    def setUp(self):
+        super().setUp()
+        PrzygotowanieDlaAgenta.skopiuj_skrypty(self)
+
+    def test_same_proste_commit_i_nowa_wersja(self):
+        d = self.projekt("alfa")
+        wersja_b = self.wersja_b({"wzor/CLAUDE.md": "# __NAZWA__\nZasada 2.\n"})
+        w = A.aktualizuj(self.starter, self.miejsce("alfa"), M.Dziennik())
+        self.assertTrue(w["commit"])
+        self.assertTrue(w["wersja_zapisana"])
+        self.assertIsNone(w["komenda"])
+        self.assertEqual((d / ".claude/starter-wersja").read_text(), f"{wersja_b}\n")
+        self.assertEqual(git(d, "status", "--porcelain"), "")
+
+    def test_proste_i_konflikty_commit_i_material_dla_agenta(self):
+        d = self.projekt("alfa")
+        zapisz(d, {"docs/decyzje.md": "# Decyzje\n- własna\n"})
+        commit(d, "projekt")
+        self.wersja_b({"wzor/CLAUDE.md": "# __NAZWA__\nZasada 2.\n", "wzor/docs/decyzje.md": "# Decyzje 2\n"})
+        w = A.aktualizuj(self.starter, self.miejsce("alfa"), M.Dziennik())
+        self.assertTrue(w["commit"])
+        self.assertFalse(w["wersja_zapisana"])
+        self.assertEqual(w["komenda"], {"folder": str(d), "projekt": "/aktualizuj-projekt"})
+        self.assertTrue(w["przygotowane"])
+        self.assertEqual((d / "CLAUDE.md").read_text(), "# alfa\nZasada 2.\n")
+        self.assertTrue((d / ".starter-aktualizacja").is_dir())
+
+    def test_same_konflikty_bez_commita(self):
+        d = self.projekt("alfa")
+        zapisz(d, {"docs/decyzje.md": "# Decyzje\n- własna\n"})
+        head = commit(d, "projekt")
+        self.wersja_b({"wzor/docs/decyzje.md": "# Decyzje 2\n"})
+        w = A.aktualizuj(self.starter, self.miejsce("alfa"), M.Dziennik())
+        self.assertIsNone(w["commit"])
+        self.assertTrue(w["przygotowane"])
+        self.assertEqual(w["komenda"], {"folder": str(d), "projekt": "/aktualizuj-projekt"})
+        self.assertEqual(git(d, "rev-parse", "HEAD").strip(), head)
+
+    def test_aktualny_projekt_to_blad(self):
+        self.projekt("alfa")
+        with self.assertRaisesRegex(M.BladUzytkownika, "aktualny"):
+            A.aktualizuj(self.starter, self.miejsce("alfa"), M.Dziennik())
+
+    def test_niezacommitowane_zmiany_blokuja(self):
+        d = self.projekt("alfa")
+        self.wersja_b({"wzor/CLAUDE.md": "# __NAZWA__\nZasada 2.\n"})
+        (d / "inny.md").write_text("brudno\n")
+        with self.assertRaisesRegex(M.BladUzytkownika, "niezacommitowane"):
+            A.aktualizuj(self.starter, self.miejsce("alfa"), M.Dziennik())
+
+    def test_przez_serwer(self):
+        self.projekt("alfa")
+        self.wersja_b({"wzor/CLAUDE.md": "# __NAZWA__\nZasada 2.\n"})
+        e = serwer.Edytor(self.starter, self.baza, self.tmp / "brak.lista", self.tmp / "dom")
+        kod, w = e.obsluz("POST", "/api/aktualizacja/aktualizuj", {}, {"miejsce": "alfa"})
+        self.assertEqual(kod, 200)
+        self.assertTrue(w["wersja_zapisana"])
 
 
 class Api(Srodowisko):

@@ -27,7 +27,7 @@ const Edytor = (() => {
   };
   const ZRODLA_DATY = { commit: '', zmiany: ' · niezacommit.', plik: ' · data pliku' };
   const OPIS_ZRODLA = { commit: 'data ostatniego commita', zmiany: 'niezacommitowane zmiany: data pliku', plik: 'bez gita: data pliku' };
-  const stan = { rodzaj: 'skille', miejsca: [], ogolne: null, lista: { plik: '', wpisy: [] }, macierz: { wiersze: [] }, wybrana: null, niezapisane: null,
+  const stan = { rodzaj: 'start', wiecej: false, miejsca: [], ogolne: null, lista: { plik: '', wpisy: [] }, macierz: { wiersze: [] }, wybrana: null, niezapisane: null,
     zwiniete: {} }; // zwiniete: `${rodzaj}|${grupa}` → czy grupa wierszy zwinięta (domyślnie z serwera)
   const $ = s => document.querySelector(s);
   const el = (tag, wlasciwosci = {}, ...dzieci) => {
@@ -145,7 +145,7 @@ const Edytor = (() => {
   const PODKARTY = {
     poziomy: 'Wpływ Claude\'a na komputer w każdym projekcie. Kliknij projekt, żeby zobaczyć poziomy z zaletami i wadami i zmienić poziom.',
     zestawy: 'Co każdy poziom ustawia w nowym projekcie (.claude/settings.json). Kliknij komórkę, żeby zmienić albo skopiować z innego poziomu. '
-      + 'Zmiana trafia do startera; istniejące projekty przejmą ją aktualizacją (plakietka „wzór nowszy”).',
+      + 'Zmiana trafia do startera; istniejące projekty przejmą ją aktualizacją („starter nowszy” w „Aktualizacjach”).',
   };
 
   function rysujMacierz() {
@@ -162,8 +162,14 @@ const Edytor = (() => {
         b.setAttribute('aria-pressed', b.dataset.pod === stan.rodzaj ? 'true' : 'false'));
       $('#podkarty-opis').textContent = poziomy;
     }
+    // Ekran główny „Aktualizacje”: dawne karty schowane pod „Więcej” (widać je zawsze poza ekranem głównym).
+    document.body.dataset.rodzaj = stan.rodzaj;
+    const wiecej = stan.rodzaj !== 'start' || stan.wiecej;
+    $('#zakladki-wiecej').hidden = !wiecej;
+    $('#wiecej').hidden = stan.rodzaj !== 'start';
+    $('#wiecej').setAttribute('aria-expanded', String(wiecej));
     const karta = poziomy ? 'poziomy' : stan.rodzaj; // „Zestawy” to część karty „Poziomy”
-    document.querySelectorAll('#zakladki button').forEach(b =>
+    document.querySelectorAll('#zakladki button[data-rodzaj]').forEach(b =>
       b.setAttribute('aria-current', b.dataset.rodzaj === karta ? 'true' : 'false'));
     if (w) {
       t.replaceChildren();
@@ -604,9 +610,11 @@ const Edytor = (() => {
   function start() {
     document.querySelectorAll('[data-ikona]').forEach(e => e.prepend(ikona(e.dataset.ikona)));
     if (!haslo) komunikat('Brak hasła w adresie: otwórz adres wypisany w terminalu przez ./edytor.', true);
-    document.querySelectorAll('#zakladki button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#zakladki button[data-rodzaj]').forEach(b => b.addEventListener('click', () => {
+      stan.wiecej = false;
       przejdz(b.dataset.rodzaj);
     }));
+    $('#wiecej').addEventListener('click', () => { stan.wiecej = !stan.wiecej; rysujMacierz(); });
     document.querySelectorAll('#podkarty button').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.pod !== stan.rodzaj) przejdz(b.dataset.pod);
     }));

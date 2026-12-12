@@ -159,3 +159,16 @@ tr.wiersz-projektu:focus-visible { outline: 2px solid var(--akcent); outline-off
 .opis-poziomu .nazwa { display: flex; align-items: center; gap: 6px; }
 textarea.punkty-poziomu { min-height: 160px; font-family: system-ui, sans-serif; }
 .opis-poziomu input[type=text] { font-family: system-ui, sans-serif; }
+/* Ekran główny „Aktualizacje”: dwa kroki, mało tekstu; dawne karty pod „Więcej”. */
+#zakladki-wiecej { display: contents; }
+#zakladki-wiecej[hidden] { display: none; }
+body[data-rodzaj="start"] :is(#wstep, #polecane, #rozjazd, #lista-sekcja) { display: none; }
+#wiecej > .ic { transition: transform .15s; }
+#wiecej[aria-expanded="true"] > .ic { transform: rotate(90deg); }
+.krok { background: var(--karta); border: 1px solid var(--linia); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+.krok h2 { font-size: 17px; margin: 0; }
+.naglowek-kroku { justify-content: space-between; margin-top: 0; }
+.lista-projektow { list-style: none; margin: 8px 0 0; padding: 0; }
+.projekt-start { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--linia); }
+.projekt-start .rzad { margin-top: 0; }
+.projekt-start.w-tyle .male { color: var(--zolty); }

@@ -1,6 +1,6 @@
 // Aktualizacja projektu ze startera: plakietka w nagłówku kolumny projektu, panel ze zmianami wzoru
-// i jeden przycisk „Aktualizuj”: proste zmiany (podgląd różnic, zapis i commit w projekcie), a konflikty
-// edytor przygotowuje dla agenta (./aktualizuj-projekt po stronie serwera), więc zostaje /aktualizuj-projekt.
+// i jeden przycisk „Aktualizuj” bez podglądu: proste zmiany z commitem w projekcie, a konflikty edytor od razu
+// przygotowuje dla agenta (./aktualizuj-projekt po stronie serwera), więc zostaje /aktualizuj-projekt.
 'use strict';
 (() => {
   const { el, api, komunikat, kolorujRoznice } = Edytor;
@@ -25,7 +25,7 @@
     if (s.stan === 'zmiany') {
       return el('button', { class: 'maly plakietka-aktualizacji', onclick: () => panel(m),
         title: 'Wzór startera zmienił się od wersji zapisanej w projekcie. Kliknij, żeby zobaczyć zmiany.' },
-      ikona('wgore'), `wzór nowszy o ${s.liczba} ${zmian(s.liczba)}`);
+      ikona('wgore'), `starter nowszy o ${s.liczba} ${zmian(s.liczba)}`);
     }
     return el('button', { class: 'maly plakietka-aktualizacji bez-wersji', title: s.komunikat, onclick: () => panel(m) },
       ikona('pytanie'), 'wersja startera nieznana');
@@ -50,27 +50,49 @@
         + 'przygotuje dla Claude\'a i powie, co dalej.');
   }
 
-  // Konflikty: serwer uruchamia ./aktualizuj-projekt; potem okno z dwoma krokami w Claude Code.
-  async function przygotuj(m, naglowek) {
+  // „Aktualizuj” bez podglądu: proste zmiany z commitem, konflikty od razu przygotowane dla Claude'a.
+  // Zwraca wynik serwera albo rzuca błąd (bez komunikatu: wywołujący decyduje, gdzie go pokazać).
+  const nanies = m => api('aktualizacja/aktualizuj', { miejsce: m.id });
+
+  function oknoKonfliktow(w, m) {
     const d = $podglad();
-    try {
-      const w = await api('aktualizacja/przygotuj', { miejsce: m.id });
-      d.replaceChildren(el('div', { class: 'nazwa' }, naglowek || `Aktualizacja: ${m.nazwa}`),
-        el('p', {}, 'Zostały zmiany, które wymagają Twojej decyzji. Są przygotowane dla Claude\'a:'),
-        krokiAgenta(w), el('div', { class: 'rzad' }, el('button', { onclick: () => d.close() }, 'Zamknij')));
-      if (!d.open) d.showModal();
-      Edytor.odswiez();
-    } catch (e) {
-      if (naglowek) { // po commicie prostych: stary podgląd byłby nieaktualny
-        d.close();
-        Edytor.odswiez();
-      }
-      komunikat(e.message, true);
-    }
+    d.replaceChildren(el('div', { class: 'nazwa' }, w.commit ? `${m.nazwa}: proste zmiany zapisane (commit ${w.commit})` : m.nazwa),
+      el('p', {}, 'Zostały zmiany do Twojej decyzji:'), krokiAgenta(w.komenda),
+      el('div', { class: 'rzad' }, el('button', { onclick: () => d.close() }, 'Zamknij')));
+    if (!d.open) d.showModal();
   }
 
-  function aktualizuj(m, s) {
-    return s.proste.length ? podglad(m) : przygotuj(m);
+  async function aktualizuj(m) {
+    try {
+      const w = await nanies(m);
+      if (w.przygotowane) oknoKonfliktow(w, m);
+      else {
+        $podglad().close();
+        komunikat(`Commit ${w.commit} w: ${m.nazwa}. Projekt ma nową wersję startera.`);
+      }
+    } catch (e) {
+      komunikat(e.message, true);
+    }
+    Edytor.odswiez();
+  }
+
+  // Wszystkie projekty w tyle po kolei; na koniec jedno okno z wynikiem każdego.
+  async function aktualizujWszystkie(projekty) {
+    const wyniki = [];
+    for (const m of projekty) {
+      try {
+        const w = await nanies(m);
+        wyniki.push(el('li', {}, el('b', {}, m.nazwa), w.przygotowane
+          ? [': zostały zmiany do decyzji. ', krokiAgenta(w.komenda)] : ` – gotowe (commit ${w.commit}).`));
+      } catch (e) {
+        wyniki.push(el('li', {}, el('b', {}, m.nazwa), ` – nie zaktualizowano: ${e.message}`));
+      }
+    }
+    const d = $podglad();
+    d.replaceChildren(el('div', { class: 'nazwa' }, 'Aktualizacja projektów'), el('ul', { class: 'lista-aktualizacji' }, wyniki),
+      el('div', { class: 'rzad' }, el('button', { onclick: () => d.close() }, 'Zamknij')));
+    if (!d.open) d.showModal();
+    Edytor.odswiez();
   }
 
   // Projekt bez znanej wersji startera: raz przez ./zaloz-projekt, który zapisze wersję i dołoży brakujące pliki wzoru.
@@ -99,7 +121,7 @@
       const gotowe = s.przygotowane && !s.proste.length;
       // Drugi przycisk u góry tylko przy długiej liście: wtedy dolny jest daleko pod nią.
       const dluga = s.proste.length + s.konflikty.length >= DLUGA_LISTA;
-      const nanies = () => (gotowe ? null : el('button', { class: 'glowny', onclick: () => aktualizuj(m, s) }, 'Aktualizuj'));
+      const nanies = () => (gotowe ? null : el('button', { class: 'glowny', onclick: () => aktualizuj(m) }, 'Aktualizuj'));
       d.replaceChildren(...[ // replaceChildren wstawia null jako tekst „null”, więc puste elementy odpadają
         el('div', { class: 'nazwa' }, `Aktualizacja ze startera: ${m.nazwa}`),
         el('p', { class: 'male' }, `Wersja startera w projekcie ${s.stara}, w starterze ${s.nowa}. Poziom projektu: ${s.poziom}.`),
@@ -122,55 +144,6 @@
     }
   }
 
-  async function podglad(m) {
-    const d = $podglad();
-    try {
-      const p = await api('aktualizacja/podglad', { miejsce: m.id });
-      const blad = el('div', { class: 'ostrzezenie', hidden: true });
-      // Drugi przycisk u góry tylko przy długiej liście różnic, jak „Aktualizuj” w panelu.
-      const przyciski = [];
-      const zapiszPrzycisk = () => {
-        const b = el('button', { class: 'glowny', onclick: zapiszZmiany }, 'Zapisz i zacommituj');
-        przyciski.push(b);
-        return b;
-      };
-      const zablokuj = w => przyciski.forEach(b => { b.disabled = w; });
-      async function zapiszZmiany() {
-        zablokuj(true);
-        try {
-          const w = await api('aktualizacja/nanies', { miejsce: m.id, znacznik: p.znacznik });
-          if (w.wersja_zapisana) {
-            d.close();
-            komunikat(`Commit ${w.commit} w: ${m.nazwa}. Projekt ma nową wersję startera.`);
-            Edytor.odswiez();
-          } else {
-            await przygotuj(m, `Proste zmiany zapisane (commit ${w.commit})`);
-          }
-        } catch (e) {
-          zablokuj(false);
-          blad.textContent = e.message;
-          blad.hidden = false;
-          blad.scrollIntoView({ block: 'nearest' }); // komunikat jest pod listą, a klik mógł być u góry
-        }
-      }
-      d.replaceChildren(...[
-        el('div', { class: 'nazwa' }, 'Podgląd: ' + p.opis),
-        el('div', { class: p.wersja ? 'male' : 'zdanie-panelu' }, p.wersja
-          ? 'Bez konfliktów: projekt dostaje też nową wersję startera.'
-          : `Zostają zmiany wymagające decyzji (${p.konflikty}): po zapisie edytor przygotuje je dla Claude'a.`),
-        p.zmiany.length >= DLUGA_LISTA ? el('div', { class: 'rzad' }, zapiszPrzycisk()) : null,
-        ...p.zmiany.map(z => el('div', {},
-          el('div', { class: 'male' }, (z.usuniecie ? `usunięcie: ${z.sciezka}` : z.sciezka)
-            + (z.wykonywalny ? ' (wykonywalny)' : '')),
-          el('pre', {}, ...kolorujRoznice(z.roznica || '(bez zmian w treści)')))),
-        blad,
-        el('div', { class: 'rzad' }, zapiszPrzycisk(), el('button', { onclick: () => panel(m) }, 'Wróć'))].filter(Boolean));
-      if (!d.open) d.showModal();
-      d.scrollTop = 0;
-    } catch (e) {
-      komunikat(e.message, true);
-    }
-  }
-
   const $podglad = () => document.querySelector('#podglad');
+  Edytor.aktualizacja = { stany: () => stany, panel, aktualizuj, aktualizujWszystkie };
 })();
