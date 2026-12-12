@@ -293,9 +293,19 @@ const Edytor = (() => {
       el('div', { class: 'nazwa' }, tytul),
       el('button', { class: 'maly', onclick: zamknijPanelPytajac, 'aria-label': 'Zamknij panel' }, '✕')),
     ...tresc.filter(Boolean));
-    if (matchMedia('(max-width: 760px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    else panel.scrollTop = 0;
+    if (!przewinDoPanelu(panel)) panel.scrollTop = 0;
     return panel;
+  }
+
+  // Na telefonie panel jest pod tabelą: strona przewija się do niego, tak by początek panelu był tuż pod
+  // przyklejonym nagłówkiem (inaczej długi panel chowa pod nim tytuł). Wywołać po wstawieniu treści – przy krótkim
+  // panelu strona nie sięga dość nisko i panel zostaje przy dolnej krawędzi ekranu. Zwraca, czy przewinęła.
+  function przewinDoPanelu(panel) {
+    if (!matchMedia('(max-width: 760px)').matches) return false;
+    const naglowek = $('header');
+    const pod = naglowek && getComputedStyle(naglowek).position === 'sticky' ? naglowek.offsetHeight : 0;
+    window.scrollTo({ top: window.scrollY + panel.getBoundingClientRect().top - pod - 8, behavior: 'smooth' });
+    return true;
   }
 
   // Przejście do innej karty (np. z plakietki poziomu do „Poziomy”); opcje dostaje widok przy rysowaniu.
@@ -343,11 +353,12 @@ const Edytor = (() => {
         el('div', { class: 'male' }, `${miejsce.nazwa} · `, znak(stanKomorki(wiersz, kolumny(), miejsce.id))));
       const tresc = el('div');
       panel.replaceChildren(naglowek, ...porownanie(wiersz, miejsce, szczegoly, tresc), tresc);
-      if (matchMedia('(max-width: 760px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (rodzaj && rodzaj.panel) rodzaj.panel(tresc, { wiersz, miejsce, szczegoly, miejsca: kolumny() });
       else tresc.append(el('pre', {}, JSON.stringify(szczegoly, null, 2)));
+      przewinDoPanelu(panel);
     } catch (e) {
       panel.replaceChildren(el('p', { class: 'ostrzezenie' }, e.message));
+      przewinDoPanelu(panel);
     }
   }
 
