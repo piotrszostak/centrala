@@ -567,3 +567,8 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 - `.claude/odpowiedzi-startu.json` w commicie startu, zgodny z formatem z `formularz/START.md` (sprawdzone skryptem: wersja katalogu, `source: czat`, data, znane pytania i wartości, tryb każdej z 38 praktyk; tryby = `recommended`). Edytor czyta ten plik (`skrypty/edytor/polecane.py`); jeden projekt z polecanymi nie daje propozycji, zgodnie z zasadą głosowania.
 - `skillOverrides` agent podał tylko dla czterech skilli „Proponuj” bez `disable-model-invocation`; `przekazanie` i `przeglad-zasad` już go mają, więc słusznie pominięte. Fragment po wklejeniu daje poprawny JSON (sprawdzone).
 - Bez zmian w starterze. Niesprawdzone: działanie `skillOverrides` po restarcie w tym projekcie (potwierdzone wcześniej inną próbą, wpis wyżej).
+
+## 2026-12-12 – Edytor: „Aktualizuj” także u góry okna aktualizacji
+
+- Przy długiej liście zmian dolny przycisk był daleko pod nią. Wybór użytkownika (karta): drugi przycisk pod wersją startera tylko przy długiej liście, od 4 pozycji (proste i konflikty razem). Odrzucone: zawsze dwa przyciski – przy krótkiej liście się powtarzają.
+- (założenie) Okno podglądu („Zapisz i zacommituj”) bez zmian: nie było prośby.
