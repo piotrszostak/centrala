@@ -609,3 +609,8 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - Powód: poranna pomyłka zaczęła się od kopiowania starszej wersji skilla. Wybór użytkownika (karta): ostrzeżenie w podglądzie, „Zapisz” dalej działa. Odrzucone: blokada – tabela służy też do świadomego cofania.
 - Kopia skilla albo zasady pokazuje „Uwaga: …”, gdy usunie z celu linie, których źródło nie ma: „starsza wersja” (źródło nie ma linii nowych względem historii gita celu) albo „oba miejsca mają własne zmiany”. To samo sprawdzenie co w „1. Starter”, przeniesione do wspólnego `skrypty/edytor/historia.py`.
 - (założenie) Cel bez historii w gicie – bez uwagi (nie da się ocenić kierunku). Przy zasadzie liczy się tylko kopiowany punkt, inne zasady celu nie.
+
+## 2026-12-12 – Nazwa `centrala` sprawdzona wszędzie; „starter” zostaje jako rola
+
+- Rozpoznanie: ścieżki w repo, w `~/.claude` (zasady, mapa, skille, ustawienia), dowiązanie `przejmij-globalne`, `projekty.lista` i projekty z listy wskazują `~/sandbox/centrala`; projekty nie mają `.claude/kontener/ogolne`. `claude-skille-eksport` zostało tylko w historii: wpisy wyżej, nieśledzone `.post-mortem/`, kopia zapasowa, stare rozmowy i pamięć aplikacji Claude (podgląd, ostatnie foldery) – tych nie ruszamy.
+- Użytkownik: słowo „starter” (rola folderu: „sesja startera”, „Edytor startera”, obraz i wolumen podmana `claude-starter`) zostaje; `centrala` to tylko nazwa folderu. Odrzucone: „centrala” w tytułach (kilkanaście miejsc) i zamiana wszędzie (ok. 1700 miejsc, ponowne logowanie w kontenerze).
