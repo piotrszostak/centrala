@@ -623,3 +623,9 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 ## 2026-12-12 – Pliki poziomów raz w formacie edytora
 - Wybór użytkownika (karta): zapis zestawu w edytorze przepisywał plik po swojemu (hook w kilku liniach), więc commity miały różnice bez zmian treści. Trzy pliki `skrypty/ustawienia-*.json` przepisane raz formatem `scal_ustawienia.zwiezle`; kolejne zapisy zmieniają tylko poprawione wpisy. Odrzucone: zapis zachowujący układ co do znaku (więcej kodu, ryzyko), zostawienie.
 - (założenie) `wzor/.claude/settings.json` bez zmian: każdy projekt dostałby przy aktualizacji zmianę samego formatu. Wszystkie projekty z listy są na poziomie izolacja, więc ujednolicenie plików poziomów nie daje im zmian.
+
+## 2026-12-12 – Kontener: ścieżka startera w `.claude/kontener/ogolne` od katalogu domowego
+- Wybór: `./zaloz-projekt` i `./zabezpiecz-projekt` zapisują `STARTER=~/…`, gdy starter leży pod `$HOME` (np. `~/sandbox/centrala`); poza `$HOME` zostaje ścieżka bezwzględna. `./claude-w-kontenerze` zamienia `~` na `$HOME` komputera, a bezwzględną bierze jak dotąd, więc stare projekty działają bez zmian (test ze stałym przykładem starego pliku).
+- Powód: bezwzględna ścieżka psuła się po przeniesieniu katalogu domowego (inny użytkownik, nowy komputer); spójnie z wpisem 2026-12-05 „Zasady ogólne: ścieżka startera od katalogu domowego”.
+- (założenie) Zapis `~`, nie `$HOME`: krótszy i jak w zasadach ogólnych; plik dalej czytany jako dane, zamiana tekstowa bez `eval`. Edytor czyta z pliku tylko `ZRODLO`, więc go nie zmieniamy. Istniejących plików w projektach nie przepisujemy (przepisze je kolejne `./zabezpiecz-projekt --poziom kontener`).
+- (założenie) Starter poza `$HOME` po przeniesieniu i tak wymaga ponownego `./zabezpiecz-projekt`; odrzucone: ścieżka względem projektu (projekty i starter nie muszą leżeć obok siebie).

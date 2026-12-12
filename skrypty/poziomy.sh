@@ -207,11 +207,20 @@ przewodnik_ogolnych() {
   OGOLNE_WYBOR=$ODP
 }
 
+# Folder pod katalogiem domowym zapisany od ~ (przetrwa przeniesienie domu); poza nim bez zmian.
+# Czyta go ./claude-w-kontenerze (skrypty/kontener/), który rozumie też starą, bezwzględną postać.
+od_katalogu_domowego() {
+  local dom=${HOME%/}
+  if [ -n "$dom" ] && [ "$1" = "$dom" ]; then echo "~"
+  elif [ -n "$dom" ] && [ "${1#"$dom"/}" != "$1" ]; then echo "~/${1#"$dom"/}"
+  else echo "$1"; fi
+}
+
 # Treść pliku .claude/kontener/ogolne: wybór i folder startera, z którego go wziąć.
 tresc_ogolnych() {
   printf '# Skąd ./claude-w-kontenerze bierze zasady i skille ogólne (podpina je tylko do odczytu).\n'
   printf '# Zmiana: ./zabezpiecz-projekt <projekt> --poziom kontener --ogolne <%s> w folderze startera.\n' "$(IFS='|'; echo "${OGOLNE[*]}")"
-  printf 'ZRODLO=%s\nSTARTER=%s\n' "$1" "$2"
+  printf 'ZRODLO=%s\nSTARTER=%s\n' "$1" "$(od_katalogu_domowego "$2")"
 }
 
 # Treść .claude/poziom w projekcie (czyta go edytor: skrypty/edytor/poziom.py).

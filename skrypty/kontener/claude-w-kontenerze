@@ -82,6 +82,11 @@ podepnij_ogolne() {
 }
 zrodlo=$(wartosc ZRODLO)
 starter=$(wartosc STARTER)
+# Ścieżka startera od katalogu domowego (~/…, zapis od 2026-12-12) albo bezwzględna (starsze projekty).
+case "$starter" in
+  "~") starter=$HOME ;;
+  "~/"*) starter="${HOME%/}/${starter#"~/"}" ;;
+esac
 case "$zrodlo" in
   starter-krotkie) podepnij_ogolne "$starter/skrypty/globalne/skills" "$starter/skrypty/globalne/CLAUDE.md" ;;
   starter-pelne) podepnij_ogolne "$starter/skrypty/globalne/skills" "$starter/skrypty/globalne/osobiste/CLAUDE.md" ;;
