@@ -164,6 +164,17 @@ class ZProjektow(Baza):
         self.skill_w(self.a, "naprawa", self.NAPRAWA.replace("__NAZWA__", "alfa") + "Własne alfa.\n")
         self.assertEqual(self.projekty()["projekt:alfa:skill:naprawa"]["kierunek"], "obie")
 
+    def test_obie_z_projektu_tylko_pomin(self):
+        self.wzor("naprawa", self.NAPRAWA + "Nowsze we wzorze.\n")
+        self.skill_w(self.a, "naprawa", self.NAPRAWA.replace("__NAZWA__", "alfa") + "Własne alfa.\n")
+        self.assertIn("/aktualizuj-projekt", self.projekty()["projekt:alfa:skill:naprawa"]["opis"])
+        with self.assertRaisesRegex(M.BladUzytkownika, "/aktualizuj-projekt"):
+            self.akcja("przejmij", "projekt:alfa:skill:naprawa")
+        self.assertEqual((self.starter / "wzor/.claude/skills/naprawa/SKILL.md").read_text(),
+                         self.NAPRAWA + "Nowsze we wzorze.\n", "wzór nietknięty")
+        self.akcja("pomin", "projekt:alfa:skill:naprawa")
+        self.assertNotIn("projekt:alfa:skill:naprawa", self.projekty())
+
     def test_skill_spoza_wzoru_i_identyczny_to_nie_pozycja(self):
         self.assertEqual(set(self.projekty()), {"projekt:alfa:skill:prototyp"})  # wlasny – spoza wzoru, naprawa – jak wzór
 

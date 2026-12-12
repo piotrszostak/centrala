@@ -70,9 +70,9 @@
         p.roznica ? el('details', {}, el('summary', { class: 'male' }, 'Pokaż różnicę'),
           el('pre', {}, ...kolorujRoznice(p.roznica))) : null),
       el('div', { class: 'rzad' },
-        // Z projektu tylko „Przejmij” (do projektu nanosi „Aktualizuj”). „obie”: nowe linie po obu stronach –
-        // przyciski bez wyróżnienia, wybór po obejrzeniu różnicy.
-        p.miejsce ? przycisk('Przejmij', 'przejmij', doStartera ? 'glowny' : '')
+        // Z projektu tylko „Przejmij” (do projektu nanosi „Aktualizuj”); z projektu bez nowszych linii wzoru – tylko
+        // „Pomiń” (scala /aktualizuj-projekt). „obie” z ~/.claude: przyciski bez wyróżnienia, wybór po obejrzeniu różnicy.
+        p.miejsce ? (doStartera ? przycisk('Przejmij', 'przejmij', 'glowny') : null)
           : p.kierunek === 'obie' ? [przycisk('Przejmij', 'przejmij', ''), przycisk('Wgraj do ~/.claude', 'wgraj', '')]
             : doStartera ? przycisk('Przejmij', 'przejmij', 'glowny') : przycisk('Wgraj do ~/.claude', 'wgraj', 'glowny'),
         przycisk('Pomiń', 'pomin', 'maly')));

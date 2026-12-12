@@ -147,7 +147,7 @@ def _skill_projektu(wzor, m, nazwa):
     if kierunek == DO_CLAUDE:
         return None
     opis = (f"zmieniony w {m.nazwa}" if kierunek == DO_STARTERA
-            else f"zmieniony w {m.nazwa}, ale bez nowszych linii wzoru: przejęcie je usunie")
+            else f"zmieniony w {m.nazwa}, ale bez nowszych linii wzoru: różnicę scali /aktualizuj-projekt w {m.nazwa}")
     return {"id": f"projekt:{m.id}:skill:{nazwa}", "rodzaj": "skill", "nazwa": nazwa, "skad": m.nazwa,
             "kierunek": kierunek, "opis": opis, "miejsce": m.id,
             "roznica": _roznica(rozne, DO_STARTERA, lambda s: f"{m.nazwa}/{SK.WLACZONE}/{nazwa}/{Path(s).relative_to(folder)}"),
@@ -215,6 +215,10 @@ def przejmij(starter, og, miejsca, id_, cel=None):
         plan = G.plan_przejecia(og, *_rodzaj_i_id(p))
         _, skrot, wgrane = G.zapisz(og, plan, M.znacznik(og, plan))
         return {"commit": skrot, "wgrane": wgrane, "opis": plan.opis}
+    if p["kierunek"] == OBIE:
+        # Przejęcie usunęłoby nowsze linie wzoru; scalenie należy do /aktualizuj-projekt w projekcie.
+        raise M.BladUzytkownika(f"Projekt {p['skad']} nie ma nowszych linii wzoru: przejęcie by je usunęło. "
+                                f"Różnicę scali /aktualizuj-projekt w {p['skad']}.")
     # Skill z projektu do wzoru: osobny dziennik, więc commit obejmuje tylko ten skill.
     wzor = next(m for m in miejsca if m.wzor)
     plan = SK.plan(miejsca, wzor.id, "kopiuj", {"id": p["nazwa"], "z": p["miejsce"]})
