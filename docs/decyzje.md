@@ -619,3 +619,7 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - Wybór użytkownika: tak. Projekty znają zasadę `.claude/do-startera/` jeszcze przed aktualizacją ze startera (wzór miał ją od `6826cef`).
 - Krótka wersja: osobna linia; pełna: dopisek do linii „Moje zasady i skille”. Obie z krótkim opisem formatu, bo sandbox projektu nie czyta wzoru startera. (założenie) Warunek „ma `.claude/starter-wersja`”, żeby foldery spoza startera nie zapisywały propozycji.
 - Pełna wersja wgrana do `~/.claude/CLAUDE.md` samym `wgraj_zasady` (bez skilli); poprzednia odłożona w `~/.claude/skille-poprzednie/`.
+
+## 2026-12-12 – Edytor: komunikat zamiast „Failed to fetch” przy błędzie serwera (założenia)
+- Powód: „Odrzuć” (polecane), „Pomiń”, „Przejmij” i inne przyciski przy błędzie zapisu pliku (np. brak uprawnień) pokazywały tylko „Failed to fetch”: serwer na wyjątek inny niż `BladUzytkownika` zrywał połączenie bez odpowiedzi.
+- (założenie) Jedno miejsce dla wszystkich akcji: serwer łapie każdy inny wyjątek i odpowiada 500 z „Nie dokończono: <plik> – <powód po polsku>. Popraw to … i spróbuj jeszcze raz; co zdążyło się zmienić, pokaże git status.” (plik startera ścieżką względną; inny błąd – nazwa i treść wyjątku, ślad w terminalu edytora). Strona przy braku odpowiedzi pisze, że edytor nie odpowiada i trzeba go uruchomić ponownie. Odrzucone: osobne komunikaty w każdej akcji (wiele miejsc, łatwo pominąć nowe).

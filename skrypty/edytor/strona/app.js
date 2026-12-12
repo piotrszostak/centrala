@@ -57,7 +57,11 @@ const Edytor = (() => {
       opcje.headers['Content-Type'] = 'application/json';
       opcje.body = JSON.stringify(dane);
     }
-    const odp = await fetch('/api/' + sciezka, opcje);
+    // fetch bez odpowiedzi serwera daje angielskie „Failed to fetch”.
+    const odp = await fetch('/api/' + sciezka, opcje).catch(() => {
+      throw new Error('Nie wykonano: edytor nie odpowiada (zatrzymany w terminalu?). '
+        + 'Uruchom ./edytor jeszcze raz i otwórz nowy adres z hasłem.');
+    });
     const wynik = await odp.json().catch(() => ({ blad: 'Serwer nie odpowiedział poprawnie.' }));
     if (!odp.ok) throw new Error(wynik.blad || `Błąd ${odp.status}`);
     return wynik;
