@@ -96,8 +96,11 @@
     if (zapiszObecny) zapiszObecny.addEventListener('click', () => wykonaj(o.obecny.id, zapiszObecny, bladZapisu));
     Edytor.pokazPanel(`Wpływ Claude'a na komputer: ${m.nazwa}`,
       uwaga,
-      o.czysty ? null : el('div', { class: 'ostrzezenie' },
-        'Projekt ma niezacommitowane zmiany: zacommituj je (także zmiany z edytora, przycisk na dole strony), potem zmień poziom.'),
+      o.czysty ? null : el('div', { class: 'ostrzezenie' }, (m.niezacommitowane || []).length
+        ? 'Projekt ma niezacommitowane zmiany, w tym z edytora: zacommituj je przyciskiem „Zacommituj zmiany” na dole strony '
+          + '(pozostałe, jeśli są, w folderze projektu), potem zmień poziom.'
+        : 'Projekt ma niezacommitowane zmiany: zacommituj je w folderze projektu (np. git commit w terminalu '
+          + 'albo poproś o to Claude\'a w sesji projektu), potem zmień poziom.'),
       rozpoznany ? el('div', { class: 'zapis-poziomu' },
         el('p', {}, `Poziom niezapisany: projekt nie ma pliku z poziomem, a z ustawień wygląda na `,
           el('b', {}, `${o.obecny.numer}. ${o.obecny.nazwa}`), '. Zapis utrwali go w projekcie (osobny commit).'),
