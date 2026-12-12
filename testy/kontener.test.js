@@ -179,6 +179,41 @@ test('ogólne ze startera, pełna wersja: skille i osobiste zasady tylko do odcz
   ]);
 });
 
+test('ogólne ze startera od katalogu domowego (~/…): ścieżka liczona od HOME', () => {
+  const dir = projekt();
+  const dom = fs.mkdtempSync(path.join(os.tmpdir(), 'dom-'));
+  const starter = path.join(dom, 'sandbox', 'centrala');
+  fs.mkdirSync(path.join(starter, 'skrypty', 'globalne', 'skills'), { recursive: true });
+  fs.writeFileSync(path.join(starter, 'skrypty', 'globalne', 'CLAUDE.md'), '# zasady\n');
+  zOgolnymi(dir, 'ZRODLO=starter-krotkie\nSTARTER=~/sandbox/centrala\n');
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1', HOME: dom } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.deepStrictEqual(dodatkowePodpiecia(a).slice(0, 2), [
+    `${starter}/skrypty/globalne/skills:/home/claude-kontener/.claude/skills:ro`,
+    `${starter}/skrypty/globalne/CLAUDE.md:/home/claude-kontener/.claude/CLAUDE.md:ro`,
+  ]);
+});
+
+test('stary plik ogólnych z bezwzględną ścieżką startera działa dalej (stały przykład)', () => {
+  const dir = projekt();
+  const starter = fs.mkdtempSync(path.join(os.tmpdir(), 'starter-'));
+  fs.mkdirSync(path.join(starter, 'skrypty', 'globalne', 'skills'), { recursive: true });
+  fs.writeFileSync(path.join(starter, 'skrypty', 'globalne', 'CLAUDE.md'), '# zasady\n');
+  // Plik w postaci zapisywanej przez starter przed 2026-12-12 (tylko STARTER podmieniony na folder testu).
+  const stary = '# Skąd ./claude-w-kontenerze bierze zasady i skille ogólne (podpina je tylko do odczytu).\n'
+    + '# Zmiana: ./zabezpiecz-projekt <projekt> --poziom kontener --ogolne <starter-krotkie|starter-pelne|komputer|brak> w folderze startera.\n'
+    + 'ZRODLO=starter-krotkie\nSTARTER=/home/ps/sandbox/centrala\n';
+  zOgolnymi(dir, stary.replace('/home/ps/sandbox/centrala', starter));
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1', HOME: fs.mkdtempSync(path.join(os.tmpdir(), 'dom-')) } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.deepStrictEqual(dodatkowePodpiecia(a).slice(0, 2), [
+    `${starter}/skrypty/globalne/skills:/home/claude-kontener/.claude/skills:ro`,
+    `${starter}/skrypty/globalne/CLAUDE.md:/home/claude-kontener/.claude/CLAUDE.md:ro`,
+  ]);
+});
+
 test('ogólne z komputera: ~/.claude; brakujący plik zasad tylko z uwagą', () => {
   const dir = projekt();
   const dom = fs.mkdtempSync(path.join(os.tmpdir(), 'dom-'));

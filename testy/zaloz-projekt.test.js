@@ -138,7 +138,9 @@ test('poziom 4 bez terminala i bez --ogolne: odmowa, folder nie powstaje', () =>
 test('poziom 4 (kontener): własny zestaw ustawień, pliki kontenera w projekcie i w commicie startu', () => {
   const { tmp, env } = srodowisko();
   const dir = path.join(tmp, 'w-kontenerze');
-  const r = uruchom(env, dir, '--poziom', 'kontener', '--ogolne', 'starter-pelne');
+  // Katalog domowy nad starterem: ścieżka startera w pliku ogólnych od katalogu domowego.
+  const dom = path.dirname(fs.realpathSync(STARTER));
+  const r = uruchom({ ...env, HOME: dom }, dir, '--poziom', 'kontener', '--ogolne', 'starter-pelne');
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.deepStrictEqual(JSON.parse(czytaj(dir, '.claude/settings.json')), JSON.parse(czytaj(KONTENER)));
   assert.strictEqual(czytaj(dir, 'claude-w-kontenerze'), '#!/bin/sh\necho atrapa\n');
@@ -149,7 +151,7 @@ test('poziom 4 (kontener): własny zestaw ustawień, pliki kontenera w projekcie
   assert.ok(sledzone(dir).includes('.claude/kontener/ogolne'));
   assert.ok(sledzone(dir).includes('.claude/poziom'));
   assert.match(czytaj(dir, '.claude/poziom'), /^kontener$/m);
-  assert.match(czytaj(dir, '.claude/kontener/ogolne'), new RegExp(`^ZRODLO=starter-pelne\nSTARTER=${fs.realpathSync(STARTER)}\n`, 'm'));
+  assert.match(czytaj(dir, '.claude/kontener/ogolne'), new RegExp(`^ZRODLO=starter-pelne\nSTARTER=~/${path.basename(STARTER)}\n`, 'm'));
   assert.strictEqual(git(dir, 'status', '--porcelain'), '');
   assert.deepStrictEqual([projektJs(dir).level, projektJs(dir).levelName, projektJs(dir).isolation], ['kontener', 'Kontener', false]);
   assert.match(r.stdout, /\.\/claude-w-kontenerze/);
@@ -183,6 +185,24 @@ test('nieznany poziom: odmowa', () => {
     assert.match(r.stderr, new RegExp(`nieznany poziom: ${zly}`));
   }
   assert.ok(!fs.existsSync(path.join(tmp, 'x')));
+});
+
+// Treść pliku .claude/kontener/ogolne prosto z skrypty/poziomy.sh, z wybranym katalogiem domowym.
+function trescOgolnych(starter, dom) {
+  const r = spawnSync('bash', ['-c', `. "${POZIOMY}"; tresc_ogolnych brak "$1"`, '-', starter],
+    { encoding: 'utf8', env: { ...process.env, HOME: dom } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  return r.stdout.match(/^STARTER=(.*)$/m)[1];
+}
+
+test('plik ogólnych: starter pod katalogiem domowym od ~, poza nim bezwzględnie', () => {
+  assert.strictEqual(trescOgolnych('/home/ala/sandbox/centrala', '/home/ala'), '~/sandbox/centrala');
+  assert.strictEqual(trescOgolnych('/home/ala/sandbox/centrala', '/home/ala/'), '~/sandbox/centrala');
+  assert.strictEqual(trescOgolnych('/home/ala', '/home/ala'), '~');
+  assert.strictEqual(trescOgolnych('/home/alan/centrala', '/home/ala'), '/home/alan/centrala');
+  assert.strictEqual(trescOgolnych('/opt/centrala', '/home/ala'), '/opt/centrala');
+  assert.strictEqual(trescOgolnych('/opt/centrala', '/'), '/opt/centrala');
+  assert.strictEqual(trescOgolnych('/opt/centrala', ''), '/opt/centrala');
 });
 
 // Przewodnik czyta odpowiedzi ze standardowego wejścia; tu wywołany wprost z skrypty/poziomy.sh.
