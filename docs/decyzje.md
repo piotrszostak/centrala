@@ -572,3 +572,9 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 
 - Przy długiej liście zmian dolny przycisk był daleko pod nią. Wybór użytkownika (karta): drugi przycisk pod wersją startera tylko przy długiej liście, od 4 pozycji (proste i konflikty razem). Odrzucone: zawsze dwa przyciski – przy krótkiej liście się powtarzają.
 - (założenie) Okno podglądu („Zapisz i zacommituj”) bez zmian: nie było prośby.
+
+## 2026-12-12 – Edytor: „Odrzuć” dla propozycji polecanych; „Zapisz i zacommituj” u góry podglądu
+
+- Wybór użytkownika (karta): odrzucona propozycja wraca dopiero, gdy przybędzie głosów za tą samą wartością. Odrzucone: „nigdy” – edytor nie powiedziałby o późniejszej wyraźnej większości.
+- (założenie) Zapis w `formularz/polecane-odrzucone.json` z commitem w starterze: `{"<id>": {"wartosc", "glosy"}}`, jeden wpis na ustawienie (nowsze odrzucenie zastępuje starsze); brak albo zepsuty plik = nic odrzuconego. Przyjęcie propozycji wpisu nie usuwa (prościej; po przyjęciu ta wartość i tak jest polecana).
+- „Zapisz i zacommituj” także u góry podglądu przy długiej liście różnic (od 4), jak „Aktualizuj” w panelu – na prośbę użytkownika.
