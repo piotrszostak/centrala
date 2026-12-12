@@ -5,6 +5,7 @@
 (() => {
   const { el, api, komunikat, kolorujRoznice } = Edytor;
   let stany = {};
+  const DLUGA_LISTA = 4; // tyle zmian (prostych i konfliktów) to już długa lista
   const RODZAJE = { dodany: 'nowy plik', zmieniony: 'zmieniony', usuniety: 'usunięty we wzorze' };
 
   const zmian = n => (n === 1 ? 'zmianę'
@@ -96,10 +97,13 @@
         return;
       }
       const gotowe = s.przygotowane && !s.proste.length;
-      const nanies = gotowe ? null : el('button', { class: 'glowny', onclick: () => aktualizuj(m, s) }, 'Aktualizuj');
+      // Drugi przycisk u góry tylko przy długiej liście: wtedy dolny jest daleko pod nią.
+      const dluga = s.proste.length + s.konflikty.length >= DLUGA_LISTA;
+      const nanies = () => (gotowe ? null : el('button', { class: 'glowny', onclick: () => aktualizuj(m, s) }, 'Aktualizuj'));
       d.replaceChildren(...[ // replaceChildren wstawia null jako tekst „null”, więc puste elementy odpadają
         el('div', { class: 'nazwa' }, `Aktualizacja ze startera: ${m.nazwa}`),
         el('p', { class: 'male' }, `Wersja startera w projekcie ${s.stara}, w starterze ${s.nowa}. Poziom projektu: ${s.poziom}.`),
+        gotowe || !dluga ? null : el('div', { class: 'rzad' }, nanies()),
         el('div', { class: 'nazwa' }, `Proste (${s.proste.length})`),
         el('p', { class: 'male' }, 'Projekt nie zmieniał tych plików: edytor podmieni je na obecny wzór.'),
         s.proste.length ? el('ul', { class: 'lista-aktualizacji' }, s.proste.map(p => el('li', {},
@@ -110,7 +114,7 @@
           el('code', {}, p.sciezka), el('div', { class: 'male' }, p.powod), roznica(p.roznica))))
           : el('p', { class: 'male' }, 'Brak: po naniesieniu projekt dostanie nową wersję startera.'),
         s.komenda ? zdanieKonfliktow(s) : null,
-        el('div', { class: 'rzad' }, nanies, zamknij)].filter(Boolean));
+        el('div', { class: 'rzad' }, nanies(), zamknij)].filter(Boolean));
       if (!d.open) d.showModal();
       d.scrollTop = 0;
     } catch (e) {
