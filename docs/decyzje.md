@@ -614,3 +614,8 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 
 - Rozpoznanie: ścieżki w repo, w `~/.claude` (zasady, mapa, skille, ustawienia), dowiązanie `przejmij-globalne`, `projekty.lista` i projekty z listy wskazują `~/sandbox/centrala`; projekty nie mają `.claude/kontener/ogolne`. `claude-skille-eksport` zostało tylko w historii: wpisy wyżej, nieśledzone `.post-mortem/`, kopia zapasowa, stare rozmowy i pamięć aplikacji Claude (podgląd, ostatnie foldery) – tych nie ruszamy.
 - Użytkownik: słowo „starter” (rola folderu: „sesja startera”, „Edytor startera”, obraz i wolumen podmana `claude-starter`) zostaje; `centrala` to tylko nazwa folderu. Odrzucone: „centrala” w tytułach (kilkanaście miejsc) i zamiana wszędzie (ok. 1700 miejsc, ponowne logowanie w kontenerze).
+
+## 2026-12-12 – Zasada o propozycjach do startera także w zasadach ogólnych
+- Wybór użytkownika: tak. Projekty znają zasadę `.claude/do-startera/` jeszcze przed aktualizacją ze startera (wzór miał ją od `6826cef`).
+- Krótka wersja: osobna linia; pełna: dopisek do linii „Moje zasady i skille”. Obie z krótkim opisem formatu, bo sandbox projektu nie czyta wzoru startera. (założenie) Warunek „ma `.claude/starter-wersja`”, żeby foldery spoza startera nie zapisywały propozycji.
+- Pełna wersja wgrana do `~/.claude/CLAUDE.md` samym `wgraj_zasady` (bez skilli); poprzednia odłożona w `~/.claude/skille-poprzednie/`.
