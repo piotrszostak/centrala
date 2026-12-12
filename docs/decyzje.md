@@ -560,3 +560,10 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 - Post-mortem: komendy narzędzia Bash (zsh) przerywał błąd „no matches found” przy wzorcu z gwiazdką bez dopasowań – 6 razy w 6 sesjach.
 - Wybór: linia `[[ -o interactive ]] || setopt nonomatch` w `~/.zshenv` użytkownika (plik nowy). Powłoka agenta to `zsh -c` bez `-f`, więc czyta `~/.zshenv`; terminal interaktywny zachowuje `nomatch`. Wpis w mapie `~/.claude/MOJA-KONFIGURACJA.md`.
 - Odrzucone: dopisywanie tej linii przez `./zainstaluj-globalne` – zmiana tylko na tym komputerze (wybór użytkownika); przełączanie narzędzia na bash – niepotrzebne, skoro zsh czyta `~/.zshenv`.
+
+## 2026-12-12 – Próba „Bez formularza” (`~/sandbox/proba-czat`)
+
+- Sprawdzone prawdziwą rozmową użytkownika w projekcie próbnym (poziom izolacja): agent robi rozpoznanie, potem pyta kartami (najwyżej trzy pytania, pytania `advanced` pomija), potem dziewięć sekcji praktyk, potem sprzeczność z `~/.claude/CLAUDE.md`; do akceptacji planu niczego nie zmienia.
+- `.claude/odpowiedzi-startu.json` w commicie startu, zgodny z formatem z `formularz/START.md` (sprawdzone skryptem: wersja katalogu, `source: czat`, data, znane pytania i wartości, tryb każdej z 38 praktyk; tryby = `recommended`). Edytor czyta ten plik (`skrypty/edytor/polecane.py`); jeden projekt z polecanymi nie daje propozycji, zgodnie z zasadą głosowania.
+- `skillOverrides` agent podał tylko dla czterech skilli „Proponuj” bez `disable-model-invocation`; `przekazanie` i `przeglad-zasad` już go mają, więc słusznie pominięte. Fragment po wklejeniu daje poprawny JSON (sprawdzone).
+- Bez zmian w starterze. Niesprawdzone: działanie `skillOverrides` po restarcie w tym projekcie (potwierdzone wcześniej inną próbą, wpis wyżej).
