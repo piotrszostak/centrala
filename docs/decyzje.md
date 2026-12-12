@@ -578,3 +578,16 @@ Prośba użytkownika (zrzut okna zmiany poziomu): zmiana poziomu w osobnej karci
 - Wybór użytkownika (karta): odrzucona propozycja wraca dopiero, gdy przybędzie głosów za tą samą wartością. Odrzucone: „nigdy” – edytor nie powiedziałby o późniejszej wyraźnej większości.
 - (założenie) Zapis w `formularz/polecane-odrzucone.json` z commitem w starterze: `{"<id>": {"wartosc", "glosy"}}`, jeden wpis na ustawienie (nowsze odrzucenie zastępuje starsze); brak albo zepsuty plik = nic odrzuconego. Przyjęcie propozycji wpisu nie usuwa (prościej; po przyjęciu ta wartość i tak jest polecana).
 - „Zapisz i zacommituj” także u góry podglądu przy długiej liście różnic (od 4), jak „Aktualizuj” w panelu – na prośbę użytkownika.
+
+## 2026-12-12 – Edytor prostszy: dwa kroki „Starter” i „Projekty” (wypytanie)
+
+Użytkownik: edytor ma za dużo tekstu i opcji; chce łatwo aktualizować starter, a potem projekty. Wybory (karty):
+- **Ekran główny:** dwa kroki, mało tekstu. Dotychczasowe karty (Skille, Zasady, Uprawnienia, Poziomy) i propozycje formularza pod jednym „Więcej”. Odrzucone: usunięcie reszty (znika np. zmiana poziomu), obecny układ z krótszymi tekstami (aktualizacja dalej schowana w nagłówkach kolumn).
+- **1. Starter – źródła:** skille i zasady ogólne zmienione w `~/.claude`; skille wzoru zmienione w projekcie; zasady, ustawienia i nowe skille z projektów, ale tylko ogólne (przydatne w innych albo przyszłych projektach). Odrzucone: same skille wzoru; wszystkie nowe skille projektu (szum).
+- **Kto ocenia ogólność:** Claude w projekcie na bieżąco – gdy doda zasadę, skill albo ustawienie przydatne gdzie indziej, zapisuje propozycję w pliku projektu, a edytor ją pokazuje. Odrzucone: przegląd skillem w sesji startera (sesja i tokeny przy każdym przeglądzie), lista wszystkich różnic do ręcznej oceny (szum). Zasada trafia do wzoru, więc istniejące projekty dostaną ją przez krok 2; starszych zmian to nie obejmie.
+- **Cel przejęcia:** propozycja ma cel (wzór albo ogólne) z jednym zdaniem dlaczego; przy pozycji przełącznik „wzór / ogólne”. Odrzucone: zawsze do wzoru, pytanie przy każdym przejęciu.
+- **Pozycje:** „Przejmij”, „Pomiń”, różnica po kliknięciu; przejęcie = commit w starterze. „Pomiń” chowa pozycję, dopóki plik znowu się nie zmieni. Odrzucone: „Przejmij wszystko”.
+- **Dwie wersje tego samego skilla** (np. `~/.claude` i projekt): dwie pozycje, przejęcie jednej chowa drugą. Odrzucone: scalanie przez agenta.
+- **Zmiana ogólna** po przejęciu od razu trafia też do `~/.claude`. Odrzucone: osobny przycisk „Wgraj”.
+- **2. Projekty:** lista projektów w tyle za starterem; „Aktualizuj” przy każdym (bez podglądu, różnice po kliknięciu) i „Aktualizuj wszystkie”. Konflikty jak dotąd: `/aktualizuj-projekt` w projekcie.
+- Uwagi 1–3 z przeglądu (komunikat o przycisku commita, przypięta kolumna i przewinięcie do panelu na telefonie) dotyczą widoków pod „Więcej”; do zrobienia osobno.
