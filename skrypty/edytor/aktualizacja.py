@@ -5,6 +5,7 @@ a nanosi je skill /aktualizuj-projekt w projekcie."""
 import difflib
 import re
 import shlex
+import shutil
 import subprocess
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -217,22 +218,37 @@ def komenda(starter, miejsce):
     return {"folder": str(Path(miejsce.repo).resolve()), "projekt": "/aktualizuj-projekt"}
 
 
-def _przygotowane(miejsce):
-    return (Path(miejsce.repo) / MATERIAL).is_dir()
+def _przygotowane(miejsce, starter=None):
+    """Materiał dla agenta leży w projekcie (z starter: i powstał z obecnej wersji startera)."""
+    folder = Path(miejsce.repo) / MATERIAL
+    if not folder.is_dir():
+        return False
+    return starter is None or not _material_stary(starter, miejsce)
+
+
+def _material_stary(starter, miejsce):
+    """Materiał z innej wersji startera niż obecna (plik wersja zapisuje ./aktualizuj-projekt)."""
+    try:
+        wersja = (Path(miejsce.repo) / MATERIAL / "wersja").read_text(encoding="utf-8").strip()
+    except OSError:
+        return True
+    return wersja != _git(starter, "rev-parse", "--verify", "-q", "HEAD").stdout.decode().strip()
 
 
 def przygotuj(starter, miejsce):
     """Konflikty dla agenta: uruchamia ./aktualizuj-projekt na projekcie (projekt zostaje nietknięty, poza
     brakującym skillem). Gdy materiał już leży w projekcie, nie robi nic."""
-    if _przygotowane(miejsce):
+    if _przygotowane(miejsce, starter):
         return {**komenda(starter, miejsce), "przygotowane": True, "wyjscie": ""}
+    if _przygotowane(miejsce):  # ze starszej wersji startera: od nowa (folder poza gitem, odtwarzalny)
+        shutil.rmtree(Path(miejsce.repo) / MATERIAL)
     if not policz(starter, miejsce).konflikty:
         raise M.BladUzytkownika("Nie ma zmian dla agenta: wszystko da się nanieść w edytorze.")
     r = subprocess.run([str(Path(starter) / "aktualizuj-projekt"), str(Path(miejsce.repo).resolve())],
                        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
     if r.returncode != 0:
         raise M.BladUzytkownika("Nie udało się przygotować zmian dla agenta:\n" + (r.stderr or r.stdout).strip())
-    return {**komenda(starter, miejsce), "przygotowane": _przygotowane(miejsce), "wyjscie": r.stdout.strip()}
+    return {**komenda(starter, miejsce), "przygotowane": _przygotowane(miejsce, starter), "wyjscie": r.stdout.strip()}
 
 
 def komenda_zapisu_wersji(starter, miejsce):
@@ -253,7 +269,7 @@ def podsumowanie(starter, miejsca):
             wynik[m.id] = {"stan": "blad", "liczba": 0, "komunikat": str(blad)}
             continue
         wynik[m.id] = {"stan": w.stan, "liczba": w.liczba, "proste": len(w.proste), "komunikat": w.komunikat,
-                       "przygotowane": _przygotowane(m)}
+                       "przygotowane": _przygotowane(m, starter)}
     return wynik
 
 
@@ -266,7 +282,7 @@ def szczegoly(starter, miejsce):
     w = policz(starter, miejsce)
     return {"stan": w.stan, "komunikat": w.komunikat, "stara": w.stara[:7], "nowa": w.nowa[:7], "poziom": w.poziom,
             "proste": [_plik_json(p) for p in w.proste], "konflikty": [_plik_json(p) for p in w.konflikty],
-            "komenda": komenda(starter, miejsce) if w.konflikty else None, "przygotowane": _przygotowane(miejsce),
+            "komenda": komenda(starter, miejsce) if w.konflikty else None, "przygotowane": _przygotowane(miejsce, starter),
             "zapis_wersji": komenda_zapisu_wersji(starter, miejsce) if w.stan in ("brak-wersji", "spoza-historii") else None}
 
 

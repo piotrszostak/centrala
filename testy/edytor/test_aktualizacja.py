@@ -329,6 +329,19 @@ class PrzygotowanieDlaAgenta(Srodowisko):
         self.assertTrue(A.podsumowanie(self.starter, [self.miejsce("alfa")])["alfa"]["przygotowane"])
         self.assertTrue(A.przygotuj(self.starter, self.miejsce("alfa"))["przygotowane"])  # drugi raz: już gotowe
 
+    def test_material_ze_starszej_wersji_przygotowany_od_nowa(self):
+        d = self.projekt("alfa")
+        zapisz(d, {"docs/decyzje.md": "# Decyzje\n- własna\n"})
+        commit(d, "projekt")
+        self.wersja_b({"wzor/docs/decyzje.md": "# Decyzje 2\n"})
+        A.przygotuj(self.starter, self.miejsce("alfa"))
+        nowsza = self.wersja_b({"wzor/docs/decyzje.md": "# Decyzje 3\n"})
+        self.assertFalse(A.podsumowanie(self.starter, [self.miejsce("alfa")])["alfa"]["przygotowane"])
+        self.assertFalse(A.szczegoly(self.starter, self.miejsce("alfa"))["przygotowane"])
+        self.assertTrue(A.przygotuj(self.starter, self.miejsce("alfa"))["przygotowane"])
+        self.assertEqual((d / ".starter-aktualizacja/wersja").read_text().strip(), nowsza)
+        self.assertEqual(git(d, "status", "--porcelain"), "")
+
     def test_bez_konfliktow_nie_ma_czego_przygotowac(self):
         self.projekt("alfa")
         self.wersja_b({"wzor/CLAUDE.md": "# __NAZWA__\nZasada 2.\n"})
