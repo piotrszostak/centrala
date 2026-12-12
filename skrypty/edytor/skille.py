@@ -9,6 +9,7 @@ import subprocess
 from datetime import datetime
 
 import globalne
+import historia
 from miejsca import (BladUzytkownika, Plan, Zmiana, _zmienione, bez_znacznikow, po_id, przenies_tekst,
                      roznica_wzgledem)
 from miejsca import z_ogolnymi as _z_ogolnymi
@@ -366,6 +367,10 @@ def plan(miejsca, miejsce_id, akcja, dane):
         zmiany += [Zmiana(f"{WLACZONE}/{n}/{s}", None) for s in wl if s not in nowe]
         zmiany += [Zmiana(f"{WYLACZONE}/{n}/{s}", None) for s in wyl]
         opis_ = f"skill {n}: {_nazwa_miejsca(zrodlo, 'z')} {_nazwa_miejsca(m, 'do')}"
+        obecne = wl or wyl
+        folder = WLACZONE if wl else WYLACZONE
+        nowsze = historia.uwaga_kopii(m, zrodlo, {f"{folder}/{n}/{s}": (obecne.get(s), nowe.get(s))
+                                                  for s in set(obecne) | set(nowe)})
     elif akcja == "usun":
         zmiany = _usun(m, n, WLACZONE) + _usun(m, n, WYLACZONE)
         if not zmiany:
@@ -376,7 +381,7 @@ def plan(miejsca, miejsce_id, akcja, dane):
 
     if not zmiany:
         raise BladUzytkownika("Ta zmiana niczego nie zmienia: treść jest taka sama.")
-    uwagi = []
+    uwagi = [nowsze] if akcja == "kopiuj" and nowsze else []
     if m.ogolne:
         skill_md = f"{WLACZONE}/{n}/SKILL.md"
         po = any(z.sciezka == skill_md and z.nowa is not None for z in zmiany) or (

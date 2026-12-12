@@ -8,6 +8,7 @@ Tożsamość punktu (id wiersza) to klucz sekcji i klucz punktu w formie wzoru, 
 import re
 from dataclasses import dataclass
 
+import historia
 from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, pokaz, przenies_tekst, roznica_wzgledem
 
 NAZWA = "zasady"
@@ -335,6 +336,8 @@ def plan(miejsca, miejsce_id, akcja, dane):
             raise BladUzytkownika(f"Tej zasady nie ma w: {zrodlo.nazwa}.")
         tekst = _dla(cel, przenies_tekst(p.tekst, zrodlo, cel))
         tekst = tekst if tekst.endswith("\n") else tekst + "\n"
+        stary = wl.punkty.get(id_) or wyl.punkty.get(id_)
+        nowsze = stary and historia.uwaga_kopii(cel, zrodlo, {(wl if id_ in wl.punkty else wyl).sciezka: (stary.tekst, tekst)})
         if id_ in wl.punkty:
             wl.podmien(id_, tekst)
         else:
@@ -343,5 +346,5 @@ def plan(miejsca, miejsce_id, akcja, dane):
             wyl.usun(id_)
             wyl.bez_pustych_sekcji()
         opis = f"zasada „{_krotko(tekst)}”: {_nazwa_miejsca(zrodlo, 'z')} {_nazwa_miejsca(cel, 'do')}"
-        return Plan(opis, wl.zmiana() + wyl.zmiana(usun_pusty=True))
+        return Plan(opis, wl.zmiana() + wyl.zmiana(usun_pusty=True), uwagi=[nowsze] if nowsze else [])
     raise BladUzytkownika(f"Nieznana akcja: {akcja}.")

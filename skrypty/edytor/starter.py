@@ -6,42 +6,16 @@ same dawne linie startera, nowszy jest starter („do-claude”, akcja „Wgraj�
 „Pomiń” pamięta odcisk obu stron w pliku startera poza gitem; pozycja wraca, gdy któraś strona się zmieni."""
 import hashlib
 import json
-import subprocess
 from pathlib import Path
 
 import globalne as G
+import historia as H
 import miejsca as M
 import propozycje as PR
 import skille as SK
 
 POMINIETE = ".edytor-pominiete.json"  # w starterze, poza gitem: {id: odcisk}
 DO_STARTERA, DO_CLAUDE, OBIE = "do-startera", "do-claude", "obie"
-PUSTY_BLOB = "0" * 40
-
-
-def _bloby_w_historii(repo, sciezka):
-    """Hashe wszystkich wersji pliku w historii startera (git log --raw)."""
-    r = subprocess.run(["git", "-C", str(repo), "log", "--format=", "--raw", "--no-abbrev", "--", sciezka],
-                       capture_output=True, text=True)
-    bloby = set()
-    for linia in r.stdout.splitlines():
-        czesci = linia.split()
-        if len(czesci) >= 4 and linia.startswith(":"):
-            bloby.update(czesci[2:4])
-    return bloby - {PUSTY_BLOB}
-
-
-def _linie_w_historii(repo, bloby):
-    """Wszystkie linie, które kiedykolwiek były w tych wersjach pliku."""
-    if not bloby:
-        return set()
-    r = subprocess.run(["git", "-C", str(repo), "cat-file", "--batch"], input="\n".join(bloby).encode() + b"\n",
-                       capture_output=True)
-    return set(r.stdout.splitlines())
-
-
-def _linie(bajty):
-    return set(bajty.splitlines()) if bajty is not None else set()
 
 
 def _kierunek(repo, pliki):
@@ -49,21 +23,10 @@ def _kierunek(repo, pliki):
     Nowe linie w ~/.claude to te, których żadna wersja pliku w starterze nie miała; brakujące – linie startera,
     których nie ma w ~/.claude. Bez nowych w ~/.claude nowszy jest starter (wgranie odkłada starą wersję, więc
     niczego nie traci); nowe tylko w ~/.claude – do startera; nowe i brakujące – „obie” (wybiera użytkownik)."""
-    nowe = brakujace = False
-    for sciezka, (w_starterze, w_claude) in pliki.items():
-        if w_claude is not None:
-            bloby = _bloby_w_historii(repo, sciezka)
-            if _hash_bloba(w_claude) not in bloby and _linie(w_claude) - _linie_w_historii(repo, bloby):
-                nowe = True
-        if _linie(w_starterze) - _linie(w_claude):
-            brakujace = True
+    nowe, brakujace, _ = H.porownaj(repo, pliki)
     if not nowe:
         return DO_CLAUDE
     return OBIE if brakujace else DO_STARTERA
-
-
-def _hash_bloba(bajty):
-    return hashlib.sha1(b"blob %d\0" % len(bajty) + bajty).hexdigest()
 
 
 OPISY = {DO_STARTERA: "{0} w ~/.claude", DO_CLAUDE: "{1} w starterze",
@@ -93,7 +56,7 @@ def _roznica(pliki, kierunek, nazwa_claude):
 def _odcisk(*czesci):
     h = hashlib.sha256()
     for c in czesci:
-        h.update(json.dumps(c, sort_keys=True, default=lambda b: _hash_bloba(b)).encode())
+        h.update(json.dumps(c, sort_keys=True, default=lambda b: H.hash_bloba(b)).encode())
     return h.hexdigest()
 
 

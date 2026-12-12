@@ -604,3 +604,8 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - Okno poziomu wspomina przycisk „Zacommituj zmiany” tylko, gdy edytor ma zmiany w projekcie (ta sama lista, z której powstaje pasek commita); inaczej każe commitować w folderze projektu.
 - Pierwsza kolumna tabel przypięta z lewej przy przewijaniu w bok (w Uprawnieniach przycisk zwijania grupy).
 - Na telefonie strona przewija się do panelu po wstawieniu jego treści, z początkiem panelu tuż pod przyklejonym nagłówkiem; focus po zmianie poziomu bez przewijania.
+
+## 2026-12-12 – Edytor: uwaga przy kopii starszej wersji w tabeli pod „Więcej”
+- Powód: poranna pomyłka zaczęła się od kopiowania starszej wersji skilla. Wybór użytkownika (karta): ostrzeżenie w podglądzie, „Zapisz” dalej działa. Odrzucone: blokada – tabela służy też do świadomego cofania.
+- Kopia skilla albo zasady pokazuje „Uwaga: …”, gdy usunie z celu linie, których źródło nie ma: „starsza wersja” (źródło nie ma linii nowych względem historii gita celu) albo „oba miejsca mają własne zmiany”. To samo sprawdzenie co w „1. Starter”, przeniesione do wspólnego `skrypty/edytor/historia.py`.
+- (założenie) Cel bez historii w gicie – bez uwagi (nie da się ocenić kierunku). Przy zasadzie liczy się tylko kopiowany punkt, inne zasady celu nie.
