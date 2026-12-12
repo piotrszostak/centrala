@@ -1,11 +1,13 @@
 """Serwer edytora: strona i API tylko pod adresem lokalnym, z jednorazowym hasłem."""
 import difflib
+import errno
 import hmac
 import json
 import os
 import secrets
 import tempfile
 import threading
+import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -150,6 +152,23 @@ class Edytor:
         return 404, {"blad": "Nie ma takiego adresu."}
 
 
+POWODY = {errno.EACCES: "brak uprawnień", errno.EPERM: "brak uprawnień", errno.EROFS: "dysk tylko do odczytu",
+          errno.ENOSPC: "brak miejsca na dysku", errno.ENOENT: "nie ma takiego pliku ani folderu"}
+
+
+def komunikat_bledu(blad, starter):
+    """Błąd spoza BladUzytkownika jako tekst dla strony: czego nie zrobiono, dlaczego, co zrobić."""
+    if isinstance(blad, OSError):
+        plik = Path(blad.filename) if blad.filename else None
+        if plik and plik.is_relative_to(Path(starter).resolve()):
+            plik = plik.relative_to(Path(starter).resolve())
+        powod = POWODY.get(blad.errno, blad.strerror or str(blad))
+        return (f"Nie dokończono: {plik or 'plik'} – {powod}. Popraw to (np. uprawnienia pliku i jego folderu) "
+                "i spróbuj jeszcze raz; co zdążyło się zmienić, pokaże git status.")
+    return (f"Nie dokończono: błąd wewnętrzny edytora ({type(blad).__name__}: {blad}). "
+            "Szczegóły są w terminalu, w którym działa ./edytor.")
+
+
 def handler(edytor, port):
     dozwolone_hosty = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
@@ -199,6 +218,9 @@ def handler(edytor, port):
                 kod, wynik = edytor.obsluz(metoda, url.path, zapytanie, dane if isinstance(dane, dict) else {})
             except M.BladUzytkownika as blad:
                 kod, wynik = 409, {"blad": str(blad)}
+            except Exception as blad:  # bez odpowiedzi strona widzi tylko zerwane połączenie
+                traceback.print_exc()
+                kod, wynik = 500, {"blad": komunikat_bledu(blad, edytor.starter)}
             self._wyslij(kod, wynik)
 
         def do_GET(self):

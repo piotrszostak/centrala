@@ -1,9 +1,12 @@
 """Polecane ustawienia formularza startu z odpowiedzi projektów (.claude/odpowiedzi-startu.json): propozycje i przyjęcie."""
+import http.client
 import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -177,6 +180,28 @@ class Polecane(unittest.TestCase):
         self.assertEqual(kod, 200)
         self.assertTrue(w["commit"])
         self.assertEqual(e.obsluz("GET", "/api/polecane", {}, {})[1]["propozycje"], [])
+
+    @unittest.skipIf(os.geteuid() == 0, "root zapisze mimo braku uprawnień")
+    def test_odrzucenie_bez_prawa_zapisu_daje_komunikat_przez_http(self):
+        self.projekt("a", self.inny_tryb)
+        self.projekt("b", self.inny_tryb)
+        s, e, _ = serwer.uruchom(self.starter, self.baza, srodowisko={}, lista=self.tmp / "brak.lista", dom=self.tmp / "dom")
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        self.addCleanup(s.server_close)
+        self.addCleanup(s.shutdown)
+        (self.starter / "formularz").chmod(0o555)
+        self.addCleanup((self.starter / "formularz").chmod, 0o755)
+        port = s.server_address[1]
+        c = http.client.HTTPConnection("127.0.0.1", port)
+        c.request("POST", "/api/polecane/odrzuc",
+                  body=json.dumps({"id": f"praktyka:{self.praktyka['id']}", "wartosc": self.inny_tryb}),
+                  headers={"Host": f"127.0.0.1:{port}", "X-Edytor": e.haslo, "Content-Type": "application/json"})
+        r = c.getresponse()
+        blad = json.loads(r.read())["blad"]
+        self.assertEqual(r.status, 500)
+        self.assertIn(PL.ODRZUCONE, blad)
+        self.assertIn("brak uprawnień", blad)
+        self.assertEqual(git(self.starter, "status", "--porcelain"), "")
 
 
 if __name__ == "__main__":

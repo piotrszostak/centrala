@@ -629,3 +629,7 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - Powód: bezwzględna ścieżka psuła się po przeniesieniu katalogu domowego (inny użytkownik, nowy komputer); spójnie z wpisem 2026-12-05 „Zasady ogólne: ścieżka startera od katalogu domowego”.
 - (założenie) Zapis `~`, nie `$HOME`: krótszy i jak w zasadach ogólnych; plik dalej czytany jako dane, zamiana tekstowa bez `eval`. Edytor czyta z pliku tylko `ZRODLO`, więc go nie zmieniamy. Istniejących plików w projektach nie przepisujemy (przepisze je kolejne `./zabezpiecz-projekt --poziom kontener`).
 - (założenie) Starter poza `$HOME` po przeniesieniu i tak wymaga ponownego `./zabezpiecz-projekt`; odrzucone: ścieżka względem projektu (projekty i starter nie muszą leżeć obok siebie).
+
+## 2026-12-12 – Edytor: komunikat zamiast „Failed to fetch” przy błędzie serwera (założenia)
+- Powód: „Odrzuć” (polecane), „Pomiń”, „Przejmij” i inne przyciski przy błędzie zapisu pliku (np. brak uprawnień) pokazywały tylko „Failed to fetch”: serwer na wyjątek inny niż `BladUzytkownika` zrywał połączenie bez odpowiedzi.
+- (założenie) Jedno miejsce dla wszystkich akcji: serwer łapie każdy inny wyjątek i odpowiada 500 z „Nie dokończono: <plik> – <powód po polsku>. Popraw to … i spróbuj jeszcze raz; co zdążyło się zmienić, pokaże git status.” (plik startera ścieżką względną; inny błąd – nazwa i treść wyjątku, ślad w terminalu edytora). Strona przy braku odpowiedzi pisze, że edytor nie odpowiada i trzeba go uruchomić ponownie. Odrzucone: osobne komunikaty w każdej akcji (wiele miejsc, łatwo pominąć nowe).

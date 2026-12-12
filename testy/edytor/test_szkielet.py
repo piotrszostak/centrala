@@ -213,6 +213,33 @@ class TestSerwer(Srodowisko):
         self.assertEqual(self.zapytaj("/../serwer.py")[0], 404)
         self.assertEqual(self.zapytaj("/", host="evil.example:80")[0], 403)
 
+    def blad_z_api(self, wyjatek):
+        def rzuc(*_):
+            raise wyjatek
+        self.edytor.obsluz = rzuc
+        kod, tresc = self.zapytaj("/api/polecane/odrzuc", self.edytor.haslo, metoda="POST", dane={})
+        return kod, json.loads(tresc)["blad"]
+
+    def test_blad_pliku_to_odpowiedz_z_komunikatem_po_polsku(self):
+        plik = self.starter.resolve() / "formularz/polecane-odrzucone.json"
+        kod, blad = self.blad_z_api(PermissionError(13, "Permission denied", str(plik)))
+        self.assertEqual(kod, 500)
+        self.assertIn("Nie dokończono", blad)
+        self.assertIn("formularz/polecane-odrzucone.json", blad)
+        self.assertNotIn(str(self.starter.resolve()), blad, "plik startera ścieżką względną")
+        self.assertIn("brak uprawnień", blad)
+        self.assertIn("spróbuj jeszcze raz", blad)
+        _, blad = self.blad_z_api(OSError(28, "No space left on device", "/inny/plik"))
+        self.assertIn("/inny/plik", blad)
+        self.assertIn("brak miejsca na dysku", blad)
+
+    def test_nieoczekiwany_blad_to_odpowiedz_zamiast_zerwanego_polaczenia(self):
+        kod, blad = self.blad_z_api(RuntimeError("coś pękło"))
+        self.assertEqual(kod, 500)
+        self.assertIn("Nie dokończono", blad)
+        self.assertIn("coś pękło", blad)
+        self.assertIn("terminal", blad)
+
     def test_macierz_przez_api(self):
         kod, tresc = self.zapytaj("/api/skille/macierz", self.edytor.haslo)
         self.assertEqual(kod, 200)
