@@ -25,6 +25,7 @@ Ten folder to starter: wzór nowego projektu z wybieranym poziomem wpływu Claud
 - Kilku subagentów z podglądem edytora naraz dzieli scratchpad i panel przeglądarki: każdy dostaje w zleceniu własną kopię danych, własny skrypt startowy, osobny port i własną kartę, inaczej nadpisują sobie `start-ed.sh` i karty.
 - Podgląd edytora na kopiach: starter kopiujesz `git clone` (aktualizacja projektów potrzebuje historii), w kopii zapisujesz `zasady-globalne.wybor` (`krotka` albo `pelna`), a skrypt startowy ustawia `HOME` i `GIT_CONFIG_GLOBAL` na kopie.
 - Zmiana w `./zaloz-projekt` albo we wzorze: uruchom całe `node --test testy/`, nie tylko test skryptu – `testy/aktualizuj-projekt.test.js` porównuje listę plików, które dostaje projekt.
+- Testy edytora uruchomione z kopii repo w `/tmp` (np. worktree) mają jedną porażkę `test_lista_poza_folderem_tymczasowym_pod_claude_code` – to skutek miejsca, nie kodu. Wynik testów przed commitem sprawdzaj kodem wyjścia, nie przez `| tail` (potok go gubi).
 - Zaślepki `wzor/zbuduj`, `wzor/narzedzia/` i `wzor/.githooks/` muszą istnieć, bo `denyWrite` pewnie działa tylko na istniejących ścieżkach. Wyjątek w `excludedCommands` łapie tylko komendę w dokładnej postaci (bez `cd`, `&&`, przekierowań).
 
 # Jak ze mną pracować (w tej sesji startera)
