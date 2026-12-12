@@ -1,6 +1,8 @@
 """Polecane ustawienia formularza startu z odpowiedzi projektów: agent zapisuje je przy starcie „Bez formularza”
 w .claude/odpowiedzi-startu.json (formularz/START.md). Gdy większość projektów, i co najmniej dwa, wybrała inaczej
-niż „polecane” w formularz/katalog.js, edytor to proponuje; przyjęcie zmienia katalog i robi commit w starterze."""
+niż „polecane” w formularz/katalog.js, edytor to proponuje; przyjęcie zmienia katalog i robi commit w starterze.
+Odrzucenie zapisuje wartość i liczbę głosów w formularz/polecane-odrzucone.json (commit w starterze): propozycja
+wraca dopiero przy większej liczbie głosów za tą samą wartością."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -10,6 +12,7 @@ import miejsca as M
 PLIK = ".claude/odpowiedzi-startu.json"
 KATALOG = "formularz/katalog.js"
 POCZATEK = "window.STARTER_CATALOG ="
+ODRZUCONE = "formularz/polecane-odrzucone.json"
 MIN_GLOSOW = 2
 
 
@@ -23,6 +26,23 @@ def czytaj_katalog(starter):
 def _zapisz_katalog(starter, poczatek, dane):
     (Path(starter) / KATALOG).write_text(f"{poczatek} {json.dumps(dane, indent=2, ensure_ascii=False)};\n",
                                          encoding="utf-8")
+
+
+def _czytaj_odrzucone(starter):
+    """{id: {"wartosc", "glosy"}}; brak albo zepsuty plik i złe wpisy znaczą „nic odrzuconego”."""
+    try:
+        dane = json.loads((Path(starter) / ODRZUCONE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(dane, dict):
+        return {}
+    return {k: w for k, w in dane.items() if isinstance(w, dict) and isinstance(w.get("wartosc"), str)
+            and type(w.get("glosy")) is int}
+
+
+def _odrzucona(odrzucone, id_, wartosc, glosy):
+    w = odrzucone.get(id_)
+    return bool(w) and w["wartosc"] == wartosc and glosy <= w["glosy"]
 
 
 def _odpowiedzi(miejsca):
@@ -73,45 +93,68 @@ def _polec_opcje(pytanie, wartosc):
             o.pop("recommended", None)
 
 
-def _policz(katalog, miejsca):
+def _policz(katalog, miejsca, odrzucone):
     odpowiedzi = _odpowiedzi(miejsca)
     for id_, tytul, obecna, etykiety, czesc, klucz, ustaw in _kandydaci(katalog):
         g = _glosowanie([o[czesc].get(klucz) for o in odpowiedzi], obecna, etykiety)
-        if g:
+        if g and not _odrzucona(odrzucone, id_, g[0], g[1]):
             yield {"id": id_, "rodzaj": id_.split(":")[0], "tytul": tytul, "obecne": etykiety.get(obecna, "brak"),
                    "wartosc": g[0], "etykieta": etykiety[g[0]], "glosy": g[1], "z": g[2]}, ustaw
 
 
 def propozycje(starter, miejsca):
-    return [p for p, _ in _policz(czytaj_katalog(starter)[1], miejsca)]
+    return [p for p, _ in _policz(czytaj_katalog(starter)[1], miejsca, _czytaj_odrzucone(starter))]
 
 
-def przyjmij(starter, miejsca, id_, wartosc):
-    repo = Path(starter).resolve()
-    if KATALOG in M._zmienione(repo):
-        raise M.BladUzytkownika(f"{KATALOG} ma niezacommitowane zmiany. Zacommituj je albo odłóż i spróbuj jeszcze raz.")
-    poczatek, katalog = czytaj_katalog(starter)
-    trafienie = next(((p, ustaw) for p, ustaw in _policz(katalog, miejsca)
+def _aktualna(starter, katalog, miejsca, id_, wartosc, plik):
+    """Odmowa przy obcych zmianach w pliku do zapisu; (propozycja, ustaw) albo odmowa, gdy już jej nie ma."""
+    if plik in M._zmienione(Path(starter).resolve()):
+        raise M.BladUzytkownika(f"{plik} ma niezacommitowane zmiany. Zacommituj je albo odłóż i spróbuj jeszcze raz.")
+    trafienie = next(((p, ustaw) for p, ustaw in _policz(katalog, miejsca, _czytaj_odrzucone(starter))
                       if p["id"] == id_ and p["wartosc"] == wartosc), None)
     if not trafienie:
         raise M.BladUzytkownika("Ta propozycja jest już nieaktualna. Odśwież edytor.")
-    p, ustaw = trafienie
-    ustaw(wartosc)
-    _zapisz_katalog(starter, poczatek, katalog)
-    opis = f"Formularz: polecane z odpowiedzi projektów – {p['tytul']}: {p['etykieta']} ({p['glosy']} z {p['z']})"
-    r = M._git(repo, "add", "--", KATALOG)
+    return trafienie
+
+
+def _commit(starter, plik, opis):
+    repo = Path(starter).resolve()
+    r = M._git(repo, "add", "--", plik)
     if r.returncode == 0:
-        r = M._git(repo, "commit", "-q", "-m", opis, "--", KATALOG)
+        r = M._git(repo, "commit", "-q", "-m", opis, "--", plik)
     if r.returncode != 0:
-        raise M.BladUzytkownika(f"Katalog zapisany, ale commit się nie udał (sprawdź git status):\n{(r.stderr or r.stdout).strip()}")
+        raise M.BladUzytkownika(f"{plik} zapisany, ale commit się nie udał (sprawdź git status):\n{(r.stderr or r.stdout).strip()}")
     return {"commit": M._git(repo, "rev-parse", "--short", "HEAD").stdout.strip(), "opis": opis}
 
 
+def przyjmij(starter, miejsca, id_, wartosc):
+    poczatek, katalog = czytaj_katalog(starter)
+    p, ustaw = _aktualna(starter, katalog, miejsca, id_, wartosc, KATALOG)
+    ustaw(wartosc)
+    _zapisz_katalog(starter, poczatek, katalog)
+    return _commit(starter, KATALOG,
+                   f"Formularz: polecane z odpowiedzi projektów – {p['tytul']}: {p['etykieta']} ({p['glosy']} z {p['z']})")
+
+
+def odrzuc(starter, miejsca, id_, wartosc):
+    """Zapamiętuje odrzucenie (jedno na ustawienie: nowsze zastępuje starsze) i robi commit w starterze."""
+    p, _ = _aktualna(starter, czytaj_katalog(starter)[1], miejsca, id_, wartosc, ODRZUCONE)
+    odrzucone = _czytaj_odrzucone(starter)
+    odrzucone[id_] = {"wartosc": wartosc, "glosy": p["glosy"]}
+    (Path(starter) / ODRZUCONE).write_text(json.dumps(odrzucone, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
+                                           encoding="utf-8")
+    return _commit(starter, ODRZUCONE,
+                   f"Formularz: odrzucona propozycja polecanych – {p['tytul']}: {p['etykieta']} ({p['glosy']} z {p['z']})")
+
+
 def obsluz(edytor, metoda, czesci, dane, miejsca):
-    """API edytora pod /api/polecane[/przyjmij]. Zwraca (kod, obiekt JSON)."""
+    """API edytora pod /api/polecane[/przyjmij|/odrzuc]. Zwraca (kod, obiekt JSON)."""
     if czesci == [] and metoda == "GET":
         return 200, {"propozycje": propozycje(edytor.starter, miejsca)}
     if czesci == ["przyjmij"] and metoda == "POST":
         with edytor.blokada:
             return 200, przyjmij(edytor.starter, miejsca, dane.get("id", ""), dane.get("wartosc", ""))
+    if czesci == ["odrzuc"] and metoda == "POST":
+        with edytor.blokada:
+            return 200, odrzuc(edytor.starter, miejsca, dane.get("id", ""), dane.get("wartosc", ""))
     return 404, {"blad": "Nie ma takiego adresu."}

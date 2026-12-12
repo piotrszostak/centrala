@@ -109,6 +109,7 @@ aside pre { white-space: pre-wrap; }
 .wpis-listy { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .wpis-listy > span { min-width: 0; flex: 1 1 260px; overflow-wrap: anywhere; }
 .wpis-listy > button { flex: none; }
+.wpis-listy > .przyciski-wpisu { flex: none; display: flex; gap: 8px; }
 code { font: 13px ui-monospace, monospace; overflow-wrap: anywhere; }
 /* Poziom wpływu Claude'a na komputer: plakietka nad kolumną projektu i okno zmiany (poziom.js) */
 .plakietka-poziomu { margin-top: 4px; padding: 2px 9px 2px 7px; gap: 5px; font-size: 12px; font-weight: 400; border-radius: 10px; background: #1a2640; color: var(--akcent); border-color: transparent; }

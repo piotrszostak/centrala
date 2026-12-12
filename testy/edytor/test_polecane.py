@@ -101,6 +101,62 @@ class Polecane(unittest.TestCase):
         with self.assertRaisesRegex(M.BladUzytkownika, "niezacommitowane"):
             PL.przyjmij(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
 
+    def odrzucone(self):
+        return json.loads((self.starter / PL.ODRZUCONE).read_text(encoding="utf-8"))
+
+    def test_odrzucenie_ukrywa_i_robi_commit_w_starterze(self):
+        self.projekt("a", self.inny_tryb)
+        self.projekt("b", self.inny_tryb)
+        self.projekt("c", self.praktyka["recommended"])
+        id_ = f"praktyka:{self.praktyka['id']}"
+        w = PL.odrzuc(self.starter, self.miejsca(), id_, self.inny_tryb)
+        self.assertTrue(w["commit"])
+        self.assertEqual(git(self.starter, "status", "--porcelain"), "")
+        self.assertEqual(git(self.starter, "show", "--name-only", "--format=", "HEAD").split(), [PL.ODRZUCONE])
+        self.assertEqual(self.odrzucone(), {id_: {"wartosc": self.inny_tryb, "glosy": 2}})
+        self.assertEqual(PL.propozycje(self.starter, self.miejsca()), [])
+        with self.assertRaisesRegex(M.BladUzytkownika, "nieaktualna"):
+            PL.odrzuc(self.starter, self.miejsca(), id_, self.inny_tryb)
+
+    def test_odrzucona_wraca_dopiero_przy_wiekszej_liczbie_glosow(self):
+        self.projekt("a", self.inny_tryb)
+        self.projekt("b", self.inny_tryb)
+        self.projekt("c", self.praktyka["recommended"])
+        PL.odrzuc(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+        self.projekt("d")  # więcej projektów, ale bez głosu za tą wartością
+        self.assertEqual(PL.propozycje(self.starter, self.miejsca()), [])
+        self.projekt("e", self.inny_tryb)
+        p = PL.propozycje(self.starter, self.miejsca())
+        self.assertEqual([(x["wartosc"], x["glosy"]) for x in p], [(self.inny_tryb, 3)])
+
+    def test_inna_wartosc_po_odrzuceniu_widoczna(self):
+        tryby = [m["id"] for m in self.katalog["modes"] if m["id"] != self.praktyka["recommended"]]
+        self.assertGreaterEqual(len(tryby), 2, "katalog ma co najmniej trzy tryby")
+        id_ = f"praktyka:{self.praktyka['id']}"
+        (self.starter / PL.ODRZUCONE).write_text(json.dumps({id_: {"wartosc": tryby[0], "glosy": 5}}), encoding="utf-8")
+        self.projekt("a", tryby[1])
+        self.projekt("b", tryby[1])
+        self.assertEqual([x["wartosc"] for x in PL.propozycje(self.starter, self.miejsca())], [tryby[1]])
+
+    def test_zepsuty_plik_odrzuconych_nie_ukrywa_niczego(self):
+        self.projekt("a", self.inny_tryb)
+        self.projekt("b", self.inny_tryb)
+        for tresc in ("{nie json", "[1, 2]", json.dumps({f"praktyka:{self.praktyka['id']}": "x"}),
+                      json.dumps({f"praktyka:{self.praktyka['id']}": {"wartosc": self.inny_tryb, "glosy": "2"}})):
+            (self.starter / PL.ODRZUCONE).write_text(tresc, encoding="utf-8")
+            self.assertEqual(len(PL.propozycje(self.starter, self.miejsca())), 1, tresc)
+        git(self.starter, "add", "-A")
+        git(self.starter, "commit", "-qm", "zepsuty")
+        PL.odrzuc(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+        self.assertEqual(list(self.odrzucone()), [f"praktyka:{self.praktyka['id']}"])
+
+    def test_odrzucenie_odmawia_przy_niezacommitowanym_pliku(self):
+        self.projekt("a", self.inny_tryb)
+        self.projekt("b", self.inny_tryb)
+        (self.starter / PL.ODRZUCONE).write_text("{}", encoding="utf-8")
+        with self.assertRaisesRegex(M.BladUzytkownika, "niezacommitowane"):
+            PL.odrzuc(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+
     def test_przez_serwer(self):
         self.projekt("a", self.inny_tryb)
         self.projekt("b", self.inny_tryb)
@@ -111,6 +167,16 @@ class Polecane(unittest.TestCase):
                                                                   "wartosc": self.inny_tryb})
         self.assertEqual(kod, 200)
         self.assertTrue(w["commit"])
+
+    def test_odrzucenie_przez_serwer(self):
+        self.projekt("a", self.inny_tryb)
+        self.projekt("b", self.inny_tryb)
+        e = serwer.Edytor(self.starter, self.baza, self.tmp / "brak.lista", self.tmp / "dom")
+        kod, w = e.obsluz("POST", "/api/polecane/odrzuc", {}, {"id": f"praktyka:{self.praktyka['id']}",
+                                                               "wartosc": self.inny_tryb})
+        self.assertEqual(kod, 200)
+        self.assertTrue(w["commit"])
+        self.assertEqual(e.obsluz("GET", "/api/polecane", {}, {})[1]["propozycje"], [])
 
 
 if __name__ == "__main__":
