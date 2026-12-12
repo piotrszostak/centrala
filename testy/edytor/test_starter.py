@@ -12,20 +12,20 @@ import globalne as G  # noqa: E402
 import miejsca as M  # noqa: E402
 import starter as S  # noqa: E402
 from test_globalne import OGOLNY, PELNA, ZeStarterem  # noqa: E402
-from test_szkielet import git  # noqa: E402
+from test_szkielet import SKILL, git  # noqa: E402
 
 
-class Pozycje(ZeStarterem):
+class Baza(ZeStarterem):
     def setUp(self):
         super().setUp()
         with open(self.starter / ".gitignore", "a") as f:  # jak w starterze: pominięcia poza gitem
             f.write(S.POMINIETE + "\n")
         git(self.starter, "commit", "-qam", "pominięcia poza gitem")
 
-    def pozycje(self):
+    def pozycje(self, poczatek="ogolne:"):
         kod, w = self.ed.obsluz("GET", "/api/starter", {}, {})
         self.assertEqual(kod, 200)
-        return {p["id"]: p for p in w["pozycje"]}
+        return {p["id"]: p for p in w["pozycje"] if p["id"].startswith(poczatek)}
 
     def akcja(self, co, id_):
         kod, w = self.ed.obsluz("POST", f"/api/starter/{co}", {}, {"id": id_})
@@ -39,6 +39,8 @@ class Pozycje(ZeStarterem):
         git(self.starter, "add", "-A")
         git(self.starter, "commit", "-qm", "zmiana w starterze")
 
+
+class Pozycje(Baza):
     def test_zgodne_bez_pozycji(self):
         self.assertEqual(self.pozycje(), {})
 
@@ -122,6 +124,63 @@ class Pozycje(ZeStarterem):
         for co in ("przejmij", "wgraj", "pomin"):
             with self.assertRaisesRegex(M.BladUzytkownika, "Nie ma takiej"):
                 self.ed.obsluz("POST", f"/api/starter/{co}", {}, {"id": "ogolne:skill:nie-ma"})
+
+
+class ZProjektow(Baza):
+    """Skille wzoru zmienione w projektach (po zamianie wartości projektu na znaczniki wzoru)."""
+    NAPRAWA = SKILL.format(n="naprawa")
+
+    def projekty(self):
+        return self.pozycje("projekt:")
+
+    def skill_w(self, katalog, nazwa, tresc, opis="zmiana w projekcie"):
+        p = katalog / ".claude/skills" / nazwa / "SKILL.md"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(tresc)
+        git(katalog, "add", "-A")
+        git(katalog, "commit", "-qm", opis)
+
+    def wzor(self, nazwa, tresc):
+        self.skill_w(self.starter / "wzor", nazwa, tresc, "wzór")
+
+    def test_dopisek_w_projekcie_do_startera_i_przejmij(self):
+        self.skill_w(self.a, "naprawa", self.NAPRAWA.replace("__NAZWA__", "alfa") + "Nowa linia dla alfa.\n")
+        p = self.projekty()["projekt:alfa:skill:naprawa"]
+        self.assertEqual((p["rodzaj"], p["nazwa"], p["skad"], p["kierunek"]), ("skill", "naprawa", "alfa", "do-startera"))
+        self.assertIn("+Nowa linia dla __NAZWA__.", p["roznica"], "wartości projektu wracają do znaczników")
+        w = self.akcja("przejmij", "projekt:alfa:skill:naprawa")
+        self.assertTrue(w["commit"])
+        self.assertEqual((self.starter / "wzor/.claude/skills/naprawa/SKILL.md").read_text(),
+                         self.NAPRAWA + "Nowa linia dla __NAZWA__.\n")
+        self.assertTrue(self.czysty_starter())
+        self.assertNotIn("projekt:alfa:skill:naprawa", self.projekty())
+
+    def test_stara_wersja_w_projekcie_to_nie_pozycja(self):
+        self.wzor("naprawa", self.NAPRAWA + "Nowsze we wzorze.\n")
+        self.assertNotIn("projekt:alfa:skill:naprawa", self.projekty())
+
+    def test_zmiany_po_obu_stronach_to_obie(self):
+        self.wzor("naprawa", self.NAPRAWA + "Nowsze we wzorze.\n")
+        self.skill_w(self.a, "naprawa", self.NAPRAWA.replace("__NAZWA__", "alfa") + "Własne alfa.\n")
+        self.assertEqual(self.projekty()["projekt:alfa:skill:naprawa"]["kierunek"], "obie")
+
+    def test_skill_spoza_wzoru_i_identyczny_to_nie_pozycja(self):
+        self.assertEqual(set(self.projekty()), {"projekt:alfa:skill:prototyp"})  # wlasny – spoza wzoru, naprawa – jak wzór
+
+    def test_dwie_wersje_przejecie_jednej_chowa_druga(self):
+        self.skill_w(self.a, "naprawa", self.NAPRAWA.replace("__NAZWA__", "alfa") + "Wersja pierwsza.\n")
+        self.skill_w(self.b, "naprawa", self.NAPRAWA.replace("__NAZWA__", "beta") + "Wersja druga.\n")
+        self.assertIn("projekt:beta:skill:naprawa", self.projekty())
+        self.akcja("przejmij", "projekt:alfa:skill:naprawa")
+        p = self.projekty()
+        self.assertNotIn("projekt:alfa:skill:naprawa", p)
+        self.assertNotIn("projekt:beta:skill:naprawa", p, "użyta inna wersja")
+        self.assertEqual(self.ed.obsluz("GET", "/api/starter", {}, {})[1]["pominiete"], 1)
+
+    def test_wgrac_do_projektu_sie_nie_da(self):
+        self.skill_w(self.a, "naprawa", self.NAPRAWA.replace("__NAZWA__", "alfa") + "Nowa.\n")
+        with self.assertRaisesRegex(M.BladUzytkownika, "Aktualizuj"):
+            self.ed.obsluz("POST", "/api/starter/wgraj", {}, {"id": "projekt:alfa:skill:naprawa"})
 
 
 if __name__ == "__main__":

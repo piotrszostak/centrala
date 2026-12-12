@@ -41,9 +41,11 @@
         p.roznica ? el('details', {}, el('summary', { class: 'male' }, 'Pokaż różnicę'),
           el('pre', {}, ...kolorujRoznice(p.roznica))) : null),
       el('div', { class: 'rzad' },
-        // „obie”: nowe linie po obu stronach – dwa równorzędne przyciski, wybór po obejrzeniu różnicy.
-        p.kierunek === 'obie' ? [przycisk('Przejmij', 'przejmij', ''), przycisk('Wgraj do ~/.claude', 'wgraj', '')]
-          : doStartera ? przycisk('Przejmij', 'przejmij', 'glowny') : przycisk('Wgraj do ~/.claude', 'wgraj', 'glowny'),
+        // Z projektu tylko „Przejmij” (do projektu nanosi „Aktualizuj”). „obie”: nowe linie po obu stronach –
+        // przyciski bez wyróżnienia, wybór po obejrzeniu różnicy.
+        p.miejsce ? przycisk('Przejmij', 'przejmij', doStartera ? 'glowny' : '')
+          : p.kierunek === 'obie' ? [przycisk('Przejmij', 'przejmij', ''), przycisk('Wgraj do ~/.claude', 'wgraj', '')]
+            : doStartera ? przycisk('Przejmij', 'przejmij', 'glowny') : przycisk('Wgraj do ~/.claude', 'wgraj', 'glowny'),
         przycisk('Pomiń', 'pomin', 'maly')));
   }
 
@@ -51,7 +53,7 @@
     return el('section', { class: 'krok', 'aria-labelledby': 'krok-starter' },
       el('div', { class: 'rzad naglowek-kroku' }, el('h2', { id: 'krok-starter' }, '1. Starter')),
       pozycje.length ? el('ul', { class: 'lista-projektow' }, pozycje.map(wierszZmiany))
-        : el('p', { class: 'male' }, pominiete ? `Nic do przejęcia (pominięte: ${pominiete}).` : 'Starter jest zgodny z ~/.claude.'));
+        : el('p', { class: 'male' }, pominiete ? `Nic do przejęcia (pominięte: ${pominiete}).` : 'Nic do przejęcia.'));
   }
   const zmian = n => (n === 1 ? 'zmianę'
     : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'zmiany' : 'zmian');
