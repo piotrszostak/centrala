@@ -127,9 +127,16 @@
     try {
       const p = await api('aktualizacja/podglad', { miejsce: m.id });
       const blad = el('div', { class: 'ostrzezenie', hidden: true });
-      const zapisz = el('button', { class: 'glowny' }, 'Zapisz i zacommituj');
-      zapisz.addEventListener('click', async () => {
-        zapisz.disabled = true;
+      // Drugi przycisk u góry tylko przy długiej liście różnic, jak „Aktualizuj” w panelu.
+      const przyciski = [];
+      const zapiszPrzycisk = () => {
+        const b = el('button', { class: 'glowny', onclick: zapiszZmiany }, 'Zapisz i zacommituj');
+        przyciski.push(b);
+        return b;
+      };
+      const zablokuj = w => przyciski.forEach(b => { b.disabled = w; });
+      async function zapiszZmiany() {
+        zablokuj(true);
         try {
           const w = await api('aktualizacja/nanies', { miejsce: m.id, znacznik: p.znacznik });
           if (w.wersja_zapisana) {
@@ -140,22 +147,24 @@
             await przygotuj(m, `Proste zmiany zapisane (commit ${w.commit})`);
           }
         } catch (e) {
-          zapisz.disabled = false;
+          zablokuj(false);
           blad.textContent = e.message;
           blad.hidden = false;
+          blad.scrollIntoView({ block: 'nearest' }); // komunikat jest pod listą, a klik mógł być u góry
         }
-      });
-      d.replaceChildren(
+      }
+      d.replaceChildren(...[
         el('div', { class: 'nazwa' }, 'Podgląd: ' + p.opis),
         el('div', { class: p.wersja ? 'male' : 'zdanie-panelu' }, p.wersja
           ? 'Bez konfliktów: projekt dostaje też nową wersję startera.'
           : `Zostają zmiany wymagające decyzji (${p.konflikty}): po zapisie edytor przygotuje je dla Claude'a.`),
+        p.zmiany.length >= DLUGA_LISTA ? el('div', { class: 'rzad' }, zapiszPrzycisk()) : null,
         ...p.zmiany.map(z => el('div', {},
           el('div', { class: 'male' }, (z.usuniecie ? `usunięcie: ${z.sciezka}` : z.sciezka)
             + (z.wykonywalny ? ' (wykonywalny)' : '')),
           el('pre', {}, ...kolorujRoznice(z.roznica || '(bez zmian w treści)')))),
         blad,
-        el('div', { class: 'rzad' }, zapisz, el('button', { onclick: () => panel(m) }, 'Wróć')));
+        el('div', { class: 'rzad' }, zapiszPrzycisk(), el('button', { onclick: () => panel(m) }, 'Wróć'))].filter(Boolean));
       if (!d.open) d.showModal();
       d.scrollTop = 0;
     } catch (e) {
