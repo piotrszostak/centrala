@@ -39,6 +39,12 @@ td.kom .wartosc-komorki { font: 12px ui-monospace, monospace; padding: 1px 6px; 
 td.kom .wartosc-komorki.s-brak { opacity: 1; }
 td.kom .z-wartoscia { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
 tr.grupa-wierszy th { position: static; background: var(--tlo); padding: 4px; }
+/* Pierwsza kolumna (nazwa wiersza) przypięta z lewej przy przewijaniu tabeli w bok; nieprzezroczyste tło zasłania komórki pod spodem */
+.przewijanie tr:not(.grupa-wierszy) > :first-child { position: sticky; left: 0; z-index: 1; background: var(--karta); box-shadow: inset -1px 0 0 var(--linia); }
+.przewijanie tr:not(.grupa-wierszy) > th:first-child { z-index: 2; background: var(--karta2); }
+.przewijanie tr.grupa-wierszy .grupa-przycisk { position: sticky; left: 4px; }
+tr.wiersz-projektu:hover > td:first-child { background: var(--karta2); }
+tr.wiersz-projektu.wybrany > td:first-child { box-shadow: inset 2px 0 0 var(--akcent), inset 0 2px 0 var(--akcent), inset 0 -2px 0 var(--akcent), inset -1px 0 0 var(--linia); }
 .grupa-przycisk { display: inline-flex; align-items: center; gap: 8px; background: none; border-color: transparent; font-weight: 600; text-align: left; white-space: normal; }
 .grupa-przycisk > .ic { transition: transform .15s; }
 .grupa-przycisk[aria-expanded="true"] > .ic { transform: rotate(90deg); }
