@@ -367,9 +367,8 @@ def plan(miejsca, miejsce_id, akcja, dane):
         zmiany += [Zmiana(f"{WLACZONE}/{n}/{s}", None) for s in wl if s not in nowe]
         zmiany += [Zmiana(f"{WYLACZONE}/{n}/{s}", None) for s in wyl]
         opis_ = f"skill {n}: {_nazwa_miejsca(zrodlo, 'z')} {_nazwa_miejsca(m, 'do')}"
-        obecne = wl or wyl
-        folder = WLACZONE if wl else WYLACZONE
         nowsze = historia.uwaga_kopii(m, zrodlo, {f"{folder}/{n}/{s}": (obecne.get(s), nowe.get(s))
+                                                  for folder, obecne in ((WLACZONE, wl), (WYLACZONE, wyl)) if obecne
                                                   for s in set(obecne) | set(nowe)})
     elif akcja == "usun":
         zmiany = _usun(m, n, WLACZONE) + _usun(m, n, WYLACZONE)

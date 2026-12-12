@@ -66,6 +66,13 @@ class Skille(Baza):
         self.assertEqual(len(uwagi), 1, uwagi)
         self.assertIn("Własne alfa.", uwagi[0])
 
+    def test_nowsze_linie_w_wylaczonej_kopii_celu(self):
+        zapisz(self.a, ".claude/skille-wylaczone/naprawa/SKILL.md",
+               NAPRAWA.replace("__NAZWA__", "alfa") + "Tylko w wyłączonej.\n")
+        uwagi = self.nowsze(self.uwagi_skilla("alfa", "wzor"))
+        self.assertEqual(len(uwagi), 1, uwagi)
+        self.assertIn("Tylko w wyłączonej.", uwagi[0])
+
     def test_cel_bez_skilla_bez_uwagi(self):
         self.assertEqual(self.nowsze(self.uwagi_skilla("beta", "wzor", "prototyp")), [])
 
