@@ -17,11 +17,14 @@
     }
   });
 
-  async function akcja(co, p, przycisk) {
+  const RODZAJE = { skill: 'skill', zasady: 'zasady', zasada: 'zasada', ustawienie: 'ustawienie', propozycja: 'propozycja' };
+  const CELE = { wzor: 'wzór', ogolne: 'ogólne' };
+
+  async function akcja(co, p, przycisk, dodatkowe = {}) {
     przycisk.disabled = true;
     try {
-      const w = await api(`starter/${co}`, { id: p.id });
-      komunikat(co === 'przejmij' ? `Commit ${w.commit} w starterze: ${p.nazwa} przejęty.`
+      const w = await api(`starter/${co}`, { id: p.id, ...dodatkowe });
+      komunikat(co === 'przejmij' ? `Commit ${w.commit} w starterze: ${p.nazwa} przejęty.${w.uwaga ? ' ' + w.uwaga : ''}`
         : co === 'wgraj' ? (w.wgrane || []).join(' ') : `${p.nazwa}: pominięte do następnej zmiany.`);
     } catch (e) {
       komunikat(e.message, true);
@@ -29,7 +32,33 @@
     Edytor.odswiez();
   }
 
+  // Propozycja z projektu: powód od Claude'a, przełącznik celu (wzór / ogólne), plik nieczytelny – tylko „Pomiń”.
+  function wierszPropozycji(p) {
+    let cel = p.cel;
+    const przelacznik = p.zmiana_celu ? el('div', { class: 'rzad przelacznik-roznic', role: 'group', 'aria-label': 'Dokąd w starterze' },
+      Object.entries(CELE).map(([id, napis]) => el('button', {
+        class: 'maly', 'aria-pressed': String(id === cel),
+        onclick: e => {
+          cel = id;
+          e.currentTarget.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+          roznica.hidden = cel !== p.cel; // różnica policzona dla celu z propozycji
+        },
+      }, napis))) : null;
+    const roznica = p.roznica ? el('details', {}, el('summary', { class: 'male' }, 'Pokaż różnicę'),
+      el('pre', {}, ...kolorujRoznice(p.roznica))) : null;
+    const przejmij = el('button', { class: 'glowny', onclick: () => akcja('przejmij', p, przejmij, { cel }) }, 'Przejmij');
+    const pomin = el('button', { class: 'maly', onclick: () => akcja('pomin', p, pomin) }, 'Pomiń');
+    return el('li', { class: 'projekt-start' },
+      el('div', { class: 'tresc-zmiany' }, el('div', { class: 'nazwa' }, p.nazwa),
+        el('div', { class: 'male' }, `${RODZAJE[p.rodzaj] || p.rodzaj} · ${p.opis}`),
+        p.blad ? el('div', { class: 'ostrzezenie' }, p.blad) : null,
+        p.dlaczego ? el('div', { class: 'male' }, `Dlaczego: ${p.dlaczego}`) : null,
+        przelacznik, roznica),
+      el('div', { class: 'rzad' }, p.blad ? null : przejmij, pomin));
+  }
+
   function wierszZmiany(p) {
+    if (p.propozycja) return wierszPropozycji(p);
     const doStartera = p.kierunek === 'do-startera';
     const przycisk = (napis, co, klasa) => {
       const b = el('button', { class: klasa, onclick: () => akcja(co, p, b) }, napis);
@@ -37,7 +66,7 @@
     };
     return el('li', { class: 'projekt-start' },
       el('div', { class: 'tresc-zmiany' }, el('div', { class: 'nazwa' }, p.nazwa),
-        el('div', { class: 'male' }, `${p.rodzaj === 'skill' ? 'skill' : 'zasady'} · ${p.opis}`),
+        el('div', { class: 'male' }, `${RODZAJE[p.rodzaj] || p.rodzaj} · ${p.opis}`),
         p.roznica ? el('details', {}, el('summary', { class: 'male' }, 'Pokaż różnicę'),
           el('pre', {}, ...kolorujRoznice(p.roznica))) : null),
       el('div', { class: 'rzad' },

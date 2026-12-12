@@ -1,5 +1,6 @@
 """Krok „1. Starter” na ekranie głównym: zmiany do przejęcia do startera, każda z kierunkiem.
-Ogólne: skille i zasady z ~/.claude różne od startera. Z projektów: skille wzoru z liniami, których wzór nie miał. Kierunek z historii startera: gdy treść w ~/.claude to
+Ogólne: skille i zasady z ~/.claude różne od startera. Z projektów: skille wzoru z liniami, których wzór nie miał,
+oraz propozycje zapisane przez Claude'a w projekcie (propozycje.py). Kierunek z historii startera: gdy treść w ~/.claude to
 same dawne linie startera, nowszy jest starter („do-claude”, akcja „Wgraj”); nowe linie tylko w ~/.claude –
 „do-startera” („Przejmij”); nowe po obu stronach – „obie” (obie akcje, wybiera użytkownik).
 „Pomiń” pamięta odcisk obu stron w pliku startera poza gitem; pozycja wraca, gdy któraś strona się zmieni."""
@@ -10,6 +11,7 @@ from pathlib import Path
 
 import globalne as G
 import miejsca as M
+import propozycje as PR
 import skille as SK
 
 POMINIETE = ".edytor-pominiete.json"  # w starterze, poza gitem: {id: odcisk}
@@ -165,7 +167,7 @@ def _wszystkie(og, miejsca=()):
     wynik = [_skill(og, n, st) for n, st in r["skille"].items()]
     if r["zasady"]:
         wynik.append(_zasady(og, r["zasady"]))
-    return wynik + _z_projektow(miejsca)
+    return wynik + _z_projektow(miejsca) + (PR.pozycje(miejsca, og) if miejsca else [])
 
 
 def _pominiete(starter):
@@ -198,8 +200,15 @@ def _zapisz_pominiete(starter, pom):
     (Path(starter) / POMINIETE).write_text(json.dumps(pom, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
-def przejmij(starter, og, miejsca, id_):
+def przejmij(starter, og, miejsca, id_, cel=None):
     p = _pozycja(og, id_, miejsca)
+    if p.get("propozycja"):
+        # Po przejęciu (także do innego celu niż w pliku) propozycja znika do kolejnej zmiany pliku.
+        wynik = PR.przejmij(miejsca, og, p, cel)
+        pom = _pominiete(starter)
+        pom[id_] = p["odcisk"]
+        _zapisz_pominiete(starter, pom)
+        return wynik
     if p["kierunek"] == DO_CLAUDE:
         raise M.BladUzytkownika("Starter ma nowszą wersję: przejęcie cofnęłoby ją. Użyj „Wgraj do ~/.claude”.")
     if "miejsce" not in p:
@@ -223,6 +232,8 @@ def przejmij(starter, og, miejsca, id_):
 
 def wgraj(og, miejsca, id_):
     p = _pozycja(og, id_, miejsca)
+    if p.get("propozycja"):
+        raise M.BladUzytkownika("Propozycję z projektu przejmuje się do startera, nie wgrywa.")
     if "miejsce" in p:
         raise M.BladUzytkownika("Do projektu zmiany ze startera nanosi „Aktualizuj” w kroku „2. Projekty”.")
     return {"wgrane": G.przywroc(og, *_rodzaj_i_id(p))}
@@ -246,7 +257,7 @@ def obsluz(edytor, metoda, czesci, dane, miejsca):
     if metoda == "POST" and czesci in (["przejmij"], ["wgraj"], ["pomin"]):
         with edytor.blokada:
             if czesci == ["przejmij"]:
-                return 200, przejmij(edytor.starter, og, miejsca, id_)
+                return 200, przejmij(edytor.starter, og, miejsca, id_, (dane or {}).get("cel"))
             if czesci == ["wgraj"]:
                 return 200, wgraj(og, miejsca, id_)
             return 200, pomin(edytor.starter, og, miejsca, id_)
