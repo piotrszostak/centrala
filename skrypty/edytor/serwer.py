@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlparse
 
 import aktualizacja
 import polecane
+import starter as zmiany_startera
 import globalne
 import miejsca as M
 import poziom
@@ -110,6 +111,8 @@ class Edytor:
             return zestawy.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
         if czesci[:1] == ["polecane"]:  # polecane w formularzu startu z odpowiedzi projektów
             return polecane.obsluz(self, metoda, czesci[1:], dane, miejsca)
+        if czesci[:1] == ["starter"]:  # krok „1. Starter”: zmiany do przejęcia do startera
+            return zmiany_startera.obsluz(self, metoda, czesci[1:], dane)
         if czesci[:1] == ["aktualizacja"]:  # aktualizacja projektu ze startera
             return aktualizacja.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
         if len(czesci) != 2 or czesci[0] not in RODZAJE:

@@ -172,3 +172,5 @@ body[data-rodzaj="start"] :is(#wstep, #polecane, #rozjazd, #lista-sekcja) { disp
 .projekt-start { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--linia); }
 .projekt-start .rzad { margin-top: 0; }
 .projekt-start.w-tyle .male { color: var(--zolty); }
+.tresc-zmiany { flex: 1 1 260px; min-width: 0; }
+.tresc-zmiany details pre { max-height: 50vh; }
