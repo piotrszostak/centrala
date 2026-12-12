@@ -599,3 +599,8 @@ Użytkownik: edytor ma za dużo tekstu i opcji; chce łatwo aktualizować starte
 
 ## 2026-12-12 – Edytor: skill z projektu bez nowszych linii wzoru – tylko „Pomiń”
 Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `nowy-projekt` z budget-project (cofnięte w `05c79ba`). Wybór użytkownika (karta): w kroku „1. Starter” pozycja skilla z projektu z kierunkiem „obie” nie ma „Przejmij”, tylko „Pomiń” i zdanie, że różnicę scali `/aktualizuj-projekt` w projekcie; serwer też odmawia takiego przejęcia. Odrzucone: „Przejmij” z potwierdzeniem (łatwo kliknąć bez czytania), bez zmian. Pozycje „obie” z `~/.claude` zostają z dwoma przyciskami.
+
+## 2026-12-12 – Edytor: uwagi 1–3 z przeglądu widoków pod „Więcej” (założenia)
+- Okno poziomu wspomina przycisk „Zacommituj zmiany” tylko, gdy edytor ma zmiany w projekcie (ta sama lista, z której powstaje pasek commita); inaczej każe commitować w folderze projektu.
+- Pierwsza kolumna tabel przypięta z lewej przy przewijaniu w bok (w Uprawnieniach przycisk zwijania grupy).
+- Na telefonie strona przewija się do panelu po wstawieniu jego treści, z początkiem panelu tuż pod przyklejonym nagłówkiem; focus po zmianie poziomu bez przewijania.

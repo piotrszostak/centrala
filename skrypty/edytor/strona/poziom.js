@@ -127,7 +127,7 @@
       el('div', { class: 'male' }, 'Wynik ./zabezpiecz-projekt:'),
       el('pre', {}, w.wynik),
       el('div', { class: 'rzad' }, zamknij));
-    zamknij.focus();
+    zamknij.focus({ preventScroll: true });
   }
 
   // --- karta „Poziomy”: tabela projektów -------------------------------------------------------------
