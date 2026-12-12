@@ -637,3 +637,8 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 ## 2026-12-12 – 6 poluzowań w projektach zostaje; stary katalog rozmów usunięty
 - Wybór użytkownika (rekomendacje): zostają poluzowania z przeglądu 2026-12-05 – w budget-project komendy poza sandboxem (skrypt post-mortem, `./zbuduj *`, `git commit *`) i edycja `narzedzia/zrzut.sh` bez pytania; w mindme domeny playwright (`cdn.playwright.dev`, `playwright.download.prss.microsoft.com`). Powód: bez nich narzędzia projektów nie działają, wpisy wkleił użytkownik. Temat zamknięty.
 - Usunięty `~/.claude/projects/-home-sz-sandbox-claude-skille-eksport` (7 MB, stare rozmowy) za zgodą użytkownika.
+
+## 2026-12-12 – Zasada „Źródła i licencje” w ogólnych i we wzorze
+- Wybór użytkownika: tylko open source, europejskie przy podobnych opcjach, bez płatnych usług i zamkniętych licencji, grafiki (także testowe) tylko z domeny publicznej, projekty dojrzałe albo wyraźnie lepsze od poprzedników, zawsze proste „dlaczego”. Ta sama sekcja w `~/.claude/CLAUDE.md` (przejęta do `skrypty/globalne/osobiste/`, aede9ad) i w `wzor/CLAUDE.md`; karta nowej biblioteki podaje też kraj pochodzenia.
+- (założenie) „Rzeczy pod licencją” = licencje zamknięte i ograniczające; licencje open source są dozwolone. Sam Claude Code (płatny, zamknięty) nie podlega zasadzie – dotyczy tego, co budujemy.
+- (założenie) W formularzu jedna praktyka „Otwarte i darmowe źródła” w „Siatce bezpieczeństwa”, polecana „Zawsze”, obejmuje całą sekcję; wersja katalogu 2026-12-12.1 (zapisane w przeglądarkach odpowiedzi formularza wracają do polecanych, jak przy każdej zmianie katalogu). Krótka wersja ogólnych (`skrypty/globalne/CLAUDE.md`) bez zmian. Odrzucone: osobna praktyka dla „dlaczego” (to ta sama prośba użytkownika).

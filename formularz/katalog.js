@@ -1,7 +1,7 @@
 // Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
 // Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
 window.STARTER_CATALOG = {
-  "version": "2026-11-29.2",
+  "version": "2026-12-12.1",
   "modes": [
     {
       "id": "always",
@@ -422,6 +422,26 @@ window.STARTER_CATALOG = {
             "skills": [],
             "rules": [
               "jak ze mną pracować/nowa biblioteka"
+            ]
+          }
+        },
+        {
+          "id": "open-sources",
+          "title": "Otwarte i darmowe źródła",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Aplikacja z płatnych albo zamkniętych części potrafi przestać działać, gdy zmieni się cennik albo licencja.",
+          "summary": "Open source to oprogramowanie z otwartym kodem, które wolno używać i zmieniać za darmo. Agent wybiera tylko takie biblioteki i narzędzia, przy podobnych opcjach europejskie, bez płatnych usług i okresów próbnych. Grafiki, także testowe, bierze z domeny publicznej (materiały bez praw autorskich do przestrzegania) i zapisuje ich źródło. Każdą propozycję uzasadnia prostym „dlaczego”.",
+          "benefit": "Nic w projekcie nie kosztuje i nic nie zniknie przez zmianę licencji.",
+          "cost": "Czasem mniej wygodna opcja niż płatna usługa.",
+          "starter": {
+            "skills": [],
+            "rules": [
+              "źródła i licencje/tylko otwarte oprogramowanie licencja open source np mit",
+              "źródła i licencje/bez płatnych usług okresów próbnych i rzeczy na",
+              "źródła i licencje/grafiki zdjęcia ikony i dźwięki także testowe",
+              "źródła i licencje/proponujesz projekty dojrzałe i dobrze udokumentowane albo nowsze",
+              "źródła i licencje/każdą propozycję i decyzję uzasadniasz prostym dlaczego terminal"
             ]
           }
         },

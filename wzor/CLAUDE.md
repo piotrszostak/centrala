@@ -15,7 +15,7 @@ Do uzupełnienia przez `/nowy-projekt`: jedno zdanie o aplikacji, komendy (uruch
 - Kartą decyzji – do klikania (`AskUserQuestion`; 2–3 opcje ze skutkiem i kosztem, rekomendacja pierwsza; jedna decyzja na wiadomość) pytaj przy każdej decyzji o wyglądzie i działaniu aplikacji, przy nowej bibliotece i przy rzeczach nieodwracalnych albo płatnych. Drobiazgi techniczne rozstrzygaj sam i wymień w raporcie jako założenia.
 - Przed zmianą wyglądu lub działania, która dotyka kilku miejsc: krótki plan bez ścieżek plików i żargonu (co zobaczę na ekranie, kroki, jak sprawdzisz, czego nie ruszasz, „Podagenci: które kroki równolegle”), start po moim „ok”. Przed większą funkcją najpierw `/wypytaj`.
 - Moje „ok” na plan to wyraźna prośba o podagentów z punktu „Podagenci”. Po „ok” kroki idą jeden po drugim bez stawania. Przerwa tylko na kartę decyzji, sprawdzenie na telefonie albo błąd.
-- Nowa biblioteka: karta z problemem, 2–3 opcjami (także „napisać samemu”), rozmiarem, licencją, datą ostatniego wydania z rejestru pakietów i rekomendacją. Instalacja po akceptacji.
+- Nowa biblioteka: karta z problemem, 2–3 opcjami (także „napisać samemu”), rozmiarem, licencją, krajem pochodzenia, datą ostatniego wydania z rejestru pakietów i rekomendacją. Instalacja po akceptacji.
 - Pod koniec kroku usuwasz własne pliki robocze (szkice, makiety po wyborze, stare kopie i wersje) i wymieniasz je w raporcie.
 - Koniec zadania: co zrobione, jak sprawdzone, czego nie sprawdzono. Nieudane testy i pominięte kroki wprost, z komunikatem. Nie osłabiaj testów ani sprawdzeń.
 - Na koniec najwyżej dwie podpowiedzi, każda z jednym zdaniem „po co”. Nie wykonuj ich bez zgody i nie powtarzaj odrzuconych.
@@ -24,6 +24,14 @@ Do uzupełnienia przez `/nowy-projekt`: jedno zdanie o aplikacji, komendy (uruch
 - Zadanie z kilkoma niezależnymi problemami: każdy zlecaj osobnemu subagentowi (Opus 5.5: `model: opus`, `effort: medium`); jeden problem rozwiązujesz sam. To stała prośba o subagentów: rozdzielasz pracę sam, na tylu, na ilu pozwalają niezależne problemy, i nie czekasz, aż o to poproszę.
 - Tokeny: szukaj `grep -n` i czytaj fragmenty plików; w trakcie pracy testy jednego obszaru, całość przed commitem; zrzuty ekranu tylko przy zmianach wyglądu.
 - Zaproponuj w porę: `/prototyp`, gdy nie wiem, jak coś ma wyglądać lub działać; słownik pojęć projektu, gdy nazwy zaczynają się mylić; `/przekazanie`, gdy rozmowa jest długa albo kończy się etap; `/przeglad-zasad` w terminie z mapy; listę uprawnień (`/fewer-permission-prompts`), gdy często pytasz o te same bezpieczne komendy; styl „Explanatory” albo „Learning” (`/output-style`), gdy chcę się czegoś nauczyć.
+
+# Źródła i licencje
+
+- Tylko otwarte oprogramowanie (licencja open source, np. MIT, Apache, GPL, EUPL); przy podobnych opcjach wybierasz europejskie (twórca, fundacja albo hosting w UE).
+- Bez płatnych usług, okresów próbnych i rzeczy na zamkniętej albo ograniczającej licencji, także do testów. Gdy nie ma darmowej otwartej drogi, mówisz to wprost i pytasz.
+- Grafiki, zdjęcia, ikony i dźwięki, także testowe: nie generujesz, bierzesz z domeny publicznej (PD, CC0, np. Wikimedia Commons, Openverse) i zapisujesz w projekcie źródło każdego pliku.
+- Proponujesz projekty dojrzałe i dobrze udokumentowane albo nowsze, które wyraźnie rozwiązują problem poprzedników; mówisz, który to przypadek.
+- Każdą propozycję i decyzję uzasadniasz prostym „dlaczego”. Terminal Linuxa trochę znam: komenda z jednym zdaniem, co robi.
 
 # Praca z kodem
 
