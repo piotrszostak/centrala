@@ -686,3 +686,10 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - (założenie) W formularzu praktyka „Notatka przekazania” polecana „Zawsze” i ma tę zasadę; wersja katalogu 2026-12-13.2.
 - Zmiany zasad i skilla weszły przez pomyłkę w commit 209e007 równoległej sesji (zasada „W edytorze”), katalog i ten wpis – w osobnym commicie.
 
+
+## 2026-12-13 – Przegląd zasad (drugi, po 2026-12-08)
+- Uwaga użytkownika: agent robi elementy bez oglądania się na resztę aplikacji (odstępy, styl ikon, przycisków, okienek). Wybór: zasada „wygląda jak reszta aplikacji” trafia do wzoru (była tylko w pełnych zasadach ogólnych), z dopiskiem „przed nowym elementem wskaż najbliższy podobny istniejący element i weź jego klasy, zmienne i ikony”; ten sam dopisek w `skrypty/globalne/osobiste/CLAUDE.md`. Część wykrywalna maszynowo (odstępy i kolory spoza zmiennych w CSS edytora i formularza) – osobnym automatem.
+- `CLAUDE.md` centrali: sekcje „Jak ze mną pracować” i „Praca z kodem” powtarzały `~/.claude/CLAUDE.md` i rozjechały się z nim (brak zasady o spójnym wyglądzie, o przeglądzie w trakcie planu) – zostały tylko różnice centrali. Powód: mniej tokenów w każdej sesji, jedno źródło zasad.
+- Cztery pułapki o uruchamianiu edytora w podglądzie na kopiach → skill centrali `.claude/skills/podglad-edytora` (wczytywany tylko przy oglądaniu edytora). Pułapki o samym narzędziu podglądu (`confirm()`, pamięć stylów, animacje) zostały w `CLAUDE.md`, bo dotyczą też formularza.
+- Odrzucone: automat na podpis Claude w commitach (zero przypadków od 12-08); zmiany wokół pytań o zgodę na komendy (użytkownik: już naprawione).
+- (założenie) Katalog formularza bez nowej wersji: zasada wzoru dostała tylko dopisek, praktyki i pytania bez zmian (test katalogu przechodzi). Następny przegląd: 2027-01-13.

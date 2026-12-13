@@ -47,6 +47,8 @@ Ogólne (wszystkie poza trzema skillami obsługi centrali) leżą w `skrypty/glo
 
 Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `ocena-projektu` → plan poprawek do „ok” (sąsiedzi: `/code-review`, `/przeglad-zasad`); `nowy-projekt` → wzór kontenera, bramka w `.githooks/`, `sprawdz-izolacje` (tylko na poziomie Izolacja).
 
+Skill samej centrali (nie trafia do projektów): `podglad-edytora` w `.claude/skills/` – uruchomienie edytora w panelu podglądu na kopiach w `/tmp`.
+
 ## Zasady (`wzor/CLAUDE.md`)
 
 Wzór `CLAUDE.md` nowego projektu: „Jak ze mną pracować” (styl rozmowy, karty decyzji, plan przed zmianą, raport na koniec, podagenci), „Praca z kodem” (małe kroki z commitem, test przed kodem, oglądanie efektu, przegląd, sekrety, dziennik decyzji) i „Granice pracy” (tylko folder projektu). `/nowy-projekt` dopisuje do niego część o samej aplikacji.
