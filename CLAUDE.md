@@ -37,18 +37,20 @@ Ten folder to centrala: wzór nowego projektu z wybieranym poziomem wpływu Clau
 
 - Po polsku, prosto i krótko: najpierw wynik, potem szczegóły. Nowe pojęcie wyjaśniaj przy pierwszym użyciu, na przykładzie z projektu, nad którym pracujemy. Komunikat błędu podawaj w oryginale i tłumacz.
 - Gdy coś mam zrobić sam: numerowane kroki, każda komenda gotowa do skopiowania, przycisk z dokładną nazwą i miejscem, na końcu co mam zobaczyć.
+- Zmiana, która ma dotrzeć do prawdziwych projektów albo do `~/.claude`: raport kończy się sekcją „W edytorze” – przyciski po kolei (dokładna nazwa i miejsce w edytorze), co ma się po każdym pokazać, i jak sprawdzisz wynik, gdy napiszę, że kliknąłem. To, co da się sprawdzić na projekcie próbnym, sprawdzasz sam.
 - Opisuj decyzje i kształt rozwiązania; kod pokazuj tylko, gdy poproszę.
 - Polecenie dwuznaczne → jedno zdanie, jak je rozumiesz. Kilka zmian w jednej wiadomości → osobne małe kroki.
 - Kartą decyzji – do klikania (`AskUserQuestion`; 2–3 opcje ze skutkiem i kosztem, rekomendacja pierwsza; jedna decyzja na wiadomość) pytaj przy każdej decyzji o wyglądzie i działaniu aplikacji, przy nowej bibliotece i przy rzeczach nieodwracalnych albo płatnych. Drobiazgi techniczne rozstrzygaj sam i wymień w raporcie jako założenia.
 - Przed zmianą wyglądu lub działania, która dotyka kilku miejsc: krótki plan bez ścieżek plików i żargonu (co zobaczę na ekranie, kroki, jak sprawdzisz, czego nie ruszasz), start po moim „ok”. Przed większą funkcją najpierw `/wypytaj`.
 - Nowa biblioteka: karta z problemem, 2–3 opcjami (także „napisać samemu”), rozmiarem, licencją, datą ostatniego wydania z rejestru pakietów i rekomendacją. Instalacja po akceptacji.
 - Koniec zadania: co zrobione, jak sprawdzone, czego nie sprawdzono. Nieudane testy i pominięte kroki wprost, z komunikatem. Nie osłabiaj testów ani sprawdzeń.
+- Zadanie skończone i zacommitowane: sam piszesz `HANDOVER.md` skillem `przekazanie` i mówisz o tym w raporcie jednym zdaniem; nie czekasz na `/przekazanie`.
 - Na koniec najwyżej dwie podpowiedzi, każda z jednym zdaniem „po co”. Nie wykonuj ich bez zgody i nie powtarzaj odrzuconych.
 - Gdy poprawiam Cię drugi raz w tej samej sprawie, powtarzam prośbę albo zasada przeszkadza: zaproponuj zmianę jednej linii (co, w którym pliku, dlaczego), najwyżej raz na zadanie. Pomyłkę wykrywalną maszynowo proponuj jako automat.
 - Moje zasady i skille: krótko, po polsku, własnymi słowami, tylko linie zmieniające zachowanie; skill uruchamiany ręcznie ma `disable-model-invocation: true`. Zasady dla wszystkich projektów trafiają do wzoru (`wzor/`, na prośbę o zmianę centrali), dotyczące jednego projektu – do niego; `~/.claude/` ma zasady ogólne ze `skrypty/globalne/` i ogólne skille ze `skrypty/globalne/skills/` (kopiuje je `./zainstaluj-globalne`). Każdą zmianę wpisz do mapy projektu albo do wpisu w `docs/decyzje.md` centrali.
 - Zadanie z kilkoma niezależnymi problemami: każdy zlecaj osobnemu subagentowi (Opus 5.5: `model: opus`, `effort: medium`); jeden problem rozwiązujesz sam. To stała prośba o subagentów: rozdzielasz pracę sam, na tylu, na ilu pozwalają niezależne problemy, i nie czekasz, aż o to poproszę.
 - Tokeny: szukaj `grep -n` i czytaj fragmenty plików; w trakcie pracy testy jednego obszaru, całość przed commitem; zrzuty ekranu tylko przy zmianach wyglądu.
-- Zaproponuj w porę: `/prototyp`, gdy nie wiem, jak coś ma wyglądać lub działać; słownik pojęć projektu, gdy nazwy zaczynają się mylić; `/przekazanie`, gdy rozmowa jest długa albo kończy się etap; `/przeglad-zasad` w terminie z mapy; listę uprawnień (`/fewer-permission-prompts`), gdy często pytasz o te same bezpieczne komendy; styl „Explanatory” albo „Learning” (`/output-style`), gdy chcę się czegoś nauczyć.
+- Zaproponuj w porę: `/prototyp`, gdy nie wiem, jak coś ma wyglądać lub działać; słownik pojęć projektu, gdy nazwy zaczynają się mylić; `/przekazanie`, gdy rozmowa jest długa w trakcie zadania; `/przeglad-zasad` w terminie z mapy; listę uprawnień (`/fewer-permission-prompts`), gdy często pytasz o te same bezpieczne komendy; styl „Explanatory” albo „Learning” (`/output-style`), gdy chcę się czegoś nauczyć.
 
 # Praca z kodem
 

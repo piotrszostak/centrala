@@ -675,3 +675,7 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 ## 2026-12-13 – Edytor: kopiowanie z rozwijanych okienek
 - Wybór użytkownika (karta): w rozwijanych okienkach z tekstem (opis skilla, różnice) przycisk „Kopiuj” kopiuje całą treść, a długie linie się zawijają. Powód: zaznaczanie myszą wychodziło poza okienko, a przewijanie w bok utrudniało kopiowanie. Odrzucone: sam przycisk, samo zawijanie.
 - (założenie) Gdy przeglądarka nie da dostępu do schowka, przycisk zaznacza treść okienka i podpowiada Ctrl+C.
+
+## 2026-12-13 – Raport kończy się sekcją „W edytorze”
+- Wybór (z post-mortem, kandydat `edytor-co-kliknac`): w `CLAUDE.md` centrali, pod zasadą o krokach dla użytkownika, zasada: zmiana, która ma dotrzeć do prawdziwych projektów albo do `~/.claude`, kończy raport sekcją „W edytorze” (przyciski po kolei z nazwą i miejscem, co ma się pokazać, jak agent sprawdzi wynik po „kliknąłem”). Powód: 8 razy w 4 sesjach (12-10 – 12-13) użytkownik nie wiedział, co kliknąć w edytorze i czy przepływ zadziałał; ogólna zasada o krokach nie była stosowana do kliknięć w edytorze.
+- Tylko centrala: nie wzór i nie zasady ogólne (dotyczy edytora centrali). Odrzucone na teraz: funkcja „Co teraz” w edytorze – wraca, jeśli następny post-mortem znów znajdzie takie prośby.
