@@ -19,7 +19,7 @@ ODLOZONE="$HOME/.claude/skille-poprzednie/$(date +%F-%H%M%S)"
 
 # Pytanie na początku: zła odpowiedź kończy skrypt, zanim cokolwiek zmieni.
 ZASADY="$HOME/.claude/CLAUDE.md"
-echo "Zasady ogólne do $ZASADY: 1 – krótka wersja dla innych, 2 – Twoja pełna (osobiste), Enter – zostaw obecne."
+echo "Zasady ogólne do $ZASADY: 1 – krótka (polecana), 2 – pełna (zasady autora centrali), Enter – zostaw obecne."
 WYBOR=""
 read -r -p "Wybór [1/2/Enter]: " WYBOR || true
 echo

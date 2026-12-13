@@ -1,26 +1,41 @@
-# Centrala – a home base for Claude Code projects
+# Centrala projektów Claude Code
 
-Centrala ("headquarters" in Polish) sets up new and existing projects for working with [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), and keeps their rules and skills in sync afterwards.
+Centrala zakłada projekty do pracy z [Claude Code](https://code.claude.com/docs) i potem trzyma je w porządku. Każdy projekt dostaje ten sam komplet: zasady pracy z agentem (`CLAUDE.md`), skille (gotowe procedury, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania), blokadę groźnych komend gita, bramkę przed commitem i ustawienia wybranego poziomu wpływu Claude'a na komputer. Komplet leży w samym projekcie; centrala go zakłada, porównuje i aktualizuje.
 
-**Note:** the scripts, rules, skills and UI are written in Polish. Full documentation: [README.pl.md](README.pl.md), file overview: [KATALOG.md](KATALOG.md), design decisions: [docs/decyzje.md](docs/decyzje.md).
+Wszystko (skrypty, zasady, skille, ekrany) jest po polsku.
 
-## What it does
+## Wymagania
 
-- **`./zaloz-projekt <folder>`** prepares a project: working rules for the agent (`CLAUDE.md`), skills, a git guard, a pre-commit gate (tests and secret scan) and permission settings. It never overwrites your files.
-- **Four levels of access** to your computer, recommended after four short questions:
-  1. *Isolation* – the project folder only, shell commands in a sandbox,
-  2. *Ask* – whole computer, with a prompt for every command and write,
-  3. *Free* – whole computer, no prompts (auto mode),
-  4. *Container* – the project folder only, inside a rootless Podman container.
-- **Start form** (`formularz/`) – a local page that builds the first prompt for the agent from your preferences.
-- **`./edytor`** – a local web editor showing skills, rules and permissions across all your projects, with one-click updates in both directions.
-- **16 general skills** for `~/.claude/skills` (test-first, bug fixing, prototyping, code review in plain language and more), installed with `./wgraj-ogolne`.
+Linux, Claude Code 2.1.314 lub nowszy, `git`, Node.js, `python3`, do sandboxa `bubblewrap` i `socat`, do kontenera Podman.
 
-## Requirements
+## Pierwszy projekt
 
-Linux, git, Python 3, Node.js (tests), Claude Code; Podman for the container level.
+1. Pobierz centralę do `~/sandbox/centrala` (tę ścieżkę podają zasady ogólne):
+   ```bash
+   git clone https://github.com/piotrszostak/centrala ~/sandbox/centrala
+   ```
+2. Raz na komputerze wgraj skille i zasady ogólne do `~/.claude` (skrypt zapyta, którą wersję zasad: 1 – krótka, 2 – pełna, autora centrali):
+   ```bash
+   ~/sandbox/centrala/wgraj-ogolne
+   ```
+3. Załóż projekt. Sama nazwa zakłada folder w `~/sandbox/`; możesz też podać ścieżkę istniejącego folderu, także z kodem – nic nie zostanie nadpisane:
+   ```bash
+   ~/sandbox/centrala/zaloz-projekt moj-projekt
+   ```
+   Skrypt zada cztery pytania i poleci [poziom wpływu Claude'a na komputer](docs/poziomy.md): 1 izolacja, 2 pytania o zgodę, 3 swobodnie, 4 kontener. Wpisz numer.
+4. Skrypt otworzy w przeglądarce formularz startu. Polecane ustawienia są już wybrane: kliknij „Kopiuj prompt” („Dostosuj” prowadzi przez pytania, „Bez formularza” przenosi je na czat).
+5. Otwórz folder projektu w Claude Code (w terminalu `cd ~/sandbox/moj-projekt` i `claude`; przy kontenerze `./claude-w-kontenerze`), potwierdź zaufanie do folderu i wklej prompt. Claude pokaże plan, a po Twoim „ok” ustawi projekt.
+6. Przy izolacji: uruchom Claude Code w projekcie od nowa i wpisz `/sprawdz-izolacje` – zobaczysz, że blokady działają.
 
-## Tests
+## Na co dzień
+
+- `./edytor` (w folderze centrali) – strona z listą spraw do zrobienia oraz skillami, zasadami i uprawnieniami wszystkich projektów; aktualizuje projekty, gdy centrala się zmieni. Opis: [docs/edytor.md](docs/edytor.md).
+- `./zabezpiecz-projekt <ścieżka>` (też w folderze centrali) – zmiana poziomu albo same uprawnienia dla projektu spoza centrali: [docs/poziomy.md](docs/poziomy.md).
+- `przejmij-ogolne` – skill ogólny poprawiony w sesji dowolnego projektu wraca do centrali.
+
+Spis wszystkich skryptów i skilli: [KATALOG.md](KATALOG.md). Czego centrala nie chroni: [docs/ograniczenia.md](docs/ograniczenia.md). Skille i zasady w `~/.claude` sprzed centrali: [SPRZATANIE-CLAUDE.md](SPRZATANIE-CLAUDE.md). Decyzje projektowe: [docs/decyzje.md](docs/decyzje.md), kierunek: [docs/plan-ramowy.md](docs/plan-ramowy.md).
+
+## Testy
 
 ```bash
 node --test testy/
@@ -28,6 +43,6 @@ python3 -I -m unittest discover -s testy/edytor
 python3 -I -m unittest discover -s testy/formularz
 ```
 
-## License
+## Licencja
 
 [MIT](LICENSE)
