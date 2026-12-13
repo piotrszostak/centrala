@@ -33,18 +33,19 @@ Ogólne (wszystkie poza trzema skillami obsługi centrali) leżą w `skrypty/glo
 | `prototyp`              | Przed budowaniem     | 2–3 warianty do przeklikania w `_prototyp/` (poza gitem), wybór kartą                                    | sam        | podgląd aplikacji w przeglądarce                        |
 | `drawing-board`         | Przed budowaniem     | brief do wklejenia agentowi od makiet (np. Claude Design); przy przeprojektowaniu spis wszystkich funkcji | sam        | agent od makiet                                         |
 | `user-roleplay`         | Badanie aplikacji    | symulowane persony przechodzą działającą aplikację po zrzutach ekranu, raport UX                         | sam        | subagenci + przeglądarka sterowana przez Claude'a       |
-| `na-telefonie`          | Badanie aplikacji    | prowadzi sprawdzenie dotyku i płynności na prawdziwym telefonie                                          | sam        | aplikacja w przeglądarce, serwer podglądu w sieci       |
+| `na-telefonie`          | Badanie aplikacji    | prowadzi sprawdzenie dotyku i płynności na prawdziwym telefonie (przez USB z `adb` albo przez sieć lokalną) | sam        | aplikacja w przeglądarce, serwer podglądu w sieci albo `adb` |
 | `nie-rozumiem`          | Rozmowa              | ostatnia wiadomość jeszcze raz, prościej                                                                 | /nazwa     | —                                                       |
 | `one-by-one`            | Rozmowa              | wynik albo problem po jednym elemencie na wiadomość, z pauzą                                             | sam        | —                                                       |
 | `terminal-walkthrough`  | Rozmowa              | zmiany w systemie po jednej sprawdzonej komendzie, którą uruchamia użytkownik                            | sam        | —                                                       |
 | `przekazanie`           | Porządek             | notatka `HANDOVER.md` dla następnej sesji                                                                | /nazwa     | git                                                     |
 | `przeglad-zasad`        | Porządek             | przegląd zasad, skilli i automatów, aktualizacja mapy konfiguracji                                       | /nazwa     | mapa `MOJA-KONFIGURACJA.md`                             |
+| `ocena-projektu`        | Porządek             | krytyczna ocena całego projektu (merytoryka, technika, plan) z dowodami i poprawkami do przyjęcia      | sam        | —                                                       |
 | `nowy-projekt`          | Porządek             | dopasowuje świeży projekt: wypytanie o preferencje, opis aplikacji, kontener do języka (wzór `kontener/`), bramka (`.githooks/pre-commit`) | /nazwa     | git                                                     |
 | `aktualizuj-projekt` | Porządek | nanosi zmiany wzoru od wersji projektu po skrypcie `./aktualizuj-projekt`: każda zmiana do akceptacji, ustawienia do wklejenia | /nazwa | `.centrala-aktualizacja/` od skryptu |
 | `sprawdz-izolacje` | Porządek | przechodzi testy izolacji: odczyt i zapis poza projektem blokowane, skille, narzędzia i commit działają; raport zapisuje do `.izolacja-wynik.md` (poza gitem), skąd czyta go sesja centrali | /nazwa | restart Claude Code po zmianie ustawień |
 | `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; tylko rozmowy tego projektu (skrypt w sandboxie z odczytem `~/.claude/projects`), wyniki w `.post-mortem/` |
 
-Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `nowy-projekt` → wzór kontenera, bramka w `.githooks/`, `sprawdz-izolacje` (tylko na poziomie Izolacja).
+Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `ocena-projektu` → plan poprawek do „ok” (sąsiedzi: `/code-review`, `/przeglad-zasad`); `nowy-projekt` → wzór kontenera, bramka w `.githooks/`, `sprawdz-izolacje` (tylko na poziomie Izolacja).
 
 ## Zasady (`wzor/CLAUDE.md`)
 
