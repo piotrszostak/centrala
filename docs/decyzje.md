@@ -710,3 +710,11 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - Wybór użytkownika: `na-telefonie` najpierw sprawdza w podglądzie w rozmiarze telefonu, na telefon użytkownika przechodzi tylko z tym, czego podgląd nie pokaże, i steruje nim sam przez adb (kabel USB z debugowaniem); Wi-Fi i zapora tylko bez kabla. Powód: użytkownik powtarzał „sam to zrób”, „sam rób próby na telefonie”.
 - Wybór użytkownika: `user-roleplay` i `ocena-projektu` tylko ręcznie (`disable-model-invocation: true`, mniej tekstu w każdej rozmowie); w zamian zasada: rażący błąd agent zgłasza sam, bez pytania o skill.
 - `przekazanie` bez zmian: ma działać sam od nowej sesji; jeśli nie, agent da znać. `drawing-board` do objaśnienia, `css-ui` do wypytania. Reszta bez zmian.
+
+## 2026-12-13 – css-ui: dopasowanie wyglądu do aplikacji (wypytanie)
+- Powód: przegląd zasad – nowe elementy odstawały od aplikacji (odstępy, styl ikon i przycisków); css-ui miał tylko ogólne zasady CSS.
+- Wybór użytkownika: procedura w skillu (przed elementem najbliższy podobny, jego klasy, zmienne i ikony) + automat we wzorze (test stylów w bramce commitu). Odrzucone: sama procedura, sam automat.
+- Wybór użytkownika: ocenia agent sam (telefon i komputer), w raporcie zrzut nowego elementu obok podobnego. Odrzucone: bez zrzutu, zatwierdzanie przez użytkownika.
+- Wybór użytkownika: brakująca ikona z tego samego zestawu, ze źródłem. Odrzucone: karta z kandydatkami.
+- Wybór użytkownika: w istniejących projektach obecne miejsca zapisane jako stare, bramka blokuje tylko nowe; stare poprawiane przy pracy w danym pliku. Odrzucone: porządki przed blokadą, tylko nowe projekty.
+- (założenie) Test obejmuje .css i <style> w .svelte/.vue/.html, bez Kotlina; projekt bez skali zmiennych dostaje najpierw propozycję skali z obecnych wartości.
