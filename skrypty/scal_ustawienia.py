@@ -13,7 +13,7 @@ import os
 import sys
 
 HOOK = "blokada-gita.js"
-# Wyjątki przewidziane przez starter dla projektu z ./zbuduj (chronionym przez denyWrite); zostają, gdy już są.
+# Wyjątki przewidziane przez centralę dla projektu z ./zbuduj (chronionym przez denyWrite); zostają, gdy już są.
 KONTENER = ("./zbuduj *", "git commit *")
 
 

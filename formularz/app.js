@@ -1,7 +1,6 @@
 // Formularz startu projektu: start na jednym ekranie (od razu „Kopiuj prompt”), „Dostosuj” z krokami, tryby praktyk, zapis w przeglądarce, kopiowanie promptu.
 'use strict';
 (function formularz() {
-  const KLUCZ_ZAPISU = 'starter-formularz';
   const POMIN = 'skip';
   const PRAKTYKI = 'practices';
   const WIDOKI = [
@@ -32,26 +31,26 @@
     commits: 'Bramka przed commitem to sprawdzenie, które uruchamia się samo przy każdym commicie. Gdy coś jest nie tak, commit się nie zapisze: od początku pilnuje sekretów (np. klucza albo tokenu w plikach), a gdy projekt ma testy, może uruchamiać też je.',
   };
 
-  const katalog = window.STARTER_CATALOG;
-  const P = window.StarterPrompt;
+  const katalog = window.CENTRALA_CATALOG;
+  const P = window.CentralaPrompt;
   if (!katalog || !P) {
     document.getElementById('load-error').hidden = false;
     return;
   }
-  // Dane projektu dopisuje ./zaloz-projekt w projekt.js; bez nich to podgląd w starterze.
-  const projekt = window.STARTER_PROJECT || null;
+  // Dane projektu dopisuje ./zaloz-projekt w projekt.js; bez nich to podgląd w centrali.
+  const projekt = window.CENTRALA_PROJECT || null;
   const ZDANIA_POZIOMOW = {
     izolacja: 'Claude pracuje tylko w folderze projektu i nie widzi reszty komputera: nie czyta ani nie zapisuje niczego poza tym folderem.',
     pytania: 'Claude może czytać i zapisywać pliki także poza folderem projektu, ale o komendy i zapisy pyta o zgodę, jak zwykły Claude Code.',
     swobodnie: 'Claude działa bez pytania o zgodę, także poza folderem projektu; Claude Code sam ocenia ryzyko komend.',
     kontener: 'Claude działa w kontenerze i widzi tylko folder projektu, a w środku pracuje bez pytań o zgodę.',
   };
-  // Bez projektu (podgląd w starterze) formularz pokazuje polecany poziom jako przykład.
+  // Bez projektu (podgląd w centrali) formularz pokazuje polecany poziom jako przykład.
   const poziom = P.poziomProjektu(projekt) || { id: 'izolacja', nazwa: 'Izolacja' };
   const GRANICA = { izolacja: true, kontener: true };
   const praktyki = katalog.practiceGroups.flatMap(g => g.practices);
 
-  const form = document.getElementById('starter-form');
+  const form = document.getElementById('centrala-form');
   const linkiKrokow = document.getElementById('step-links');
   const postep = document.getElementById('step-progress');
   const wstecz = document.getElementById('previous-step');
@@ -128,7 +127,7 @@
   function wczytajStan() {
     // Pamięć przeglądarki bywa zablokowana (okno prywatne); wtedy start od polecanych.
     try {
-      return P.scalZapis(katalog, JSON.parse(window.localStorage.getItem(KLUCZ_ZAPISU)));
+      return P.czytajZapis(katalog, window.localStorage);
     } catch {
       return null;
     }
@@ -136,7 +135,7 @@
 
   function zapisz() {
     try {
-      window.localStorage.setItem(KLUCZ_ZAPISU, JSON.stringify(stan));
+      window.localStorage.setItem(P.KLUCZE_ZAPISU[0], JSON.stringify(stan));
     } catch {
       // Jak w wczytajStan: odpowiedzi zostają w pamięci do zamknięcia strony.
     }
@@ -456,16 +455,16 @@
   }
 
   function coZrobiClaude(p) {
-    if (!p.starter) return [el('p', { text: `Tego nie ma w starterze. Claude napisze to w projekcie: ${p.agentNotes}` })];
+    if (!p.centrala) return [el('p', { text: `Tego nie ma w centrali. Claude napisze to w projekcie: ${p.agentNotes}` })];
     const czesci = [];
-    if (p.starter.skills.length) {
-      czesci.push(`${p.starter.skills.length > 1 ? 'skille' : 'skill'} ${p.starter.skills.map(s => `/${s}`).join(', ')}`);
+    if (p.centrala.skills.length) {
+      czesci.push(`${p.centrala.skills.length > 1 ? 'skille' : 'skill'} ${p.centrala.skills.map(s => `/${s}`).join(', ')}`);
     }
-    if (p.starter.rules.length) {
-      const n = p.starter.rules.length;
+    if (p.centrala.rules.length) {
+      const n = p.centrala.rules.length;
       czesci.push(n === 1 ? 'zasada w pliku zasad' : `${n} ${n < 5 ? 'zasady' : 'zasad'} w pliku zasad`);
     }
-    return [el('p', { text: `Gotowe w starterze: ${czesci.join(' i ')}. Claude dopasuje je do Twoich odpowiedzi, a przy „Pomiń” przeniesie do wyłączonych (włączysz je w edytorze).` })];
+    return [el('p', { text: `Gotowe w centrali: ${czesci.join(' i ')}. Claude dopasuje je do Twoich odpowiedzi, a przy „Pomiń” przeniesie do wyłączonych (włączysz je w edytorze).` })];
   }
 
   function kartaPraktyki(p) {

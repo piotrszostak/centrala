@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Przygotowuje aktualizację projektu założonego ze startera. Niczego w projekcie nie zmienia:
-# w <projekt>/.starter-aktualizacja/ (poza gitem) kładzie wzór z wersji projektu (stary/),
+# Przygotowuje aktualizację projektu założonego z centrali. Niczego w projekcie nie zmienia:
+# w <projekt>/.centrala-aktualizacja/ (poza gitem) kładzie wzór z wersji projektu (stary/),
 # obecny wzór (nowy/), listę zmienionych plików, historię zmian i nową wersję. Oba wzory są takie,
 # jakie dostaje projekt na swoim poziomie: z ustawieniami poziomu, a przy kontenerze z plikami kontenera.
 # Zmiany nanosi potem z użytkownikiem skill /aktualizuj-projekt w tamtym projekcie.
@@ -14,13 +14,13 @@ blad() {
 
 [ "$#" -eq 1 ] || blad "podaj dokładnie jedną ścieżkę projektu, np. ./aktualizuj-projekt ~/sandbox/budget-project"
 
-STARTER="$(dirname "$(realpath "$0")")"
-# shellcheck source=skrypty/wersja_startera.sh
-. "$STARTER/skrypty/wersja_startera.sh"
+CENTRALA="$(dirname "$(realpath "$0")")"
+# shellcheck source=skrypty/wersja_centrali.sh
+. "$CENTRALA/skrypty/wersja_centrali.sh"
 # shellcheck source=skrypty/autor_gita.sh
-. "$STARTER/skrypty/autor_gita.sh"
+. "$CENTRALA/skrypty/autor_gita.sh"
 # shellcheck source=skrypty/poziomy.sh
-. "$STARTER/skrypty/poziomy.sh"
+. "$CENTRALA/skrypty/poziomy.sh"
 command -v git >/dev/null || blad "brak programu git."
 command -v python3 >/dev/null || blad "brak programu python3 (potrzebny do wstawienia nazwy i ścieżek)."
 
@@ -31,7 +31,7 @@ NAZWA="$(basename "$PROJEKT")"
 case "$PROJEKT" in
   / | "$HOME" | "$(realpath "$HOME")") blad "$PROJEKT to katalog domowy albo główny, a nie projekt." ;;
 esac
-[ "$PROJEKT" != "$STARTER" ] || blad "to jest sam starter."
+[ "$PROJEKT" != "$CENTRALA" ] || blad "to jest sama centrala."
 [ -d "$PROJEKT/.git" ] || blad "$PROJEKT nie ma gita."
 if [ -n "$(git -C "$PROJEKT" status --porcelain)" ]; then
   blad "$PROJEKT ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash -u), żeby aktualizacja była osobnym, czytelnym krokiem."
@@ -40,25 +40,28 @@ fi
 # Także przy odmowie niżej: starsze projekty dostają autora, zanim agent spróbuje commita.
 zapisz_autora "$PROJEKT" || true
 
-PLIK_WERSJI="$PROJEKT/.claude/starter-wersja"
-[ -f "$PLIK_WERSJI" ] || blad "$PROJEKT nie ma zapisanej wersji startera (.claude/starter-wersja). Projekt sprzed zapisywania wersji przejdź raz przez ./zaloz-projekt <ścieżka> i wklejenie promptu z formularza."
+PLIK_WERSJI="$PROJEKT/.claude/centrala-wersja"
+# Projekt sprzed zmiany nazwy na „centrala” (2026-12-13) ma .claude/starter-wersja; skill /aktualizuj-projekt
+# zapisuje potem nową wersję w .claude/centrala-wersja i usuwa dawny plik.
+[ -f "$PLIK_WERSJI" ] || [ ! -f "$PROJEKT/.claude/starter-wersja" ] || PLIK_WERSJI="$PROJEKT/.claude/starter-wersja"
+[ -f "$PLIK_WERSJI" ] || blad "$PROJEKT nie ma zapisanej wersji centrali (.claude/centrala-wersja). Projekt sprzed zapisywania wersji przejdź raz przez ./zaloz-projekt <ścieżka> i wklejenie promptu z formularza."
 STARA="$(head -n 1 -- "$PLIK_WERSJI")"
-NOWA="$(wersja_startera)" || blad "starter nie jest repozytorium gita, więc nie da się policzyć zmian wzoru."
+NOWA="$(wersja_centrali)" || blad "centrala nie jest repozytorium gita, więc nie da się policzyć zmian wzoru."
 if wzor_zmieniony; then
-  blad "wzór w starterze ma niezacommitowane zmiany. Zacommituj je w starterze, żeby projekt dostał wersję, którą da się potem odtworzyć."
+  blad "wzór w centrali ma niezacommitowane zmiany. Zacommituj je w centrali, żeby projekt dostał wersję, którą da się potem odtworzyć."
 fi
 case "$STARA" in
   *[!0-9a-f]* | "") blad "$PLIK_WERSJI nie zawiera numeru commita: '$STARA'." ;;
 esac
-git -C "$STARTER" cat-file -e "$STARA^{commit}" 2>/dev/null \
-  || blad "starter nie zna wersji ${STARA:0:7} z projektu (inna kopia startera?). Przejdź projekt raz przez ./zaloz-projekt <ścieżka>."
-git -C "$STARTER" merge-base --is-ancestor "$STARA" "$NOWA" \
-  || blad "wersja ${STARA:0:7} z projektu nie jest wcześniejsza od obecnej ${NOWA:0:7} startera."
+git -C "$CENTRALA" cat-file -e "$STARA^{commit}" 2>/dev/null \
+  || blad "centrala nie zna wersji ${STARA:0:7} z projektu (inna kopia centrali?). Przejdź projekt raz przez ./zaloz-projekt <ścieżka>."
+git -C "$CENTRALA" merge-base --is-ancestor "$STARA" "$NOWA" \
+  || blad "wersja ${STARA:0:7} z projektu nie jest wcześniejsza od obecnej ${NOWA:0:7} centrali."
 
 # Poziom projektu jak w edytorze: zapis w .claude/poziom albo rozpoznanie z ustawień.
 POZIOM="$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import poziom; print(poziom.poziom_projektu(sys.argv[2])[0])' \
-  "$STARTER/skrypty/edytor" "$PROJEKT")"
-# Pliki projektu spoza wzoru (źródło w starterze:miejsce w projekcie), jak przy zakładaniu na tym poziomie.
+  "$CENTRALA/skrypty/edytor" "$PROJEKT")"
+# Pliki projektu spoza wzoru (źródło w centrali:miejsce w projekcie), jak przy zakładaniu na tym poziomie.
 POZA_WZOREM=()
 [ "$POZIOM" = izolacja ] || POZA_WZOREM+=("$(poziom_plik_ustawien "$POZIOM"):.claude/settings.json")
 if [ "$POZIOM" = kontener ]; then
@@ -67,14 +70,24 @@ fi
 SCIEZKI=(wzor)
 for para in "${POZA_WZOREM[@]}"; do SCIEZKI+=("${para%%:*}"); done
 
-if git -C "$STARTER" diff --quiet "$STARA" "$NOWA" -- "${SCIEZKI[@]}"; then
+if git -C "$CENTRALA" diff --quiet "$STARA" "$NOWA" -- "${SCIEZKI[@]}"; then
   printf 'Nic do aktualizacji: wzór się nie zmienił od wersji %s projektu %s.\n' "${STARA:0:7}" "$PROJEKT"
   exit 0
 fi
 
-AKTUALIZACJA="$PROJEKT/.starter-aktualizacja"
-[ ! -e "$AKTUALIZACJA" ] || blad "$AKTUALIZACJA już istnieje: poprzednia aktualizacja nie została dokończona. Dokończ ją (/aktualizuj-projekt) albo usuń ten folder."
-[ ! -e "$PROJEKT/.starter" ] || blad "$PROJEKT/.starter istnieje: najpierw dokończ start projektu (prompt z formularza w Claude Code) albo usuń ten folder."
+AKTUALIZACJA="$PROJEKT/.centrala-aktualizacja"
+# Skill /aktualizuj-projekt sprzed zmiany nazwy szuka materiału w .starter-aktualizacja/: tam go kładziemy,
+# a nowy skill przychodzi z tą aktualizacją.
+SKILL_PROJEKTU="$PROJEKT/.claude/skills/aktualizuj-projekt/SKILL.md"
+if [ -f "$SKILL_PROJEKTU" ] && grep -qF .starter-aktualizacja "$SKILL_PROJEKTU" && ! grep -qF .centrala-aktualizacja "$SKILL_PROJEKTU"; then
+  AKTUALIZACJA="$PROJEKT/.starter-aktualizacja"
+fi
+for folder in "$PROJEKT/.centrala-aktualizacja" "$PROJEKT/.starter-aktualizacja"; do
+  [ ! -e "$folder" ] || blad "$folder już istnieje: poprzednia aktualizacja nie została dokończona. Dokończ ją (/aktualizuj-projekt) albo usuń ten folder."
+done
+for folder in "$PROJEKT/.centrala" "$PROJEKT/.starter"; do
+  [ ! -e "$folder" ] || blad "$folder istnieje: najpierw dokończ start projektu (prompt z formularza w Claude Code) albo usuń ten folder."
+done
 
 # Gdy coś się nie uda, usuwamy tylko to, co sami założyliśmy.
 GOTOWE=0
@@ -90,12 +103,12 @@ mkdir -- "$AKTUALIZACJA" "$AKTUALIZACJA/stary" "$AKTUALIZACJA/nowy"
 # Gwiazdka w .gitignore wewnątrz folderu wyłącza z gita cały folder, bez zmiany .gitignore projektu.
 printf '*\n' > "$AKTUALIZACJA/.gitignore"
 
-# Oba wzory z gita startera (tar zachowuje prawa wykonania), bez tego, czego ./zaloz-projekt nie kładzie,
+# Oba wzory z gita centrali (tar zachowuje prawa wykonania), bez tego, czego ./zaloz-projekt nie kładzie,
 # z plikami poziomu i ze wstawioną nazwą i ścieżkami projektu, żeby porównanie nie pokazywało znaczników.
 for para in "stary:$STARA" "nowy:$NOWA"; do
   cel="$AKTUALIZACJA/${para%%:*}"
   wersja="${para#*:}"
-  git -C "$STARTER" archive --format=tar "$wersja" wzor | tar -x --strip-components=1 -C "$cel"
+  git -C "$CENTRALA" archive --format=tar "$wersja" wzor | tar -x --strip-components=1 -C "$cel"
   rm -rf -- "$cel/.claude/skille-wylaczone" "$cel/.claude/zasady-wylaczone.md"
   find "$cel" -name __pycache__ -type d -prune -exec rm -rf -- {} +
   for plik in "${POZA_WZOREM[@]}"; do
@@ -103,16 +116,16 @@ for para in "stary:$STARA" "nowy:$NOWA"; do
     w_projekcie="${plik#*:}"
     # Starsza wersja bez tego pliku: ustawienia z dawnego pliku poziomu, gdy był (kontener brał zestaw
     # poziomu 2), inaczej zostaje to, co dał wzór (ustawienia) albo brak pliku (pliki kontenera).
-    if ! git -C "$STARTER" cat-file -e "$wersja:$zrodlo" 2>/dev/null; then
+    if ! git -C "$CENTRALA" cat-file -e "$wersja:$zrodlo" 2>/dev/null; then
       [ "$w_projekcie" = .claude/settings.json ] || continue
       zrodlo="$(poziom_dawny_plik_ustawien "$POZIOM")"
-      [ -n "$zrodlo" ] && git -C "$STARTER" cat-file -e "$wersja:$zrodlo" 2>/dev/null || continue
+      [ -n "$zrodlo" ] && git -C "$CENTRALA" cat-file -e "$wersja:$zrodlo" 2>/dev/null || continue
     fi
     mkdir -p -- "$(dirname -- "$cel/$w_projekcie")"
-    git -C "$STARTER" show "$wersja:$zrodlo" > "$cel/$w_projekcie"
-    if [ "$(git -C "$STARTER" ls-tree "$wersja" -- "$zrodlo" | cut -c1-6)" = 100755 ]; then chmod +x -- "$cel/$w_projekcie"; fi
+    git -C "$CENTRALA" show "$wersja:$zrodlo" > "$cel/$w_projekcie"
+    if [ "$(git -C "$CENTRALA" ls-tree "$wersja" -- "$zrodlo" | cut -c1-6)" = 100755 ]; then chmod +x -- "$cel/$w_projekcie"; fi
   done
-  python3 -I "$STARTER/skrypty/wstaw_znaczniki.py" "$cel" "$PROJEKT" "$NAZWA"
+  python3 -I "$CENTRALA/skrypty/wstaw_znaczniki.py" "$cel" "$PROJEKT" "$NAZWA"
 done
 
 # Lista zmian: A – nowy plik, M – zmieniony (także prawo wykonania), D – usunięty; ścieżki względem projektu.
@@ -135,7 +148,7 @@ if [ ! -s "$AKTUALIZACJA/zmiany.txt" ]; then
   printf 'Nic do aktualizacji: pliki projektu ze wzoru się nie zmieniły od wersji %s projektu %s.\n' "${STARA:0:7}" "$PROJEKT"
   exit 0
 fi
-git -C "$STARTER" log --reverse --format='%h %s%n%b' "$STARA..$NOWA" -- "${SCIEZKI[@]}" > "$AKTUALIZACJA/historia.txt"
+git -C "$CENTRALA" log --reverse --format='%h %s%n%b' "$STARA..$NOWA" -- "${SCIEZKI[@]}" > "$AKTUALIZACJA/historia.txt"
 printf '%s\n' "$NOWA" > "$AKTUALIZACJA/wersja"
 
 # Bez skilla nie da się dokończyć aktualizacji: jedyny plik, który skrypt dokłada sam, i tylko gdy go brak.
@@ -150,7 +163,7 @@ GOTOWE=1
 trap - EXIT
 
 printf 'Przygotowane: %s\n' "$PROJEKT"
-printf 'Wersja startera: %s → %s\n' "${STARA:0:7}" "${NOWA:0:7}"
+printf 'Wersja centrali: %s → %s\n' "${STARA:0:7}" "${NOWA:0:7}"
 printf 'Zmiany wzoru (A nowy, M zmieniony, D usunięty):\n'
 sed 's/^/  /' "$AKTUALIZACJA/zmiany.txt"
 cat <<KONIEC
@@ -160,7 +173,7 @@ ${DOLOZONY_SKILL:-Projekt jest nietknięty.} Materiał do aktualizacji: $AKTUALI
 Następne kroki:
   1. Otwórz $PROJEKT w Claude Code.
   2. Wpisz /aktualizuj-projekt – Claude pokaże każdą zmianę wzoru i naniesie ją
-     po Twojej akceptacji, potem zapisze nową wersję i usunie .starter-aktualizacja/.
+     po Twojej akceptacji, potem zapisze nową wersję i usunie $(basename -- "$AKTUALIZACJA")/.
   3. Gdy zmieniły się ustawienia albo hooki: restart Claude Code i /sprawdz-izolacje.
-Jeśli nie chcesz aktualizacji: usuń .starter-aktualizacja/.
+Jeśli nie chcesz aktualizacji: usuń $(basename -- "$AKTUALIZACJA")/.
 KONIEC

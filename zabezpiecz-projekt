@@ -6,7 +6,7 @@
 # sandbox dla Basha, zakaz narzędzi aplikacji działających poza sandboxem i /sprawdz-izolacje.
 # Poziomy 2–4 (pytania, swobodnie, kontener): sandbox i wpisy izolacji znikają, Claude Code pyta
 # o zgodę (2, 4) albo działa w trybie auto (3); kontener dostaje też ./claude-w-kontenerze
-# i .claude/kontener/Containerfile, a zejście z kontenera je usuwa. Zasad i skilli startera nie dokłada. Istniejące ustawienia
+# i .claude/kontener/Containerfile, a zejście z kontenera je usuwa. Zasad i skilli centrali nie dokłada. Istniejące ustawienia
 # scala: własne dodatki projektu zostają, poluzowania znikają z opisem, stary plik zostaje obok.
 # Użycie: ./zabezpiecz-projekt <ścieżka do projektu> [--poziom <nazwa albo numer>]
 set -euo pipefail
@@ -16,14 +16,14 @@ blad() {
   exit 1
 }
 
-STARTER="$(dirname "$(realpath "$0")")"
-WZOR="$STARTER/wzor"
+CENTRALA="$(dirname "$(realpath "$0")")"
+WZOR="$CENTRALA/wzor"
 # shellcheck source=skrypty/poziomy.sh
-. "$STARTER/skrypty/poziomy.sh"
-# Pliki kontenera przygotowuje osobna część startera; zmienna STARTER_KONTENER służy testom.
-KONTENER_ZRODLO="${STARTER_KONTENER:-$STARTER/skrypty/kontener}"
+. "$CENTRALA/skrypty/poziomy.sh"
+# Pliki kontenera przygotowuje osobna część centrali; zmienna CENTRALA_KONTENER służy testom.
+KONTENER_ZRODLO="${CENTRALA_KONTENER:-$CENTRALA/skrypty/kontener}"
 
-uzycie="Użycie: $(basename "$0") <ścieżka do projektu> [--poziom izolacja|pytania|swobodnie|kontener (albo 1–4)] [--ogolne starter-krotkie|starter-pelne|komputer|brak (przy kontenerze)]"
+uzycie="Użycie: $(basename "$0") <ścieżka do projektu> [--poziom izolacja|pytania|swobodnie|kontener (albo 1–4)] [--ogolne centrala-krotkie|centrala-pelne|komputer|brak (przy kontenerze)]"
 CEL="" POZIOM="" OGOLNE_WYBOR=""
 while [ "$#" -gt 0 ]; do
   arg=$1; shift
@@ -54,7 +54,7 @@ done
 [ -n "$POZIOM" ] || [ -t 0 ] || blad "bez terminala nie zapytam o poziom wpływu Claude'a na komputer. Dodaj --poziom izolacja, pytania, swobodnie albo kontener (lub numer 1–4)."
 set -- "$CEL"
 # shellcheck source=skrypty/autor_gita.sh
-. "$STARTER/skrypty/autor_gita.sh"
+. "$CENTRALA/skrypty/autor_gita.sh"
 command -v git >/dev/null || blad "brak programu git."
 command -v python3 >/dev/null || blad "brak programu python3 (potrzebny do scalenia ustawień)."
 command -v node >/dev/null || echo "Uwaga: brak programu node; blokada gita (hook Claude Code) go potrzebuje." >&2
@@ -63,7 +63,7 @@ command -v node >/dev/null || echo "Uwaga: brak programu node; blokada gita (hoo
 PROJEKT="$(realpath -- "$1")"
 case "$PROJEKT" in
   / | "$HOME" | "$(realpath "$HOME")") blad "$PROJEKT to katalog domowy albo główny, a nie projekt." ;;
-  "$STARTER" | "$STARTER"/*) blad "to jest starter albo folder w nim." ;;
+  "$CENTRALA" | "$CENTRALA"/*) blad "to jest centrala albo folder w niej." ;;
 esac
 [ -d "$PROJEKT/.git" ] || blad "$PROJEKT nie ma gita. Załóż repozytorium (git init) i zrób commit, żeby zmiany dało się przejrzeć i cofnąć."
 if [ -n "$(git -C "$PROJEKT" status --porcelain)" ]; then
@@ -75,10 +75,10 @@ if [ -z "$POZIOM" ]; then
 fi
 if [ "$POZIOM" = kontener ]; then
   for plik in claude-w-kontenerze Containerfile; do
-    [ -f "$KONTENER_ZRODLO/$plik" ] || blad "brak pliku kontenera w starterze: $KONTENER_ZRODLO/$plik. Niczego nie zmieniono."
+    [ -f "$KONTENER_ZRODLO/$plik" ] || blad "brak pliku kontenera w centrali: $KONTENER_ZRODLO/$plik. Niczego nie zmieniono."
   done
   if [ -z "$OGOLNE_WYBOR" ]; then
-    [ -t 0 ] || blad "bez terminala nie zapytam, skąd kontener ma brać zasady i skille ogólne. Dodaj --ogolne starter-krotkie, starter-pelne, komputer albo brak."
+    [ -t 0 ] || blad "bez terminala nie zapytam, skąd kontener ma brać zasady i skille ogólne. Dodaj --ogolne centrala-krotkie, centrala-pelne, komputer albo brak."
     przewodnik_ogolnych || blad "nie wybrano źródła zasad i skilli ogólnych. Niczego nie zmieniono."
   fi
 fi
@@ -116,16 +116,16 @@ ZRODLO=-
 if [ "$POZIOM" = izolacja ]; then
   SCAL=("$WZOR/.claude/settings.json" "$ZRODLO" "$WYNIK" "$FOLDER_HOOKOW" "${ISTNIEJACE[@]}")
 else
-  SCAL=(--poziom "$POZIOM" "$WZOR/.claude/settings.json" "$STARTER/$(poziom_plik_ustawien "$POZIOM")" "$ZRODLO" "$WYNIK" "$FOLDER_HOOKOW")
+  SCAL=(--poziom "$POZIOM" "$WZOR/.claude/settings.json" "$CENTRALA/$(poziom_plik_ustawien "$POZIOM")" "$ZRODLO" "$WYNIK" "$FOLDER_HOOKOW")
 fi
-if ! RAPORT="$(python3 -I "$STARTER/skrypty/scal_ustawienia.py" "${SCAL[@]}")"; then
+if ! RAPORT="$(python3 -I "$CENTRALA/skrypty/scal_ustawienia.py" "${SCAL[@]}")"; then
   blad "nie udało się scalić $USTAWIENIA (komunikat wyżej). Niczego nie zmieniono."
 fi
 if [ "$FOLDER_HOOKOW" = "./.githooks" ]; then
   if cmp -s -- "$WZOR/.githooks/pre-commit" "$PROJEKT/.githooks/pre-commit"; then
     :  # taka sama jak we wzorze: nie ma o czym mówić
   elif [ -e "$PROJEKT/.githooks/pre-commit" ]; then
-    UWAGI+=("Bramka .githooks/pre-commit już jest: zostaje bez zmian (nowszą wersję znajdziesz w starterze, wzor/.githooks/).")
+    UWAGI+=("Bramka .githooks/pre-commit już jest: zostaje bez zmian (nowszą wersję znajdziesz w centrali, wzor/.githooks/).")
   else
     mkdir -p "$PROJEKT/.githooks"
     cp -p -- "$WZOR/.githooks/pre-commit" "$PROJEKT/.githooks/pre-commit"
@@ -165,11 +165,11 @@ if [ "$POZIOM" = kontener ]; then
   [ -x "$PROJEKT/claude-w-kontenerze" ] || { chmod +x -- "$PROJEKT/claude-w-kontenerze"; ZMIANY+=("claude-w-kontenerze: wykonywalny"); }
   dodaj_plik "$KONTENER_ZRODLO/Containerfile" .claude/kontener/Containerfile "obraz kontenera"
   OGOLNE_PLIK="$(mktemp)"; chmod 644 -- "$OGOLNE_PLIK"
-  tresc_ogolnych "$OGOLNE_WYBOR" "$STARTER" > "$OGOLNE_PLIK"
+  tresc_ogolnych "$OGOLNE_WYBOR" "$CENTRALA" > "$OGOLNE_PLIK"
   dodaj_plik "$OGOLNE_PLIK" .claude/kontener/ogolne "zasady i skille ogólne w kontenerze: $OGOLNE_WYBOR"
   rm -f -- "$OGOLNE_PLIK"
 else
-  # Inny poziom niż kontener: pliki kontenera znikają (powrót na 4 odtwarza je ze startera).
+  # Inny poziom niż kontener: pliki kontenera znikają (powrót na 4 odtwarza je z centrali).
   # Śledzone w gicie usuwamy bez kopii, bo poprzednia wersja jest w gicie. Nieśledzone (przy czystym
   # gicie tylko ignorowane) zostają obok jako *.przed-zabezpieczeniem, jak inne podmieniane pliki.
   KONTENER_W_PROJEKCIE=()
@@ -213,7 +213,7 @@ elif ! cmp -s -- "$WYNIK" "$USTAWIENIA"; then
 fi
 LOKALNE="$PROJEKT/.claude/settings.local.json"
 if [ -f "$LOKALNE" ]; then
-  LUZY="$(python3 -I "$STARTER/skrypty/scal_ustawienia.py" --lokalne "$LOKALNE" 2>/dev/null || echo "nie da się odczytać")"
+  LUZY="$(python3 -I "$CENTRALA/skrypty/scal_ustawienia.py" --lokalne "$LOKALNE" 2>/dev/null || echo "nie da się odczytać")"
   [ -z "$LUZY" ] || UWAGI+=("Plik .claude/settings.local.json (poza gitem) zawiera: $LUZY. Lokalne ustawienia wygrywają z projektem poza zakazami: przejrzyj je sam.")
 fi
 
@@ -227,7 +227,7 @@ if ! grep -qxF '.claude/settings.local.json' "$PROJEKT/.gitignore" 2>/dev/null; 
 fi
 
 if ! grep -qxF '.izolacja-wynik.md' "$PROJEKT/.gitignore" 2>/dev/null; then
-  printf '# Raport /sprawdz-izolacje (czyta go sesja startera)\n.izolacja-wynik.md\n' >> "$PROJEKT/.gitignore"
+  printf '# Raport /sprawdz-izolacje (czyta go sesja centrali)\n.izolacja-wynik.md\n' >> "$PROJEKT/.gitignore"
   ZMIANY+=(".gitignore: raport /sprawdz-izolacje poza gitem")
 fi
 

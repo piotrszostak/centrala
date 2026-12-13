@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const STARTER = path.join(__dirname, '..', '..');
+const CENTRALA = path.join(__dirname, '..', '..');
 const INSTRUKCJE = [
   'formularz/START.md',
   'wzor/.claude/skills/aktualizuj-projekt/SKILL.md',
@@ -18,7 +18,7 @@ function zdania(tekst) {
 
 test('żadna instrukcja nie odkłada ogólnych skilli do skille-wylaczone', () => {
   for (const plik of INSTRUKCJE) {
-    for (const z of zdania(fs.readFileSync(path.join(STARTER, plik), 'utf8'))) {
+    for (const z of zdania(fs.readFileSync(path.join(CENTRALA, plik), 'utf8'))) {
       const oOgolnych = /ogóln|~\/\.claude\/skills/.test(z);
       const dozwolone = /nigdy/.test(z) || /skillOverrides/.test(z); // zakaz albo tabela „Pomiń” (ogólny → skillOverrides)
       assert.ok(!oOgolnych || dozwolone, `${plik}: ${z.trim()}`);
@@ -27,7 +27,7 @@ test('żadna instrukcja nie odkłada ogólnych skilli do skille-wylaczone', () =
 });
 
 test('START.md mówi, co zrobić z kopią ogólnego skilla w projekcie', () => {
-  const start = fs.readFileSync(path.join(STARTER, 'formularz/START.md'), 'utf8');
+  const start = fs.readFileSync(path.join(CENTRALA, 'formularz/START.md'), 'utf8');
   assert.match(start, /Kopia ogólnego skilla w `\.claude\/skills\/` projektu: treść identyczna[^\n]*usuwasz/);
   assert.match(start, /Kopii ogólnych skilli nigdy nie odkładasz do `\.claude\/skille-wylaczone\/`/);
 });
