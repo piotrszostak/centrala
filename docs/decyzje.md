@@ -659,3 +659,9 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - `README.md` to krótka wizytówka po angielsku (prośba użytkownika); pełny opis po polsku przeniesiony do `README.pl.md`, z odnośnikami w obie strony.
 - (założenie) Właściciel praw w licencji: nazwa konta GitHub z adresu repozytorium, bez imienia i nazwiska.
 - Sprawdzone przed publikacją: brak sekretów w plikach (trafienia to przykłady w testach bramki). Adres e-mail autora jest we wszystkich commitach historii – zostaje, bo przepisanie historii zatrzymuje blokada gita; decyzja użytkownika.
+
+## 2026-12-13 – Style edytora i formularza: odstępy, zaokrąglenia i kolory tylko ze zmiennych w :root
+- Powód: przegląd zasad – spójny wygląd jako automat. Nowe elementy dostawały własne wartości (`padding: 7px`, `#3a2f12`) i aplikacja rozjeżdżała się stylem.
+- Wybór: w `:root` skala odstępów (edytor `--odstep-1…7`: 2, 4, 6, 8, 10, 12, 20 px; formularz `--space-3xs…4xl`: 0,1–3 rem) i zaokrągleń (edytor `--zaokraglenie-male`, `--zaokraglenie`, `-karty`, `-plakietki`, `-okna`; formularz `--radius-small`, `--radius-control` obok `--radius-card` i `--radius-pill`), w edytorze także tła stanów, cień i tło za oknem. Pilnuje `testy/style-zmienne.test.js`: poza `:root` odrzuca surowy kolor (#hex, rgb()) i px/rem w margin/padding/gap/inset/border-radius innych niż 0 i 1px; komunikat podaje plik, linię i „użyj zmiennej z :root”.
+- (założenie) Wartości spoza skali zaokrąglone do najbliższej (np. 3→4 px, 14→12 px, 0,6→0,5 rem, 4→3 rem); karta formularza ma równe 1 rem z każdej strony, bo przy 1,25 rem plakietka spadała na telefonie do nowej linii.
+- Odrzucone: stylelint (nowa biblioteka).

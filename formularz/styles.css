@@ -14,6 +14,20 @@
   --color-skip: #62615c;
   --color-error: #a3261d;
 
+  /* Spacing (margin, padding, gap, inset) and radii: new elements take values from here (checked by testy/style-zmienne.test.js). */
+  --space-3xs: 0.1rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.4rem;
+  --space-s: 0.5rem;
+  --space-m: 0.75rem;
+  --space-l: 1rem;
+  --space-xl: 1.25rem;
+  --space-2xl: 1.5rem;
+  --space-3xl: 2rem;
+  --space-4xl: 3rem;
+
+  --radius-small: 0.25rem;
+  --radius-control: 0.45rem;
   --radius-card: 0.65rem;
   --radius-pill: 999px;
 
@@ -65,7 +79,7 @@ a {
 h1,
 h2 {
   line-height: 1.25;
-  margin-block: 0 0.5rem;
+  margin-block: 0 var(--space-s);
   text-wrap: balance;
 }
 
@@ -82,14 +96,14 @@ h2 {
 }
 
 p {
-  margin-block: 0 0.75rem;
+  margin-block: 0 var(--space-m);
 }
 
 .skip-link {
   position: absolute;
-  inset-block-start: 0.5rem;
-  inset-inline-start: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  inset-block-start: var(--space-s);
+  inset-inline-start: var(--space-s);
+  padding: var(--space-s) var(--space-m);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -112,9 +126,9 @@ p {
 .layout {
   display: grid;
   grid-template-columns: minmax(12rem, 16rem) minmax(0, 44rem);
-  gap: 3rem;
+  gap: var(--space-4xl);
   justify-content: center;
-  padding: 2rem 1.25rem 4rem;
+  padding: var(--space-3xl) var(--space-xl) var(--space-4xl);
 }
 
 /* Start to jeden ekran: lista kroków i licznik pojawiają się dopiero po „Dostosuj”. */
@@ -129,7 +143,7 @@ body[data-view='start'] .step-progress {
 
 .step-nav {
   position: sticky;
-  inset-block-start: 1.5rem;
+  inset-block-start: var(--space-2xl);
   align-self: start;
   max-block-size: calc(100vh - 3rem);
   overflow-y: auto;
@@ -138,7 +152,7 @@ body[data-view='start'] .step-progress {
 
 .step-nav__title {
   font-weight: 700;
-  margin-block-end: 0.5rem;
+  margin-block-end: var(--space-s);
 }
 
 .step-nav__list,
@@ -149,19 +163,19 @@ body[data-view='start'] .step-progress {
 }
 
 .step-nav__sublist {
-  margin-block: 0.15rem;
-  margin-inline-start: 0.6rem;
+  margin-block: var(--space-3xs);
+  margin-inline-start: var(--space-s);
   border-inline-start: 1px solid var(--color-border);
   font-size: 0.9rem;
 }
 
 .step-nav a {
   display: block;
-  padding: 0.25rem 0.6rem;
+  padding: var(--space-2xs) var(--space-s);
   color: var(--color-text);
   text-decoration: none;
   border-inline-start: 3px solid transparent;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-small);
 }
 
 .step-nav a:hover {
@@ -182,8 +196,8 @@ body[data-view='start'] .step-progress {
 }
 
 .step-nav__counts {
-  margin-block-start: 1rem;
-  padding-inline-start: 0.6rem;
+  margin-block-start: var(--space-l);
+  padding-inline-start: var(--space-s);
   color: var(--color-text-muted);
   font-size: 0.85rem;
 }
@@ -191,8 +205,8 @@ body[data-view='start'] .step-progress {
 @media (max-width: 52rem) {
   .layout {
     grid-template-columns: minmax(0, 44rem);
-    gap: 1.25rem;
-    padding-block-start: 1rem;
+    gap: var(--space-xl);
+    padding-block-start: var(--space-l);
   }
 
   .step-nav {
@@ -209,7 +223,7 @@ body[data-view='start'] .step-progress {
   .step-nav__list {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: var(--space-2xs);
   }
 
   .step-nav a {
@@ -223,7 +237,7 @@ body[data-view='start'] .step-progress {
 }
 
 .step-progress {
-  margin-block-end: 0.35rem;
+  margin-block-end: var(--space-xs);
   color: var(--color-text-muted);
   font-size: 0.9rem;
   font-weight: 600;
@@ -240,28 +254,28 @@ body[data-view='start'] .step-progress {
 }
 
 .view__intro {
-  margin-block-end: 1.5rem;
+  margin-block-end: var(--space-2xl);
 }
 
 .steps {
-  padding-inline-start: 1.25rem;
-  margin-block: 1.25rem 2rem;
+  padding-inline-start: var(--space-xl);
+  margin-block: var(--space-xl) var(--space-3xl);
 }
 
 .steps li {
-  margin-block-end: 0.35rem;
+  margin-block-end: var(--space-xs);
 }
 
 .definition-list {
   display: grid;
-  gap: 0.4rem;
-  margin-block: 0 1.5rem;
+  gap: var(--space-xs);
+  margin-block: 0 var(--space-2xl);
 }
 
 .definition-list__entry {
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr);
-  gap: 0.75rem;
+  gap: var(--space-m);
 }
 
 .definition-list dt {
@@ -273,8 +287,8 @@ body[data-view='start'] .step-progress {
 }
 
 .notice {
-  margin-block-start: 2rem;
-  padding: 0.75rem 1rem;
+  margin-block-start: var(--space-3xl);
+  padding: var(--space-m) var(--space-l);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-surface);
@@ -288,7 +302,7 @@ body[data-view='start'] .step-progress {
 
 .question-list {
   display: grid;
-  gap: 1.75rem;
+  gap: var(--space-2xl);
 }
 
 .question {
@@ -301,28 +315,28 @@ body[data-view='start'] .step-progress {
 .field-label {
   display: block;
   padding: 0;
-  margin-block-end: 0.35rem;
+  margin-block-end: var(--space-xs);
   font-weight: 650;
 }
 
 .hint {
-  margin-block: 0.5rem;
+  margin-block: var(--space-s);
   color: var(--color-text-muted);
   font-size: 0.92rem;
 }
 
 .option-list {
   display: grid;
-  gap: 0.3rem;
+  gap: var(--space-2xs);
 }
 
 .option {
   position: relative;
   display: flex;
   align-items: baseline;
-  gap: 0.55rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 0.4rem;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 
@@ -337,14 +351,14 @@ body[data-view='start'] .step-progress {
 .path-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0.75rem;
+  gap: var(--space-m);
 }
 
 .path-option {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.2rem 0.6rem;
-  padding: 0.9rem 1rem;
+  gap: var(--space-2xs) var(--space-s);
+  padding: var(--space-l);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -354,7 +368,7 @@ body[data-view='start'] .step-progress {
 .path-option input {
   grid-row: span 2;
   align-self: start;
-  margin-block-start: 0.35rem;
+  margin-block-start: var(--space-xs);
 }
 
 .path-option__title {
@@ -373,7 +387,7 @@ body[data-view='start'] .step-progress {
 }
 
 .answer-note {
-  margin-block-start: 0.6rem;
+  margin-block-start: var(--space-s);
 }
 
 .answer-note__field {
@@ -386,7 +400,7 @@ body[data-view='start'] .step-progress {
   visibility: hidden;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  padding: 0.6rem 0.75rem;
+  padding: var(--space-s) var(--space-m);
   border: 1px solid transparent;
   grid-area: 1 / 1;
 }
@@ -400,7 +414,7 @@ body[data-view='start'] .step-progress {
 
 .answer-note__label {
   display: block;
-  margin-block-end: 0.25rem;
+  margin-block-end: var(--space-2xs);
   color: var(--color-text-muted);
   font-size: 0.92rem;
 }
@@ -408,17 +422,17 @@ body[data-view='start'] .step-progress {
 textarea {
   display: block;
   inline-size: 100%;
-  padding: 0.6rem 0.75rem;
+  padding: var(--space-s) var(--space-m);
   font: inherit;
   color: var(--color-text);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 0.45rem;
+  border-radius: var(--radius-control);
   resize: vertical;
 }
 
 .tag {
-  padding: 0.05rem 0.45rem;
+  padding: var(--space-3xs) var(--space-xs);
   font-size: 0.75rem;
   font-weight: 400;
   color: var(--color-text-muted);
@@ -433,7 +447,7 @@ textarea {
 
 .badge {
   flex: none;
-  padding: 0.1rem 0.55rem;
+  padding: var(--space-3xs) var(--space-s);
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--color-text-muted);
@@ -453,8 +467,8 @@ textarea {
 }
 
 .disclosure {
-  margin-block-start: 1.75rem;
-  padding: 0.75rem 1rem;
+  margin-block-start: var(--space-2xl);
+  padding: var(--space-m) var(--space-l);
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-card);
 }
@@ -465,7 +479,7 @@ textarea {
 }
 
 .disclosure[open] > summary {
-  margin-block-end: 1.25rem;
+  margin-block-end: var(--space-xl);
 }
 
 .disclosure .definition-list {
@@ -474,11 +488,11 @@ textarea {
 
 .card-list {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-m);
 }
 
 .card {
-  padding: 1rem 1.15rem;
+  padding: var(--space-l);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -496,11 +510,11 @@ textarea {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: var(--space-m);
 }
 
 .card details {
-  margin-block-start: 0.75rem;
+  margin-block-start: var(--space-m);
   font-size: 0.94rem;
 }
 
@@ -511,11 +525,11 @@ textarea {
 }
 
 .card details[open] > summary {
-  margin-block-end: 0.5rem;
+  margin-block-end: var(--space-s);
 }
 
 .group-row {
-  scroll-margin-block-start: 1rem;
+  scroll-margin-block-start: var(--space-l);
 }
 
 .group-row__counts {
@@ -525,7 +539,7 @@ textarea {
 
 .group-row__practices {
   display: grid;
-  gap: 0.2rem;
+  gap: var(--space-2xs);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -534,7 +548,7 @@ textarea {
 .group-row__practices li {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-l);
 }
 
 .group-row__mode {
@@ -543,20 +557,20 @@ textarea {
 }
 
 .group-row .actions {
-  margin-block: 0.9rem 0;
+  margin-block: var(--space-l) 0;
 }
 
 .tradeoff {
   display: grid;
-  gap: 0.2rem;
-  margin-block: 0 0.85rem;
+  gap: var(--space-2xs);
+  margin-block: 0 var(--space-m);
   font-size: 0.94rem;
 }
 
 .tradeoff > div {
   display: grid;
   grid-template-columns: 4.75rem minmax(0, 1fr);
-  gap: 0.5rem;
+  gap: var(--space-s);
 }
 
 .tradeoff dt {
@@ -571,7 +585,7 @@ textarea {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-s);
   min-inline-size: 0;
   margin: 0;
   padding: 0;
@@ -581,8 +595,8 @@ textarea {
 .choice__option {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.8rem 0.3rem 0.6rem;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-m) var(--space-2xs) var(--space-s);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   cursor: pointer;
@@ -621,15 +635,15 @@ textarea {
 
 .reference-list {
   margin: 0;
-  padding-inline-start: 1.1rem;
+  padding-inline-start: var(--space-l);
 }
 
 .view > .question {
-  margin-block-start: 1.5rem;
+  margin-block-start: var(--space-2xl);
 }
 
 .view > .actions {
-  margin-block: 0 1rem;
+  margin-block: 0 var(--space-l);
 }
 
 .export-text {
@@ -643,20 +657,20 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  margin-block: 1rem 0.5rem;
+  gap: var(--space-s);
+  margin-block: var(--space-l) var(--space-s);
 }
 
 .button {
   display: inline-block;
-  padding: 0.5rem 1rem;
+  padding: var(--space-s) var(--space-l);
   font: inherit;
   font-weight: 600;
   color: var(--color-text);
   text-decoration: none;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 0.45rem;
+  border-radius: var(--radius-control);
   cursor: pointer;
 }
 
@@ -671,7 +685,7 @@ textarea {
 }
 
 .button--quiet {
-  padding: 0.35rem 0.7rem;
+  padding: var(--space-xs) var(--space-m);
   font-size: 0.88rem;
   font-weight: 500;
   color: var(--color-text-muted);
@@ -681,9 +695,9 @@ textarea {
 .step-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-block-start: 2.5rem;
-  padding-block-start: 1.25rem;
+  gap: var(--space-s);
+  margin-block-start: var(--space-3xl);
+  padding-block-start: var(--space-xl);
   border-block-start: 1px solid var(--color-border);
 }
 
@@ -693,7 +707,7 @@ textarea {
 
 .action-status {
   min-block-size: 1.5rem;
-  margin-block-start: 0.75rem;
+  margin-block-start: var(--space-m);
   color: var(--color-text-muted);
 }
 
@@ -704,7 +718,7 @@ code {
 }
 
 .project {
-  margin-block-end: 1.25rem;
+  margin-block-end: var(--space-xl);
 }
 
 .project__name {
@@ -712,7 +726,7 @@ code {
 }
 
 .project__path {
-  margin-block: 0.25rem 0.5rem;
+  margin-block: var(--space-2xs) var(--space-s);
   color: var(--color-text-muted);
   font-size: 0.92rem;
 }
@@ -733,7 +747,7 @@ code {
 }
 
 .section-title {
-  margin-block: 2rem 0.75rem;
+  margin-block: var(--space-3xl) var(--space-m);
   font-size: 1.3rem;
 }
 
@@ -743,8 +757,8 @@ code {
 
 .fixed-list {
   display: grid;
-  gap: 0.3rem;
+  gap: var(--space-2xs);
   margin: 0;
-  padding-inline-start: 1.1rem;
+  padding-inline-start: var(--space-l);
   font-size: 0.94rem;
 }
