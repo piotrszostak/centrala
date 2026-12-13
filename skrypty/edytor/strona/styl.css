@@ -100,6 +100,8 @@ mark.dodane { background: #15321f; color: var(--zielony); }
 mark.usuniete { background: #3d1a18; color: var(--czerwony); text-decoration: line-through; }
 .legenda-roznicy { margin: 8px 0 4px; }
 aside pre { white-space: pre-wrap; }
+details > pre { white-space: pre-wrap; clear: both; }
+details > .kopiuj { float: right; margin: 0 0 4px 8px; }
 .ostrzezenie { background: #3d1a18; color: var(--czerwony); padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
 #lista-problemy { margin: 10px 12px 0; }
 #polecane { background: var(--karta); border: 1px solid var(--linia); border-radius: 6px; padding: 8px 10px; margin: 8px 0; }

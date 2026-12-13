@@ -76,6 +76,27 @@ const Edytor = (() => {
     k.hidden = !tekst;
   }
 
+  // Rozwijane okienko z tekstem (opis, różnica): przy pierwszym rozwinięciu przycisk „Kopiuj” z całą treścią,
+  // bo zaznaczanie myszą wychodzi poza okienko. „toggle” nie bubbluje – łapany w fazie przechwytywania.
+  document.addEventListener('toggle', e => {
+    const d = e.target;
+    if (!(d instanceof HTMLDetailsElement) || !d.open) return;
+    for (const pre of d.querySelectorAll(':scope > pre')) {
+      if (pre.previousElementSibling?.classList.contains('kopiuj')) continue;
+      const przycisk = el('button', { class: 'maly kopiuj', type: 'button', onclick: async () => {
+        try {
+          await navigator.clipboard.writeText(pre.textContent);
+          przycisk.textContent = 'Skopiowano';
+        } catch {
+          getSelection().selectAllChildren(pre);
+          przycisk.textContent = 'Zaznaczone – Ctrl+C';
+        }
+        setTimeout(() => { przycisk.textContent = 'Kopiuj'; }, 2000);
+      } }, 'Kopiuj');
+      pre.before(przycisk);
+    }
+  }, true);
+
   // dopisek: dodatkowa linia dymka (np. data ukryta pod znacznikiem).
   const znak = (s, dopisek) => {
     const [krotko, dlugo] = ETYKIETY[s] || [s, s];
