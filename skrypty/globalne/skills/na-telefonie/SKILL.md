@@ -1,22 +1,26 @@
 ---
 name: na-telefonie
-description: Sprawdzenie na prawdziwym telefonie. Użyj po zmianach dotyku, przeciągania, animacji albo wydajności, przy błędzie widocznym tylko na telefonie i gdy użytkownik chce coś sprawdzić na telefonie.
+description: Sprawdzenie zachowania na telefonie – najpierw samemu w podglądzie, potem na telefonie użytkownika przez USB. Użyj po zmianach dotyku, przeciągania, animacji albo wydajności, przy błędzie widocznym tylko na telefonie i gdy użytkownik chce coś sprawdzić na telefonie.
 ---
 
-Testy i przeglądarka na komputerze nie pokażą prawdziwego dotyku, płynności ani zachowania Androida. Ten skill prowadzi krótkie sprawdzenie na telefonie użytkownika. Adres wdrożonej wersji, komendę serwera podglądu i port bierzesz z `CLAUDE.md` projektu.
+Najpierw sprawdzasz sam, u siebie. Telefon użytkownika to drugi etap, tylko na to, czego u siebie nie zobaczysz. Adres wdrożonej wersji, komendę serwera podglądu i port bierzesz z `CLAUDE.md` projektu.
 
-0. Wersja już wdrożona (adres z `CLAUDE.md` projektu, jeśli jest): tam działają schowek, tryb offline i instalacja, bez serwera i zapory. Kroki 0b–3 tylko dla zmian jeszcze niewdrożonych. Każdy adres ma osobną pamięć przeglądarki: dane zapisane pod adresem lokalnym nie przechodzą same.
-0b. Telefon przez USB z debugowaniem (`adb devices` pokazuje `device`): `adb reverse tcp:<port> tcp:<port>`, na telefonie `http://localhost:<port>`. To bezpieczny adres, więc działają service worker, instalacja, offline i schowek, bez zapory i flag przeglądarki; kroki 1–3 wtedy pomijasz.
+## Etap 1: u siebie (zawsze)
+
+1. Panel podglądu w rozmiarze telefonu (`resize_window` z `preset: "mobile"` udaje dotykowy telefon z Androidem), przeładowanie strony, potem kliknięcia, przeciągnięcia i zrzut ekranu. Aplikacja na Androida: emulator, jeśli projekt go ma.
+2. Napraw, co znajdziesz (`/naprawa`), i sprawdź jeszcze raz. Na koniec przywróć rozmiar (`preset: "desktop"`).
+3. Zostaw na telefon tylko to, czego podgląd nie pokaże: prawdziwy dotyk i gesty, płynność i wydajność, zachowanie Androida (przycisk wstecz, udostępnianie, pliki, instalacja, klawiatura ekranowa). Gdy nic takiego nie zostało, kończysz tu i mówisz, że telefon niepotrzebny.
+
+## Etap 2: na telefonie użytkownika (gdy trzeba)
+
+4. Poproś jednym zdaniem o podłączenie telefonu kablem USB z włączonym debugowaniem USB i napisz, co zostało do sprawdzenia. Dalej sterujesz sam, użytkownik nic nie klika, chyba że technicznie się nie da (np. polskie litery, gest wieloma palcami, ocena płynności na oko).
+5. `adb devices` pokazuje `device` → `adb reverse tcp:<port> tcp:<port>`, na telefonie `http://localhost:<port>` (otwierasz sam: `adb shell am start -a android.intent.action.VIEW -d http://localhost:<port>`). To bezpieczny adres: działają service worker, instalacja, offline i schowek, bez zapory. Wersja już wdrożona: jej adres z `CLAUDE.md`; każdy adres ma osobną pamięć przeglądarki.
+   - Sterowanie: `adb shell "input tap X Y; sleep 1; screencap -p /sdcard/Download/zrzut.png"`, potem `adb pull` do schowka roboczego; przeciąganie `adb shell input swipe X1 Y1 X2 Y2 <ms>`. Na końcu usuwasz zrzuty z telefonu.
    - „Bez sieci”: `adb reverse --remove tcp:<port>` i ponowne otwarcie strony.
-   - Sterujesz sam: `adb shell "input tap X Y; sleep 1; screencap -p /sdcard/Download/zrzut.png"`, potem `adb pull` do schowka roboczego; na końcu usuwasz zrzuty z telefonu.
    - Sandbox: `adb` musi być w `sandbox.excludedCommands`, a komenda zawierać tylko adb (sama, `adb shell "…; …"` albo `adb … && adb …`). Łańcuch z innymi komendami (`sleep`, przekierowanie `>`) idzie do sandboxa, który nie widzi USB („no devices/emulators found” – nie znaleziono urządzeń).
    - `adb shell input text` przyjmuje tylko ASCII (spacja jako `%s`); polskie litery wpisuje użytkownik.
    - Konsoli strony przez `adb forward tcp:9222 localabstract:chrome_devtools_remote` nie otworzysz z panelu podglądu (przeglądarka odrzuca połączenie WebSocket z innej strony); widać tylko listę kart pod `http://localhost:9222/json`.
-1. Uruchom serwer podglądu projektu tak, żeby słuchał w całej sieci lokalnej. Adres dla telefonu: `http://<adres komputera w sieci lokalnej>:<port>` (Linux: `ip -4 -br addr`, macOS: `ipconfig getifaddr en0`).
-2. Zapora: niech użytkownik sprawdzi, czy jest włączona (np. `sudo ufw status`). Gdy blokuje port, podaj użytkownikowi komendę do samodzielnego uruchomienia, np. `sudo ufw allow from <sieć lokalna> to any port <port> proto tcp`, i komendę, która to cofa (`sudo ufw delete allow …`). Zapory nie zmieniasz sam.
-3. Napisz: telefon w tej samej sieci, adres w przeglądarce. Chrome na Androidzie poprosi o zgodę „Urządzenia w pobliżu” – bez niej strona się nie otworzy, a w dzienniku serwera nie widać żądań z telefonu. Uprzedź, że przez taki adres nie działa tryb offline ani instalacja aplikacji, co nie przeszkadza w sprawdzaniu dotyku.
-   - Przez `http://` nie działa service worker, ale otwarta karta trzyma kod z chwili otwarcia → przed krokami poproś o odświeżenie strony (zwłaszcza po nowych commitach), inaczej sprawdzasz starą wersję.
-   - Odczyt schowka systemowego działa tylko na bezpiecznym adresie: w Chrome na telefonie `chrome://flags/#unsafely-treat-insecure-origin-as-secure` → adres serwera → Enabled → Relaunch.
-   - Wydajność: strona pomiarowa (poza gitem, np. w `_prototyp/perf/`) może wysyłać wyniki jako żądania `wynik?…` do serwera podglądu – czytasz je w dzienniku serwera, użytkownik nic nie przepisuje.
-4. Daj 3–5 kroków. W każdym: co zrobić palcem, czego się spodziewać i o co pytasz (tak/nie i co widać). Kroki dotyczą ostatniej zmiany albo listy rzeczy do sprawdzenia na urządzeniu (miejsce podaje `CLAUDE.md` projektu, np. `docs/znane-problemy.md`).
-5. Zapisz wynik: potwierdzone sprawy usuń z tej listy, nowe dopisz. Błąd przekaż do `/naprawa`.
+   - Wydajność: strona pomiarowa (poza gitem, np. w `_prototyp/perf/`) może wysyłać wyniki jako żądania `wynik?…` do serwera podglądu – czytasz je w dzienniku serwera.
+6. O ocenę pytasz użytkownika tylko tam, gdzie zrzut nie wystarczy (płynność, wygoda gestu): 1–3 pytania tak/nie z tym, co ma zrobić palcem i czego się spodziewać.
+7. Bez kabla (użytkownik nie może podłączyć): serwer słuchający w sieci lokalnej, adres `http://<adres komputera>:<port>`; zapora (`sudo ufw status`) to komenda dla użytkownika, sam jej nie zmieniasz; Chrome na Androidzie wymaga zgody „Urządzenia w pobliżu”; przez `http://` nie działa offline, instalacja ani schowek, a kartę trzeba odświeżyć po każdym commicie.
+8. Zapisz wynik: potwierdzone sprawy usuń z listy rzeczy do sprawdzenia na urządzeniu (miejsce podaje `CLAUDE.md` projektu, np. `docs/znane-problemy.md`), nowe dopisz. Błąd przekaż do `/naprawa`.

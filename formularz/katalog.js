@@ -1,7 +1,7 @@
 // Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
 // Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
 window.CENTRALA_CATALOG = {
-  "version": "2026-12-13.4",
+  "version": "2026-12-13.5",
   "modes": [
     {
       "id": "always",
@@ -657,7 +657,7 @@ window.CENTRALA_CATALOG = {
           "layer": "skill",
           "recommended": "propose",
           "recommendedReason": "Przydaje się, gdy aplikacja ma działającą ścieżkę od początku do końca.",
-          "summary": "Persona to wymyślony typ użytkownika, np. ktoś, kto pierwszy raz widzi aplikację. Agent wciela się w kilka różnych person, a każda osobno przechodzi aplikację po zrzutach ekranu. Na koniec raport: gdzie się gubią.",
+          "summary": "Persona to wymyślony typ użytkownika, np. ktoś, kto pierwszy raz widzi aplikację. Agent wciela się w kilka różnych person, a każda osobno przechodzi aplikację po zrzutach ekranu. Na koniec raport: gdzie się gubią. Uruchamiasz sam (/user-roleplay); rażące błędy agent zgłasza i bez tego.",
           "benefit": "Widzisz aplikację oczami kogoś, kto jej nie zna.",
           "cost": "Dużo tokenów (z nich liczy się zużycie limitu Claude'a) na jeden przebieg.",
           "centrala": {
@@ -673,9 +673,9 @@ window.CENTRALA_CATALOG = {
           "layer": "skill",
           "recommended": "propose",
           "recommendedReason": "Potrzebne tylko w aplikacji, której używa się na telefonie.",
-          "summary": "Agent prowadzi Cię przez sprawdzenie dotyku i płynności na prawdziwym telefonie.",
-          "benefit": "Wychodzą błędy, których nie pokaże przeglądarka na komputerze.",
-          "cost": "Telefon i serwer podglądu (aplikacja uruchomiona na komputerze i otwierana na telefonie przez domowe Wi-Fi).",
+          "summary": "Agent najpierw sprawdza sam w podglądzie w rozmiarze telefonu. Na Twój telefon przechodzi tylko z tym, czego podgląd nie pokaże (prawdziwy dotyk, płynność, zachowanie Androida), i wtedy steruje nim sam przez kabel USB.",
+          "benefit": "Wychodzą błędy, których nie pokaże przeglądarka na komputerze, a Ty tylko podłączasz telefon.",
+          "cost": "Telefon z włączonym debugowaniem USB i kabel; bez kabla – serwer podglądu przez domowe Wi-Fi.",
           "centrala": {
             "skills": [
               "na-telefonie"
@@ -973,7 +973,7 @@ window.CENTRALA_CATALOG = {
           "layer": "skill",
           "recommended": "propose",
           "recommendedReason": "Ma sens, gdy projekt ma już trochę kodu, danych i planu, a Ty chcesz spojrzeć na całość.",
-          "summary": "Na „oceń projekt” agent czyta cały projekt bez zmieniania czegokolwiek i ocenia go zawsze w tych samych trzech częściach: treść (czy dane i teksty są prawdziwe i mają źródło), technika (kod, testy, przestrzeganie zasad) i plan. Każda uwaga ma dowód, a na koniec dostajesz najważniejsze sprawy i poprawki do przyjęcia.",
+          "summary": "Na „oceń projekt” agent czyta cały projekt bez zmieniania czegokolwiek i ocenia go zawsze w tych samych trzech częściach: treść (czy dane i teksty są prawdziwe i mają źródło), technika (kod, testy, przestrzeganie zasad) i plan. Każda uwaga ma dowód, a na koniec dostajesz najważniejsze sprawy i poprawki do przyjęcia. Uruchamiasz sam (/ocena-projektu); rażące błędy agent zgłasza i bez tego.",
           "benefit": "Ocena za każdym razem w tym samym zakresie i formie, niezależnie od tego, jak o nią poprosisz.",
           "cost": "Sporo tokenów (z nich liczy się zużycie limitu Claude'a) na jedno czytanie całego projektu.",
           "centrala": {

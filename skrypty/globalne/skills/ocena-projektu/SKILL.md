@@ -1,6 +1,7 @@
 ---
 name: ocena-projektu
 description: Krytyczna ocena całego projektu – merytoryka, technika i plan – z listą poprawek do przyjęcia. Użyj, gdy użytkownik wpisze /ocena-projektu albo powie „oceń projekt”, „oceń krytycznie”, „przeczytaj projekt i oceń”, „oceń merytorycznie i technicznie”, „zaproponuj zmiany/poprawki”, „przegląd projektu”. Nie do przeglądu samego diffu (to /code-review) ani samych zasad (to /przeglad-zasad).
+disable-model-invocation: true
 ---
 
 Cel: uczciwa ocena tego, co już jest w projekcie, zawsze w tym samym zakresie i formie, zakończona poprawkami do przyjęcia.

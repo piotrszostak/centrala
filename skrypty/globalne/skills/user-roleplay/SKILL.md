@@ -1,6 +1,7 @@
 ---
 name: user-roleplay
 description: Symuluje kontrastowe persony użytkowników, które eksplorują działającą aplikację przez zrzuty ekranu, z osobnymi kontekstami agentów i osobnym stanem przeglądarki, dziennikami dowodów i zbiorczym raportem UX. Użyj, gdy użytkownik prosi o przejście aplikacji oczami person albo o zbadanie, czy da się w niej coś znaleźć. Wyniki to symulowane obserwacje, a nie testy z prawdziwymi ludźmi.
+disable-model-invocation: true
 ---
 
 # User Roleplay
