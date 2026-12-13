@@ -9,58 +9,9 @@ const path = require('node:path');
 const CENTRALA = path.join(__dirname, '..');
 const PLIKI = ['skrypty/edytor/strona/styl.css', 'formularz/styles.css'];
 
-const SUROWY_KOLOR = /#[0-9a-f]{3,8}\b|\brgba?\(/i;
-const WLASCIWOSC_ODSTEPU = /^(scroll-)?(margin|padding|inset)(-|$)|^(row-|column-)?gap$|^border(-[a-z]+)*-radius$/;
-const DLUGOSC = /(-?\d*\.?\d+)(px|rem)\b/g;
-
-// Deklaracje „właściwość: wartość” z numerem linii i informacją, czy leżą w bloku :root.
-function deklaracje(css) {
-  const bezKomentarzy = css.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
-  const wynik = [];
-  const stos = [];
-  let fragment = '';
-  let poczatek = 0;
-  let linia = 1;
-  const zamknijDeklaracje = () => {
-    const tekst = fragment.trim();
-    const dwukropek = tekst.indexOf(':');
-    if (stos.length && dwukropek > 0 && !stos[stos.length - 1].startsWith('@')) {
-      wynik.push({
-        wlasciwosc: tekst.slice(0, dwukropek).trim().toLowerCase(),
-        wartosc: tekst.slice(dwukropek + 1).trim(),
-        linia: poczatek,
-        wRoot: stos.some(s => s === ':root'),
-      });
-    }
-    fragment = '';
-  };
-  for (const znak of bezKomentarzy) {
-    if (znak === '{') { stos.push(fragment.trim()); fragment = ''; }
-    else if (znak === '}') { zamknijDeklaracje(); stos.pop(); }
-    else if (znak === ';') zamknijDeklaracje();
-    else {
-      if (!fragment.trim() && znak.trim()) poczatek = linia;
-      fragment += znak;
-    }
-    if (znak === '\n') linia++;
-  }
-  return wynik;
-}
-
-function naruszenia(css, plik) {
-  const lista = [];
-  for (const d of deklaracje(css)) {
-    if (d.wRoot || d.wlasciwosc.startsWith('--')) continue;
-    const gdzie = `${plik}:${d.linia}: ${d.wlasciwosc}: ${d.wartosc}`;
-    if (SUROWY_KOLOR.test(d.wartosc)) lista.push(`${gdzie} – surowy kolor; użyj zmiennej z :root`);
-    if (WLASCIWOSC_ODSTEPU.test(d.wlasciwosc)) {
-      const sztywne = [...d.wartosc.matchAll(DLUGOSC)].filter(([, liczba, jednostka]) =>
-        Number(liczba) !== 0 && !(Number(liczba) === 1 && jednostka === 'px'));
-      if (sztywne.length) lista.push(`${gdzie} – odstęp albo zaokrąglenie na sztywno; użyj zmiennej z :root`);
-    }
-  }
-  return lista;
-}
+// Te same reguły, co narzędzie stylów projektów z centrali (wzor/narzedzia/style-zmienne.js).
+const { deklaracje, naruszenia: miejsca } = require('../wzor/narzedzia/style-zmienne.js');
+const naruszenia = (css, plik) => miejsca(css, plik).map(n => n.komunikat);
 
 for (const plik of PLIKI) {
   test(`${plik}: kolory, odstępy i zaokrąglenia ze zmiennych w :root`, () => {
@@ -82,5 +33,5 @@ test('sprawdzenie łapie surowe wartości poza :root, a przepuszcza :root, 0 i 1
   assert.deepStrictEqual(naruszenia(css, 'proba.css').map(b => b.split(' – ')[0].split(': ')[0]), [
     'proba.css:3', 'proba.css:4', 'proba.css:4', 'proba.css:5', 'proba.css:5',
   ]);
-  assert.match(naruszenia(css, 'proba.css')[0], /^proba\.css:3: color: #abc – surowy kolor; użyj zmiennej z :root$/);
+  assert.match(naruszenia(css, 'proba.css')[0], /^proba\.css:3: color: #abc – surowy kolor; użyj zmiennej z :root \(albo dopisz nową do skali\)$/);
 });
