@@ -195,6 +195,11 @@ textarea.punkty-poziomu { min-height: 160px; font-family: system-ui, sans-serif;
 body:is([data-rodzaj="start"], [data-rodzaj="projekt"]) :is(#wstep, #polecane, #rozjazd, #lista-sekcja) { display: none; }
 .krok { background: var(--karta); border: 1px solid var(--linia); border-radius: var(--zaokraglenie-karty); padding: var(--odstep-6); margin-bottom: var(--odstep-6); }
 .krok h2 { font-size: 17px; margin: 0; }
+.tytul-kroku { display: flex; align-items: center; gap: var(--odstep-4); }
+.nr { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--tlo-akcentu); color: var(--akcent); font-size: 13px; font-weight: 700; flex: none; }
+.wstep-krokow { margin: 0 0 var(--odstep-4); }
+.strzalka-kroku { margin: calc(-1 * var(--odstep-2)) 0 var(--odstep-2); padding-left: var(--odstep-6); }
+body[data-rodzaj="start"] #widok { max-width: 900px; }
 .naglowek-kroku { justify-content: space-between; margin-top: 0; }
 .lista-projektow { list-style: none; margin: var(--odstep-4) 0 0; padding: 0; }
 .projekt-start { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--odstep-4); padding: var(--odstep-5) 0; border-top: 1px solid var(--linia); }

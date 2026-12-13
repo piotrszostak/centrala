@@ -88,7 +88,7 @@ const Edytor = (() => {
   }
 
   function rysujBok() {
-    const ile = Edytor.doZrobienia ? Edytor.doZrobienia() : 0;
+    const ile = Edytor.doZrobienia ? Edytor.doZrobienia(stan.miejsca) : 0;
     $('#licznik').textContent = ile;
     $('#licznik').hidden = !ile;
     $('#licznik').title = `Spraw do zrobienia: ${ile}`;
