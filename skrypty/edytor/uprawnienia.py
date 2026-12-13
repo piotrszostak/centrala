@@ -726,6 +726,23 @@ def _pliki_hookow_bez_pliku(m, przed, po):
     return uwagi
 
 
+def skutki(miejsca, miejsce_id, przed, po):
+    """(co otwiera, co zamyka) zmiana ustawień miejsca z przed na po: zdania o poluzowaniach jak przy zapisie
+    w zakładce (względem poziomu projektu) i nazwy wierszy, które się zaostrzają."""
+    st = _Stan(miejsca)
+    m = po_id(miejsca, miejsce_id)
+    ids = list(PRZELACZNIKI) + [f"{lista}|{k}" for lista in LISTY
+                                for k in dict.fromkeys([*_mapa(lista, m, przed, st.wzor, st.wd), *_mapa(lista, m, po, st.wzor, st.wd)])]
+    otwiera, zamyka = [], []
+    for id_ in ids:
+        otwiera += _poluzowania(st, m, id_, przed, po)
+        v_przed, _, otw, _ = st.wartosci(id_, m, przed)
+        v_po = st.wartosci(id_, m, po)[0]
+        if v_przed != v_po and otw(v_po) < otw(v_przed):
+            zamyka.append(_nazwa(id_)[0])
+    return otwiera, zamyka
+
+
 def _poluzowania(st, m, id_, przed, po):
     v_przed, _, otw, _ = st.wartosci(id_, m, przed)
     v_po, _, _, _ = st.wartosci(id_, m, po)
