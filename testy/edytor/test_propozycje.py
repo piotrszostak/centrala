@@ -15,7 +15,7 @@ from test_centrala import Baza  # noqa: E402
 from test_szkielet import SKILL, git  # noqa: E402
 
 
-class Propozycje(Baza):
+class Pomocnicze(Baza):
     def propozycje(self):
         return self.pozycje("propozycja:")
 
@@ -29,6 +29,8 @@ class Propozycje(Baza):
         self.assertEqual(kod, 200)
         return w
 
+
+class Propozycje(Pomocnicze):
     def test_zasada_ogolna(self):
         self.propozycja("testy", {"rodzaj": "zasada", "cel": "ogólne", "dlaczego": "dotyczy każdego projektu"},
                         "- Wynik testów sprawdzaj kodem wyjścia.\n")
@@ -234,6 +236,117 @@ class Propozycje(Baza):
         p = self.propozycje()
         self.assertEqual(list(p), ["propozycja:alfa:testy"])
         self.assertIn("+- Nowa.", p["propozycja:alfa:testy"]["roznica"])
+
+
+class UstawieniaProjektu(Pomocnicze):
+    """„rodzaj: ustawienie”, „cel: projekt”: fragment JSON do .claude/settings.json samego projektu, wgrywany
+    jednym przyciskiem z commitem w projekcie; plik propozycji znika."""
+
+    NPM = '```json\n{"permissions": {"allow": ["Bash(npm test)"]}, "sandbox": {"network": {"allowedDomains": ["registry.npmjs.org"]}}}\n```\n'
+
+    def ustawienia(self):
+        return json.loads((self.a / ".claude/settings.json").read_text())
+
+    def test_pozycja_z_roznica_i_skutkami(self):
+        self.propozycja("npm", {"rodzaj": "ustawienie", "cel": "projekt", "dlaczego": "testy bez pytania"}, self.NPM)
+        p = self.propozycje()["propozycja:alfa:npm"]
+        self.assertEqual((p["rodzaj"], p["cel"], p["skad"], p["zmiana_celu"]), ("ustawienie", "projekt", "alfa", False))
+        self.assertIn("+++ alfa/.claude/settings.json", p["roznica"])
+        self.assertIn("Bash(npm test)", p["roznica"])
+        self.assertIn("`Bash(npm test)` będzie działać bez pytania o zgodę", p["otwiera"])
+        self.assertIn("domena registry.npmjs.org bez pytania: pliki projektu mogą tam wyjść", p["otwiera"])
+        self.assertEqual(p["zamyka"], [])
+
+    def test_wgraj_do_projektu_commit_w_projekcie_i_plik_znika(self):
+        self.propozycja("npm", {"rodzaj": "ustawienie", "cel": "projekt", "dlaczego": "x"}, self.NPM)
+        w = self.przejmij("propozycja:alfa:npm")
+        self.assertTrue(w["commit"])
+        self.assertEqual(w["gdzie"], "alfa")
+        self.assertIn("restart", w["uwaga"].lower())
+        self.assertEqual(self.ustawienia()["permissions"]["allow"], ["Bash(npm test)"])
+        self.assertFalse((self.a / ".claude/do-centrali/npm.md").exists())
+        self.assertEqual(git(self.a, "status", "--porcelain"), "", "zmiana i mapa w commicie projektu")
+        self.assertIn("Edytor:", git(self.a, "log", "-1", "--format=%s"))
+        self.assertTrue(self.czysta_centrala(), "centrala bez zmian")
+        self.assertFalse((self.centrala / "wzor/.claude/settings.json").exists())
+        self.assertEqual(self.propozycje(), {})
+
+    def test_zacommitowana_propozycja_usunieta_w_tym_samym_commicie(self):
+        self.propozycja("npm", {"rodzaj": "ustawienie", "cel": "projekt", "dlaczego": "x"}, self.NPM)
+        git(self.a, "add", "-A")
+        git(self.a, "commit", "-qm", "propozycja")
+        self.przejmij("propozycja:alfa:npm")
+        self.assertFalse((self.a / ".claude/do-centrali/npm.md").exists())
+        self.assertEqual(git(self.a, "status", "--porcelain"), "")
+        self.assertIn(".claude/do-centrali/npm.md", git(self.a, "show", "--name-only", "--format=", "HEAD"))
+
+    def test_scala_z_istniejacymi_i_pokazuje_co_zamyka(self):
+        (self.a / ".claude/settings.json").write_text('{"permissions": {"allow": ["Read"]}}\n')
+        git(self.a, "add", "-A")
+        git(self.a, "commit", "-qm", "ustawienia")
+        self.propozycja("ostrzej", {"rodzaj": "ustawienie", "cel": "projekt", "dlaczego": "x"},
+                        '{"sandbox": {"enabled": true}, "permissions": {"deny": ["Bash(curl *)"]}}\n')
+        p = self.propozycje()["propozycja:alfa:ostrzej"]
+        self.assertEqual(p["otwiera"], [])
+        self.assertIn("Sandbox dla Basha", p["zamyka"])
+        self.assertIn("Zakaz narzędzia: Bash(curl *)", p["zamyka"])
+        self.przejmij("propozycja:alfa:ostrzej")
+        d = self.ustawienia()
+        self.assertEqual((d["permissions"]["allow"], d["permissions"]["deny"], d["sandbox"]["enabled"]),
+                         (["Read"], ["Bash(curl *)"], True))
+
+    def test_juz_jest_to_nie_pozycja(self):
+        (self.a / ".claude/settings.json").write_text('{"permissions": {"allow": ["Bash(npm test)"]}}\n')
+        self.propozycja("npm", {"rodzaj": "ustawienie", "cel": "projekt", "dlaczego": "x"},
+                        '{"permissions": {"allow": ["Bash(npm test)"]}}\n')
+        self.assertEqual(self.propozycje(), {})
+
+    def test_obce_zmiany_w_ustawieniach_odmowa(self):
+        (self.a / ".claude/settings.json").write_text('{"permissions": {"allow": ["Read"]}}\n')
+        git(self.a, "add", "-A")
+        git(self.a, "commit", "-qm", "ustawienia")
+        (self.a / ".claude/settings.json").write_text('{"permissions": {"allow": ["Read", "Edit"]}}\n')
+        self.propozycja("npm", {"rodzaj": "ustawienie", "cel": "projekt", "dlaczego": "x"}, self.NPM)
+        with self.assertRaisesRegex(M.BladUzytkownika, "niezacommitowane"):
+            self.przejmij("propozycja:alfa:npm")
+        self.assertTrue((self.a / ".claude/do-centrali/npm.md").exists(), "propozycja zostaje")
+
+    def test_cel_projekt_tylko_dla_ustawien(self):
+        self.propozycja("z", {"rodzaj": "zasada", "cel": "projekt", "dlaczego": "x"}, "- Coś.\n")
+        self.assertIn("projekt", self.propozycje()["propozycja:alfa:z"]["blad"])
+
+    def test_stary_plik_ustawienia_bez_celu_dalej_do_wzoru(self):
+        self.propozycja("npm", {"rodzaj": "ustawienie", "dlaczego": "x"}, '{"permissions": {"allow": ["Bash(npm test)"]}}\n')
+        self.assertEqual(self.propozycje()["propozycja:alfa:npm"]["cel"], "wzor")
+
+
+class Nieczytelne(Pomocnicze):
+    """Propozycja, której edytor nie naniesie sam: treść do podejrzenia, powód i zlecenie dla sesji centrali."""
+
+    PROZA = "Zasada: kolory tylko ze zmiennych.\n\nNowy plik `narzedzia/style.js`:\n\n```js\nexport const x = 1;\n```\n"
+
+    def test_tresc_i_zlecenie(self):
+        self.propozycja("style", {"rodzaj": "ustawienie", "cel": "wzór", "dlaczego": "pilnuje stylów"}, self.PROZA)
+        p = self.propozycje()["propozycja:alfa:style"]
+        self.assertIn("JSON", p["blad"])
+        self.assertIn("export const x = 1;", p["tresc"])
+        self.assertTrue(p["tresc"].startswith("---\nrodzaj: ustawienie"), "cały plik, z nagłówkiem")
+        z = p["zlecenie"]
+        for fragment in ("alfa", str(self.a / ".claude/do-centrali/style.md"), "export const x = 1;", "JSON",
+                         "wzor/", "skrypty/globalne/", "Pomiń"):
+            self.assertIn(fragment, z)
+        with self.assertRaises(M.BladUzytkownika):
+            self.przejmij("propozycja:alfa:style")
+        self.akcja("pomin", "propozycja:alfa:style")
+        self.assertEqual(self.propozycje(), {})
+
+    def test_bez_naglowka_tez_ze_zleceniem(self):
+        p = self.a / ".claude/do-centrali/luzem.md"
+        p.parent.mkdir(parents=True)
+        p.write_text("Luźna notatka bez nagłówka.\n")
+        poz = self.propozycje()["propozycja:alfa:luzem"]
+        self.assertIn("nagłówka", poz["blad"])
+        self.assertIn("Luźna notatka bez nagłówka.", poz["zlecenie"])
 
 
 if __name__ == "__main__":

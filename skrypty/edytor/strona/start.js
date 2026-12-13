@@ -25,7 +25,7 @@
     przycisk.disabled = true;
     try {
       const w = await api(`centrala/${co}`, { id: p.id, ...dodatkowe });
-      komunikat(co === 'przejmij' ? `Commit ${w.commit} w centrali: ${p.nazwa} przejęty.${w.uwaga ? ' ' + w.uwaga : ''}`
+      komunikat(co === 'przejmij' ? `Commit ${w.commit} w ${w.gdzie || 'centrali'}: ${p.nazwa} ${w.gdzie ? 'wgrane' : 'przejęty'}.${w.uwaga ? ' ' + w.uwaga : ''}`
         : co === 'wgraj' ? (w.wgrane || []).join(' ') : `${p.nazwa}: pominięte do następnej zmiany.`);
     } catch (e) {
       komunikat(e.message, true);
@@ -33,11 +33,29 @@
     Edytor.odswiez();
   }
 
-  // Propozycja z projektu: powód i notatka od Claude'a, przełącznik celu (wzór / ogólne); plik nieczytelny
-  // i opis skilla do zbudowania w centrali – tylko „Pomiń” (opis z treścią do podejrzenia).
+  // Zlecenie dla sesji centrali do schowka; bez dostępu do schowka – zlecenie pokazane i zaznaczone pod wierszem.
+  async function kopiujZlecenie(p, przycisk) {
+    const napis = przycisk.textContent;
+    try {
+      await navigator.clipboard.writeText(p.zlecenie);
+      przycisk.textContent = 'Skopiowano – wklej w sesji centrali';
+    } catch {
+      const tresc = przycisk.closest('li').querySelector('.tresc-zmiany');
+      const pre = tresc.querySelector('pre.zlecenie') || el('pre', { class: 'zlecenie' }, p.zlecenie);
+      tresc.append(pre);
+      getSelection().selectAllChildren(pre);
+      przycisk.textContent = 'Zaznaczone – Ctrl+C';
+    }
+    setTimeout(() => { przycisk.textContent = napis; }, 3000);
+  }
+
+  // Propozycja z projektu: powód i notatka od Claude'a, przełącznik celu (wzór / ogólne); ustawienie samego projektu
+  // (cel „projekt”) – „Wgraj do projektu” z tym, co zmiana otwiera i zamyka. Plik, którego edytor nie naniesie sam,
+  // i opis skilla do zbudowania – treść, powód i zlecenie dla sesji centrali do skopiowania, z „Pomiń”.
   function wierszPropozycji(p) {
     let cel = p.cel;
     const bezPrzejecia = p.blad || p.opis_skilla;
+    const doProjektu = p.cel === 'projekt';
     const przelacznik = p.zmiana_celu ? el('div', { class: 'rzad przelacznik-roznic', role: 'group', 'aria-label': 'Dokąd w centrali' },
       Object.entries(CELE).map(([id, napis]) => el('button', {
         class: 'maly', 'aria-pressed': String(id === cel),
@@ -49,17 +67,23 @@
       }, napis))) : null;
     const roznica = p.roznica ? el('details', {}, el('summary', { class: 'male' }, 'Pokaż różnicę'),
       el('pre', {}, ...kolorujRoznice(p.roznica))) : null;
-    const przejmij = el('button', { class: 'glowny', onclick: () => akcja('przejmij', p, przejmij, { cel }) }, 'Przejmij');
+    const przejmij = el('button', { class: 'glowny', onclick: () => akcja('przejmij', p, przejmij, { cel }) },
+      doProjektu ? 'Wgraj do projektu' : 'Przejmij');
     const pomin = el('button', { class: 'maly', onclick: () => akcja('pomin', p, pomin) }, 'Pomiń');
+    const zlecenie = p.zlecenie ? el('button', { class: 'glowny', type: 'button', onclick: () => kopiujZlecenie(p, zlecenie) },
+      "Kopiuj zlecenie dla Claude'a") : null;
     return el('li', { class: 'projekt-start' },
       el('div', { class: 'tresc-zmiany' }, el('div', { class: 'nazwa' }, p.nazwa),
         el('div', { class: 'male' }, `${RODZAJE[p.rodzaj] || p.rodzaj} · ${p.opis}`),
-        p.blad ? el('div', { class: 'ostrzezenie' }, p.blad) : null,
+        p.blad ? el('div', { class: 'male notatka' }, `Edytor nie naniesie tego sam. ${p.blad}`) : null,
         p.dlaczego ? el('div', { class: 'male' }, `Dlaczego: ${p.dlaczego}`) : null,
         p.notatka ? el('div', { class: 'male notatka' }, p.notatka) : null,
-        p.opis_skilla ? el('details', {}, el('summary', { class: 'male' }, 'Pokaż opis'), el('pre', {}, p.tresc)) : null,
+        ...(p.otwiera || []).map(t => el('div', { class: 'ostrzezenie' }, 'Poluzowanie: ' + t)),
+        p.zamyka && p.zamyka.length ? el('div', { class: 'male' }, `Zaostrza: ${p.zamyka.join(', ')}`) : null,
+        p.opis_skilla || p.blad ? el('details', {}, el('summary', { class: 'male' }, p.opis_skilla ? 'Pokaż opis' : 'Pokaż treść'),
+          el('pre', {}, p.tresc)) : null,
         przelacznik, roznica),
-      el('div', { class: 'rzad' }, bezPrzejecia ? null : przejmij, pomin));
+      el('div', { class: 'rzad' }, bezPrzejecia ? zlecenie : przejmij, pomin));
   }
 
   function wierszZmiany(p) {

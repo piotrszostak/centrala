@@ -1,7 +1,9 @@
 """Propozycje do centrali, które Claude zapisuje w projekcie: .claude/do-centrali/<nazwa>.md, nagłówek jak w skillach
 (rodzaj: zasada | skill | ustawienie, cel: wzór | ogólne, dlaczego, opcjonalnie sekcja albo skill), pod nim treść.
 Zasada trafia na koniec sekcji (albo pliku) w CLAUDE.md wzoru albo w zasadach ogólnych centrali; skill projektu –
-do wzoru albo do skilli ogólnych; ustawienie (fragment JSON) – do ustawień wzoru (scalenie, listy bez powtórzeń).
+do wzoru albo do skilli ogólnych; ustawienie (fragment JSON) – do ustawień wzoru (scalenie, listy bez powtórzeń),
+a z „cel: projekt” – do .claude/settings.json samego projektu („Wgraj do projektu”: commit w projekcie, plik
+propozycji znika; agent w projekcie nie może sam zmienić swoich ustawień). Ustawienie bez celu albo z innym – wzór.
 Pozycja znika, gdy cel już ma tę treść, a po przejęciu albo „Pomiń” – do kolejnej zmiany pliku propozycji.
 
 Zasada:
@@ -13,8 +15,8 @@ Zasada:
 - Punkt listy, który już jest w pliku, nie jest dopisywany drugi raz. Punkt podobny do istniejącego punktu listy
   (difflib, podobieństwo co najmniej PODOBNE) zastępuje go w miejscu, razem z jego wciętymi wierszami; reszta na koniec sekcji.
 
-Skill, którego projekt nie ma (Claude opisał go, a nie zbudował): pozycja „opis skilla” z treścią do podejrzenia
-i samym „Pomiń” – zbudować go trzeba w sesji centrali."""
+Skill, którego projekt nie ma (Claude opisał go, a nie zbudował), i plik, którego edytor nie naniesie sam (np. proza
+z nowym plikiem zamiast JSON-a): pozycja z treścią do podejrzenia, zleceniem dla sesji centrali i samym „Pomiń”."""
 import copy
 import difflib
 import hashlib
@@ -29,10 +31,11 @@ import uprawnienia as U
 FOLDER = ".claude/do-centrali"
 DAWNY_FOLDER = ".claude/do-startera"  # projekty sprzed zmiany nazwy: czytany obok nowego, nowy ma pierwszeństwo
 KATALOG = "formularz/katalog.js"  # każdy skill centrali musi mieć tu wpis (testy/formularz/test_katalog.py)
-WZOR, OGOLNE = "wzor", "ogolne"
+WZOR, OGOLNE, PROJEKT = "wzor", "ogolne", "projekt"
 CELE = {"wzor": WZOR, "wzór": WZOR, "ogolne": OGOLNE, "ogólne": OGOLNE}
 RODZAJE = ("zasada", "skill", "ustawienie")
 NAZWY_CELU = {WZOR: "wzór", OGOLNE: "ogólne (~/.claude)"}
+RESTART = "Zacznij w {0} nową sesję Claude Code (restart), bo ustawienia wczytuje ona przy starcie."
 PODOBNE = 0.8  # od tego podobieństwa (difflib.SequenceMatcher.ratio) nowy punkt listy zastępuje istniejący
 ZNACZNIKI_NOTATKI = ("uwaga dla edytora", "notatka dla edytora", "sprawdzenie")
 OPIS_SKILLA = "opis skilla – poproś Claude'a w centrali o zbudowanie, potem Pomiń"
@@ -53,7 +56,13 @@ def czytaj(tekst):
         raise M.BladUzytkownika(f"pole „rodzaj” musi być jednym z: {', '.join(RODZAJE)}")
     if rodzaj == "skill" and not naglowek.get("skill"):
         raise M.BladUzytkownika("skill bez pola „skill” (nazwa skilla w projekcie)")
-    naglowek["cel"] = WZOR if rodzaj == "ustawienie" else CELE.get(naglowek.get("cel", "").lower(), WZOR)
+    cel = naglowek.get("cel", "").lower()
+    if cel == PROJEKT and rodzaj != "ustawienie":
+        raise M.BladUzytkownika("cel „projekt” jest tylko dla ustawień (rodzaj: ustawienie)")
+    if rodzaj == "ustawienie":
+        naglowek["cel"] = PROJEKT if cel == PROJEKT else WZOR
+    else:
+        naglowek["cel"] = CELE.get(cel, WZOR)
     return naglowek, m.group(2).strip("\n") + "\n"
 
 
@@ -159,7 +168,9 @@ def plan(miejsca, og, m, naglowek, tresc, cel):
     """(miejsce docelowe, plan) albo (miejsce, None), gdy cel już ma tę treść."""
     wzor = next(x for x in miejsca if x.wzor)
     rodzaj = naglowek["rodzaj"]
-    cel = WZOR if rodzaj == "ustawienie" else cel
+    cel = naglowek["cel"] if rodzaj == "ustawienie" else cel
+    if cel == PROJEKT:
+        return m, _plan_projektu(m, naglowek, tresc)
     docel = wzor if cel == WZOR else og
     if rodzaj == "zasada":
         sciezka = "CLAUDE.md" if cel == WZOR else G.ZASADY
@@ -188,6 +199,44 @@ def plan(miejsca, og, m, naglowek, tresc, cel):
     return docel, M.Plan(f"ustawienie z {m.nazwa} (wzór)", [M.Zmiana(U.PLIK, U._format(obecny, stare, nowe))])
 
 
+def _ustawienia(m):
+    """Ustawienia projektu przed zmianą (pusty obiekt bez pliku); zepsuty JSON – BladUzytkownika."""
+    tekst = m.czytaj(U.PLIK)
+    try:
+        dane = json.loads(tekst) if tekst is not None else {}
+    except ValueError as e:
+        raise M.BladUzytkownika(f"{U.PLIK} w {m.nazwa} to niepoprawny JSON ({e}): popraw go najpierw")
+    if not isinstance(dane, dict):
+        raise M.BladUzytkownika(f"{U.PLIK} w {m.nazwa} nie zawiera obiektu JSON")
+    return dane
+
+
+def _plan_projektu(m, naglowek, tresc):
+    obecny = m.czytaj(U.PLIK)
+    stare = _ustawienia(m) if obecny is not None else {"$schema": U.SCHEMAT}
+    nowe = copy.deepcopy(stare)
+    _scal(nowe, _json(tresc))
+    if nowe == stare:
+        return None
+    dlaczego = naglowek.get("dlaczego", "")
+    return M.Plan(f"uprawnienia: propozycja Claude'a{' – ' + dlaczego if dlaczego else ''}",
+                  [M.Zmiana(U.PLIK, U._format(obecny, stare, nowe))])
+
+
+def _zlecenie(m, plik, tekst, powod):
+    """Gotowe polecenie dla sesji centrali: propozycja, której edytor nie naniesie sam."""
+    return (f"Propozycja z projektu {m.nazwa} czeka w edytorze centrali, ale edytor nie naniesie jej sam: {powod}\n\n"
+            f"Plik: {plik}\n\nTreść pliku:\n\n````markdown\n{tekst.rstrip()}\n````\n\n"
+            "Co zrobić:\n"
+            "1. Oceń, czy propozycja przyda się innym projektom. Jeśli tak, nanieś ją w centrali: dla nowych projektów "
+            "we wzorze (`wzor/`), dla wszystkich sesji w ogólnych (`skrypty/globalne/`); nowy plik albo narzędzie – "
+            f"obok podobnych. Jeśli dotyczy tylko projektu {m.nazwa}, powiedz mi to i niczego nie zmieniaj.\n"
+            "2. Trzymaj się zasad centrali (CLAUDE.md, katalog formularza, wpis w docs/decyzje.md), sprawdź testami "
+            "i zacommituj.\n"
+            "3. Pliku w projekcie nie zmieniaj. Na koniec przypomnij mi, żebym przy tej propozycji w edytorze "
+            "kliknął „Pomiń”.\n")
+
+
 def _opis_skilla(m, naglowek):
     return naglowek["rodzaj"] == "skill" and not SK._pliki(m, SK.WLACZONE, naglowek["skill"])
 
@@ -211,8 +260,15 @@ def _pliki(m):
 def _tytul(naglowek, tresc, plik):
     if naglowek.get("rodzaj") == "skill":
         return naglowek.get("skill", plik.stem)
+    if naglowek.get("rodzaj") == "ustawienie":  # pierwsza linia to „```json” albo „{”
+        return plik.stem
     pierwsza = next((x.strip("- ").strip() for x in tresc.splitlines() if x.strip()), plik.stem)
     return pierwsza if len(pierwsza) <= 70 else pierwsza[:67] + "…"
+
+
+def _pokaz(docel, sciezka):
+    """Ścieżka w różnicy; w projekcie z jego nazwą, żeby nie pomylić z plikiem centrali."""
+    return M.pokaz(docel, sciezka) if docel.wzor or docel.ogolne else f"{docel.nazwa}/{sciezka}"
 
 
 def pozycje(miejsca, og):
@@ -230,21 +286,29 @@ def pozycje(miejsca, og):
                 if _opis_skilla(m, naglowek):
                     wynik.append({**p, "rodzaj": "skill", "nazwa": naglowek["skill"], "cel": naglowek["cel"],
                                   "dlaczego": naglowek.get("dlaczego", ""), "opis": OPIS_SKILLA, "opis_skilla": True,
-                                  "tresc": tresc})
+                                  "tresc": tresc, "zlecenie": _zlecenie(
+                                      m, plik, tekst, f"to opis skilla „{naglowek['skill']}”, którego projekt nie ma – "
+                                      "trzeba go zbudować.")})
                     continue
                 docel, pl = plan(miejsca, og, m, naglowek, tresc, naglowek["cel"])
             except M.BladUzytkownika as blad:
-                wynik.append({**p, "blad": f"Plik {folder}/{plik.name}: {blad}.", "opis": "propozycja nieczytelna"})
+                powod = f"Plik {folder}/{plik.name}: {blad}."
+                wynik.append({**p, "blad": powod, "opis": "propozycja nieczytelna – zrób ją w sesji centrali",
+                              "tresc": tekst, "zlecenie": _zlecenie(m, plik, tekst, powod)})
                 continue
             if pl is None:
                 continue
             notatka = rozdziel(tresc)[1] if naglowek["rodzaj"] == "zasada" else ""
             if notatka:
                 p["notatka"] = notatka
+            p["opis"] = f"propozycja z {m.nazwa}"
+            if naglowek["cel"] == PROJEKT:
+                p["otwiera"], p["zamyka"] = U.skutki(miejsca, m.id, _ustawienia(m), json.loads(pl.zmiany[0].nowa))
+                p["opis"] = f"ustawienie tylko dla {m.nazwa}"
             wynik.append({**p, "rodzaj": naglowek["rodzaj"], "nazwa": _tytul(naglowek, tresc, plik), "cel": naglowek["cel"],
-                          "dlaczego": naglowek.get("dlaczego", ""), "opis": f"propozycja z {m.nazwa}",
+                          "dlaczego": naglowek.get("dlaczego", ""),
                           "zmiana_celu": naglowek["rodzaj"] != "ustawienie",
-                          "roznica": "".join(M.roznica_wzgledem(docel.czytaj(z.sciezka), z.nowa, M.pokaz(docel, z.sciezka))
+                          "roznica": "".join(M.roznica_wzgledem(docel.czytaj(z.sciezka), z.nowa, _pokaz(docel, z.sciezka))
                                              for z in pl.zmiany)})
     return wynik
 
@@ -260,6 +324,8 @@ def przejmij(miejsca, og, pozycja, cel=None):
     docel, pl = plan(miejsca, og, m, naglowek, tresc, cel)
     if pl is None:
         raise M.BladUzytkownika("Cel ma już tę treść: nie ma czego przejmować.")
+    if docel is m:
+        return _wgraj_do_projektu(m, pl, plik)
     if docel.ogolne:
         _, skrot, wgrane = G.zapisz(docel, pl, M.znacznik(docel, pl))
         wynik = {"commit": skrot, "wgrane": wgrane, "opis": pl.opis}
@@ -271,6 +337,21 @@ def przejmij(miejsca, og, pozycja, cel=None):
         wynik["uwaga"] = (f"Nowy skill {naglowek['skill']}: dopisz go do formularz/katalog.js i KATALOG.md "
                           "(np. w sesji centrali) – pilnuje tego test katalogu.")
     return wynik
+
+
+def _wgraj_do_projektu(m, pl, plik):
+    """Ustawienia do projektu z commitem w nim. Plik propozycji: zacommitowany i bez zmian – usunięty w tym samym
+    commicie; nieśledzony – usunięty po commicie; śledzony ze zmianami – zostaje (pozycja i tak znika)."""
+    sciezka = str(plik.resolve().relative_to(m.repo.resolve()))
+    sledzony = M._git(m.repo, "ls-files", "--error-unmatch", "--", sciezka).returncode == 0
+    if sledzony and sciezka not in M._zmienione(m.repo):
+        pl.zmiany.append(M.Zmiana(str(plik.resolve().relative_to(m.tresc.resolve())), None))
+    dziennik = M.Dziennik()
+    M.zapisz(m, pl, M.znacznik(m, pl), dziennik)
+    skrot = M.zacommituj(m, dziennik)
+    if not sledzony:
+        plik.unlink(missing_ok=True)
+    return {"commit": skrot, "gdzie": m.nazwa, "wgrane": [], "opis": pl.opis, "uwaga": RESTART.format(m.nazwa)}
 
 
 def _w_katalogu(centrala, nazwa):
