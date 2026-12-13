@@ -43,10 +43,8 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 ## Otwarte sprawy
 
 - Progi audytu poziomu to założenia (`skrypty/edytor/audyt.py`); dlad wychodzi „w porządku” mimo 27 zgód.
-- `uprawnienia._format` przepisuje wcięcia innych linii `settings.json` przy dodaniu wyjątku.
+- Przepisy i dlad czekają na `/aktualizuj-projekt` w swoich sesjach; przepisy nie ma zapisanego poziomu (`.claude/poziom`).
 - Niesprawdzone: prawdziwy schowek („Kopiuj zlecenie”), „ogranicz ruch” w szufladzie, audyt projektu z kontenerem, rozmowa w kontenerze.
-- Dymek „Commit …” zasłania przyciski w oknie poziomu.
-- `/aktualizuj-projekt` dla projektów ze starym plikiem `starter-wersja`.
 
 ## Czego centrala nie robi
 

@@ -74,6 +74,8 @@ const Edytor = (() => {
       el('button', { class: 'maly', 'aria-label': 'Zamknij komunikat', onclick: () => komunikat('') }, '×'));
     k.className = blad ? 'blad' : '';
     k.hidden = !tekst;
+    // Komunikat wisi u dołu ekranu: panel i strona dostają pod spodem tyle miejsca, żeby dało się przewinąć do przycisków.
+    document.body.style.setProperty('--miejsce-na-komunikat', tekst ? `${window.innerHeight - k.getBoundingClientRect().top}px` : '0px');
   }
 
   // Pasek boczny: „Do zrobienia” z licznikiem spraw (start.js), projekty z plakietką stanu aktualizacji
