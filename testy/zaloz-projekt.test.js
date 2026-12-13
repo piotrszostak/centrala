@@ -363,7 +363,7 @@ test('rekomendacja: wszystkie 16 kombinacji odpowiedzi', () => {
   for (const kod of ['wlasny', 'cudzy']) for (const poza of ['t', 'n']) for (const sekrety of ['t', 'n'])
     for (const gdzie of ['aplikacja', 'terminal']) {
       let poziom;
-      if (poza === 't') poziom = 'pytania';
+      if (poza === 't') poziom = 'izolacja';
       else if (kod === 'cudzy') poziom = gdzie === 'terminal' ? 'kontener' : 'izolacja';
       else poziom = 'izolacja';
       oczekiwane.push([kod, poza, sekrety, gdzie, poziom]);
@@ -379,9 +379,10 @@ test('rekomendacja: wszystkie 16 kombinacji odpowiedzi', () => {
     assert.strictEqual(polecany, poziom, `${kod} ${poza} ${sekrety} ${gdzie}`);
     assert.match(powod, new RegExp(`^Polecam: ${NUMERY[poziom]}\\. .+ – .+\\.$`));
     if (kod === 'cudzy' && poza === 'n' && gdzie === 'aplikacja') assert.match(powod, /kontener odpada, bo działa tylko w terminalu/);
-    if (poziom === 'pytania' && sekrety === 't') assert.match(powod, /sekret/);
+    if (poza === 't') assert.match(powod, /wyjątk.*edytor/);
   });
   assert.ok(!wyniki.some(([p]) => p === 'swobodnie'), 'swobodnie nigdy nie jest polecane automatycznie');
+  assert.ok(!wyniki.some(([p]) => p === 'pytania'), 'pytania nie są polecane automatycznie (za dużo zgód)');
 });
 
 // Stałe zapisy sprzed przeniesienia opisów do skrypty/poziomy-opisy.txt: przewodnik ma wyglądać tak samo.

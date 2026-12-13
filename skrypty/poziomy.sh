@@ -79,10 +79,11 @@ poziom_z_wartosci() {
 }
 
 # Rekomendacja z czterech odpowiedzi: KOD (wlasny|cudzy), POZA (t|n: rzeczy spoza folderu projektu),
-# SEKRETY (t|n), GDZIE (aplikacja|terminal). Swobodnie nigdy nie jest polecane automatycznie.
+# SEKRETY (t|n), GDZIE (aplikacja|terminal). Swobodnie i pytania nigdy nie są polecane automatycznie
+# (pytania: za dużo zgód; rzeczy spoza folderu otwierają wyjątki izolacji wgrywane w edytorze).
 poziom_polecany() {
   local kod=$1 poza=$2 gdzie=$4
-  if [ "$poza" = t ]; then echo pytania
+  if [ "$poza" = t ]; then echo izolacja
   elif [ "$kod" = cudzy ] && [ "$gdzie" = terminal ]; then echo kontener
   else echo izolacja
   fi
@@ -95,7 +96,10 @@ poziom_powod() {
   case "$p" in
     kontener) powod="kod jest cudzy i wszystko mieści się w folderze projektu, a kontener odcina go od reszty komputera" ;;
     izolacja)
-      if [ "$kod" = cudzy ]; then
+      if [ "$poza" = t ]; then
+        powod="Claude potrzebuje rzeczy spoza folderu projektu, ale zamiast zgody na każdą akcję dostanie tylko potrzebne wyjątki (folder, program, domena): agent je zaproponuje, a Ty wgrasz je jednym kliknięciem w edytorze centrali"
+        [ "$sekrety" = n ] || powod="$powod; przy sekretach czytaj uważnie, co wyjątek otwiera"
+      elif [ "$kod" = cudzy ]; then
         powod="kod jest cudzy i wszystko mieści się w folderze projektu; kontener odpada, bo działa tylko w terminalu, nie w aplikacji"
       else
         powod="kod jest Twój i wszystko mieści się w folderze projektu"
