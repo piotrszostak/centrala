@@ -62,7 +62,9 @@
     if (!d.open) d.showModal();
   }
 
+  // Komunikat z poprzedniej próby znika na starcie: przy oknie z krokami dla agenta nic innego go nie zastąpi.
   async function aktualizuj(m) {
+    komunikat('');
     try {
       const w = await nanies(m);
       if (w.przygotowane) oknoKonfliktow(w, m);
@@ -79,6 +81,7 @@
   // Wszystkie projekty w tyle po kolei; na koniec jedno okno z wynikiem każdego.
   async function aktualizujWszystkie(projekty) {
     const wyniki = [];
+    komunikat('');
     for (const m of projekty) {
       try {
         const w = await nanies(m);
