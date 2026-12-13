@@ -1,5 +1,5 @@
 """Zasady w macierzy edytora: punkty listy z CLAUDE.md w sekcjach (# i ##); wyłączone w .claude/zasady-wylaczone.md.
-Zasady ogólne: wersja zasad w starterze (skrypty/globalne/…/CLAUDE.md, wgrywana do ~/.claude/CLAUDE.md), wyłączone
+Zasady ogólne: wersja zasad w centrali (skrypty/globalne/…/CLAUDE.md, wgrywana do ~/.claude/CLAUDE.md), wyłączone
 w zasady-wylaczone.md obok niej.
 
 Rozbiór zachowuje każdy znak pliku: złożenie niezmienionego rozbioru daje ten sam tekst, a zmiana dotyka tylko punktu.
@@ -13,7 +13,7 @@ from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, pokaz,
 
 NAZWA = "zasady"
 PLIK = "CLAUDE.md"
-PLIK_OGOLNY = ".claude/CLAUDE.md"  # w kolumnie ogólnych (przekierowany do pliku wersji w starterze)
+PLIK_OGOLNY = ".claude/CLAUDE.md"  # w kolumnie ogólnych (przekierowany do pliku wersji w centrali)
 WYLACZONE = ".claude/zasady-wylaczone.md"
 POMIJANE_SEKCJE = {"ten projekt"}  # treść z natury inna w każdym projekcie
 NAGLOWEK_SEKCJI = re.compile(r"#{1,2}[ \t]")

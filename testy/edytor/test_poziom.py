@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-STARTER = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
+CENTRALA = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(CENTRALA / "skrypty" / "edytor"))
 
 import miejsca as M  # noqa: E402
 import poziom as P  # noqa: E402
@@ -50,27 +50,27 @@ class Poziom(unittest.TestCase):
         (self.dir / ".claude" / "poziom").write_text("cokolwiek\n", encoding="utf-8")
         self.assertEqual(P.poziom_projektu(self.dir), ("izolacja", "rozpoznany"))
 
-    def test_plik_ustawien_poziomu_istnieje_w_starterze(self):
+    def test_plik_ustawien_poziomu_istnieje_w_centrali(self):
         for p in P.POZIOMY:
-            self.assertTrue(P.plik_ustawien(STARTER, p).is_file(), p)
+            self.assertTrue(P.plik_ustawien(CENTRALA, p).is_file(), p)
         # zestawy 2 i 4 to osobne pliki (na start o tej samej treści), żeby edytor zmieniał je osobno
-        self.assertNotEqual(P.plik_ustawien(STARTER, "kontener"), P.plik_ustawien(STARTER, "pytania"))
+        self.assertNotEqual(P.plik_ustawien(CENTRALA, "kontener"), P.plik_ustawien(CENTRALA, "pytania"))
 
     def test_plik_ustawien_zgodny_ze_skryptem(self):
         import subprocess
         for p in P.POZIOMY:
-            wynik = subprocess.run(["bash", "-c", f'. "{STARTER}/skrypty/poziomy.sh"; poziom_plik_ustawien {p}'],
+            wynik = subprocess.run(["bash", "-c", f'. "{CENTRALA}/skrypty/poziomy.sh"; poziom_plik_ustawien {p}'],
                                    capture_output=True, text=True, check=True).stdout.strip()
-            self.assertEqual(P.plik_ustawien(STARTER, p), STARTER / wynik, p)
+            self.assertEqual(P.plik_ustawien(CENTRALA, p), CENTRALA / wynik, p)
 
     def test_nazwy_zgodne_z_przewodnikiem_w_terminalu(self):
-        tekst = (STARTER / "skrypty" / "poziomy.sh").read_text(encoding="utf-8")
+        tekst = (CENTRALA / "skrypty" / "poziomy.sh").read_text(encoding="utf-8")
         for p in P.POZIOMY:
             self.assertIn(f'{p}) echo "{P.NAZWY[p]}"', tekst)
 
     def test_plik_ze_skryptu_czyta_edytor(self):
         import subprocess
-        wynik = subprocess.run(["bash", "-c", f'. "{STARTER}/skrypty/poziomy.sh"; tresc_poziomu kontener'],
+        wynik = subprocess.run(["bash", "-c", f'. "{CENTRALA}/skrypty/poziomy.sh"; tresc_poziomu kontener'],
                                capture_output=True, text=True, check=True).stdout
         self.assertEqual(wynik, P.tresc_pliku("kontener"))
         (self.dir / ".claude" / "poziom").write_text(wynik, encoding="utf-8")
@@ -82,27 +82,27 @@ class OpisyPoziomow(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.starter = Path(self.tmp.name)
-        (self.starter / "skrypty").mkdir()
+        self.centrala = Path(self.tmp.name)
+        (self.centrala / "skrypty").mkdir()
         for nazwa in ("poziomy.sh", P.PLIK_OPISOW.split("/")[-1]):
-            shutil.copy(STARTER / "skrypty" / nazwa, self.starter / "skrypty" / nazwa)
-        self.plik = self.starter / P.PLIK_OPISOW
+            shutil.copy(CENTRALA / "skrypty" / nazwa, self.centrala / "skrypty" / nazwa)
+        self.plik = self.centrala / P.PLIK_OPISOW
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def bash(self, komenda, starter=None):
-        return subprocess.run(["bash", "-c", f'. "{starter or self.starter}/skrypty/poziomy.sh"; {komenda}'],
+    def bash(self, komenda, centrala=None):
+        return subprocess.run(["bash", "-c", f'. "{centrala or self.centrala}/skrypty/poziomy.sh"; {komenda}'],
                               capture_output=True, text=True, check=True).stdout
 
     def test_odczyt_zgodny_z_przewodnikiem(self):
-        opisy = P.opisy_poziomow(STARTER)
+        opisy = P.opisy_poziomow(CENTRALA)
         self.assertEqual([(o["id"], o["numer"], o["nazwa"]) for o in opisy],
                          [(p, i + 1, P.NAZWY[p]) for i, p in enumerate(P.POZIOMY)])
         for o in opisy:
-            self.assertEqual(o["zdanie"], self.bash(f"poziom_zdanie {o['id']}", STARTER).rstrip("\n"))
+            self.assertEqual(o["zdanie"], self.bash(f"poziom_zdanie {o['id']}", CENTRALA).rstrip("\n"))
             punkty = []  # linie przewodnika „  + tekst” i dalszy ciąg punktu z głębszym wcięciem
-            for linia in self.bash(f"poziom_szczegoly {o['id']}", STARTER).splitlines():
+            for linia in self.bash(f"poziom_szczegoly {o['id']}", CENTRALA).splitlines():
                 if linia.startswith("    "):
                     punkty[-1]["tekst"] += " " + linia.strip()
                 else:
@@ -114,15 +114,15 @@ class OpisyPoziomow(unittest.TestCase):
 
     def test_zapis_jednego_poziomu_reszta_pliku_bez_zmian(self):
         przed = self.plik.read_text(encoding="utf-8")
-        inne = [o for o in P.opisy_poziomow(self.starter) if o["id"] != "pytania"]
-        wynik = P.zapisz_opis_poziomu(self.starter, "pytania", " Nowe zdanie. ",
+        inne = [o for o in P.opisy_poziomow(self.centrala) if o["id"] != "pytania"]
+        wynik = P.zapisz_opis_poziomu(self.centrala, "pytania", " Nowe zdanie. ",
                                       [{"rodzaj": "+", "tekst": "zaleta"}, {"rodzaj": "−", "tekst": "wada"},
                                        {"rodzaj": "!", "tekst": " wymaganie "}])
         oczekiwany = {"id": "pytania", "numer": 2, "nazwa": "Projekt i pytania", "zdanie": "Nowe zdanie.",
                       "szczegoly": [{"rodzaj": "+", "tekst": "zaleta"}, {"rodzaj": "−", "tekst": "wada"},
                                     {"rodzaj": "!", "tekst": "wymaganie"}]}
         self.assertEqual(wynik, oczekiwany)
-        po = P.opisy_poziomow(self.starter)
+        po = P.opisy_poziomow(self.centrala)
         self.assertEqual(po[1], oczekiwany)
         self.assertEqual([o for o in po if o["id"] != "pytania"], inne)
         self.assertEqual(self.bash("poziom_zdanie pytania"), "Nowe zdanie.\n")
@@ -133,15 +133,15 @@ class OpisyPoziomow(unittest.TestCase):
 
     def test_zapis_bez_zmian_zostawia_plik_co_do_bajtu(self):
         przed = self.plik.read_bytes()
-        for o in P.opisy_poziomow(self.starter):
-            P.zapisz_opis_poziomu(self.starter, o["id"], o["zdanie"], o["szczegoly"])
+        for o in P.opisy_poziomow(self.centrala):
+            P.zapisz_opis_poziomu(self.centrala, o["id"], o["zdanie"], o["szczegoly"])
         self.assertEqual(self.plik.read_bytes(), przed)
 
     def test_zapis_bez_punktow_i_ostatniego_poziomu(self):
-        P.zapisz_opis_poziomu(self.starter, "kontener", "Tylko zdanie.", [])
-        self.assertEqual(P.opisy_poziomow(self.starter)[3]["szczegoly"], [])
+        P.zapisz_opis_poziomu(self.centrala, "kontener", "Tylko zdanie.", [])
+        self.assertEqual(P.opisy_poziomow(self.centrala)[3]["szczegoly"], [])
         self.assertEqual(self.bash("poziom_zdanie kontener; poziom_szczegoly kontener"), "Tylko zdanie.\n")
-        self.assertEqual(P.opisy_poziomow(self.starter)[2], P.opisy_poziomow(STARTER)[2])
+        self.assertEqual(P.opisy_poziomow(self.centrala)[2], P.opisy_poziomow(CENTRALA)[2])
 
     def test_zle_dane_odrzucone_bez_zmiany_pliku(self):
         przed = self.plik.read_bytes()
@@ -165,19 +165,19 @@ class OpisyPoziomow(unittest.TestCase):
         for poziom, zdanie, szczegoly in zle:
             with self.subTest(poziom=poziom, zdanie=zdanie, szczegoly=szczegoly):
                 with self.assertRaises(M.BladUzytkownika):
-                    P.zapisz_opis_poziomu(self.starter, poziom, zdanie, szczegoly)
+                    P.zapisz_opis_poziomu(self.centrala, poziom, zdanie, szczegoly)
         self.assertEqual(self.plik.read_bytes(), przed)
 
     def test_brak_pliku_albo_sekcji_to_czytelny_blad(self):
         tekst = self.plik.read_text(encoding="utf-8")
         self.plik.write_text(tekst.replace("[kontener]", "[inny]"), encoding="utf-8")
         with self.assertRaises(M.BladUzytkownika):
-            P.opisy_poziomow(self.starter)
+            P.opisy_poziomow(self.centrala)
         with self.assertRaises(M.BladUzytkownika):
-            P.zapisz_opis_poziomu(self.starter, "kontener", "Zdanie.", [])
+            P.zapisz_opis_poziomu(self.centrala, "kontener", "Zdanie.", [])
         self.plik.unlink()
         with self.assertRaises(M.BladUzytkownika):
-            P.opisy_poziomow(self.starter)
+            P.opisy_poziomow(self.centrala)
 
 
 if __name__ == "__main__":

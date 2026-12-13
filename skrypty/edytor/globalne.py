@@ -1,6 +1,6 @@
-"""Skille i zasady ogólne: źródło w starterze (skrypty/globalne/), zapis z commitem w starterze i od razu wgranie
+"""Skille i zasady ogólne: źródło w centrali (skrypty/globalne/), zapis z commitem w centrali i od razu wgranie
 do ~/.claude tym samym skryptem co ./zainstaluj-globalne (skrypty/wgraj_globalne.sh, poprzednia wersja odłożona).
-Rozjazd: plik w ~/.claude różni się od startera (zmiana z innego projektu albo ręczna)."""
+Rozjazd: plik w ~/.claude różni się od centrali (zmiana z innego projektu albo ręczna)."""
 import os
 import subprocess
 from pathlib import Path
@@ -8,7 +8,7 @@ from pathlib import Path
 import miejsca as M
 
 GLOBALNE = "skrypty/globalne"
-WYBOR = "zasady-globalne.wybor"  # w starterze, poza gitem: krotka albo pelna; zapisuje ./zainstaluj-globalne
+WYBOR = "zasady-globalne.wybor"  # w centrali, poza gitem: krotka albo pelna; zapisuje ./zainstaluj-globalne
 WERSJE = {"krotka": "skrypty/globalne/CLAUDE.md", "pelna": "skrypty/globalne/osobiste/CLAUDE.md"}
 NAZWY_WERSJI = {"krotka": "krótka", "pelna": "pełna"}
 DOMYSLNA = "pelna"  # bez znanej wersji kolumna pokazuje pełną (tam przejmuje też przejmij-globalne)
@@ -19,11 +19,11 @@ NIEZNANA = ("nie wiem, której wersji zasad używasz w ~/.claude/CLAUDE.md (brak
             "ani do krótkiej, ani do pełnej). Uruchom ./zainstaluj-globalne i wybierz wersję.")
 
 
-def wersja_zasad(starter, dom):
+def wersja_zasad(centrala, dom):
     """(krotka|pelna, skąd: wybor|tresc) albo (None, None): zapamiętany wybór, a bez niego treść ~/.claude/CLAUDE.md."""
-    starter, dom = Path(starter), Path(dom)
+    centrala, dom = Path(centrala), Path(dom)
     try:
-        zapis = (starter / WYBOR).read_text(encoding="utf-8").strip()
+        zapis = (centrala / WYBOR).read_text(encoding="utf-8").strip()
     except OSError:
         zapis = ""
     if zapis:
@@ -34,24 +34,24 @@ def wersja_zasad(starter, dom):
         return None, None
     for wersja in (DOMYSLNA, *(w for w in WERSJE if w != DOMYSLNA)):
         try:
-            if (starter / WERSJE[wersja]).read_bytes() == obecne:
+            if (centrala / WERSJE[wersja]).read_bytes() == obecne:
                 return wersja, "tresc"
         except OSError:
             pass
     return None, None
 
 
-def miejsce(starter, dom):
-    """Kolumna ogólnych dla skilli i zasad: pliki startera pod ścieżkami jak w ~/.claude."""
-    starter, dom = Path(starter).resolve(), Path(dom).resolve()
-    g = starter / GLOBALNE
-    zasady = starter / WERSJE[wersja_zasad(starter, dom)[0] or DOMYSLNA]
-    return M.Miejsce(M.OGOLNE, "Ogólne (~/.claude)", starter, g, ogolne=True, dom=dom, przekierowania=(
+def miejsce(centrala, dom):
+    """Kolumna ogólnych dla skilli i zasad: pliki centrali pod ścieżkami jak w ~/.claude."""
+    centrala, dom = Path(centrala).resolve(), Path(dom).resolve()
+    g = centrala / GLOBALNE
+    zasady = centrala / WERSJE[wersja_zasad(centrala, dom)[0] or DOMYSLNA]
+    return M.Miejsce(M.OGOLNE, "Ogólne (~/.claude)", centrala, g, ogolne=True, dom=dom, przekierowania=(
         (SKILLE, g / "skills"), (SKILLE_WYL, g / "skille-wylaczone"),
         (ZASADY, zasady), (ZASADY_WYL, zasady.parent / "zasady-wylaczone.md")))
 
 
-# --- porównanie startera z ~/.claude
+# --- porównanie centrali z ~/.claude
 
 def _bajty(folder):
     """Pliki skilla (bez __pycache__) jako ścieżka względna → zawartość."""
@@ -67,13 +67,13 @@ def _w_claude(og, sciezka):
 
 
 def stan_skilla(og, nazwa):
-    """jest | rozjazd | nie-wgrany | tylko-w-claude | wylaczony | brak: skill w starterze względem ~/.claude/skills."""
-    w_starterze = og.plik(f"{SKILLE}/{nazwa}")
+    """jest | rozjazd | nie-wgrany | tylko-w-claude | wylaczony | brak: skill w centrali względem ~/.claude/skills."""
+    w_centrali = og.plik(f"{SKILLE}/{nazwa}")
     w_claude = _w_claude(og, f"{SKILLE}/{nazwa}")
-    if (w_starterze / "SKILL.md").is_file():
+    if (w_centrali / "SKILL.md").is_file():
         if not w_claude.is_dir():
             return "nie-wgrany"
-        return "jest" if _bajty(w_starterze) == _bajty(w_claude) else "rozjazd"
+        return "jest" if _bajty(w_centrali) == _bajty(w_claude) else "rozjazd"
     if (w_claude / "SKILL.md").is_file():
         return "tylko-w-claude"
     return "wylaczony" if (og.plik(f"{SKILLE_WYL}/{nazwa}") / "SKILL.md").is_file() else "brak"
@@ -103,19 +103,19 @@ def _tekst(p):
 
 
 def roznica_skilla(og, nazwa):
-    """Różnica starter → ~/.claude dla skilla w rozjeździe (pliki tekstowe)."""
-    starter = _bajty(og.plik(f"{SKILLE}/{nazwa}"))
+    """Różnica centrala → ~/.claude dla skilla w rozjeździe (pliki tekstowe)."""
+    centrala = _bajty(og.plik(f"{SKILLE}/{nazwa}"))
     claude = _bajty(_w_claude(og, f"{SKILLE}/{nazwa}"))
     wynik = []
-    for s in sorted(set(starter) | set(claude), key=lambda s: (s != "SKILL.md", s)):
-        if starter.get(s) == claude.get(s):
+    for s in sorted(set(centrala) | set(claude), key=lambda s: (s != "SKILL.md", s)):
+        if centrala.get(s) == claude.get(s):
             continue
         try:
-            a, b = (x.decode("utf-8") if x is not None else None for x in (starter.get(s), claude.get(s)))
+            a, b = (x.decode("utf-8") if x is not None else None for x in (centrala.get(s), claude.get(s)))
         except UnicodeDecodeError:
             wynik.append(f"Plik binarny {s} różni się.\n")
             continue
-        wynik.append(M.roznica_wzgledem(a, b, s).replace(f"{s} (odniesienie)", f"starter/{s}")
+        wynik.append(M.roznica_wzgledem(a, b, s).replace(f"{s} (odniesienie)", f"centrala/{s}")
                      .replace(f"{s} (tutaj)", f"~/.claude/skills/{nazwa}/{s}"))
     return "".join(wynik)
 
@@ -136,12 +136,12 @@ def stan_zasad(og):
         stan = "rozjazd"
     plik = WERSJE[wersja or DOMYSLNA]
     roznica = M.roznica_wzgledem(_tekst(og.repo / plik), w_claude, "CLAUDE.md") \
-        .replace("CLAUDE.md (odniesienie)", f"starter/{plik}").replace("CLAUDE.md (tutaj)", "~/.claude/CLAUDE.md")
+        .replace("CLAUDE.md (odniesienie)", f"centrala/{plik}").replace("CLAUDE.md (tutaj)", "~/.claude/CLAUDE.md")
     return {"stan": stan, "wersja": wersja, "skad": skad, "plik": plik, "roznica": roznica}
 
 
 def rozjazd(og):
-    """Co w ~/.claude różni się od startera: skille (nazwa → stan) i zasady (stan_zasad)."""
+    """Co w ~/.claude różni się od centrali: skille (nazwa → stan) i zasady (stan_zasad)."""
     nazwy = nazwy_w_claude(og)
     folder = og.plik(SKILLE)
     if folder.is_dir():
@@ -150,10 +150,10 @@ def rozjazd(og):
     return {"skille": skille, "zasady": stan_zasad(og)}
 
 
-# --- przejęcie do startera (plan jak każda zmiana: podgląd, zapis, commit)
+# --- przejęcie do centrali (plan jak każda zmiana: podgląd, zapis, commit)
 
 def plan_przejecia(og, rodzaj, id_):
-    """Plan „Przejmij do startera”: treść z ~/.claude do pliku startera (jak przejmij-globalne dla jednego pliku)."""
+    """Plan „Przejmij do centrali”: treść z ~/.claude do pliku centrali (jak przejmij-globalne dla jednego pliku)."""
     if rodzaj == "skille":
         if not isinstance(id_, str) or not id_ or "/" in id_ or id_.startswith("."):
             raise M.BladUzytkownika(f"Zła nazwa skilla: „{id_}”.")
@@ -167,17 +167,17 @@ def plan_przejecia(og, rodzaj, id_):
         zmiany = [M.Zmiana(f"{SKILLE}/{id_}/{s}", t) for s, t in sorted(pliki.items()) if obecne.get(s) != t]
         zmiany += [M.Zmiana(f"{SKILLE}/{id_}/{s}", None) for s in sorted(obecne) if s not in pliki]
         zmiany += [M.Zmiana(f"{SKILLE_WYL}/{id_}/{s}", None) for s in sorted(_bajty(og.plik(f"{SKILLE_WYL}/{id_}")))]
-        opis = f"skill {id_}: przejęty z ~/.claude do startera"
+        opis = f"skill {id_}: przejęty z ~/.claude do centrali"
     elif rodzaj == "zasady":
         tekst = _tekst(_w_claude(og, ZASADY))
         if tekst is None:
             raise M.BladUzytkownika("Nie ma ~/.claude/CLAUDE.md do przejęcia.")
         zmiany = [M.Zmiana(ZASADY, tekst)] if tekst != og.czytaj(ZASADY) else []
-        opis = f"zasady ogólne: przejęte z ~/.claude do startera ({M.pokaz(og, ZASADY)})"
+        opis = f"zasady ogólne: przejęte z ~/.claude do centrali ({M.pokaz(og, ZASADY)})"
     else:
-        raise M.BladUzytkownika("Przejąć do startera można skill albo zasady ogólne.")
+        raise M.BladUzytkownika("Przejąć do centrali można skill albo zasady ogólne.")
     if not zmiany:
-        raise M.BladUzytkownika("Starter ma już tę treść: nie ma czego przejmować.")
+        raise M.BladUzytkownika("Centrala ma już tę treść: nie ma czego przejmować.")
     return M.Plan(opis, zmiany)
 
 
@@ -193,7 +193,7 @@ def _uruchom(og, co, arg):
 
 
 def wgraj_skill(og, nazwa):
-    """Skill ze startera do ~/.claude/skills (gdy w starterze go nie ma: zdjęty z ~/.claude, z odłożeniem)."""
+    """Skill z centrali do ~/.claude/skills (gdy w centrali go nie ma: zdjęty z ~/.claude, z odłożeniem)."""
     cel = f"~/.claude/skills/{nazwa}"
     if (og.plik(f"{SKILLE}/{nazwa}") / "SKILL.md").is_file():
         stan, odlozone = _uruchom(og, "skill", nazwa)
@@ -221,53 +221,53 @@ def _wgraj(og, zmiany, wersja):
         wynik.append(wgraj_skill(og, nazwa))
     if any(z.sciezka == ZASADY for z in zmiany):
         if wersja is None and wersja_zasad(og.repo, og.dom)[0] is None:
-            wynik.append("Zasady zapisane w starterze, ale nie wgrane: " + NIEZNANA)
+            wynik.append("Zasady zapisane w centrali, ale nie wgrane: " + NIEZNANA)
         else:
             wynik.append(wgraj_zasady(og, wersja or wersja_zasad(og.repo, og.dom)[0]))
     return wynik
 
 
 def zapisz(og, plan, oczekiwany):
-    """Zapis w starterze, od razu commit tych plików i wgranie do ~/.claude. Zwraca (ścieżki, skrót commita, wgrane)."""
+    """Zapis w centrali, od razu commit tych plików i wgranie do ~/.claude. Zwraca (ścieżki, skrót commita, wgrane)."""
     if not og.przekierowania:
-        raise M.BladUzytkownika("To nie jest kolumna ogólnych ze startera.")
+        raise M.BladUzytkownika("To nie jest kolumna ogólnych z centrali.")
     if not plan.zmiany:
         raise M.BladUzytkownika("Ta zmiana niczego nie zmienia.")
     if M.znacznik(og, plan) != oczekiwany:
         raise M.BladUzytkownika("Pliki zmieniły się od podglądu. Odśwież i spróbuj jeszcze raz.")
-    wersja = wersja_zasad(og.repo, og.dom)[0]  # przed zapisem: potem treść ~/.claude nie pasuje już do startera
+    wersja = wersja_zasad(og.repo, og.dom)[0]  # przed zapisem: potem treść ~/.claude nie pasuje już do centrali
     repo = og.repo.resolve()
     sciezki = [str(M._bezpieczna(og, z.sciezka).relative_to(repo)) for z in plan.zmiany]
     obce = M._zmienione(repo) & set(sciezki)
     if obce:
-        raise M.BladUzytkownika("Te pliki startera mają niezacommitowane zmiany spoza edytora: " + ", ".join(sorted(obce))
+        raise M.BladUzytkownika("Te pliki centrali mają niezacommitowane zmiany spoza edytora: " + ", ".join(sorted(obce))
                                 + ". Zacommituj je albo odłóż i spróbuj jeszcze raz.")
     M._zapisz_pliki(og, plan.zmiany)
     r = M._git(repo, "add", "-A", "--", *sciezki)
     if r.returncode == 0:
         r = M._git(repo, "commit", "-q", "-m", f"Edytor (ogólne): {plan.opis}", "--", *sciezki)
     if r.returncode != 0:
-        raise M.BladUzytkownika("Pliki startera zapisane, ale commit się nie udał, więc nic nie wgrano do ~/.claude "
+        raise M.BladUzytkownika("Pliki centrali zapisane, ale commit się nie udał, więc nic nie wgrano do ~/.claude "
                                 f"(sprawdź git status):\n{(r.stderr or r.stdout).strip()}")
     skrot = M._git(repo, "rev-parse", "--short", "HEAD").stdout.strip()
     return sciezki, skrot, _wgraj(og, plan.zmiany, wersja)
 
 
 def przywroc(og, rodzaj, id_=None):
-    """„Przywróć ze startera”: wgranie wersji startera do ~/.claude z odłożeniem obecnej."""
+    """„Przywróć z centrali”: wgranie wersji centrali do ~/.claude z odłożeniem obecnej."""
     if rodzaj == "skille":
         if not isinstance(id_, str) or not (og.plik(f"{SKILLE}/{id_}") / "SKILL.md").is_file() or "/" in id_:
-            raise M.BladUzytkownika(f"Skilla {id_} nie ma w starterze: nie ma czego przywracać.")
+            raise M.BladUzytkownika(f"Skilla {id_} nie ma w centrali: nie ma czego przywracać.")
         return [wgraj_skill(og, id_)]
     if rodzaj == "zasady":
         return [wgraj_zasady(og, wersja_zasad(og.repo, og.dom)[0])]
-    raise M.BladUzytkownika("Przywrócić ze startera można skill albo zasady ogólne.")
+    raise M.BladUzytkownika("Przywrócić z centrali można skill albo zasady ogólne.")
 
 
 def uwagi(og, plan):
-    """Zdania do podglądu: co zapis zrobi poza starterem."""
-    wynik = ["zapis od razu robi commit w starterze i wgrywa zmianę do ~/.claude (poprzednią wersję odkłada do "
+    """Zdania do podglądu: co zapis zrobi poza centralą."""
+    wynik = ["zapis od razu robi commit w centrali i wgrywa zmianę do ~/.claude (poprzednią wersję odkłada do "
              "~/.claude/skille-poprzednie/)."]
     if any(z.sciezka == ZASADY for z in plan.zmiany) and wersja_zasad(og.repo, og.dom)[0] is None:
-        wynik.append("zasady trafią tylko do startera: " + NIEZNANA)
+        wynik.append("zasady trafią tylko do centrali: " + NIEZNANA)
     return wynik

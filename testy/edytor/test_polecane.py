@@ -10,8 +10,8 @@ import threading
 import unittest
 from pathlib import Path
 
-STARTER = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
+CENTRALA = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(CENTRALA / "skrypty" / "edytor"))
 
 import miejsca as M  # noqa: E402
 import polecane as PL  # noqa: E402
@@ -26,18 +26,18 @@ class Polecane(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.tmp)
-        self.starter = self.tmp / "starter"
-        (self.starter / "formularz").mkdir(parents=True)
-        shutil.copy(STARTER / PL.KATALOG, self.starter / PL.KATALOG)
-        (self.starter / "wzor").mkdir()
-        (self.starter / "wzor/CLAUDE.md").write_text("# wzór\n")
-        git(self.starter, "init", "-q", "-b", "main")
-        git(self.starter, "config", "user.name", "Test")
-        git(self.starter, "config", "user.email", "test@example.com")
-        git(self.starter, "add", "-A")
-        git(self.starter, "commit", "-qm", "start")
+        self.centrala = self.tmp / "centrala"
+        (self.centrala / "formularz").mkdir(parents=True)
+        shutil.copy(CENTRALA / PL.KATALOG, self.centrala / PL.KATALOG)
+        (self.centrala / "wzor").mkdir()
+        (self.centrala / "wzor/CLAUDE.md").write_text("# wzór\n")
+        git(self.centrala, "init", "-q", "-b", "main")
+        git(self.centrala, "config", "user.name", "Test")
+        git(self.centrala, "config", "user.email", "test@example.com")
+        git(self.centrala, "add", "-A")
+        git(self.centrala, "commit", "-qm", "start")
         self.baza = self.tmp / "sandbox"
-        self.katalog = PL.czytaj_katalog(self.starter)[1]
+        self.katalog = PL.czytaj_katalog(self.centrala)[1]
         self.praktyka = self.katalog["practiceGroups"][0]["practices"][0]
         self.inny_tryb = next(m["id"] for m in self.katalog["modes"] if m["id"] != self.praktyka["recommended"])
         self.pytanie = next(q for q in self.katalog["profileQuestions"] if q["type"] == "single")
@@ -53,7 +53,7 @@ class Polecane(unittest.TestCase):
         (d / "odpowiedzi-startu.json").write_text(tresc if tresc is not None else json.dumps(dane), encoding="utf-8")
 
     def miejsca(self):
-        return M.znajdz(self.starter, self.baza, self.tmp / "brak.lista")
+        return M.znajdz(self.centrala, self.baza, self.tmp / "brak.lista")
 
     def test_wiekszosc_z_co_najmniej_dwoch_projektow_daje_propozycje(self):
         self.projekt("a", self.inny_tryb, self.inna_opcja)
@@ -62,7 +62,7 @@ class Polecane(unittest.TestCase):
         self.projekt("zepsuty", tresc="{nie json")
         self.projekt("lista", tresc=json.dumps({"answers": {self.pytanie["id"]: [self.inna_opcja]},
                                                 "practiceModes": {self.praktyka["id"]: ["x"]}}))
-        p = {x["id"]: x for x in PL.propozycje(self.starter, self.miejsca())}
+        p = {x["id"]: x for x in PL.propozycje(self.centrala, self.miejsca())}
         prak = p[f"praktyka:{self.praktyka['id']}"]
         self.assertEqual((prak["wartosc"], prak["glosy"], prak["z"]), (self.inny_tryb, 2, 3))
         self.assertEqual(prak["tytul"], self.praktyka["title"])
@@ -71,99 +71,112 @@ class Polecane(unittest.TestCase):
 
     def test_jeden_projekt_albo_brak_wiekszosci_to_brak_propozycji(self):
         self.projekt("a", self.inny_tryb)
-        self.assertEqual(PL.propozycje(self.starter, self.miejsca()), [])
+        self.assertEqual(PL.propozycje(self.centrala, self.miejsca()), [])
         self.projekt("b", self.praktyka["recommended"])
         self.projekt("c", self.inny_tryb)
         self.projekt("d", self.praktyka["recommended"])
-        self.assertEqual(PL.propozycje(self.starter, self.miejsca()), [])
+        self.assertEqual(PL.propozycje(self.centrala, self.miejsca()), [])
 
     def test_przyjecie_zmienia_polecane_w_katalogu_i_robi_commit(self):
         self.projekt("a", self.inny_tryb, self.inna_opcja)
         self.projekt("b", self.inny_tryb, self.inna_opcja)
-        przed = (self.starter / PL.KATALOG).read_text(encoding="utf-8")
-        w = PL.przyjmij(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+        przed = (self.centrala / PL.KATALOG).read_text(encoding="utf-8")
+        w = PL.przyjmij(self.centrala, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
         self.assertTrue(w["commit"])
-        self.assertEqual(git(self.starter, "status", "--porcelain"), "")
-        self.assertIn("polecane", git(self.starter, "log", "-1", "--format=%s"))
-        po = PL.czytaj_katalog(self.starter)[1]
+        self.assertEqual(git(self.centrala, "status", "--porcelain"), "")
+        self.assertIn("polecane", git(self.centrala, "log", "-1", "--format=%s"))
+        po = PL.czytaj_katalog(self.centrala)[1]
         self.assertEqual(po["practiceGroups"][0]["practices"][0]["recommended"], self.inny_tryb)
-        po_tekst = (self.starter / PL.KATALOG).read_text(encoding="utf-8")
+        po_tekst = (self.centrala / PL.KATALOG).read_text(encoding="utf-8")
         self.assertEqual(len(po_tekst.splitlines()), len(przed.splitlines()), "format pliku bez zmian poza wartością")
-        PL.przyjmij(self.starter, self.miejsca(), f"pytanie:{self.pytanie['id']}", self.inna_opcja)
-        opcje = next(q for q in PL.czytaj_katalog(self.starter)[1]["profileQuestions"] if q["id"] == self.pytanie["id"])["options"]
+        PL.przyjmij(self.centrala, self.miejsca(), f"pytanie:{self.pytanie['id']}", self.inna_opcja)
+        opcje = next(q for q in PL.czytaj_katalog(self.centrala)[1]["profileQuestions"] if q["id"] == self.pytanie["id"])["options"]
         self.assertEqual([o["value"] for o in opcje if o.get("recommended")], [self.inna_opcja])
-        self.assertEqual(PL.propozycje(self.starter, self.miejsca()), [])
+        self.assertEqual(PL.propozycje(self.centrala, self.miejsca()), [])
 
     def test_nieaktualna_propozycja_i_obce_zmiany_katalogu_to_odmowa(self):
         self.projekt("a", self.inny_tryb)
         self.projekt("b", self.inny_tryb)
         with self.assertRaisesRegex(M.BladUzytkownika, "nieaktualna"):
-            PL.przyjmij(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", "cos-innego")
-        with open(self.starter / PL.KATALOG, "a", encoding="utf-8") as f:
+            PL.przyjmij(self.centrala, self.miejsca(), f"praktyka:{self.praktyka['id']}", "cos-innego")
+        with open(self.centrala / PL.KATALOG, "a", encoding="utf-8") as f:
             f.write("\n")
         with self.assertRaisesRegex(M.BladUzytkownika, "niezacommitowane"):
-            PL.przyjmij(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+            PL.przyjmij(self.centrala, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
 
     def odrzucone(self):
-        return json.loads((self.starter / PL.ODRZUCONE).read_text(encoding="utf-8"))
+        return json.loads((self.centrala / PL.ODRZUCONE).read_text(encoding="utf-8"))
 
-    def test_odrzucenie_ukrywa_i_robi_commit_w_starterze(self):
+    def test_odrzucenie_ukrywa_i_robi_commit_w_centrali(self):
         self.projekt("a", self.inny_tryb)
         self.projekt("b", self.inny_tryb)
         self.projekt("c", self.praktyka["recommended"])
         id_ = f"praktyka:{self.praktyka['id']}"
-        w = PL.odrzuc(self.starter, self.miejsca(), id_, self.inny_tryb)
+        w = PL.odrzuc(self.centrala, self.miejsca(), id_, self.inny_tryb)
         self.assertTrue(w["commit"])
-        self.assertEqual(git(self.starter, "status", "--porcelain"), "")
-        self.assertEqual(git(self.starter, "show", "--name-only", "--format=", "HEAD").split(), [PL.ODRZUCONE])
+        self.assertEqual(git(self.centrala, "status", "--porcelain"), "")
+        self.assertEqual(git(self.centrala, "show", "--name-only", "--format=", "HEAD").split(), [PL.ODRZUCONE])
         self.assertEqual(self.odrzucone(), {id_: {"wartosc": self.inny_tryb, "glosy": 2}})
-        self.assertEqual(PL.propozycje(self.starter, self.miejsca()), [])
+        self.assertEqual(PL.propozycje(self.centrala, self.miejsca()), [])
         with self.assertRaisesRegex(M.BladUzytkownika, "nieaktualna"):
-            PL.odrzuc(self.starter, self.miejsca(), id_, self.inny_tryb)
+            PL.odrzuc(self.centrala, self.miejsca(), id_, self.inny_tryb)
 
     def test_odrzucona_wraca_dopiero_przy_wiekszej_liczbie_glosow(self):
         self.projekt("a", self.inny_tryb)
         self.projekt("b", self.inny_tryb)
         self.projekt("c", self.praktyka["recommended"])
-        PL.odrzuc(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+        PL.odrzuc(self.centrala, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
         self.projekt("d")  # więcej projektów, ale bez głosu za tą wartością
-        self.assertEqual(PL.propozycje(self.starter, self.miejsca()), [])
+        self.assertEqual(PL.propozycje(self.centrala, self.miejsca()), [])
         self.projekt("e", self.inny_tryb)
-        p = PL.propozycje(self.starter, self.miejsca())
+        p = PL.propozycje(self.centrala, self.miejsca())
         self.assertEqual([(x["wartosc"], x["glosy"]) for x in p], [(self.inny_tryb, 3)])
 
     def test_inna_wartosc_po_odrzuceniu_widoczna(self):
         tryby = [m["id"] for m in self.katalog["modes"] if m["id"] != self.praktyka["recommended"]]
         self.assertGreaterEqual(len(tryby), 2, "katalog ma co najmniej trzy tryby")
         id_ = f"praktyka:{self.praktyka['id']}"
-        (self.starter / PL.ODRZUCONE).write_text(json.dumps({id_: {"wartosc": tryby[0], "glosy": 5}}), encoding="utf-8")
+        (self.centrala / PL.ODRZUCONE).write_text(json.dumps({id_: {"wartosc": tryby[0], "glosy": 5}}), encoding="utf-8")
         self.projekt("a", tryby[1])
         self.projekt("b", tryby[1])
-        self.assertEqual([x["wartosc"] for x in PL.propozycje(self.starter, self.miejsca())], [tryby[1]])
+        self.assertEqual([x["wartosc"] for x in PL.propozycje(self.centrala, self.miejsca())], [tryby[1]])
 
     def test_zepsuty_plik_odrzuconych_nie_ukrywa_niczego(self):
         self.projekt("a", self.inny_tryb)
         self.projekt("b", self.inny_tryb)
         for tresc in ("{nie json", "[1, 2]", json.dumps({f"praktyka:{self.praktyka['id']}": "x"}),
                       json.dumps({f"praktyka:{self.praktyka['id']}": {"wartosc": self.inny_tryb, "glosy": "2"}})):
-            (self.starter / PL.ODRZUCONE).write_text(tresc, encoding="utf-8")
-            self.assertEqual(len(PL.propozycje(self.starter, self.miejsca())), 1, tresc)
-        git(self.starter, "add", "-A")
-        git(self.starter, "commit", "-qm", "zepsuty")
-        PL.odrzuc(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+            (self.centrala / PL.ODRZUCONE).write_text(tresc, encoding="utf-8")
+            self.assertEqual(len(PL.propozycje(self.centrala, self.miejsca())), 1, tresc)
+        git(self.centrala, "add", "-A")
+        git(self.centrala, "commit", "-qm", "zepsuty")
+        PL.odrzuc(self.centrala, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
         self.assertEqual(list(self.odrzucone()), [f"praktyka:{self.praktyka['id']}"])
 
     def test_odrzucenie_odmawia_przy_niezacommitowanym_pliku(self):
         self.projekt("a", self.inny_tryb)
         self.projekt("b", self.inny_tryb)
-        (self.starter / PL.ODRZUCONE).write_text("{}", encoding="utf-8")
+        (self.centrala / PL.ODRZUCONE).write_text("{}", encoding="utf-8")
         with self.assertRaisesRegex(M.BladUzytkownika, "niezacommitowane"):
-            PL.odrzuc(self.starter, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+            PL.odrzuc(self.centrala, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+
+    def test_katalog_z_nowym_i_dawnym_poczatkiem(self):
+        """Katalog sprzed zmiany nazwy (window.STARTER_CATALOG) też się wczytuje, a zapis zostawia jego początek."""
+        for poczatek in ("window.CENTRALA_CATALOG =", "window.STARTER_CATALOG ="):
+            (self.centrala / PL.KATALOG).write_text(f"// katalog\n{poczatek} {json.dumps(self.katalog)};\n",
+                                                    encoding="utf-8")
+            git(self.centrala, "commit", "-qam", poczatek)
+            self.assertEqual(PL.czytaj_katalog(self.centrala), (f"// katalog\n{poczatek}", self.katalog))
+        self.projekt("a", self.inny_tryb)
+        self.projekt("b", self.inny_tryb)
+        PL.przyjmij(self.centrala, self.miejsca(), f"praktyka:{self.praktyka['id']}", self.inny_tryb)
+        self.assertTrue((self.centrala / PL.KATALOG).read_text(encoding="utf-8").startswith(
+            "// katalog\nwindow.STARTER_CATALOG = {"))
 
     def test_przez_serwer(self):
         self.projekt("a", self.inny_tryb)
         self.projekt("b", self.inny_tryb)
-        e = serwer.Edytor(self.starter, self.baza, self.tmp / "brak.lista", self.tmp / "dom")
+        e = serwer.Edytor(self.centrala, self.baza, self.tmp / "brak.lista", self.tmp / "dom")
         kod, w = e.obsluz("GET", "/api/polecane", {}, {})
         self.assertEqual((kod, [p["id"] for p in w["propozycje"]]), (200, [f"praktyka:{self.praktyka['id']}"]))
         kod, w = e.obsluz("POST", "/api/polecane/przyjmij", {}, {"id": f"praktyka:{self.praktyka['id']}",
@@ -174,7 +187,7 @@ class Polecane(unittest.TestCase):
     def test_odrzucenie_przez_serwer(self):
         self.projekt("a", self.inny_tryb)
         self.projekt("b", self.inny_tryb)
-        e = serwer.Edytor(self.starter, self.baza, self.tmp / "brak.lista", self.tmp / "dom")
+        e = serwer.Edytor(self.centrala, self.baza, self.tmp / "brak.lista", self.tmp / "dom")
         kod, w = e.obsluz("POST", "/api/polecane/odrzuc", {}, {"id": f"praktyka:{self.praktyka['id']}",
                                                                "wartosc": self.inny_tryb})
         self.assertEqual(kod, 200)
@@ -185,12 +198,12 @@ class Polecane(unittest.TestCase):
     def test_odrzucenie_bez_prawa_zapisu_daje_komunikat_przez_http(self):
         self.projekt("a", self.inny_tryb)
         self.projekt("b", self.inny_tryb)
-        s, e, _ = serwer.uruchom(self.starter, self.baza, srodowisko={}, lista=self.tmp / "brak.lista", dom=self.tmp / "dom")
+        s, e, _ = serwer.uruchom(self.centrala, self.baza, srodowisko={}, lista=self.tmp / "brak.lista", dom=self.tmp / "dom")
         threading.Thread(target=s.serve_forever, daemon=True).start()
         self.addCleanup(s.server_close)
         self.addCleanup(s.shutdown)
-        (self.starter / "formularz").chmod(0o555)
-        self.addCleanup((self.starter / "formularz").chmod, 0o755)
+        (self.centrala / "formularz").chmod(0o555)
+        self.addCleanup((self.centrala / "formularz").chmod, 0o755)
         port = s.server_address[1]
         c = http.client.HTTPConnection("127.0.0.1", port)
         c.request("POST", "/api/polecane/odrzuc",
@@ -201,7 +214,7 @@ class Polecane(unittest.TestCase):
         self.assertEqual(r.status, 500)
         self.assertIn(PL.ODRZUCONE, blad)
         self.assertIn("brak uprawnień", blad)
-        self.assertEqual(git(self.starter, "status", "--porcelain"), "")
+        self.assertEqual(git(self.centrala, "status", "--porcelain"), "")
 
 
 if __name__ == "__main__":

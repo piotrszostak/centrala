@@ -1,5 +1,5 @@
 """Zestawy poziomów (karta „Poziomy” → „Zestawy”): co każdy poziom ustawia w .claude/settings.json projektu.
-Kolumny to pliki ustawień poziomów w starterze (poziom.plik_ustawien) udające miejsca wzoru, więc tabela, panel,
+Kolumny to pliki ustawień poziomów w centrali (poziom.plik_ustawien) udające miejsca wzoru, więc tabela, panel,
 plan i podgląd różnic są te same co w karcie Uprawnienia. Zmiany czekają na commit razem ze zmianami wzoru."""
 from dataclasses import dataclass
 from pathlib import Path
@@ -14,8 +14,8 @@ PRZEDROSTEK = "zestaw-"
 
 @dataclass(frozen=True)
 class MiejsceZestawu(M.Miejsce):
-    """Plik ustawień poziomu jako .claude/settings.json; inne ścieżki (np. hooki) jak we wzorze startera.
-    tresc to starter, żeby zapis mieścił się w granicach miejsca; bez przekierowań (te oznaczają ogólne)."""
+    """Plik ustawień poziomu jako .claude/settings.json; inne ścieżki (np. hooki) jak we wzorze centrali.
+    tresc to centrala, żeby zapis mieścił się w granicach miejsca; bez przekierowań (te oznaczają ogólne)."""
     plik_poziomu: "Path | None" = None
 
     def plik(self, sciezka):
@@ -24,15 +24,15 @@ class MiejsceZestawu(M.Miejsce):
         return self.tresc / "wzor" / sciezka
 
 
-def miejsca(starter):
-    starter = Path(starter)
-    return [MiejsceZestawu(id=PRZEDROSTEK + p, nazwa=f"{i}. {P.NAZWY[p]}", repo=starter, tresc=starter, wzor=True,
-                           plik_poziomu=P.plik_ustawien(starter, p))
+def miejsca(centrala):
+    centrala = Path(centrala)
+    return [MiejsceZestawu(id=PRZEDROSTEK + p, nazwa=f"{i}. {P.NAZWY[p]}", repo=centrala, tresc=centrala, wzor=True,
+                           plik_poziomu=P.plik_ustawien(centrala, p))
             for i, p in enumerate(P.POZIOMY, 1)]
 
 
 class _DziennikWzoru:
-    """Wpisy zapisu trafiają pod wzór startera: jeden przycisk commita na dole strony, jak dla zmian wzoru."""
+    """Wpisy zapisu trafiają pod wzór centrali: jeden przycisk commita na dole strony, jak dla zmian wzoru."""
 
     def __init__(self, dziennik, wzor):
         self.dziennik, self.wzor = dziennik, wzor
@@ -55,20 +55,20 @@ def _plan(kolumny, miejsce, akcja, dane):
 
 def obsluz(edytor, metoda, czesci, zapytanie, dane, wszystkie):
     """/api/zestawy/(macierz|szczegoly|podglad|zapisz|opisy|opis)."""
-    kolumny = miejsca(edytor.starter)
+    kolumny = miejsca(edytor.centrala)
     co = czesci[0] if len(czesci) == 1 else None
     if co == "macierz" and metoda == "GET":
         wynik = U.macierz(kolumny)
         wynik["kolumny"] = [{"id": m.id, "nazwa": m.nazwa, "wzor": True, "sciezka": str(m.plik_poziomu)} for m in kolumny]
         return 200, wynik
     if co == "opisy" and metoda == "GET":
-        return 200, {"poziomy": P.opisy_poziomow(edytor.starter), "plik": P.PLIK_OPISOW}
+        return 200, {"poziomy": P.opisy_poziomow(edytor.centrala), "plik": P.PLIK_OPISOW}
     if co == "opis" and metoda == "POST":  # opis jednego poziomu; commit przyciskiem na dole, pod wzorem
         wzor = next(m for m in wszystkie if m.wzor)
         poziom = str(dane.get("poziom", ""))
         with edytor.blokada:
             M.sprawdz_obce(wzor, [P.PLIK_OPISOW], edytor.dziennik)
-            wynik = P.zapisz_opis_poziomu(edytor.starter, poziom, dane.get("zdanie", ""), dane.get("szczegoly"))
+            wynik = P.zapisz_opis_poziomu(edytor.centrala, poziom, dane.get("zdanie", ""), dane.get("szczegoly"))
             edytor.dziennik.dodaj(wzor, f"opis poziomu {wynik['numer']}. {wynik['nazwa']}", [P.PLIK_OPISOW])
         return 200, {"poziom": wynik, "niezacommitowane": edytor.dziennik.stan(wzor)}
     if co == "szczegoly" and metoda == "GET":

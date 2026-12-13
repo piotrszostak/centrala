@@ -1,6 +1,6 @@
 """Skille w macierzy edytora: .claude/skills/<nazwa>/ (wyłączone w .claude/skille-wylaczone/<nazwa>/).
 
-Kolumna skilli ogólnych pokazuje i zmienia źródło w starterze (skrypty/globalne/skills/); zapis wgrywa je do
+Kolumna skilli ogólnych pokazuje i zmienia źródło w centrali (skrypty/globalne/skills/); zapis wgrywa je do
 ~/.claude/skills (globalne.py). Skill ogólny działa w każdym projekcie, chyba że projekt wyłącza go wpisem
 w skillOverrides; jego kopia w .claude/skille-wylaczone/ projektu to tylko stara kopia zapasowa."""
 import json
@@ -61,7 +61,7 @@ def opis(tekst):
 
 
 def z_ogolnymi(miejsca, dom):
-    """Miejsca dla zakładek skilli i zasad: wzór, kolumna ogólnych (starter, wgrywany do <dom>/.claude), potem projekty."""
+    """Miejsca dla zakładek skilli i zasad: wzór, kolumna ogólnych (centrala, wgrywana do <dom>/.claude), potem projekty."""
     return _z_ogolnymi(miejsca, globalne.miejsce(miejsca[0].repo, dom))
 
 
@@ -211,7 +211,7 @@ def _porownanie(miejsca, m, nazwa, wl):
 
 
 def _szczegoly_ogolnych(m, el_id):
-    """Kolumna ogólnych: pliki ze startera i rozjazd z ~/.claude; skill tylko w ~/.claude do odczytu i przejęcia."""
+    """Kolumna ogólnych: pliki z centrali i rozjazd z ~/.claude; skill tylko w ~/.claude do odczytu i przejęcia."""
     st = globalne.stan_skilla(m, el_id)
     if st == "tylko-w-claude":
         pliki, pominiete = globalne.pliki_w_claude(m, el_id)
@@ -308,7 +308,7 @@ def plan(miejsca, miejsce_id, akcja, dane):
     """Plan zmiany skilla dane["id"] w miejscu: edytuj, wylacz, wlacz, kopiuj (dane["z"]) albo usun."""
     m = po_id(miejsca, miejsce_id)
     if m.ogolne and not m.przekierowania:
-        raise BladUzytkownika("Skille ogólne zmieniasz w kolumnie ogólnych ze startera.")
+        raise BladUzytkownika("Skille ogólne zmieniasz w kolumnie ogólnych z centrali.")
     n = dane.get("id", "")
     if not isinstance(n, str) or not DOZWOLONA_NAZWA.fullmatch(n):
         raise BladUzytkownika(f"Nazwa skilla może mieć tylko małe litery, cyfry i myślniki: „{n}”.")
@@ -388,5 +388,5 @@ def plan(miejsca, miejsce_id, akcja, dane):
         if po != bool(wl):
             uwagi.append(f"lista skilli ogólnych {'zyskuje' if po else 'traci'} {n}: "
                          f"{'dopisz' if po else 'usuń'} wpis w formularz/katalog.js i KATALOG.md "
-                         "(pilnuje tego test katalogu), np. w sesji startera.")
+                         "(pilnuje tego test katalogu), np. w sesji centrali.")
     return Plan(opis_, zmiany, _poluzowania(m, zmiany), uwagi)

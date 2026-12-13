@@ -1,9 +1,9 @@
-"""Krok „1. Starter” na ekranie głównym: zmiany do przejęcia do startera, każda z kierunkiem.
-Ogólne: skille i zasady z ~/.claude różne od startera. Z projektów: skille wzoru z liniami, których wzór nie miał,
-oraz propozycje zapisane przez Claude'a w projekcie (propozycje.py). Kierunek z historii startera: gdy treść w ~/.claude to
-same dawne linie startera, nowszy jest starter („do-claude”, akcja „Wgraj”); nowe linie tylko w ~/.claude –
-„do-startera” („Przejmij”); nowe po obu stronach – „obie” (obie akcje, wybiera użytkownik).
-„Pomiń” pamięta odcisk obu stron w pliku startera poza gitem; pozycja wraca, gdy któraś strona się zmieni."""
+"""Krok „1. Centrala” na ekranie głównym: zmiany do przejęcia do centrali, każda z kierunkiem.
+Ogólne: skille i zasady z ~/.claude różne od centrali. Z projektów: skille wzoru z liniami, których wzór nie miał,
+oraz propozycje zapisane przez Claude'a w projekcie (propozycje.py). Kierunek z historii centrali: gdy treść w ~/.claude to
+same dawne linie centrali, nowsza jest centrala („do-claude”, akcja „Wgraj”); nowe linie tylko w ~/.claude –
+„do-centrali” („Przejmij”); nowe po obu stronach – „obie” (obie akcje, wybiera użytkownik).
+„Pomiń” pamięta odcisk obu stron w pliku centrali poza gitem; pozycja wraca, gdy któraś strona się zmieni."""
 import hashlib
 import json
 from pathlib import Path
@@ -14,22 +14,22 @@ import miejsca as M
 import propozycje as PR
 import skille as SK
 
-POMINIETE = ".edytor-pominiete.json"  # w starterze, poza gitem: {id: odcisk}
-DO_STARTERA, DO_CLAUDE, OBIE = "do-startera", "do-claude", "obie"
+POMINIETE = ".edytor-pominiete.json"  # w centrali, poza gitem: {id: odcisk}
+DO_CENTRALI, DO_CLAUDE, OBIE = "do-centrali", "do-claude", "obie"
 
 
 def _kierunek(repo, pliki):
-    """pliki: ścieżka względna w starterze → (bajty w starterze teraz, bajty w ~/.claude), tylko różne.
-    Nowe linie w ~/.claude to te, których żadna wersja pliku w starterze nie miała; brakujące – linie startera,
-    których nie ma w ~/.claude. Bez nowych w ~/.claude nowszy jest starter (wgranie odkłada starą wersję, więc
-    niczego nie traci); nowe tylko w ~/.claude – do startera; nowe i brakujące – „obie” (wybiera użytkownik)."""
+    """pliki: ścieżka względna w centrali → (bajty w centrali teraz, bajty w ~/.claude), tylko różne.
+    Nowe linie w ~/.claude to te, których żadna wersja pliku w centrali nie miała; brakujące – linie centrali,
+    których nie ma w ~/.claude. Bez nowych w ~/.claude nowsza jest centrala (wgranie odkłada starą wersję, więc
+    niczego nie traci); nowe tylko w ~/.claude – do centrali; nowe i brakujące – „obie” (wybiera użytkownik)."""
     nowe, brakujace, _ = H.porownaj(repo, pliki)
     if not nowe:
         return DO_CLAUDE
-    return OBIE if brakujace else DO_STARTERA
+    return OBIE if brakujace else DO_CENTRALI
 
 
-OPISY = {DO_STARTERA: "{0} w ~/.claude", DO_CLAUDE: "{1} w starterze",
+OPISY = {DO_CENTRALI: "{0} w ~/.claude", DO_CLAUDE: "{1} w centrali",
          OBIE: "{0} w obu miejscach: zobacz różnicę i wybierz"}
 
 
@@ -38,8 +38,8 @@ def _bajty(tekst):
 
 
 def _roznica(pliki, kierunek, nazwa_claude):
-    """pliki: ścieżka w starterze → (bajty w starterze, bajty w ~/.claude). Różnica pokazuje to, co zrobi przycisk:
-    przy „Wgraj” z ~/.claude do startera (zielone dochodzi w ~/.claude), inaczej odwrotnie."""
+    """pliki: ścieżka w centrali → (bajty w centrali, bajty w ~/.claude). Różnica pokazuje to, co zrobi przycisk:
+    przy „Wgraj” z ~/.claude do centrali (zielone dochodzi w ~/.claude), inaczej odwrotnie."""
     wynik = []
     for sciezka, (st, cl) in sorted(pliki.items()):
         try:
@@ -48,7 +48,7 @@ def _roznica(pliki, kierunek, nazwa_claude):
             wynik.append(f"Plik binarny {sciezka} różni się.\n")
             continue
         claude = nazwa_claude(sciezka)
-        a, b, na, nb = (cl, st, claude, f"starter/{sciezka}") if kierunek == DO_CLAUDE else (st, cl, f"starter/{sciezka}", claude)
+        a, b, na, nb = (cl, st, claude, f"centrala/{sciezka}") if kierunek == DO_CLAUDE else (st, cl, f"centrala/{sciezka}", claude)
         wynik.append(M.roznica_wzgledem(a, b, sciezka).replace(f"{sciezka} (odniesienie)", na).replace(f"{sciezka} (tutaj)", nb))
     return "".join(wynik)
 
@@ -61,35 +61,35 @@ def _odcisk(*czesci):
 
 
 def _skill(og, nazwa, stan):
-    w_starterze = G._bajty(og.plik(f"{G.SKILLE}/{nazwa}"))
+    w_centrali = G._bajty(og.plik(f"{G.SKILLE}/{nazwa}"))
     w_claude = G._bajty(G._w_claude(og, f"{G.SKILLE}/{nazwa}"))
     repo = og.repo.resolve()
     folder = og.plik(f"{G.SKILLE}/{nazwa}").resolve().relative_to(repo)
-    rozne = {str(folder / s): (w_starterze.get(s), w_claude.get(s)) for s in set(w_starterze) | set(w_claude)
-             if w_starterze.get(s) != w_claude.get(s)}
+    rozne = {str(folder / s): (w_centrali.get(s), w_claude.get(s)) for s in set(w_centrali) | set(w_claude)
+             if w_centrali.get(s) != w_claude.get(s)}
     kierunek = DO_CLAUDE if stan == "nie-wgrany" else _kierunek(repo, rozne)
-    opis = {"nie-wgrany": "jest w starterze, brak w ~/.claude",
-            "tylko-w-claude": "nowy w ~/.claude" if kierunek != DO_CLAUDE else "usunięty ze startera"}.get(
+    opis = {"nie-wgrany": "jest w centrali, brak w ~/.claude",
+            "tylko-w-claude": "nowy w ~/.claude" if kierunek != DO_CLAUDE else "usunięty z centrali"}.get(
         stan, OPISY[kierunek].format("zmieniony", "nowszy"))
     return {"id": f"ogolne:skill:{nazwa}", "rodzaj": "skill", "nazwa": nazwa, "skad": "~/.claude", "kierunek": kierunek,
             "opis": opis, "roznica": _roznica(rozne, kierunek, lambda s: f"~/.claude/skills/{nazwa}/{Path(s).relative_to(folder)}"),
-            "odcisk": _odcisk(w_starterze, w_claude)}
+            "odcisk": _odcisk(w_centrali, w_claude)}
 
 
 def _zasady(og, z):
     w_claude = G._tekst(G._w_claude(og, G.ZASADY))
-    w_starterze = G._tekst(og.repo / z["plik"])
-    pliki = {z["plik"]: (_bajty(w_starterze), _bajty(w_claude))}
+    w_centrali = G._tekst(og.repo / z["plik"])
+    pliki = {z["plik"]: (_bajty(w_centrali), _bajty(w_claude))}
     if z["stan"] == "nie-wgrane":
         kierunek = DO_CLAUDE
     elif z["stan"] == "rozjazd":
         kierunek = _kierunek(og.repo.resolve(), pliki)
     else:
-        kierunek = DO_STARTERA  # wersja nieznana: wgrać się nie da, zostaje przejęcie (jako pełna)
+        kierunek = DO_CENTRALI  # wersja nieznana: wgrać się nie da, zostaje przejęcie (jako pełna)
     opis = {"nie-wgrane": "brak ~/.claude/CLAUDE.md", "nieznana-wersja": "zmienione w ~/.claude (wersja nieznana)"}.get(
         z["stan"], OPISY[kierunek].format("zmienione", "nowsze"))
     return {"id": "ogolne:zasady", "rodzaj": "zasady", "nazwa": "Zasady ogólne", "skad": "~/.claude",
-            "kierunek": kierunek, "opis": opis, "roznica": _roznica(pliki, kierunek, lambda s: "~/.claude/CLAUDE.md"), "odcisk": _odcisk(w_starterze, w_claude)}
+            "kierunek": kierunek, "opis": opis, "roznica": _roznica(pliki, kierunek, lambda s: "~/.claude/CLAUDE.md"), "odcisk": _odcisk(w_centrali, w_claude)}
 
 
 def _skill_projektu(wzor, m, nazwa):
@@ -109,11 +109,11 @@ def _skill_projektu(wzor, m, nazwa):
     kierunek = _kierunek(repo, rozne)
     if kierunek == DO_CLAUDE:
         return None
-    opis = (f"zmieniony w {m.nazwa}" if kierunek == DO_STARTERA
+    opis = (f"zmieniony w {m.nazwa}" if kierunek == DO_CENTRALI
             else f"zmieniony w {m.nazwa}, ale bez nowszych linii wzoru: różnicę scali /aktualizuj-projekt w {m.nazwa}")
     return {"id": f"projekt:{m.id}:skill:{nazwa}", "rodzaj": "skill", "nazwa": nazwa, "skad": m.nazwa,
             "kierunek": kierunek, "opis": opis, "miejsce": m.id,
-            "roznica": _roznica(rozne, DO_STARTERA, lambda s: f"{m.nazwa}/{SK.WLACZONE}/{nazwa}/{Path(s).relative_to(folder)}"),
+            "roznica": _roznica(rozne, DO_CENTRALI, lambda s: f"{m.nazwa}/{SK.WLACZONE}/{nazwa}/{Path(s).relative_to(folder)}"),
             "odcisk": _odcisk(we_wzorze, jako_wzor)}
 
 
@@ -133,17 +133,17 @@ def _wszystkie(og, miejsca=()):
     return wynik + _z_projektow(miejsca) + (PR.pozycje(miejsca, og) if miejsca else [])
 
 
-def _pominiete(starter):
+def _pominiete(centrala):
     try:
-        dane = json.loads((Path(starter) / POMINIETE).read_text(encoding="utf-8"))
+        dane = json.loads((Path(centrala) / POMINIETE).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     return dane if isinstance(dane, dict) else {}
 
 
-def pozycje(starter, og, miejsca=()):
+def pozycje(centrala, og, miejsca=()):
     """(pozycje do pokazania, liczba pominiętych)."""
-    pom, wszystkie = _pominiete(starter), _wszystkie(og, miejsca)
+    pom, wszystkie = _pominiete(centrala), _wszystkie(og, miejsca)
     widoczne = [p for p in wszystkie if pom.get(p["id"]) != p["odcisk"]]
     return widoczne, len(wszystkie) - len(widoczne)
 
@@ -159,21 +159,21 @@ def _rodzaj_i_id(p):
     return ("skille", p["nazwa"]) if p["rodzaj"] == "skill" else ("zasady", None)
 
 
-def _zapisz_pominiete(starter, pom):
-    (Path(starter) / POMINIETE).write_text(json.dumps(pom, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+def _zapisz_pominiete(centrala, pom):
+    (Path(centrala) / POMINIETE).write_text(json.dumps(pom, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
-def przejmij(starter, og, miejsca, id_, cel=None):
+def przejmij(centrala, og, miejsca, id_, cel=None):
     p = _pozycja(og, id_, miejsca)
     if p.get("propozycja"):
         # Po przejęciu (także do innego celu niż w pliku) propozycja znika do kolejnej zmiany pliku.
         wynik = PR.przejmij(miejsca, og, p, cel)
-        pom = _pominiete(starter)
+        pom = _pominiete(centrala)
         pom[id_] = p["odcisk"]
-        _zapisz_pominiete(starter, pom)
+        _zapisz_pominiete(centrala, pom)
         return wynik
     if p["kierunek"] == DO_CLAUDE:
-        raise M.BladUzytkownika("Starter ma nowszą wersję: przejęcie cofnęłoby ją. Użyj „Wgraj do ~/.claude”.")
+        raise M.BladUzytkownika("Centrala ma nowszą wersję: przejęcie cofnęłoby ją. Użyj „Wgraj do ~/.claude”.")
     if "miejsce" not in p:
         plan = G.plan_przejecia(og, *_rodzaj_i_id(p))
         _, skrot, wgrane = G.zapisz(og, plan, M.znacznik(og, plan))
@@ -189,43 +189,43 @@ def przejmij(starter, og, miejsca, id_, cel=None):
     M.zapisz(wzor, plan, M.znacznik(wzor, plan), dziennik)
     skrot = M.zacommituj(wzor, dziennik)
     # Inne wersje tego skilla z projektów: „użyta inna wersja” – pominięte do kolejnej zmiany.
-    pom = _pominiete(starter)
+    pom = _pominiete(centrala)
     for inna in _wszystkie(og, miejsca):
         if inna.get("miejsce") and inna["nazwa"] == p["nazwa"] and inna["rodzaj"] == p["rodzaj"]:
             pom[inna["id"]] = inna["odcisk"]
-    _zapisz_pominiete(starter, pom)
+    _zapisz_pominiete(centrala, pom)
     return {"commit": skrot, "wgrane": [], "opis": plan.opis}
 
 
 def wgraj(og, miejsca, id_):
     p = _pozycja(og, id_, miejsca)
     if p.get("propozycja"):
-        raise M.BladUzytkownika("Propozycję z projektu przejmuje się do startera, nie wgrywa.")
+        raise M.BladUzytkownika("Propozycję z projektu przejmuje się do centrali, nie wgrywa.")
     if "miejsce" in p:
-        raise M.BladUzytkownika("Do projektu zmiany ze startera nanosi „Aktualizuj” w kroku „2. Projekty”.")
+        raise M.BladUzytkownika("Do projektu zmiany z centrali nanosi „Aktualizuj” w kroku „2. Projekty”.")
     return {"wgrane": G.przywroc(og, *_rodzaj_i_id(p))}
 
 
-def pomin(starter, og, miejsca, id_):
+def pomin(centrala, og, miejsca, id_):
     p = _pozycja(og, id_, miejsca)
-    pom = _pominiete(starter)
+    pom = _pominiete(centrala)
     pom[id_] = p["odcisk"]
-    _zapisz_pominiete(starter, pom)
+    _zapisz_pominiete(centrala, pom)
     return {"pominiete": id_}
 
 
 def obsluz(edytor, metoda, czesci, dane, miejsca):
-    """API pod /api/starter[/przejmij|/wgraj|/pomin]. Zwraca (kod, obiekt JSON)."""
+    """API pod /api/centrala[/przejmij|/wgraj|/pomin]. Zwraca (kod, obiekt JSON)."""
     og = edytor.ogolne()
     if czesci == [] and metoda == "GET":
-        widoczne, pominiete = pozycje(edytor.starter, og, miejsca)
+        widoczne, pominiete = pozycje(edytor.centrala, og, miejsca)
         return 200, {"pozycje": widoczne, "pominiete": pominiete}
     id_ = (dane or {}).get("id", "")
     if metoda == "POST" and czesci in (["przejmij"], ["wgraj"], ["pomin"]):
         with edytor.blokada:
             if czesci == ["przejmij"]:
-                return 200, przejmij(edytor.starter, og, miejsca, id_, (dane or {}).get("cel"))
+                return 200, przejmij(edytor.centrala, og, miejsca, id_, (dane or {}).get("cel"))
             if czesci == ["wgraj"]:
                 return 200, wgraj(og, miejsca, id_)
-            return 200, pomin(edytor.starter, og, miejsca, id_)
+            return 200, pomin(edytor.centrala, og, miejsca, id_)
     return 404, {"blad": "Nie ma takiego adresu."}

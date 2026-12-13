@@ -1,4 +1,4 @@
-"""Miejsca edytora (wzór startera i projekty), znaczniki wzoru i zapis planu zmian z commitem."""
+"""Miejsca edytora (wzór centrali i projekty), znaczniki wzoru i zapis planu zmian z commitem."""
 import difflib
 import hashlib
 import os
@@ -13,9 +13,9 @@ from pathlib import Path
 ZNACZNIKI = ("__FOLDER_PROJEKTU__", "__KATALOG_ROZMOW__", "__NAZWA__")
 MAPA = ".claude/MOJA-KONFIGURACJA.md"
 SEKCJA_MAPY = "## Zmiany z edytora"
-LISTA = "projekty.lista"  # w folderze startera: projekty spoza folderu bazowego, jedna ścieżka na linię
-OGOLNE = "ogolne"  # id kolumny ogólnych: skille i zasady ze startera (skrypty/globalne/), ustawienia z ~/.claude
-BEZ_GITA = ("Kolumna ogólnych nie ma zbiorczego commita: skille i zasady commitowane są w starterze od razu przy zapisie, "
+LISTA = "projekty.lista"  # w folderze centrali: projekty spoza folderu bazowego, jedna ścieżka na linię
+OGOLNE = "ogolne"  # id kolumny ogólnych: skille i zasady z centrali (skrypty/globalne/), ustawienia z ~/.claude
+BEZ_GITA = ("Kolumna ogólnych nie ma zbiorczego commita: skille i zasady commitowane są w centrali od razu przy zapisie, "
             "a ~/.claude/settings.json nie ma gita (poprzednie wersje leżą obok jako kopie z datą).")
 ZNACZNIK_WZORU = re.compile(r"__[A-Z_]+__")
 
@@ -29,12 +29,12 @@ class Miejsce:
     id: str
     nazwa: str
     repo: Path  # repozytorium, w którym powstaje commit
-    tresc: Path  # folder z CLAUDE.md i .claude/ (we wzorze: starter/wzor)
+    tresc: Path  # folder z CLAUDE.md i .claude/ (we wzorze: centrala/wzor)
     wzor: bool = False
-    ogolne: bool = False  # kolumna ogólnych: ~/.claude (tresc to folder domowy, bez gita, kopia obok pliku) albo starter
-    # (ścieżka w miejscu, prawdziwa ścieżka): skille i zasady ogólne leżą w starterze, a nie w <tresc>/.claude
+    ogolne: bool = False  # kolumna ogólnych: ~/.claude (tresc to folder domowy, bez gita, kopia obok pliku) albo centrala
+    # (ścieżka w miejscu, prawdziwa ścieżka): skille i zasady ogólne leżą w centrali, a nie w <tresc>/.claude
     przekierowania: tuple = ()
-    dom: "Path | None" = None  # ogólne ze startera: folder domowy, do którego ~/.claude edytor wgrywa zmiany
+    dom: "Path | None" = None  # ogólne z centrali: folder domowy, do którego ~/.claude edytor wgrywa zmiany
 
     def znaczniki(self):
         """Wartości znaczników dla projektu (we wzorze znaczniki zostają znacznikami)."""
@@ -74,7 +74,7 @@ class Plan:
 @dataclass(frozen=True)
 class WpisListy:
     sciezka: str  # tekst linii z listy (bez białych znaków na brzegach)
-    stan: str  # projekt | w-bazie | starter | powtorka | brak-folderu | bez-gita | nie-bezwzgledna
+    stan: str  # projekt | w-bazie | centrala | powtorka | brak-folderu | bez-gita | nie-bezwzgledna
     miejsce: "str | None" = None  # id miejsca, gdy wpis jest w macierzy
 
 
@@ -90,14 +90,14 @@ def z_ogolnymi(miejsca, og):
 
 
 def pokaz(miejsce, sciezka):
-    """Ścieżka do pokazania: w ogólnych ze startera względem startera, w ~/.claude od „~/”."""
+    """Ścieżka do pokazania: w ogólnych z centrali względem centrali, w ~/.claude od „~/”."""
     if miejsce.przekierowania:
         return str(miejsce.plik(sciezka).relative_to(miejsce.repo.resolve()))
     return "~/" + sciezka if miejsce.ogolne else sciezka
 
 
-def domyslna_lista(starter):
-    return Path(starter) / LISTA
+def domyslna_lista(centrala):
+    return Path(centrala) / LISTA
 
 
 def czytaj_liste(lista):
@@ -119,18 +119,18 @@ def _krotko(sciezka):
     return "~" + s[len(dom):] if s == dom or s.startswith(dom + "/") else s
 
 
-def przeglad(starter, baza, lista=None):
+def przeglad(centrala, baza, lista=None):
     """Miejsca (wzór, projekty z folderu bazowego, projekty z listy) i stan każdego wpisu listy.
 
     Projekt z listy ma id równe ścieżce po realpath: nie zderzy się z nazwą folderu z bazy (bez „/”) ani z „wzor”.
     Nazwa w kolumnie to nazwa folderu, a przy powtórce nazwy także nazwa folderu nadrzędnego (albo cała jego ścieżka)."""
-    starter, baza = Path(starter).resolve(), Path(baza).resolve()
-    lista = domyslna_lista(starter) if lista is None else Path(lista)
-    miejsca = [Miejsce("wzor", "Wzór startera", starter, starter / "wzor", True)]
-    widziane = {starter: None}
+    centrala, baza = Path(centrala).resolve(), Path(baza).resolve()
+    lista = domyslna_lista(centrala) if lista is None else Path(lista)
+    miejsca = [Miejsce("wzor", "Wzór centrali", centrala, centrala / "wzor", True)]
+    widziane = {centrala: None}
     if baza.is_dir():
         for d in sorted(baza.iterdir(), key=lambda p: p.name.lower()):
-            if d.is_dir() and not d.is_symlink() and (d / ".git").exists() and d.resolve() != starter:
+            if d.is_dir() and not d.is_symlink() and (d / ".git").exists() and d.resolve() != centrala:
                 miejsca.append(Miejsce(d.name, d.name, d, d))
                 widziane[d.resolve()] = d.name
     wpisy, z_listy = [], []
@@ -139,8 +139,8 @@ def przeglad(starter, baza, lista=None):
             wpisy.append(WpisListy(tekst, "nie-bezwzgledna"))
             continue
         d = Path(tekst).resolve()
-        if d == starter:
-            wpisy.append(WpisListy(tekst, "starter"))
+        if d == centrala:
+            wpisy.append(WpisListy(tekst, "centrala"))
         elif d in widziane:
             stan = "powtorka" if any(m.repo == d for m in z_listy) else "w-bazie"
             wpisy.append(WpisListy(tekst, stan, widziane[d]))
@@ -165,9 +165,9 @@ def przeglad(starter, baza, lista=None):
     return miejsca, wpisy
 
 
-def znajdz(starter, baza, lista=None):
-    """Wzór startera, projekty z gitem w folderze bazowym (bez samego startera), potem projekty z listy."""
-    return przeglad(starter, baza, lista)[0]
+def znajdz(centrala, baza, lista=None):
+    """Wzór centrali, projekty z gitem w folderze bazowym (bez samej centrali), potem projekty z listy."""
+    return przeglad(centrala, baza, lista)[0]
 
 
 def usun_z_listy(lista, sciezka):
@@ -258,7 +258,7 @@ def _bezpieczna(miejsce, sciezka):
     if ".." in Path(sciezka).parts or ".git" in Path(sciezka).parts:
         raise BladUzytkownika(f"Ścieżka poza miejscem: {sciezka}")
     p = miejsce.plik(sciezka).resolve()
-    if miejsce.przekierowania:  # ogólne ze startera: tylko przekierowane pliki i foldery
+    if miejsce.przekierowania:  # ogólne z centrali: tylko przekierowane pliki i foldery
         dobra = any(_w_srodku(p, cel, albo_rowna=True) for _, cel in miejsce.przekierowania)
     else:
         dobra = _w_srodku(p, miejsce.tresc / ".claude" if miejsce.ogolne else miejsce.tresc)  # ogólne: tylko w ~/.claude
@@ -268,7 +268,7 @@ def _bezpieczna(miejsce, sciezka):
 
 
 def _wpis_w_mapie(miejsce, opis):
-    tekst = miejsce.czytaj(MAPA) if not miejsce.przekierowania else None  # ogólne ze startera: historia w gicie
+    tekst = miejsce.czytaj(MAPA) if not miejsce.przekierowania else None  # ogólne z centrali: historia w gicie
     if tekst is None or miejsce.wzor:  # mapa wzoru trafia do nowych projektów; historię wzoru pokazuje git
         return None
     linia = f"- {date.today().isoformat()}: {opis}"
@@ -316,7 +316,7 @@ def sprawdz_obce(miejsce, sciezki, dziennik):
 def zapisz(miejsce, plan, oczekiwany, dziennik):
     """Zapisuje plan (bez commita) i dopisuje go do dziennika. Zwraca listę zapisanych ścieżek."""
     if miejsce.ogolne:
-        raise BladUzytkownika("Zmiany ogólnych zapisuje zapisz_ogolne (~/.claude) albo globalne.zapisz (starter).")
+        raise BladUzytkownika("Zmiany ogólnych zapisuje zapisz_ogolne (~/.claude) albo globalne.zapisz (centrala).")
     if not plan.zmiany:
         raise BladUzytkownika("Ta zmiana niczego nie zmienia.")
     if znacznik(miejsce, plan) != oczekiwany:

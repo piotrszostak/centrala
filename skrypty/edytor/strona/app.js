@@ -5,7 +5,7 @@ const Edytor = (() => {
     jest: ['', 'jest tutaj'],
     'jak-wzor': ['', 'tak jak we wzorze'],
     'jak-ogolny': ['kopia', 'własna kopia, taka sama jak skill ogólny w ~/.claude/skills'],
-    inny: ['inna niż wzór', 'treść różni się od wzoru startera'],
+    inny: ['inna niż wzór', 'treść różni się od wzoru centrali'],
     'inny-ogolny': ['inna niż ogólny', 'nie ma go we wzorze; treść różni się od skilla ogólnego z ~/.claude/skills'],
     'dziala-ogolny': ['', 'działa (ogólny): skill ogólny z ~/.claude/skills'],
     'tylko-recznie': ['tylko ręcznie', 'skill ogólny tylko na /nazwa: Claude nie użyje go sam (skillOverrides: user-invocable-only)'],
@@ -15,9 +15,9 @@ const Edytor = (() => {
     wylaczony: ['wyłączony', 'wyłączony (do włączenia z powrotem)'],
     luz: ['poluzowanie', 'luźniej niż we wzorze'],
     pokryty: ['pokryty', 'brak tego zakazu, ale objęty szerszą blokadą odczytu ~/ (sandbox i blokada odczytu poza projektem)'],
-    rozjazd: ['zmienione w ~/.claude', 'zmienione w ~/.claude, nie w starterze'],
-    'nie-wgrany': ['niewgrany', 'jest w starterze, brak w ~/.claude/skills'],
-    'tylko-w-claude': ['tylko w ~/.claude', 'jest tylko w ~/.claude/skills, nie ze startera'],
+    rozjazd: ['zmienione w ~/.claude', 'zmienione w ~/.claude, nie w centrali'],
+    'nie-wgrany': ['niewgrany', 'jest w centrali, brak w ~/.claude/skills'],
+    'tylko-w-claude': ['tylko w ~/.claude', 'jest tylko w ~/.claude/skills, nie z centrali'],
   };
   // Ikona przed krótkim napisem stanu (ikony.js); stan z pustym napisem pokazuje samą ikonę.
   const IKONY_STANOW = {
@@ -149,7 +149,7 @@ const Edytor = (() => {
   const PODKARTY = {
     poziomy: 'Wpływ Claude\'a na komputer w każdym projekcie. Kliknij projekt, żeby zobaczyć poziomy z zaletami i wadami i zmienić poziom.',
     zestawy: 'Co każdy poziom ustawia w nowym projekcie (.claude/settings.json). Kliknij komórkę, żeby zmienić albo skopiować z innego poziomu. '
-      + 'Zmiana trafia do startera; istniejące projekty przejmą ją aktualizacją („starter nowszy” w „Aktualizacjach”).',
+      + 'Zmiana trafia do centrali; istniejące projekty przejmą ją aktualizacją („centrala nowsza” w „Aktualizacjach”).',
   };
 
   function rysujMacierz() {
@@ -470,7 +470,7 @@ const Edytor = (() => {
           const w = await api(`${stan.rodzaj}/zapisz`, { miejsce: miejsceId, akcja, dane, znacznik: p.znacznik });
           d.close();
           komunikat(w.commit
-            ? `Zapisane w starterze, commit ${w.commit}: ${p.opis}. ${(w.wgrane || []).join(' ')}`
+            ? `Zapisane w centrali, commit ${w.commit}: ${p.opis}. ${(w.wgrane || []).join(' ')}`
             : w.kopie
             ? `Zapisane w ~/.claude (bez gita, bez commita): ${p.opis}.`
               + (w.kopie.length ? ` Kopie poprzednich wersji: ${w.kopie.join(', ')}.` : '') + (w.uwaga ? ` ${w.uwaga}` : '')
@@ -505,7 +505,7 @@ const Edytor = (() => {
     'nie-bezwzgledna': 'Na liście, ale to nie jest ścieżka bezwzględna:',
     'w-bazie': 'jest też w folderze bazowym, pokazany raz',
     powtorka: 'powtórka wcześniejszego wpisu',
-    starter: 'to sam starter, pomijany',
+    centrala: 'to sama centrala, pomijana',
   };
   const PROBLEMY = ['brak-folderu', 'bez-gita', 'nie-bezwzgledna'];
 
@@ -536,7 +536,7 @@ const Edytor = (() => {
     p.hidden = !problemy.length;
     const s = $('#lista-sekcja');
     const nazwa = id => (stan.miejsca.find(m => m.id === id) || {}).nazwa;
-    // Same zbędne wpisy (projekt i tak jest w folderze bazowym, powtórka, starter): po linii na wpis, bez opisu sekcji.
+    // Same zbędne wpisy (projekt i tak jest w folderze bazowym, powtórka, centrala): po linii na wpis, bez opisu sekcji.
     s.classList.toggle('zwiezla', reszta.length > 0 && !reszta.some(w => w.stan === 'projekt'));
     if (s.classList.contains('zwiezla')) {
       s.replaceChildren(...reszta.map(w => el('div', { class: 'wpis-listy', title: `${w.sciezka} (z pliku ${stan.lista.plik})` },
@@ -558,21 +558,21 @@ const Edytor = (() => {
     s.hidden = !reszta.length;
   }
 
-  // Rozjazd ogólnych: ~/.claude różni się od startera (zmiana z innego projektu albo ręczna). Ramka nad tabelą
-  // w zakładkach skilli i zasad, z akcjami „Przejmij do startera” (podgląd i commit) i „Przywróć ze startera”.
+  // Rozjazd ogólnych: ~/.claude różni się od centrali (zmiana z innego projektu albo ręczna). Ramka nad tabelą
+  // w zakładkach skilli i zasad, z akcjami „Przejmij do centrali” (podgląd i commit) i „Przywróć z centrali”.
   const OPIS_ROZJAZDU = {
-    rozjazd: 'zmienione w ~/.claude, nie w starterze',
-    'nie-wgrany': 'jest w starterze, ale nie ma go w ~/.claude/skills',
-    'tylko-w-claude': 'jest tylko w ~/.claude/skills, nie ze startera',
+    rozjazd: 'zmienione w ~/.claude, nie w centrali',
+    'nie-wgrany': 'jest w centrali, ale nie ma go w ~/.claude/skills',
+    'tylko-w-claude': 'jest tylko w ~/.claude/skills, nie z centrali',
     'nie-wgrane': 'brak ~/.claude/CLAUDE.md',
-    'nieznana-wersja': 'treść ~/.claude/CLAUDE.md nie pasuje ani do krótkiej, ani do pełnej wersji ze startera, a wybór wersji nie jest zapamiętany (./zainstaluj-globalne go zapisze); „Przejmij” zapisze ją jako pełną',
+    'nieznana-wersja': 'treść ~/.claude/CLAUDE.md nie pasuje ani do krótkiej, ani do pełnej wersji z centrali, a wybór wersji nie jest zapamiętany (./zainstaluj-globalne go zapisze); „Przejmij” zapisze ją jako pełną',
   };
   const przejmij = (rodzaj, id) => zapisz(stan.ogolne.id, 'przejmij', id ? { id } : {});
   async function przywroc(rodzaj, id, opis) {
-    if (!confirm(`Przywrócić ze startera: ${opis}? Obecna wersja z ~/.claude trafi do ~/.claude/skille-poprzednie/.`)) return;
+    if (!confirm(`Przywrócić z centrali: ${opis}? Obecna wersja z ~/.claude trafi do ~/.claude/skille-poprzednie/.`)) return;
     try {
       const w = await api('ogolne/przywroc', { rodzaj, id });
-      komunikat(`Przywrócone ze startera: ${w.wgrane.join(' ')}`);
+      komunikat(`Przywrócone z centrali: ${w.wgrane.join(' ')}`);
       odswiez();
     } catch (e) {
       komunikat(e.message, true);
@@ -581,10 +581,10 @@ const Edytor = (() => {
   function akcjeRozjazdu(rodzaj, id, st, opis) {
     return [
       st === 'nie-wgrany' || st === 'nie-wgrane' ? null
-        : el('button', { class: 'maly', onclick: () => przejmij(rodzaj, id) }, 'Przejmij do startera…'),
+        : el('button', { class: 'maly', onclick: () => przejmij(rodzaj, id) }, 'Przejmij do centrali…'),
       st === 'tylko-w-claude' || st === 'nieznana-wersja' ? null
         : el('button', { class: 'maly', onclick: () => przywroc(rodzaj, id, opis) },
-          st === 'nie-wgrany' || st === 'nie-wgrane' ? 'Wgraj ze startera' : 'Przywróć ze startera'),
+          st === 'nie-wgrany' || st === 'nie-wgrane' ? 'Wgraj z centrali' : 'Przywróć z centrali'),
     ];
   }
   function rysujRozjazd() {
@@ -598,7 +598,7 @@ const Edytor = (() => {
         r.zasady.roznica ? el('details', {}, el('summary', { class: 'male' }, `Różnice: ${r.zasady.plik} → ~/.claude/CLAUDE.md`),
           el('pre', {}, ...kolorujRoznice(r.zasady.roznica))) : null)] : [];
     const s = $('#rozjazd');
-    s.replaceChildren(...(wpisy.length ? [el('div', { class: 'nazwa' }, 'Ogólne: ~/.claude różni się od startera'), ...wpisy] : []));
+    s.replaceChildren(...(wpisy.length ? [el('div', { class: 'nazwa' }, 'Ogólne: ~/.claude różni się od centrali'), ...wpisy] : []));
     s.hidden = !wpisy.length;
   }
 
@@ -641,7 +641,7 @@ const Edytor = (() => {
   }
 
   const wiersze = () => stan.macierz.wiersze;
-  // Dodatki (np. aktualizacja ze startera): elementy w nagłówkach kolumn i wczytanie danych przy odświeżeniu.
+  // Dodatki (np. aktualizacja z centrali): elementy w nagłówkach kolumn i wczytanie danych przy odświeżeniu.
   return { rodzaje: {}, widoki: {}, naglowki: [], przyOdswiezaniu: [], api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane,
     pokazPanel, zamknijPanel, przejdz, rodzaj: () => stan.rodzaj,
     wiersze, ETYKIETY, akcjeRozjazdu, kolorujRoznice };

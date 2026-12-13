@@ -1,5 +1,5 @@
 """Kopia skilla albo zasady w tabeli pod „Więcej”: uwaga w podglądzie, gdy cel ma nowsze linie, które kopia usunie
-(kierunek z historii gita celu, jak w kroku „1. Starter”). Kopia nadal jest możliwa."""
+(kierunek z historii gita celu, jak w kroku „1. Centrala”). Kopia nadal jest możliwa."""
 import sys
 import unittest
 from pathlib import Path
@@ -26,7 +26,7 @@ def zapisz(katalog, sciezka, tresc, commit=True):
 
 class Baza(Srodowisko):
     def miejsca_(self):
-        return M.znajdz(self.starter, self.baza)
+        return M.znajdz(self.centrala, self.baza)
 
     def uwagi_skilla(self, cel, z, nazwa="naprawa"):
         return SK.plan(self.miejsca_(), cel, "kopiuj", {"id": nazwa, "z": z}).uwagi
@@ -42,12 +42,12 @@ class Skille(Baza):
     SKILL_MD = ".claude/skills/naprawa/SKILL.md"
 
     def test_stara_wersja_z_projektu_do_wzoru_daje_uwage(self):
-        zapisz(self.starter, "wzor/" + self.SKILL_MD, NAPRAWA + "Nowsze we wzorze.\n")
+        zapisz(self.centrala, "wzor/" + self.SKILL_MD, NAPRAWA + "Nowsze we wzorze.\n")
         uwagi = self.nowsze(self.uwagi_skilla("wzor", "alfa"))
         self.assertEqual(len(uwagi), 1, uwagi)
         self.assertIn("starsza wersja", uwagi[0])
         self.assertIn("Nowsze we wzorze", uwagi[0])
-        self.assertIn("niż w miejscu „Wzór startera”", uwagi[0])
+        self.assertIn("niż w miejscu „Wzór centrali”", uwagi[0])
         self.assertNotIn(".”.", uwagi[0])
 
     def test_nowsza_wersja_bez_uwagi(self):
@@ -55,7 +55,7 @@ class Skille(Baza):
         self.assertEqual(self.nowsze(self.uwagi_skilla("wzor", "alfa")), [])
 
     def test_zmiany_po_obu_stronach_daja_uwage_obie(self):
-        zapisz(self.starter, "wzor/" + self.SKILL_MD, NAPRAWA + "Nowsze we wzorze.\n")
+        zapisz(self.centrala, "wzor/" + self.SKILL_MD, NAPRAWA + "Nowsze we wzorze.\n")
         zapisz(self.a, self.SKILL_MD, NAPRAWA.replace("__NAZWA__", "alfa") + "Własne alfa.\n")
         uwagi = self.nowsze(self.uwagi_skilla("wzor", "alfa"))
         self.assertEqual(len(uwagi), 1, uwagi)
@@ -78,7 +78,7 @@ class Skille(Baza):
         self.assertEqual(self.nowsze(self.uwagi_skilla("beta", "wzor", "prototyp")), [])
 
     def test_kopia_mozliwa_mimo_uwagi(self):
-        zapisz(self.starter, "wzor/" + self.SKILL_MD, NAPRAWA + "Nowsze we wzorze.\n")
+        zapisz(self.centrala, "wzor/" + self.SKILL_MD, NAPRAWA + "Nowsze we wzorze.\n")
         plan = SK.plan(self.miejsca_(), "wzor", "kopiuj", {"id": "naprawa", "z": "alfa"})
         self.assertEqual([z.nowa for z in plan.zmiany], [NAPRAWA])
 
@@ -86,12 +86,12 @@ class Skille(Baza):
 class Zasady(Baza):
     def setUp(self):
         super().setUp()
-        zapisz(self.starter, "wzor/CLAUDE.md", "# __NAZWA__\n\n# Praca\n\n- Testy: najpierw test.\n")
+        zapisz(self.centrala, "wzor/CLAUDE.md", "# __NAZWA__\n\n# Praca\n\n- Testy: najpierw test.\n")
         zapisz(self.a, "CLAUDE.md", "# alfa\n\n# Praca\n\n- Testy: najpierw test.\n")
         self.id_ = next(iter(Z._pliki(self.miejsca_(), self.miejsca_()[0])[0].punkty))
 
     def test_stara_zasada_z_projektu_do_wzoru_daje_uwage(self):
-        zapisz(self.starter, "wzor/CLAUDE.md", "# __NAZWA__\n\n# Praca\n\n- Testy: najpierw test.\n  Także przy poprawce.\n")
+        zapisz(self.centrala, "wzor/CLAUDE.md", "# __NAZWA__\n\n# Praca\n\n- Testy: najpierw test.\n  Także przy poprawce.\n")
         uwagi = self.nowsze(self.uwagi_zasady("wzor", "alfa", self.id_))
         self.assertEqual(len(uwagi), 1, uwagi)
         self.assertIn("Także przy poprawce.", uwagi[0])
@@ -101,7 +101,7 @@ class Zasady(Baza):
         self.assertEqual(self.nowsze(self.uwagi_zasady("wzor", "alfa", self.id_)), [])
 
     def test_inne_zasady_celu_sie_nie_licza(self):
-        zapisz(self.starter, "wzor/CLAUDE.md", "# __NAZWA__\n\n# Praca\n\n- Testy: najpierw test.\n- Inna: tylko we wzorze.\n")
+        zapisz(self.centrala, "wzor/CLAUDE.md", "# __NAZWA__\n\n# Praca\n\n- Testy: najpierw test.\n- Inna: tylko we wzorze.\n")
         self.assertEqual(self.nowsze(self.uwagi_zasady("wzor", "alfa", self.id_)), [])
 
 

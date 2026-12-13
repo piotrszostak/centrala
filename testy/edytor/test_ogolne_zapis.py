@@ -1,5 +1,5 @@
-"""Kolumna ogólnych w zasadach (źródło w starterze) i ustawieniach (~/.claude): porównanie, plany zmian i zapis
-w ~/.claude z kopią obok pliku. Zapis zasad ze startera z commitem i wgraniem: test_globalne.py."""
+"""Kolumna ogólnych w zasadach (źródło w centrali) i ustawieniach (~/.claude): porównanie, plany zmian i zapis
+w ~/.claude z kopią obok pliku. Zapis zasad z centrali z commitem i wgraniem: test_globalne.py."""
 import json
 import re
 import sys
@@ -39,12 +39,12 @@ class ZOgolnymiZasadami(SrodowiskoZasad):
         self.dom = self.tmp / "dom"
         (self.dom / ".claude").mkdir(parents=True)
         (self.dom / ".claude/CLAUDE.md").write_text(OGOLNE_ZASADY)
-        self.plik = self.starter / "skrypty/globalne/osobiste/CLAUDE.md"  # pełna wersja, rozpoznana po treści
+        self.plik = self.centrala / "skrypty/globalne/osobiste/CLAUDE.md"  # pełna wersja, rozpoznana po treści
         self.plik.parent.mkdir(parents=True)
         self.plik.write_text(OGOLNE_ZASADY)
-        (self.starter / "skrypty/globalne/CLAUDE.md").write_text("# Krótka\n")
-        git(self.starter, "add", "-A")
-        git(self.starter, "commit", "-qm", "zasady ogólne")
+        (self.centrala / "skrypty/globalne/CLAUDE.md").write_text("# Krótka\n")
+        git(self.centrala, "add", "-A")
+        git(self.centrala, "commit", "-qm", "zasady ogólne")
         self.wszystkie = skille.z_ogolnymi(self.miejsca, self.dom)
         self.og = self.wszystkie[1]
 
@@ -93,7 +93,7 @@ class TestZasadyOgolne(ZOgolnymiZasadami):
         self.assertEqual(self.wiersze()[KARTA]["komorki"][M.OGOLNE], "wylaczony")
         s = Z.szczegoly(self.wszystkie, M.OGOLNE, KARTA)
         self.assertFalse(s["wlaczony"])
-        self.assertEqual(s["plik"], "skrypty/globalne/osobiste/zasady-wylaczone.md", "obok pliku wersji w starterze")
+        self.assertEqual(s["plik"], "skrypty/globalne/osobiste/zasady-wylaczone.md", "obok pliku wersji w centrali")
 
     def test_szczegoly_i_edycja(self):
         s = Z.szczegoly(self.wszystkie, M.OGOLNE, KARTA)
@@ -170,8 +170,8 @@ class TestZapisOgolnych(ZasadyWDomu):
 
 
 class TestSerwerZasad(ZOgolnymiZasadami):
-    def test_api_kolumna_zapis_w_starterze_z_wgraniem(self):
-        ed = serwer.Edytor(self.starter, self.baza, dom=self.dom)
+    def test_api_kolumna_zapis_w_centrali_z_wgraniem(self):
+        ed = serwer.Edytor(self.centrala, self.baza, dom=self.dom)
         _, m = ed.obsluz("GET", "/api/miejsca", {}, {})
         self.assertEqual(m["ogolne"]["rodzaje"], ["skille", "zasady", "uprawnienia"])
         self.assertEqual(m["ogolne"]["tylko_odczyt"], [])
@@ -277,12 +277,12 @@ class TestUstawieniaOgolne(ZOgolnymiUstawieniami):
     def test_znaczniki_wzoru_nie_trafiaja_do_ogolnych(self):
         wzor = json.loads(json.dumps(WZOR_USTAWIEN))
         wzor["sandbox"]["filesystem"]["denyRead"].append("__FOLDER_PROJEKTU__/sekret")
-        (self.starter / "wzor" / USTAWIENIA).write_text(json.dumps(wzor, indent=2))
+        (self.centrala / "wzor" / USTAWIENIA).write_text(json.dumps(wzor, indent=2))
         with self.assertRaisesRegex(M.BladUzytkownika, "znacznik"):
             self.plan_og(M.OGOLNE, "kopiuj", z="wzor", id="sandbox.filesystem.denyRead|__FOLDER_PROJEKTU__/sekret")
 
     def test_zapis_przez_serwer_z_kopia_i_uwaga(self):
-        ed = serwer.Edytor(self.starter, self.baza, dom=self.dom)
+        ed = serwer.Edytor(self.centrala, self.baza, dom=self.dom)
         _, m = ed.obsluz("GET", "/api/miejsca", {}, {})
         self.assertEqual(m["ogolne"]["sciezki"]["uprawnienia"], str(self.plik))
         dane = {"miejsce": M.OGOLNE, "akcja": "ustaw", "dane": {"klucz": "sandbox.enabled", "wartosc": True}}

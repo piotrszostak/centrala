@@ -1,6 +1,6 @@
-"""Propozycje do startera, które Claude zapisuje w projekcie: .claude/do-startera/<nazwa>.md, nagłówek jak w skillach
+"""Propozycje do centrali, które Claude zapisuje w projekcie: .claude/do-centrali/<nazwa>.md, nagłówek jak w skillach
 (rodzaj: zasada | skill | ustawienie, cel: wzór | ogólne, dlaczego, opcjonalnie sekcja albo skill), pod nim treść.
-Zasada trafia na koniec sekcji (albo pliku) w CLAUDE.md wzoru albo w zasadach ogólnych startera; skill projektu –
+Zasada trafia na koniec sekcji (albo pliku) w CLAUDE.md wzoru albo w zasadach ogólnych centrali; skill projektu –
 do wzoru albo do skilli ogólnych; ustawienie (fragment JSON) – do ustawień wzoru (scalenie, listy bez powtórzeń).
 Pozycja znika, gdy cel już ma tę treść, a po przejęciu albo „Pomiń” – do kolejnej zmiany pliku propozycji."""
 import copy
@@ -13,8 +13,9 @@ import miejsca as M
 import skille as SK
 import uprawnienia as U
 
-FOLDER = ".claude/do-startera"
-KATALOG = "formularz/katalog.js"  # każdy skill startera musi mieć tu wpis (testy/formularz/test_katalog.py)
+FOLDER = ".claude/do-centrali"
+DAWNY_FOLDER = ".claude/do-startera"  # projekty sprzed zmiany nazwy: czytany obok nowego, nowy ma pierwszeństwo
+KATALOG = "formularz/katalog.js"  # każdy skill centrali musi mieć tu wpis (testy/formularz/test_katalog.py)
 WZOR, OGOLNE = "wzor", "ogolne"
 CELE = {"wzor": WZOR, "wzór": WZOR, "ogolne": OGOLNE, "ogólne": OGOLNE}
 RODZAJE = ("zasada", "skill", "ustawienie")
@@ -114,8 +115,15 @@ def _odcisk(tekst):
 
 
 def _pliki(m):
-    folder = m.plik(FOLDER)
-    return sorted(folder.glob("*.md")) if folder.is_dir() else []
+    """(folder względem projektu, plik) z obu folderów propozycji; nazwa z nowego zasłania tę samą z dawnego."""
+    wynik, nazwy = [], set()
+    for folder in (FOLDER, DAWNY_FOLDER):
+        sciezka = m.plik(folder)
+        for plik in sorted(sciezka.glob("*.md")) if sciezka.is_dir() else []:
+            if plik.stem not in nazwy:
+                nazwy.add(plik.stem)
+                wynik.append((folder, plik))
+    return wynik
 
 
 def _tytul(naglowek, tresc, plik):
@@ -130,15 +138,16 @@ def pozycje(miejsca, og):
     for m in miejsca:
         if m.wzor or m.ogolne:
             continue
-        for plik in _pliki(m):
+        for folder, plik in _pliki(m):
             tekst = plik.read_text(encoding="utf-8", errors="replace")
             p = {"id": f"propozycja:{m.id}:{plik.stem}", "propozycja": True, "miejsce": m.id, "skad": m.nazwa,
-                 "kierunek": "do-startera", "odcisk": _odcisk(tekst), "nazwa": plik.stem, "rodzaj": "propozycja"}
+                 "kierunek": "do-centrali", "odcisk": _odcisk(tekst), "nazwa": plik.stem, "rodzaj": "propozycja",
+                 "folder": folder}
             try:
                 naglowek, tresc = czytaj(tekst)
                 docel, pl = plan(miejsca, og, m, naglowek, tresc, naglowek["cel"])
             except M.BladUzytkownika as blad:
-                wynik.append({**p, "blad": f"Plik {FOLDER}/{plik.name}: {blad}.", "opis": "propozycja nieczytelna"})
+                wynik.append({**p, "blad": f"Plik {folder}/{plik.name}: {blad}.", "opis": "propozycja nieczytelna"})
                 continue
             if pl is None:
                 continue
@@ -151,11 +160,11 @@ def pozycje(miejsca, og):
 
 
 def przejmij(miejsca, og, pozycja, cel=None):
-    """Zapis w starterze z commitem (ogólne od razu wgrane do ~/.claude). Zwraca wynik dla strony."""
+    """Zapis w centrali z commitem (ogólne od razu wgrane do ~/.claude). Zwraca wynik dla strony."""
     if pozycja.get("blad"):
         raise M.BladUzytkownika(pozycja["blad"])
     m = M.po_id(miejsca, pozycja["miejsce"])
-    plik = m.plik(f"{FOLDER}/{pozycja['id'].split(':', 2)[2]}.md")
+    plik = m.plik(f"{pozycja.get('folder', FOLDER)}/{pozycja['id'].split(':', 2)[2]}.md")
     naglowek, tresc = czytaj(plik.read_text(encoding="utf-8"))
     cel = CELE.get(cel or "", naglowek["cel"])
     docel, pl = plan(miejsca, og, m, naglowek, tresc, cel)
@@ -170,12 +179,12 @@ def przejmij(miejsca, og, pozycja, cel=None):
         wynik = {"commit": M.zacommituj(docel, dziennik), "wgrane": [], "opis": pl.opis}
     if naglowek["rodzaj"] == "skill" and not _w_katalogu(docel.repo, naglowek["skill"]):
         wynik["uwaga"] = (f"Nowy skill {naglowek['skill']}: dopisz go do formularz/katalog.js i KATALOG.md "
-                          "(np. w sesji startera) – pilnuje tego test katalogu.")
+                          "(np. w sesji centrali) – pilnuje tego test katalogu.")
     return wynik
 
 
-def _w_katalogu(starter, nazwa):
+def _w_katalogu(centrala, nazwa):
     try:
-        return f'"{nazwa}"' in (starter / KATALOG).read_text(encoding="utf-8")
+        return f'"{nazwa}"' in (centrala / KATALOG).read_text(encoding="utf-8")
     except OSError:
         return True  # bez katalogu (np. w testach) nie ma czego pilnować

@@ -7,15 +7,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-STARTER = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
+CENTRALA = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(CENTRALA / "skrypty" / "edytor"))
 
 import miejsca as M  # noqa: E402
 import serwer  # noqa: E402
 import uprawnienia as U  # noqa: E402
 
 PLIK = ".claude/settings.json"
-WZOR = json.loads((STARTER / "wzor" / PLIK).read_text(encoding="utf-8"))
+WZOR = json.loads((CENTRALA / "wzor" / PLIK).read_text(encoding="utf-8"))
 
 
 def git(repo, *args):
@@ -54,7 +54,7 @@ class Srodowisko(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        self.starter = repo(self.tmp / "starter", {"wzor/" + PLIK: (STARTER / "wzor" / PLIK).read_text()})
+        self.centrala = repo(self.tmp / "centrala", {"wzor/" + PLIK: (CENTRALA / "wzor" / PLIK).read_text()})
         self.baza = self.tmp / "sandbox"
         self.baza.mkdir()
 
@@ -65,7 +65,7 @@ class Srodowisko(unittest.TestCase):
         return repo(self.baza / nazwa, p)
 
     def miejsca(self):
-        return M.znajdz(self.starter, self.baza)
+        return M.znajdz(self.centrala, self.baza)
 
     def wiersze(self):
         return {w["id"]: w for w in U.macierz(self.miejsca())["wiersze"]}
@@ -80,7 +80,7 @@ class TestMacierz(Srodowisko):
     def test_projekt_po_zabezpiecz_projekt_jak_wzor(self):
         p = self.projekt("alfa", pliki={"zbuduj": "#!/bin/sh\n", "narzedzia/x": "x\n",
                                         ".claude/skills/post-mortem/scripts/session_digest.py": "#\n"})
-        r = subprocess.run([str(STARTER / "zabezpiecz-projekt"), "--poziom", "izolacja", str(p)], capture_output=True, text=True)
+        r = subprocess.run([str(CENTRALA / "zabezpiecz-projekt"), "--poziom", "izolacja", str(p)], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         for w in self.wiersze().values():
             oczekiwany = "jak-wzor" if w["komorki"]["wzor"] == "jest" else "brak"
@@ -242,7 +242,7 @@ class TestMacierz(Srodowisko):
     def test_znaczniki_wzoru(self):
         s = json.loads(json.dumps(WZOR))
         s["sandbox"]["filesystem"]["denyWrite"].append("./__NAZWA__-dane")
-        (self.starter / "wzor" / PLIK).write_text(json.dumps(s))
+        (self.centrala / "wzor" / PLIK).write_text(json.dumps(s))
         p = kopia()
         p["sandbox"]["filesystem"]["denyWrite"].append("./alfa-dane")
         self.projekt("alfa", p)
@@ -313,8 +313,8 @@ class TestPlan(Srodowisko):
         self.assertTrue(p.zmiany[0].nowa.endswith("}\n"))
 
     def test_format_jak_we_wzorze(self):
-        self.projekt("alfa", (STARTER / "wzor" / PLIK).read_text())  # plik w formacie wzoru
-        sys.path.insert(0, str(STARTER / "skrypty"))
+        self.projekt("alfa", (CENTRALA / "wzor" / PLIK).read_text())  # plik w formacie wzoru
+        sys.path.insert(0, str(CENTRALA / "skrypty"))
         import scal_ustawienia
         p = U.plan(self.miejsca(), "alfa", "ustaw", {"klucz": "permissions.defaultMode", "wartosc": "plan"})
         self.assertEqual(p.zmiany[0].nowa, scal_ustawienia.zwiezle(self.nowe(p)) + "\n")
@@ -398,7 +398,7 @@ class TestPlan(Srodowisko):
     def test_kopiuj_ze_znacznikami(self):
         s = json.loads(json.dumps(WZOR))
         s["sandbox"]["filesystem"]["denyWrite"].append("./__NAZWA__-dane")
-        (self.starter / "wzor" / PLIK).write_text(json.dumps(s))
+        (self.centrala / "wzor" / PLIK).write_text(json.dumps(s))
         self.projekt("alfa", WZOR)
         p = U.plan(self.miejsca(), "alfa", "kopiuj", {"z": "wzor", "id": "sandbox.filesystem.denyWrite|./__NAZWA__-dane"})
         self.assertIn("./alfa-dane", self.nowe(p)["sandbox"]["filesystem"]["denyWrite"])
@@ -432,7 +432,7 @@ class TestPlan(Srodowisko):
         p = U.plan(m, "alfa", "poluzowania-jak-wzor", {})
         self.assertEqual(len(p.uwagi), 1)
         self.assertEqual(U.plan(m, "beta", "kopiuj", {"z": "wzor", "id": hook}).uwagi, [])
-        ed = serwer.Edytor(self.starter, self.baza, dom=self.tmp / "dom")
+        ed = serwer.Edytor(self.centrala, self.baza, dom=self.tmp / "dom")
         kod, w = ed.obsluz("POST", "/api/uprawnienia/podglad", {}, {"miejsce": "alfa", "akcja": "kopiuj",
                                                                    "dane": {"z": "wzor", "id": hook}})
         self.assertEqual(kod, 200)
@@ -440,7 +440,7 @@ class TestPlan(Srodowisko):
 
     def test_podglad_i_zapis_przez_serwer(self):
         self.projekt("alfa", WZOR)
-        ed = serwer.Edytor(self.starter, self.baza, dom=self.tmp / "dom")
+        ed = serwer.Edytor(self.centrala, self.baza, dom=self.tmp / "dom")
         dane = {"miejsce": "alfa", "akcja": "dodaj",
                 "dane": {"lista": "sandbox.network.allowedDomains", "wpis": "example.com"}}
         kod, w = ed.obsluz("POST", "/api/uprawnienia/podglad", {}, dane)

@@ -1,5 +1,5 @@
-// Ekran główny: dwa kroki aktualizacji. „1. Starter” – zmiany do przejęcia do startera (albo nowsze w starterze
-// do wgrania do ~/.claude), „2. Projekty” – projekty w tyle za starterem z „Aktualizuj” i „Aktualizuj wszystkie”.
+// Ekran główny: dwa kroki aktualizacji. „1. Centrala” – zmiany do przejęcia do centrali (albo nowsze w centrali
+// do wgrania do ~/.claude), „2. Projekty” – projekty w tyle za centralą z „Aktualizuj” i „Aktualizuj wszystkie”.
 'use strict';
 (() => {
   const { el, api, komunikat, kolorujRoznice } = Edytor;
@@ -7,7 +7,7 @@
 
   Edytor.przyOdswiezaniu.push(async () => {
     try {
-      const w = await api('starter');
+      const w = await api('centrala');
       pozycje = w.pozycje || [];
       pominiete = w.pominiete || 0;
     } catch (e) {
@@ -23,8 +23,8 @@
   async function akcja(co, p, przycisk, dodatkowe = {}) {
     przycisk.disabled = true;
     try {
-      const w = await api(`starter/${co}`, { id: p.id, ...dodatkowe });
-      komunikat(co === 'przejmij' ? `Commit ${w.commit} w starterze: ${p.nazwa} przejęty.${w.uwaga ? ' ' + w.uwaga : ''}`
+      const w = await api(`centrala/${co}`, { id: p.id, ...dodatkowe });
+      komunikat(co === 'przejmij' ? `Commit ${w.commit} w centrali: ${p.nazwa} przejęty.${w.uwaga ? ' ' + w.uwaga : ''}`
         : co === 'wgraj' ? (w.wgrane || []).join(' ') : `${p.nazwa}: pominięte do następnej zmiany.`);
     } catch (e) {
       komunikat(e.message, true);
@@ -35,7 +35,7 @@
   // Propozycja z projektu: powód od Claude'a, przełącznik celu (wzór / ogólne), plik nieczytelny – tylko „Pomiń”.
   function wierszPropozycji(p) {
     let cel = p.cel;
-    const przelacznik = p.zmiana_celu ? el('div', { class: 'rzad przelacznik-roznic', role: 'group', 'aria-label': 'Dokąd w starterze' },
+    const przelacznik = p.zmiana_celu ? el('div', { class: 'rzad przelacznik-roznic', role: 'group', 'aria-label': 'Dokąd w centrali' },
       Object.entries(CELE).map(([id, napis]) => el('button', {
         class: 'maly', 'aria-pressed': String(id === cel),
         onclick: e => {
@@ -59,7 +59,7 @@
 
   function wierszZmiany(p) {
     if (p.propozycja) return wierszPropozycji(p);
-    const doStartera = p.kierunek === 'do-startera';
+    const doCentrali = p.kierunek === 'do-centrali';
     const przycisk = (napis, co, klasa) => {
       const b = el('button', { class: klasa, onclick: () => akcja(co, p, b) }, napis);
       return b;
@@ -72,15 +72,15 @@
       el('div', { class: 'rzad' },
         // Z projektu tylko „Przejmij” (do projektu nanosi „Aktualizuj”); z projektu bez nowszych linii wzoru – tylko
         // „Pomiń” (scala /aktualizuj-projekt). „obie” z ~/.claude: przyciski bez wyróżnienia, wybór po obejrzeniu różnicy.
-        p.miejsce ? (doStartera ? przycisk('Przejmij', 'przejmij', 'glowny') : null)
+        p.miejsce ? (doCentrali ? przycisk('Przejmij', 'przejmij', 'glowny') : null)
           : p.kierunek === 'obie' ? [przycisk('Przejmij', 'przejmij', ''), przycisk('Wgraj do ~/.claude', 'wgraj', '')]
-            : doStartera ? przycisk('Przejmij', 'przejmij', 'glowny') : przycisk('Wgraj do ~/.claude', 'wgraj', 'glowny'),
+            : doCentrali ? przycisk('Przejmij', 'przejmij', 'glowny') : przycisk('Wgraj do ~/.claude', 'wgraj', 'glowny'),
         przycisk('Pomiń', 'pomin', 'maly')));
   }
 
-  function krokStarter() {
-    return el('section', { class: 'krok', 'aria-labelledby': 'krok-starter' },
-      el('div', { class: 'rzad naglowek-kroku' }, el('h2', { id: 'krok-starter' }, '1. Starter')),
+  function krokCentrala() {
+    return el('section', { class: 'krok', 'aria-labelledby': 'krok-centrala' },
+      el('div', { class: 'rzad naglowek-kroku' }, el('h2', { id: 'krok-centrala' }, '1. Centrala')),
       pozycje.length ? el('ul', { class: 'lista-projektow' }, pozycje.map(wierszZmiany))
         : el('p', { class: 'male' }, pominiete ? `Nic do przejęcia (pominięte: ${pominiete}).` : 'Nic do przejęcia.'));
   }
@@ -90,8 +90,8 @@
   function stanProjektu(s) {
     if (!s) return 'sprawdzam…';
     if (s.stan === 'aktualny') return 'aktualny';
-    if (s.stan === 'zmiany') return `starter nowszy o ${s.liczba} ${zmian(s.liczba)}`;
-    return 'wersja startera nieznana';
+    if (s.stan === 'zmiany') return `centrala nowsza o ${s.liczba} ${zmian(s.liczba)}`;
+    return 'wersja centrali nieznana';
   }
 
   // Konflikty już przygotowane dla Claude'a i nic prostego: „Aktualizuj” nic by nie zmienił.
@@ -116,7 +116,7 @@
     // Najpierw projekty w tyle, potem reszta (kolejność z listy w obu grupach).
     const doZrobienia = wTyle.filter(m => doNaniesienia(stany[m.id]));
     const kolejne = [...wTyle, ...projekty.filter(m => !wTyle.includes(m))];
-    kontener.replaceChildren(krokStarter(),
+    kontener.replaceChildren(krokCentrala(),
       el('section', { class: 'krok', 'aria-labelledby': 'krok-projekty' },
         el('div', { class: 'rzad naglowek-kroku' }, el('h2', { id: 'krok-projekty' }, '2. Projekty'),
           doZrobienia.length > 1 ? el('button', { class: 'glowny', onclick: () => Edytor.aktualizacja.aktualizujWszystkie(doZrobienia) },

@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-STARTER = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
+CENTRALA = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(CENTRALA / "skrypty" / "edytor"))
 
 import miejsca as M  # noqa: E402
 import poziom as P  # noqa: E402
@@ -19,8 +19,8 @@ import serwer  # noqa: E402
 import uprawnienia as U  # noqa: E402
 
 PLIK = ".claude/settings.json"
-WZOR = json.loads((STARTER / "wzor" / PLIK).read_text(encoding="utf-8"))
-SZABLON = {p: json.loads(P.plik_ustawien(STARTER, p).read_text(encoding="utf-8")) for p in P.POZIOMY}
+WZOR = json.loads((CENTRALA / "wzor" / PLIK).read_text(encoding="utf-8"))
+SZABLON = {p: json.loads(P.plik_ustawien(CENTRALA, p).read_text(encoding="utf-8")) for p in P.POZIOMY}
 
 
 def git(repo, *args):
@@ -49,11 +49,11 @@ class Srodowisko(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        pliki = {"wzor/" + PLIK: (STARTER / "wzor" / PLIK).read_text()}
+        pliki = {"wzor/" + PLIK: (CENTRALA / "wzor" / PLIK).read_text()}
         for p in P.POZIOMY:
-            sciezka = P.plik_ustawien(STARTER, p).relative_to(STARTER)
-            pliki[str(sciezka)] = P.plik_ustawien(STARTER, p).read_text()
-        self.starter = repo(self.tmp / "starter", pliki)
+            sciezka = P.plik_ustawien(CENTRALA, p).relative_to(CENTRALA)
+            pliki[str(sciezka)] = P.plik_ustawien(CENTRALA, p).read_text()
+        self.centrala = repo(self.tmp / "centrala", pliki)
         self.baza = self.tmp / "sandbox"
         self.baza.mkdir()
 
@@ -66,7 +66,7 @@ class Srodowisko(unittest.TestCase):
         return repo(self.baza / nazwa, p)
 
     def miejsca(self):
-        return M.znajdz(self.starter, self.baza)
+        return M.znajdz(self.centrala, self.baza)
 
     def komorki(self, id_miejsca):
         return {w["id"]: w["komorki"][id_miejsca] for w in U.macierz(self.miejsca())["wiersze"]}
@@ -76,7 +76,7 @@ class TestPlakietka(Srodowisko):
     def test_poziom_w_miejscach_projektu_bez_wzoru(self):
         self.projekt("alfa", po_zmianie_poziomu("pytania"), poziom="pytania")
         self.projekt("beta", WZOR)
-        edytor = serwer.Edytor(self.starter, self.baza, self.tmp / "lista", self.tmp / "dom")
+        edytor = serwer.Edytor(self.centrala, self.baza, self.tmp / "lista", self.tmp / "dom")
         kod, wynik = edytor.obsluz("GET", "/api/miejsca", {}, {})
         self.assertEqual(kod, 200)
         poziomy = {m["id"]: m.get("poziom") for m in wynik["miejsca"]}
@@ -91,7 +91,7 @@ class TestPlakietka(Srodowisko):
         self.projekt("alfa", po_zmianie_poziomu("pytania"), poziom="pytania")
         beta = self.projekt("beta", WZOR)
         (beta / "nowy.txt").write_text("x\n")
-        edytor = serwer.Edytor(self.starter, self.baza, self.tmp / "lista", self.tmp / "dom")
+        edytor = serwer.Edytor(self.centrala, self.baza, self.tmp / "lista", self.tmp / "dom")
         kod, wynik = edytor.obsluz("GET", "/api/miejsca", {}, {})
         self.assertEqual(kod, 200)
         czyste = {m["id"]: m.get("czysty") for m in wynik["miejsca"]}
@@ -172,7 +172,7 @@ class TestUprawnieniaWzgledemPoziomu(Srodowisko):
 
 
 class TestZmianaPoziomu(unittest.TestCase):
-    """Prawdziwy ./zabezpiecz-projekt ze startera na projekcie w folderze tymczasowym."""
+    """Prawdziwy ./zabezpiecz-projekt z centrali na projekcie w folderze tymczasowym."""
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -185,7 +185,7 @@ class TestZmianaPoziomu(unittest.TestCase):
         self.baza = self.tmp / "sandbox"
         self.baza.mkdir()
         self.projekt = repo(self.baza / "alfa", {".claude/MOJA-KONFIGURACJA.md": "# Mapa\n"})
-        self.edytor = serwer.Edytor(STARTER, self.baza, self.tmp / "lista", self.tmp / "dom")
+        self.edytor = serwer.Edytor(CENTRALA, self.baza, self.tmp / "lista", self.tmp / "dom")
 
     def wywolaj(self, metoda, sciezka, zapytanie, dane):
         """Jak serwer HTTP: błąd użytkownika to kod 409 z komunikatem."""
@@ -206,7 +206,7 @@ class TestZmianaPoziomu(unittest.TestCase):
     def test_opcje_z_tekstow_skryptu(self):
         wynik = self.opcje()
         self.assertEqual([p["id"] for p in wynik["poziomy"]], list(P.POZIOMY))
-        zdanie = subprocess.run(["bash", "-c", f'. "{STARTER}/skrypty/poziomy.sh"; poziom_zdanie izolacja'],
+        zdanie = subprocess.run(["bash", "-c", f'. "{CENTRALA}/skrypty/poziomy.sh"; poziom_zdanie izolacja'],
                                 capture_output=True, text=True, check=True).stdout.strip()
         izolacja = wynik["poziomy"][0]
         self.assertEqual((izolacja["numer"], izolacja["nazwa"], izolacja["zdanie"]), (1, "Izolacja", zdanie))
@@ -214,7 +214,7 @@ class TestZmianaPoziomu(unittest.TestCase):
         self.assertTrue(any(s["rodzaj"] == "!" for s in izolacja["szczegoly"]))
         swobodnie = wynik["poziomy"][2]["szczegoly"]  # zdanie w dwóch liniach skryptu to jeden punkt
         self.assertTrue(any("Shift+Tab" in s["tekst"] and "domyślny" in s["tekst"] for s in swobodnie))
-        self.assertEqual([o["id"] for o in wynik["ogolne"]], ["starter-krotkie", "starter-pelne", "komputer", "brak"])
+        self.assertEqual([o["id"] for o in wynik["ogolne"]], ["centrala-krotkie", "centrala-pelne", "komputer", "brak"])
         self.assertEqual(wynik["obecny"], {"id": "pytania", "numer": 2, "nazwa": "Projekt i pytania",
                                            "zrodlo": "rozpoznany"})
 
@@ -253,6 +253,15 @@ class TestZmianaPoziomu(unittest.TestCase):
         self.assertIn("ZRODLO=brak", (self.projekt / ".claude/kontener/ogolne").read_text())
         self.assertEqual(self.opcje()["obecne_ogolne"], "brak")
 
+    def test_dawne_zrodlo_ogolnych_czytane_pod_nowa_nazwa(self):
+        """Stały przykład .claude/kontener/ogolne sprzed zmiany nazwy (ZRODLO=starter-…, klucz STARTER=)."""
+        (self.projekt / ".claude/kontener").mkdir(parents=True)
+        for dawne, nowe in (("starter-krotkie", "centrala-krotkie"), ("starter-pelne", "centrala-pelne")):
+            (self.projekt / ".claude/kontener/ogolne").write_text(
+                "# Skąd ./claude-w-kontenerze bierze zasady i skille ogólne (podpina je tylko do odczytu).\n"
+                f"ZRODLO={dawne}\nSTARTER=~/sandbox/starter\n", encoding="utf-8")
+            self.assertEqual(self.opcje()["obecne_ogolne"], nowe)
+
     def test_zejscie_z_kontenera_usuwa_pliki_kontenera_w_commicie(self):
         self.assertEqual(self.zmien("kontener", ogolne="brak")[0], 200)
         kod, wynik = self.zmien("pytania")
@@ -276,12 +285,12 @@ class TestZmianaPoziomu(unittest.TestCase):
 
     def test_zmiana_samego_zrodla_ogolnych_w_tytule_commita(self):
         self.assertEqual(self.zmien("kontener", ogolne="brak")[0], 200)
-        kod, wynik = self.zmien("kontener", ogolne="starter-krotkie")
+        kod, wynik = self.zmien("kontener", ogolne="centrala-krotkie")
         self.assertEqual(kod, 200, wynik)
         self.assertTrue(wynik["commit"])
         self.assertEqual(git(self.projekt, "log", "-1", "--format=%s").strip(),
-                         "Poziom: 4. Kontener (zasady ogólne: ze startera, krótka wersja, było: bez ogólnych)")
-        self.assertIn("zasady ogólne: ze startera, krótka wersja", (self.projekt / ".claude/MOJA-KONFIGURACJA.md").read_text())
+                         "Poziom: 4. Kontener (zasady ogólne: z centrali, krótka wersja, było: bez ogólnych)")
+        self.assertIn("zasady ogólne: z centrali, krótka wersja", (self.projekt / ".claude/MOJA-KONFIGURACJA.md").read_text())
 
     def test_okno_bez_krokow_zrobionych_przez_edytor(self):
         kod, wynik = self.zmien("izolacja")

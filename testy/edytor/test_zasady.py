@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-STARTER = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
+CENTRALA = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(CENTRALA / "skrypty" / "edytor"))
 
 import miejsca as M  # noqa: E402
 import serwer  # noqa: E402
@@ -85,8 +85,8 @@ STARA = "praca z kodem/stara zasada"
 
 
 class TestRozbior(unittest.TestCase):
-    def test_wzor_startera_skladany_bez_zmian(self):
-        tekst = (STARTER / "wzor" / "CLAUDE.md").read_text(encoding="utf-8")
+    def test_wzor_centrali_skladany_bez_zmian(self):
+        tekst = (CENTRALA / "wzor" / "CLAUDE.md").read_text(encoding="utf-8")
         elementy = Z.rozbierz(tekst)
         self.assertEqual(Z.zloz(elementy), tekst)
         self.assertGreater(sum(e.rodzaj == "punkt" for e in elementy), 20)
@@ -120,7 +120,7 @@ class Srodowisko(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        self.starter = repo(self.tmp / "starter", {
+        self.centrala = repo(self.tmp / "centrala", {
             "wzor/CLAUDE.md": WZOR,
             "wzor/.claude/zasady-wylaczone.md": "# Praca z kodem\n\n- Stara zasada: wyłączona we wzorze.\n",
         })
@@ -131,7 +131,7 @@ class Srodowisko(unittest.TestCase):
             ".claude/zasady-wylaczone.md": "# Jak ze mną pracować\n\n- Po polsku, prosto i krótko: najpierw wynik.\n",
         })
         repo(self.baza / "gamma", {"README.md": "bez CLAUDE.md\n"})
-        self.miejsca = M.znajdz(self.starter, self.baza)
+        self.miejsca = M.znajdz(self.centrala, self.baza)
         self.m = {m.id: m for m in self.miejsca}
 
     def plan(self, miejsce, akcja, **dane):
@@ -275,7 +275,7 @@ class TestPlany(Srodowisko):
                 Z.plan(self.miejsca, miejsce, akcja, dane)
 
     def test_podglad_przez_serwer(self):
-        edytor = serwer.Edytor(self.starter, self.baza, dom=self.tmp / "dom")
+        edytor = serwer.Edytor(self.centrala, self.baza, dom=self.tmp / "dom")
         kod, wynik = edytor.obsluz("POST", "/api/zasady/podglad", {},
                                    {"miejsce": "alfa", "akcja": "usun", "dane": {"id": WLASNA}})
         self.assertEqual(kod, 200)

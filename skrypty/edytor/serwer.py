@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 import aktualizacja
 import polecane
-import starter as zmiany_startera
+import centrala as zmiany_centrali
 import globalne
 import miejsca as M
 import poziom
@@ -25,7 +25,7 @@ import zasady
 import zestawy
 
 RODZAJE = {r.NAZWA: r for r in (skille, zasady, uprawnienia)}
-Z_OGOLNYMI = (skille, zasady, uprawnienia)  # zakładki z kolumną ogólnych (skille i zasady ze startera, ustawienia z ~/.claude)
+Z_OGOLNYMI = (skille, zasady, uprawnienia)  # zakładki z kolumną ogólnych (skille i zasady z centrali, ustawienia z ~/.claude)
 STRONA = Path(__file__).with_name("strona")
 TYPY = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8"}
 ZMIENNE_CLAUDE = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_AGENT_SDK_VERSION")
@@ -40,12 +40,12 @@ def w_folderze_tymczasowym(sciezka):
     return Path(sciezka).resolve().is_relative_to(tmp)
 
 
-def sprawdz_start(starter, baza, srodowisko=os.environ, lista=None, dom=None):
+def sprawdz_start(centrala, baza, srodowisko=os.environ, lista=None, dom=None):
     """Edytor zmienia ustawienia izolacji (także ~/.claude), więc Claude Code może go uruchomić tylko na kopiach
     w folderze tymczasowym."""
-    lista = M.domyslna_lista(starter) if lista is None else lista
+    lista = M.domyslna_lista(centrala) if lista is None else lista
     dom = Path.home() if dom is None else dom
-    if uruchomiony_przez_claude(srodowisko) and not all(map(w_folderze_tymczasowym, (starter, baza, lista, dom))):
+    if uruchomiony_przez_claude(srodowisko) and not all(map(w_folderze_tymczasowym, (centrala, baza, lista, dom))):
         raise SystemExit("Edytor uruchamiasz sam w terminalu, nie przez Claude Code: inaczej agent mógłby przez niego "
                          "zmienić własne ograniczenia. (Pod Claude Code działa tylko na kopiach w folderze tymczasowym.)")
 
@@ -57,25 +57,25 @@ def roznica(stara, nowa, sciezka):
 
 
 class Edytor:
-    def __init__(self, starter, baza, lista=None, dom=None):
-        self.starter, self.baza = Path(starter), Path(baza)
+    def __init__(self, centrala, baza, lista=None, dom=None):
+        self.centrala, self.baza = Path(centrala), Path(baza)
         self.dom = Path.home() if dom is None else Path(dom)  # kolumna ogólnych: <dom>/.claude
-        self.lista = M.domyslna_lista(starter) if lista is None else Path(lista)
+        self.lista = M.domyslna_lista(centrala) if lista is None else Path(lista)
         self.haslo = secrets.token_urlsafe(24)
         self.dziennik = M.Dziennik()
         self.blokada = threading.Lock()
 
     def miejsca(self):
-        return M.znajdz(self.starter, self.baza, self.lista)
+        return M.znajdz(self.centrala, self.baza, self.lista)
 
     def ogolne(self, rodzaj=None):
-        """Kolumna ogólnych: ustawienia prosto z ~/.claude, skille i zasady ze startera (wgrywane do ~/.claude)."""
-        return M.ogolne(self.dom) if rodzaj is uprawnienia else globalne.miejsce(self.starter, self.dom)
+        """Kolumna ogólnych: ustawienia prosto z ~/.claude, skille i zasady z centrali (wgrywane do ~/.claude)."""
+        return M.ogolne(self.dom) if rodzaj is uprawnienia else globalne.miejsce(self.centrala, self.dom)
 
     def obsluz(self, metoda, sciezka, zapytanie, dane):
         """Zwraca (kod, obiekt JSON). Ścieżki: /api/miejsca, /api/<rodzaj>/(macierz|szczegoly|podglad|zapisz), /api/commit,
         /api/lista/usun, /api/ogolne/przywroc."""
-        miejsca, wpisy = M.przeglad(self.starter, self.baza, self.lista)
+        miejsca, wpisy = M.przeglad(self.centrala, self.baza, self.lista)
         czesci = sciezka.strip("/").split("/")[1:]
         if czesci == ["miejsca"] and metoda == "GET":
             og = self.ogolne()
@@ -105,17 +105,17 @@ class Edytor:
                 skrot = M.zacommituj(M.po_id(miejsca, dane.get("miejsce", "")), self.dziennik)
             return 200, {"commit": skrot}
         if czesci == ["poziom", "opcje"] and metoda == "GET":  # panel zmiany poziomu projektu
-            return 200, poziom.opcje(self.starter, M.po_id(miejsca, zapytanie.get("miejsce", "")))
+            return 200, poziom.opcje(self.centrala, M.po_id(miejsca, zapytanie.get("miejsce", "")))
         if czesci == ["poziom", "zmien"] and metoda == "POST":  # ./zabezpiecz-projekt --poziom … i commit
             with self.blokada:
-                return 200, poziom.zmien(self.starter, M.po_id(miejsca, dane.get("miejsce", "")), dane, self.dziennik)
-        if czesci[:1] == ["zestawy"]:  # zestawy poziomów: pliki ustawień poziomów w starterze
+                return 200, poziom.zmien(self.centrala, M.po_id(miejsca, dane.get("miejsce", "")), dane, self.dziennik)
+        if czesci[:1] == ["zestawy"]:  # zestawy poziomów: pliki ustawień poziomów w centrali
             return zestawy.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
         if czesci[:1] == ["polecane"]:  # polecane w formularzu startu z odpowiedzi projektów
             return polecane.obsluz(self, metoda, czesci[1:], dane, miejsca)
-        if czesci[:1] == ["starter"]:  # krok „1. Starter”: zmiany do przejęcia do startera
-            return zmiany_startera.obsluz(self, metoda, czesci[1:], dane, miejsca)
-        if czesci[:1] == ["aktualizacja"]:  # aktualizacja projektu ze startera
+        if czesci[:1] == ["centrala"]:  # krok „1. Centrala”: zmiany do przejęcia do centrali
+            return zmiany_centrali.obsluz(self, metoda, czesci[1:], dane, miejsca)
+        if czesci[:1] == ["aktualizacja"]:  # aktualizacja projektu z centrali
             return aktualizacja.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
         if len(czesci) != 2 or czesci[0] not in RODZAJE:
             return 404, {"blad": "Nie ma takiego adresu."}
@@ -156,12 +156,12 @@ POWODY = {errno.EACCES: "brak uprawnień", errno.EPERM: "brak uprawnień", errno
           errno.ENOSPC: "brak miejsca na dysku", errno.ENOENT: "nie ma takiego pliku ani folderu"}
 
 
-def komunikat_bledu(blad, starter):
+def komunikat_bledu(blad, centrala):
     """Błąd spoza BladUzytkownika jako tekst dla strony: czego nie zrobiono, dlaczego, co zrobić."""
     if isinstance(blad, OSError):
         plik = Path(blad.filename) if blad.filename else None
-        if plik and plik.is_relative_to(Path(starter).resolve()):
-            plik = plik.relative_to(Path(starter).resolve())
+        if plik and plik.is_relative_to(Path(centrala).resolve()):
+            plik = plik.relative_to(Path(centrala).resolve())
         powod = POWODY.get(blad.errno, blad.strerror or str(blad))
         return (f"Nie dokończono: {plik or 'plik'} – {powod}. Popraw to (np. uprawnienia pliku i jego folderu) "
                 "i spróbuj jeszcze raz; co zdążyło się zmienić, pokaże git status.")
@@ -220,7 +220,7 @@ def handler(edytor, port):
                 kod, wynik = 409, {"blad": str(blad)}
             except Exception as blad:  # bez odpowiedzi strona widzi tylko zerwane połączenie
                 traceback.print_exc()
-                kod, wynik = 500, {"blad": komunikat_bledu(blad, edytor.starter)}
+                kod, wynik = 500, {"blad": komunikat_bledu(blad, edytor.centrala)}
             self._wyslij(kod, wynik)
 
         def do_GET(self):
@@ -232,9 +232,9 @@ def handler(edytor, port):
     return Obsluga
 
 
-def uruchom(starter, baza, port=0, przegladarka=True, srodowisko=os.environ, lista=None, dom=None):
-    sprawdz_start(starter, baza, srodowisko, lista, dom)
-    edytor = Edytor(starter, baza, lista, dom)
+def uruchom(centrala, baza, port=0, przegladarka=True, srodowisko=os.environ, lista=None, dom=None):
+    sprawdz_start(centrala, baza, srodowisko, lista, dom)
+    edytor = Edytor(centrala, baza, lista, dom)
     serwer = ThreadingHTTPServer(("127.0.0.1", port), None)
     port = serwer.server_address[1]
     serwer.RequestHandlerClass = handler(edytor, port)
@@ -242,20 +242,25 @@ def uruchom(starter, baza, port=0, przegladarka=True, srodowisko=os.environ, lis
     return serwer, edytor, adres
 
 
-def main(argv):
+def argumenty(argv):
     import argparse
 
-    starter = Path(__file__).resolve().parents[2]
-    p = argparse.ArgumentParser(prog="edytor", description="Edytor skilli, zasad i uprawnień startera i projektów.")
+    centrala = Path(__file__).resolve().parents[2]
+    p = argparse.ArgumentParser(prog="edytor", description="Edytor skilli, zasad i uprawnień centrali i projektów.")
     p.add_argument("--baza", default=os.environ.get("PROJEKTY_DIR", str(Path.home() / "sandbox")),
                    help="folder z projektami (domyślnie PROJEKTY_DIR albo ~/sandbox)")
     p.add_argument("--lista", default=os.environ.get("PROJEKTY_LISTA"),
-                   help=f"lista projektów spoza folderu bazowego (domyślnie PROJEKTY_LISTA albo <starter>/{M.LISTA})")
-    p.add_argument("--starter", default=str(starter), help=argparse.SUPPRESS)
+                   help=f"lista projektów spoza folderu bazowego (domyślnie PROJEKTY_LISTA albo <centrala>/{M.LISTA})")
+    # --starter: dawna nazwa opcji (skrypty i notatki sprzed zmiany nazwy na centralę)
+    p.add_argument("--centrala", "--starter", dest="centrala", default=str(centrala), help=argparse.SUPPRESS)
     p.add_argument("--port", type=int, default=0)
     p.add_argument("--bez-przegladarki", action="store_true")
-    a = p.parse_args(argv)
-    serwer, _, adres = uruchom(a.starter, a.baza, a.port, lista=a.lista)
+    return p.parse_args(argv)
+
+
+def main(argv):
+    a = argumenty(argv)
+    serwer, _, adres = uruchom(a.centrala, a.baza, a.port, lista=a.lista)
     print(f"Edytor: {adres}\nAdres zawiera jednorazowe hasło: nie udostępniaj go. Zakończenie: Ctrl+C.", flush=True)
     if not a.bez_przegladarki:
         webbrowser.open(adres)

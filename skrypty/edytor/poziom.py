@@ -19,12 +19,12 @@ _USTAWIENIA = {
     "swobodnie": "skrypty/ustawienia-swobodnie.json",
     "kontener": "skrypty/ustawienia-kontener.json",
 }
-# Dawne źródło ustawień poziomu (jak poziom_dawny_plik_ustawien): w wersjach startera bez pliku z _USTAWIENIA.
+# Dawne źródło ustawień poziomu (jak poziom_dawny_plik_ustawien): w wersjach centrali bez pliku z _USTAWIENIA.
 DAWNE_USTAWIENIA = {"kontener": "skrypty/ustawienia-bez-izolacji.json"}
 
 
-def plik_ustawien(starter, poziom):
-    return Path(starter) / _USTAWIENIA[poziom]
+def plik_ustawien(centrala, poziom):
+    return Path(centrala) / _USTAWIENIA[poziom]
 
 
 def _zapisany(tresc):
@@ -58,7 +58,7 @@ def poziom_projektu(tresc):
 
 def tresc_pliku(poziom):
     return ("# Poziom wpływu Claude'a na komputer (izolacja|pytania|swobodnie|kontener).\n"
-            "# Zmieniasz go ./zabezpiecz-projekt albo w edytorze startera, nie ręcznie.\n"
+            "# Zmieniasz go ./zabezpiecz-projekt albo w edytorze centrali, nie ręcznie.\n"
             f"{poziom}\n")
 
 
@@ -69,9 +69,9 @@ RODZAJE = ("+", "−", "!")  # zaleta, wada, ograniczenie albo wymaganie
 _ZDANIE = "zdanie: "
 
 
-def _sekcje_opisow(starter):
+def _sekcje_opisow(centrala):
     """(linie pliku, {poziom: (indeks nagłówka, indeks końca sekcji)})."""
-    plik = Path(starter) / PLIK_OPISOW
+    plik = Path(centrala) / PLIK_OPISOW
     try:
         linie = plik.read_text(encoding="utf-8").split("\n")
     except OSError as e:
@@ -101,10 +101,10 @@ def _opis_z_linii(poziom, linie):
     return opis
 
 
-def opisy_poziomow(starter):
+def opisy_poziomow(centrala):
     """Opisy czterech poziomów w kolejności numerów:
     [{id, numer, nazwa, zdanie, szczegoly: [{rodzaj: "+"|"−"|"!", tekst}]}]."""
-    linie, sekcje = _sekcje_opisow(starter)
+    linie, sekcje = _sekcje_opisow(centrala)
     return [_opis_z_linii(p, linie[sekcje[p][0] + 1:sekcje[p][1]]) for p in POZIOMY]
 
 
@@ -116,7 +116,7 @@ def _jedna_linia(tekst, co):
     return tekst.strip()
 
 
-def zapisz_opis_poziomu(starter, poziom, zdanie, szczegoly):
+def zapisz_opis_poziomu(centrala, poziom, zdanie, szczegoly):
     """Zapisuje zdanie i punkty jednego poziomu w PLIK_OPISOW; reszta pliku zostaje co do znaku. Punkt
     o niezmienionym rodzaju i tekście zachowuje swoje dawne linie (np. łamanie na ekranie przewodnika).
     Zwraca nowy opis poziomu jak w opisy_poziomow."""
@@ -130,7 +130,7 @@ def zapisz_opis_poziomu(starter, poziom, zdanie, szczegoly):
         if not isinstance(punkt, dict) or punkt.get("rodzaj") not in RODZAJE:
             raise M.BladUzytkownika("Każdy punkt ma rodzaj „+” (zaleta), „−” (wada) albo „!” (ograniczenie).")
         punkty.append((punkt["rodzaj"], _jedna_linia(punkt.get("tekst"), "Tekst punktu")))
-    linie, sekcje = _sekcje_opisow(starter)
+    linie, sekcje = _sekcje_opisow(centrala)
     poczatek, koniec = sekcje[poziom]
     stare = linie[poczatek + 1:koniec]
     tresc = [i for i, linia in enumerate(stare) if linia.strip() and not linia.startswith("#")]
@@ -149,8 +149,8 @@ def zapisz_opis_poziomu(starter, poziom, zdanie, szczegoly):
     for rodzaj, tekst in punkty:
         nowe += dawne.get((rodzaj, tekst), [f"{rodzaj} {tekst}"])
     wynik = linie[:poczatek + 1] + nowe + ogon + linie[koniec:]
-    _zapisz_atomowo(Path(starter) / PLIK_OPISOW, "\n".join(wynik))
-    return opisy_poziomow(starter)[POZIOMY.index(poziom)]
+    _zapisz_atomowo(Path(centrala) / PLIK_OPISOW, "\n".join(wynik))
+    return opisy_poziomow(centrala)[POZIOMY.index(poziom)]
 
 
 def _zapisz_atomowo(cel, tekst):
@@ -167,9 +167,11 @@ def _zapisz_atomowo(cel, tekst):
 
 # --- w edytorze: plakietka, opcje panelu i zmiana przez ./zabezpiecz-projekt -----------------------
 
-OGOLNE = ("starter-krotkie", "starter-pelne", "komputer", "brak")  # jak OGOLNE w skrypty/poziomy.sh
-OGOLNE_KROTKO = {"starter-krotkie": "ze startera, krótka wersja", "starter-pelne": "ze startera, pełna wersja",
+OGOLNE = ("centrala-krotkie", "centrala-pelne", "komputer", "brak")  # jak OGOLNE w skrypty/poziomy.sh
+OGOLNE_KROTKO = {"centrala-krotkie": "z centrali, krótka wersja", "centrala-pelne": "z centrali, pełna wersja",
                  "komputer": "z komputera", "brak": "bez ogólnych"}  # skrót ogolne_opis do tytułu commita
+# Wartości ZRODLO w .claude/kontener/ogolne projektów sprzed zmiany nazwy: czytane jako nowe.
+DAWNE_OGOLNE = {"starter-krotkie": "centrala-krotkie", "starter-pelne": "centrala-pelne"}
 KOPIA = ".przed-zabezpieczeniem"  # przyrostek kopii, które zostawia ./zabezpiecz-projekt
 _OGOLNE_OPISY = r'''
 . "$1/skrypty/poziomy.sh"
@@ -183,9 +185,9 @@ def opis(tresc):
     return {"id": p, "numer": POZIOMY.index(p) + 1, "nazwa": NAZWY[p], "zrodlo": zrodlo}
 
 
-def _ogolne_opisy(starter):
+def _ogolne_opisy(centrala):
     """Opisy źródeł zasad i skilli ogólnych dla kontenera prosto ze skrypty/poziomy.sh (ogolne_opis)."""
-    r = subprocess.run(["bash", "-c", _OGOLNE_OPISY, "bash", str(starter)], capture_output=True, text=True, timeout=30)
+    r = subprocess.run(["bash", "-c", _OGOLNE_OPISY, "bash", str(centrala)], capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
         raise M.BladUzytkownika(f"Nie udało się wczytać opisów zasad ogólnych (skrypty/poziomy.sh):\n{r.stderr.strip()}")
     return [dict(zip(("id", "opis"), linia.split(" ", 1))) for linia in r.stdout.splitlines() if linia]
@@ -210,14 +212,15 @@ def _obecne_ogolne(tresc):
     for linia in tekst.splitlines():
         if linia.startswith("ZRODLO="):
             wartosc = linia.split("=", 1)[1].strip()
+            wartosc = DAWNE_OGOLNE.get(wartosc, wartosc)
             return wartosc if wartosc in OGOLNE else None
     return None
 
 
-def opcje(starter, miejsce):
+def opcje(centrala, miejsce):
     """Dane panelu zmiany poziomu: cztery poziomy z opisami, źródła ogólnych dla kontenera, stan projektu."""
     _projekt(miejsce)
-    return {"poziomy": opisy_poziomow(starter), "ogolne": _ogolne_opisy(starter), "obecny": opis(miejsce.tresc),
+    return {"poziomy": opisy_poziomow(centrala), "ogolne": _ogolne_opisy(centrala), "obecny": opis(miejsce.tresc),
             "obecne_ogolne": _obecne_ogolne(miejsce.tresc), "znacznik": _znacznik(miejsce),
             "czysty": M.czysty(miejsce.repo)}
 
@@ -261,11 +264,11 @@ def _co_zmienione(przed, po, ogolne_przed, ogolne_po):
     return "ustawienia poziomu odświeżone"
 
 
-def zmien(starter, miejsce, dane, dziennik):
+def zmien(centrala, miejsce, dane, dziennik):
     """Uruchamia ./zabezpiecz-projekt --poziom … na projekcie i commituje wynik („Poziom: …”).
     Kopie *.przed-zabezpieczeniem plików z gita znikają: poprzednia wersja jest w poprzednim commicie."""
     _projekt(miejsce)
-    poziom, ogolne = dane.get("poziom"), dane.get("ogolne")
+    poziom, ogolne = dane.get("poziom"), DAWNE_OGOLNE.get(dane.get("ogolne"), dane.get("ogolne"))
     if poziom not in POZIOMY:
         raise M.BladUzytkownika(f"Nie znam poziomu „{poziom}”.")
     if poziom != "kontener":
@@ -281,7 +284,7 @@ def zmien(starter, miejsce, dane, dziennik):
         raise M.BladUzytkownika("Projekt ma niezacommitowane zmiany. Zacommituj je albo odłóż (git stash -u): "
                                 "zmiana poziomu ma być osobnym, czytelnym commitem.")
     przed, ogolne_przed = opis(miejsce.tresc), _obecne_ogolne(miejsce.tresc)
-    komenda = [str(Path(starter) / "zabezpiecz-projekt"), "--poziom", poziom]
+    komenda = [str(Path(centrala) / "zabezpiecz-projekt"), "--poziom", poziom]
     komenda += ["--ogolne", ogolne] if ogolne else []
     r = subprocess.run(komenda + [str(miejsce.tresc)], stdin=subprocess.DEVNULL, capture_output=True, text=True,
                        timeout=300)

@@ -9,8 +9,8 @@ import threading
 import unittest
 from pathlib import Path
 
-STARTER = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
+CENTRALA = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(CENTRALA / "skrypty" / "edytor"))
 
 import miejsca as M  # noqa: E402
 import serwer  # noqa: E402
@@ -41,7 +41,7 @@ class Srodowisko(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        self.starter = repo(self.tmp / "starter", {
+        self.centrala = repo(self.tmp / "centrala", {
             "wzor/CLAUDE.md": "# __NAZWA__\n",
             "wzor/.claude/skills/naprawa/SKILL.md": SKILL.format(n="naprawa"),
             "wzor/.claude/skills/prototyp/SKILL.md": SKILL.format(n="prototyp"),
@@ -55,14 +55,14 @@ class Srodowisko(unittest.TestCase):
         })
         self.b = repo(self.baza / "beta", {".claude/skille-wylaczone/naprawa/SKILL.md": SKILL.format(n="naprawa")})
         (self.baza / "bez-gita").mkdir()
-        self.miejsca = M.znajdz(self.starter, self.baza)
+        self.miejsca = M.znajdz(self.centrala, self.baza)
 
 
 class TestMiejsca(Srodowisko):
     def test_kolejnosc_i_pomijanie(self):
         self.assertEqual([m.id for m in self.miejsca], ["wzor", "alfa", "beta"])
         self.assertTrue(self.miejsca[0].wzor)
-        self.assertEqual(self.miejsca[0].tresc, self.starter.resolve() / "wzor")
+        self.assertEqual(self.miejsca[0].tresc, self.centrala.resolve() / "wzor")
 
     def test_znaczniki_w_obie_strony(self):
         wzor, alfa, beta = self.miejsca
@@ -172,7 +172,7 @@ class TestZapis(Srodowisko):
 class TestSerwer(Srodowisko):
     def setUp(self):
         super().setUp()
-        self.serwer, self.edytor, self.adres = serwer.uruchom(self.starter, self.baza, srodowisko={}, dom=self.tmp / "dom")
+        self.serwer, self.edytor, self.adres = serwer.uruchom(self.centrala, self.baza, srodowisko={}, dom=self.tmp / "dom")
         self.port = self.serwer.server_address[1]
         threading.Thread(target=self.serwer.serve_forever, daemon=True).start()
         self.addCleanup(self.serwer.server_close)
@@ -221,12 +221,12 @@ class TestSerwer(Srodowisko):
         return kod, json.loads(tresc)["blad"]
 
     def test_blad_pliku_to_odpowiedz_z_komunikatem_po_polsku(self):
-        plik = self.starter.resolve() / "formularz/polecane-odrzucone.json"
+        plik = self.centrala.resolve() / "formularz/polecane-odrzucone.json"
         kod, blad = self.blad_z_api(PermissionError(13, "Permission denied", str(plik)))
         self.assertEqual(kod, 500)
         self.assertIn("Nie dokończono", blad)
         self.assertIn("formularz/polecane-odrzucone.json", blad)
-        self.assertNotIn(str(self.starter.resolve()), blad, "plik startera ścieżką względną")
+        self.assertNotIn(str(self.centrala.resolve()), blad, "plik centrali ścieżką względną")
         self.assertIn("brak uprawnień", blad)
         self.assertIn("spróbuj jeszcze raz", blad)
         _, blad = self.blad_z_api(OSError(28, "No space left on device", "/inny/plik"))
@@ -249,14 +249,14 @@ class TestSerwer(Srodowisko):
 class TestStart(unittest.TestCase):
     def test_odmowa_pod_claude_code_poza_folderem_tymczasowym(self):
         with self.assertRaises(SystemExit):
-            serwer.sprawdz_start(STARTER, Path.home() / "sandbox", {"CLAUDE_CODE_ENTRYPOINT": "cli"})
+            serwer.sprawdz_start(CENTRALA, Path.home() / "sandbox", {"CLAUDE_CODE_ENTRYPOINT": "cli"})
         with self.assertRaises(SystemExit):
             serwer.sprawdz_start(tempfile.gettempdir(), Path.home() / "sandbox", {"CLAUDECODE": "1"})
 
     def test_kopie_w_tmp_pod_claude_code_i_zwykly_start(self):
         tmp = tempfile.gettempdir()
         serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, dom=tmp)
-        serwer.sprawdz_start(STARTER, Path.home() / "sandbox", {})
+        serwer.sprawdz_start(CENTRALA, Path.home() / "sandbox", {})
 
 
 if __name__ == "__main__":
