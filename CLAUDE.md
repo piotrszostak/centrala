@@ -31,6 +31,7 @@ Ten folder to centrala: wzór nowego projektu z wybieranym poziomem wpływu Clau
 - Użytkownik pracuje w edytorze równolegle z sesją: jego przyciski robią commity w centrali („Edytor…”) i zmieniają `~/.claude`. Przed pracą w centrali i przy zgłoszeniu „nie działa” najpierw `git log` i `git status`, potem wnioski.
 - Gałęzie kilku subagentów dopisują wpisy na koniec `docs/decyzje.md`, więc przy scalaniu jest tam konflikt: zostaw oba wpisy po kolei. Subagent przerwany limitem API wznawiasz `SendMessage` po odnowieniu limitu, nie nowym zleceniem.
 - Zaślepki `wzor/zbuduj`, `wzor/narzedzia/` i `wzor/.githooks/` muszą istnieć, bo `denyWrite` pewnie działa tylko na istniejących ścieżkach. Wyjątek w `excludedCommands` łapie tylko komendę w dokładnej postaci (bez `cd`, `&&`, przekierowań).
+- `git grep -i starter` po zmianie nazwy pokazuje celowe miejsca zgodności ze starymi projektami (lista w `docs/decyzje.md`, 2026-12-13): nie usuwaj ich przy porządkach. Zamiana tekstu „ze startera” łapie też „edytorze startera” – po masowej zamianie szukaj `\wz centrali`.
 
 # Jak ze mną pracować (w tej sesji centrali)
 
