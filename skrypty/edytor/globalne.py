@@ -1,5 +1,5 @@
 """Skille i zasady ogólne: źródło w centrali (skrypty/globalne/), zapis z commitem w centrali i od razu wgranie
-do ~/.claude tym samym skryptem co ./zainstaluj-globalne (skrypty/wgraj_globalne.sh, poprzednia wersja odłożona).
+do ~/.claude tym samym skryptem co ./wgraj-ogolne (skrypty/wgraj_globalne.sh, poprzednia wersja odłożona).
 Rozjazd: plik w ~/.claude różni się od centrali (zmiana z innego projektu albo ręczna)."""
 import os
 import subprocess
@@ -8,15 +8,15 @@ from pathlib import Path
 import miejsca as M
 
 GLOBALNE = "skrypty/globalne"
-WYBOR = "zasady-globalne.wybor"  # w centrali, poza gitem: krotka albo pelna; zapisuje ./zainstaluj-globalne
+WYBOR = "zasady-globalne.wybor"  # w centrali, poza gitem: krotka albo pelna; zapisuje ./wgraj-ogolne
 WERSJE = {"krotka": "skrypty/globalne/CLAUDE.md", "pelna": "skrypty/globalne/osobiste/CLAUDE.md"}
 NAZWY_WERSJI = {"krotka": "krótka", "pelna": "pełna"}
-DOMYSLNA = "pelna"  # bez znanej wersji kolumna pokazuje pełną (tam przejmuje też przejmij-globalne)
+DOMYSLNA = "pelna"  # bez znanej wersji kolumna pokazuje pełną (tam przejmuje też przejmij-ogolne)
 SKRYPT = Path(__file__).resolve().parents[1] / "wgraj_globalne.sh"
 SKILLE, SKILLE_WYL = ".claude/skills", ".claude/skille-wylaczone"
 ZASADY, ZASADY_WYL = ".claude/CLAUDE.md", ".claude/zasady-wylaczone.md"
 NIEZNANA = ("nie wiem, której wersji zasad używasz w ~/.claude/CLAUDE.md (brak zapamiętanego wyboru, a treść nie pasuje "
-            "ani do krótkiej, ani do pełnej). Uruchom ./zainstaluj-globalne i wybierz wersję.")
+            "ani do krótkiej, ani do pełnej). Uruchom ./wgraj-ogolne i wybierz wersję.")
 
 
 def wersja_zasad(centrala, dom):
@@ -153,7 +153,7 @@ def rozjazd(og):
 # --- przejęcie do centrali (plan jak każda zmiana: podgląd, zapis, commit)
 
 def plan_przejecia(og, rodzaj, id_):
-    """Plan „Przejmij do centrali”: treść z ~/.claude do pliku centrali (jak przejmij-globalne dla jednego pliku)."""
+    """Plan „Przejmij do centrali”: treść z ~/.claude do pliku centrali (jak przejmij-ogolne dla jednego pliku)."""
     if rodzaj == "skille":
         if not isinstance(id_, str) or not id_ or "/" in id_ or id_.startswith("."):
             raise M.BladUzytkownika(f"Zła nazwa skilla: „{id_}”.")
@@ -162,7 +162,7 @@ def plan_przejecia(og, rodzaj, id_):
             raise M.BladUzytkownika(f"Skilla {id_} nie ma w ~/.claude/skills.")
         if pominiete:
             raise M.BladUzytkownika(f"Skill {id_} ma pliki binarne ({', '.join(pominiete)}), których edytor nie przenosi. "
-                                    "Uruchom przejmij-globalne w terminalu.")
+                                    "Uruchom przejmij-ogolne w terminalu.")
         obecne = {s: og.czytaj(f"{SKILLE}/{id_}/{s}") for s in _bajty(og.plik(f"{SKILLE}/{id_}"))}
         zmiany = [M.Zmiana(f"{SKILLE}/{id_}/{s}", t) for s, t in sorted(pliki.items()) if obecne.get(s) != t]
         zmiany += [M.Zmiana(f"{SKILLE}/{id_}/{s}", None) for s in sorted(obecne) if s not in pliki]

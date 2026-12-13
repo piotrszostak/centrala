@@ -1,4 +1,4 @@
-// Testy ./zainstaluj-globalne na próbnym katalogu domowym w folderze tymczasowym.
+// Testy ./wgraj-ogolne na próbnym katalogu domowym w folderze tymczasowym.
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert');
@@ -8,7 +8,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const CENTRALA = path.resolve(__dirname, '..');
-const SKRYPT = path.join(CENTRALA, 'zainstaluj-globalne');
+const SKRYPT = path.join(CENTRALA, 'wgraj-ogolne');
 const ZRODLO = path.join(CENTRALA, 'skrypty', 'globalne', 'skills');
 
 function dom() {
@@ -91,11 +91,21 @@ test('dowiązanie komendy zwrotnej w ~/.local/bin, bez komunikatu przy drugim ur
   const home = dom();
   const r1 = uruchom(home);
   assert.strictEqual(r1.status, 0, r1.stderr + r1.stdout);
-  const link = path.join(home, '.local', 'bin', 'przejmij-globalne');
-  assert.strictEqual(fs.readlinkSync(link), path.join(CENTRALA, 'przejmij-globalne'));
-  assert.match(r1.stdout, /przejmij-globalne/);
+  const link = path.join(home, '.local', 'bin', 'przejmij-ogolne');
+  assert.strictEqual(fs.readlinkSync(link), path.join(CENTRALA, 'przejmij-ogolne'));
+  assert.match(r1.stdout, /przejmij-ogolne/);
   const r2 = uruchom(home);
-  assert.doesNotMatch(r2.stdout, /Komenda przejmij-globalne/);
+  assert.doesNotMatch(r2.stdout, /Komenda przejmij-ogolne/);
+});
+
+test('dawna nazwa ./zainstaluj-globalne działa dalej (te same argumenty i wejście)', () => {
+  const home = dom();
+  const r = spawnSync(path.join(CENTRALA, 'zainstaluj-globalne'), [], {
+    encoding: 'utf8', input: '', env: { ...process.env, HOME: home, GLOBALNE_WYBOR: wybor(home) },
+  });
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.deepStrictEqual(fs.readdirSync(path.join(home, '.claude', 'skills')).sort(), skille());
+  assert.ok(fs.existsSync(path.join(home, '.local', 'bin', 'przejmij-ogolne')));
 });
 
 test('zasady ogólne: 1 wgrywa krótką, 2 pełną, a poprzednie odkłada obok', () => {

@@ -1,4 +1,4 @@
-// Testy przejmij-globalne: kopia centrali i próbny katalog domowy w folderze tymczasowym.
+// Testy przejmij-ogolne: kopia centrali i próbny katalog domowy w folderze tymczasowym.
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert');
@@ -34,7 +34,7 @@ function srodowisko() {
 }
 
 function uruchom(s, odpowiedzi = '', cwd = os.tmpdir()) {
-  return spawnSync(path.join(s.centrala, 'przejmij-globalne'), [], {
+  return spawnSync(path.join(s.centrala, 'przejmij-ogolne'), [], {
     encoding: 'utf8', cwd, input: odpowiedzi, env: { ...process.env, HOME: s.home },
   });
 }
@@ -136,12 +136,26 @@ test('działa przez dowiązanie z innego folderu', () => {
   fs.appendFileSync(path.join(s.skille, 'wypytaj', 'SKILL.md'), 'z dowiązania\n');
   const bin = path.join(s.home, '.local', 'bin');
   fs.mkdirSync(bin, { recursive: true });
+  fs.symlinkSync(path.join(s.centrala, 'przejmij-ogolne'), path.join(bin, 'przejmij-ogolne'));
+  const r = spawnSync(path.join(bin, 'przejmij-ogolne'), [], {
+    encoding: 'utf8', cwd: s.home, input: 't\n', env: { ...process.env, HOME: s.home },
+  });
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.match(czytaj(s.zrodlo, 'wypytaj', 'SKILL.md'), /z dowiązania/);
+  assert.strictEqual(commity(s), '2');
+});
+
+test('dawna nazwa przejmij-globalne przez stare dowiązanie w ~/.local/bin działa dalej', () => {
+  const s = srodowisko();
+  fs.appendFileSync(path.join(s.skille, 'wypytaj', 'SKILL.md'), 'ze starej nazwy\n');
+  const bin = path.join(s.home, '.local', 'bin');
+  fs.mkdirSync(bin, { recursive: true });
   fs.symlinkSync(path.join(s.centrala, 'przejmij-globalne'), path.join(bin, 'przejmij-globalne'));
   const r = spawnSync(path.join(bin, 'przejmij-globalne'), [], {
     encoding: 'utf8', cwd: s.home, input: 't\n', env: { ...process.env, HOME: s.home },
   });
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
-  assert.match(czytaj(s.zrodlo, 'wypytaj', 'SKILL.md'), /z dowiązania/);
+  assert.match(czytaj(s.zrodlo, 'wypytaj', 'SKILL.md'), /ze starej nazwy/);
   assert.strictEqual(commity(s), '2');
 });
 

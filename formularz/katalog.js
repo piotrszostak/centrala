@@ -1,7 +1,7 @@
 // Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
 // Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
 window.CENTRALA_CATALOG = {
-  "version": "2026-12-13.2",
+  "version": "2026-12-13.3",
   "modes": [
     {
       "id": "always",

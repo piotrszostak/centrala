@@ -12,7 +12,7 @@ from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, przeni
 NAZWA = "uprawnienia"
 PLIK = ".claude/settings.json"
 SCHEMAT = "https://json.schemastore.org/claude-code-settings.json"
-UWAGA_OGOLNE = ("~/.claude/settings.json nie ma wersji w centrali: ./zainstaluj-globalne tylko dopisuje w nim odczyt "
+UWAGA_OGOLNE = ("~/.claude/settings.json nie ma wersji w centrali: ./wgraj-ogolne tylko dopisuje w nim odczyt "
                 "~/.claude/skills i ~/.claude/projects dla sandboxa (allowRead), a resztę zostawia, więc ta zmiana zostanie.")
 
 

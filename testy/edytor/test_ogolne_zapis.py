@@ -205,7 +205,7 @@ OGOLNE_USTAWIENIA = {"model": "opus", "statusLine": {"type": "command", "command
 
 
 def zwykly_json(d):
-    return json.dumps(d, ensure_ascii=False, indent=2) + "\n"  # jak zapisuje ./zainstaluj-globalne
+    return json.dumps(d, ensure_ascii=False, indent=2) + "\n"  # jak zapisuje ./wgraj-ogolne
 
 
 class ZOgolnymiUstawieniami(SrodowiskoUprawnien):
@@ -292,7 +292,7 @@ class TestUstawieniaOgolne(ZOgolnymiUstawieniami):
         self.assertEqual(len(z["kopie"]), 1)
         self.assertTrue(Path(z["kopie"][0]).name.startswith("settings.json.kopia-"))
         self.assertEqual(json.loads(Path(z["kopie"][0]).read_text()), OGOLNE_USTAWIENIA)
-        self.assertIn("zainstaluj-globalne", z["uwaga"])
+        self.assertIn("wgraj-ogolne", z["uwaga"])
         self.assertIn("dopisuje", z["uwaga"])
         self.assertNotIn("nadpisze", z["uwaga"])
         self.assertIs(json.loads(self.plik.read_text())["sandbox"]["enabled"], True)
