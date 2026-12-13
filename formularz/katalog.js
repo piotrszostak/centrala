@@ -1,7 +1,7 @@
 // Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
 // Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
 window.CENTRALA_CATALOG = {
-  "version": "2026-12-13.6",
+  "version": "2026-12-13.7",
   "modes": [
     {
       "id": "always",
@@ -541,7 +541,7 @@ window.CENTRALA_CATALOG = {
           "benefit": "W historii projektu są tylko wersje, które przeszły sprawdzenie.",
           "cost": "Każdy commit trwa od kilku do kilkunastu sekund dłużej.",
           "centrala": null,
-          "agentNotes": "Bramka `.githooks/pre-commit` ze wzoru pilnuje sekretów. Gdy projekt ma własny hook, który się od niej różni: różnice słowami i wersja wzoru z komendami projektu w `SPRAWDZANE` i `SPRAWDZENIE`, po zgodzie. Przy „zawsze” ustaw je tak jak w `/nowy-projekt` (krok 5), gdy projekt ma formatowanie, typy albo testy. Przy „pomiń” zostaje sama ochrona sekretów.",
+          "agentNotes": "Bramka `.githooks/pre-commit` ze wzoru pilnuje sekretów i stylów (`narzedzia/style-zmienne.js`: kolory, odstępy i zaokrąglenia ze zmiennych w `:root`; stare miejsca w `narzedzia/style-wyjatki.txt`, blokowane tylko nowe). Gdy projekt ma własny hook, który się od niej różni: różnice słowami i wersja wzoru z komendami projektu w `SPRAWDZANE` i `SPRAWDZENIE`, po zgodzie. Przy „zawsze” ustaw je tak jak w `/nowy-projekt` (krok 5), gdy projekt ma formatowanie, typy albo testy. Przy „pomiń” zostaje sama ochrona sekretów.",
           "references": [
             {
               "label": "Matt Pocock: setup-pre-commit",
