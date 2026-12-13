@@ -764,3 +764,11 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 ## 2026-12-13 – Edytor: komunikat u dołu nie zasłania przycisków panelu
 - (założenie) Komunikat zostaje u dołu ekranu, ale panel i strona dostają pod spodem miejsce na jego wysokość (zmienna `--miejsce-na-komunikat` ustawiana przy pokazaniu), więc przyciski „Zmień”/„Anuluj” w oknie poziomu da się przewinąć nad dymek. Sprawdzone w podglądzie na komputerze i na telefonie. Odrzucone: komunikat u góry (zasłaniałby nagłówek panelu); samo chowanie po czasie (użytkownik nie zdąży przeczytać commita).
 - (założenie) `uprawnienia._format` zostaje: plik w niestandardowym formacie dostaje przy pierwszej zmianie z edytora format wzoru – jednorazowa różnica, potem tylko prawdziwe zmiany.
+
+## 2026-12-13 – Etap 5 planu ramowego: publikacja (wypytanie)
+Repozytorium `centrala` jest już publiczne na GitHubie (dawna nazwa `claude-export`). Wybory użytkownika (karty):
+- **Pełne zasady (`skrypty/globalne/osobiste/CLAUDE.md`) zostają publiczne bez zmian** – brak w nich danych osobowych, służą za przykład obok krótkiej wersji. Odrzucone: wyjęcie z repozytorium (zmiany w skryptach, a historia i tak ma stare wersje); przepisanie na ogólne.
+- **Odbiorcy: polskojęzyczni.** `README.md` zostaje krótką wizytówką po angielsku z wyraźnym „narzędzie po polsku”. Odrzucone: pełny README po angielsku; tłumaczenie skilli, zasad i ekranów.
+- **`README.pl.md`: krótki start** (co to jest, wymagania, kilka kroków do pierwszego projektu); edytor, poziomy i ograniczenia w osobnych plikach `docs/` z odnośnikami. Odrzucone: bez zmian; decyzja dopiero po sprawdzeniu.
+- **Sprawdzenie oczami obcego:** agent na świeżym klonie z pustym katalogiem domowym, tylko według README, spisuje każde miejsce, gdzie się zatrzymał; potem użytkownik uruchamia `/user-roleplay`. Odrzucone: bez sprawdzenia.
+- Kolejność: sprawdzenie na klonie → nowy README → poprawki → `/user-roleplay` → push użytkownika. Nie robimy: tłumaczenia, przepisywania historii (e-mail zostaje, decyzja z 2026-12-13), zmian w skryptach poza tym, co wyjdzie przy sprawdzeniu.

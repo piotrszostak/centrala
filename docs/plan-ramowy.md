@@ -37,7 +37,7 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 2. **Wiele projektów (zrobione, 05.12–10.12):** edytor z kolumnami projektów i ogólnych, poziomy wpływu zamiast „izolacja tak/nie”, kontener, aktualizacja projektów z edytora.
 3. **Obieg zwrotny (zrobione, 12.12–13.12):** nazwa „centrala”, propozycje z projektów, „Scal do wzoru”, „Wgraj do projektu”, audyt poziomu z rozmów, edytor na telefonie.
 4. **Domknięcie w prawdziwych projektach (teraz):** użytkownik klika zaległe przyciski w edytorze, agent sprawdza wynik w projektach; poprawki tego, co wyjdzie przy prawdziwym użyciu (np. werdykt audytu dla dlad).
-5. **Publikacja (następny):** decyzje o e-mailu w historii, `osobiste/CLAUDE.md` w repozytorium publicznym, `claude-export`, README dla obcej osoby; sprawdzenie zakładania projektu „oczami obcego”.
+5. **Publikacja (następny; repozytorium już publiczne, decyzje w `docs/decyzje.md` 2026-12-13 „Etap 5”):** sprawdzenie na świeżym klonie według README → krótki `README.pl.md` z resztą w `docs/` → poprawki → `/user-roleplay` → push.
 6. **Utrzymanie (stale):** przegląd zasad i skilli według użycia, `/post-mortem` co jakiś czas, sprzątanie starych worktree i nazw „starter” (poza miejscami zgodności).
 
 ## Otwarte sprawy
