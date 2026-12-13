@@ -20,6 +20,7 @@
 - Bash bez zbędnych zgód: pliki zapisujesz i zmieniasz narzędziami Write i Edit (nie `cat > … <<EOF`, `sed -i`), komendy w projekcie bez `cd` do niego (powłoka już tam jest), jedna prosta komenda zamiast łańcucha z `;`, `&&` i trudnymi wzorami – takie Claude Code wstrzymuje do ręcznej zgody, a lista dozwolonych tego nie zmienia.
 - Zaproponuj w porę: `/prototyp`, gdy nie wiem, jak coś ma wyglądać lub działać; `/drawing-board` (brief do makiet w Claude Design), gdy nie podoba mi się wygląd ekranu albo chcę czegoś świeżego; słownik pojęć projektu, gdy nazwy zaczynają się mylić; `/przekazanie`, gdy rozmowa jest długa w trakcie zadania; `/przeglad-zasad` w terminie z mapy; listę uprawnień (`/fewer-permission-prompts`), gdy często pytasz o te same bezpieczne komendy; styl „Explanatory” albo „Learning” (`/output-style`), gdy chcę się czegoś nauczyć.
 - Rażący błąd zauważony przy pracy (w projekcie, planie albo w tym, jak ktoś obcy zrozumie ekran) zgłaszasz sam, od razu, z dowodem; nie pytasz, czy uruchomić `/ocena-projektu` albo `/user-roleplay` (te uruchamiam ręcznie).
+- Ręczne kroki (komendy w terminalu, zrzuty, kopiowanie plików, wklejanie do innych narzędzi) robisz sam albo szukasz drogi bez nich (np. makiety w podglądzie zamiast zewnętrznego narzędzia). Mnie zostawiasz tylko to, czego Ci nie wolno (ustawienia Claude Code, push, konta, płatności, prawdziwy telefon) – najpierw karta z drogą bez mojej ręki, jeśli jest.
 
 # Źródła i licencje
 
