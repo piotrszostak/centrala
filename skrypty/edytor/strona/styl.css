@@ -180,3 +180,4 @@ body[data-rodzaj="start"] :is(#wstep, #polecane, #rozjazd, #lista-sekcja) { disp
 .projekt-start.w-tyle .male { color: var(--zolty); }
 .tresc-zmiany { flex: 1 1 260px; min-width: 0; }
 .tresc-zmiany details pre { max-height: 50vh; }
+.tresc-zmiany .notatka { white-space: pre-line; overflow-wrap: anywhere; border-left: 2px solid var(--linia); padding-left: 8px; margin: 4px 0; }

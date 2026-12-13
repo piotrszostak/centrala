@@ -659,3 +659,9 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - `README.md` to krótka wizytówka po angielsku (prośba użytkownika); pełny opis po polsku przeniesiony do `README.pl.md`, z odnośnikami w obie strony.
 - (założenie) Właściciel praw w licencji: nazwa konta GitHub z adresu repozytorium, bez imienia i nazwiska.
 - Sprawdzone przed publikacją: brak sekretów w plikach (trafienia to przykłady w testach bramki). Adres e-mail autora jest we wszystkich commitach historii – zostaje, bo przepisanie historii zatrzymuje blokada gita; decyzja użytkownika.
+
+## 2026-12-13 – Edytor: propozycje z projektów po pierwszym prawdziwym użyciu (globtroter)
+- Sekcja z nagłówka propozycji to nazwa nagłówka markdown, z `#` albo bez, dowolnego poziomu (ten sam poziom ma pierwszeństwo). Wcześniej dokładne porównanie z wierszem i zasada lądowała na końcu pliku.
+- (założenie) Notatka dla edytora: od akapitu zaczętego od „Uwaga dla edytora”, „Notatka dla edytora” albo „Sprawdzenie” do końca, a gdy treść zaczyna się od listy – od pierwszego akapitu po pustym wierszu, który nie jest punktem listy ani wcięciem. Pokazana przy propozycji pod „Dlaczego”, do zasad nie trafia. Format opisany w `/post-mortem`. Odrzucone: osobne pole w nagłówku (stare pliki i nawyk autorów).
+- (założenie) Zamiana zamiast dubla: punkt listy z propozycji zastępuje w miejscu najbardziej podobny istniejący punkt w całym pliku, gdy `difflib.SequenceMatcher.ratio()` ≥ 0,8 (rozszerzona „Dalej / kontynuuj” – 0,88; różne zasady o tym samym początku „Tokeny:” – 0,48). Punkt, który już jest w pliku, nie jest dopisywany drugi raz. Odrzucone: ta sama końcówka po dwukropku (nie łapie poprawek w końcówce).
+- Propozycja `rodzaj: skill` bez skilla w projekcie to „opis skilla – poproś Claude'a w centrali o zbudowanie, potem Pomiń”: treść do podejrzenia i tylko „Pomiń”, bez błędu. Tak samo, gdy centrala ma już skill o tej nazwie (nie da się stwierdzić, że opis naniesiony).
