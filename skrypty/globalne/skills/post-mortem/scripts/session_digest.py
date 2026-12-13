@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import os
 import re
 import sys
@@ -43,6 +42,8 @@ TOOL_ERROR_TAG = re.compile(r"</?tool_use_error>")
 # The Bash tool runs commands through eval, so the shell reports its own errors with this prefix.
 SHELL_ERROR = re.compile(r"^\(eval\):\d+: ([^:\n]+)", re.MULTILINE)
 CLAUSE_END = re.compile(r"[.:] ")
+# A first clause that only names the failing tool, such as "javascript_tool failed".
+WRAPPER_CLAUSE = re.compile(r"\b(?:failed|error)$", re.IGNORECASE)
 REPEATED_SYMBOL = re.compile(r"([^\w\s])\1+")
 FILE_PATH = re.compile(r"(?:~|/)[\w.@+-]+(?:/[\w.@+-]+)+/?")
 NUMBER = re.compile(r"\d+")
@@ -459,6 +460,10 @@ def error_head(content: object) -> str:
     text = " ".join(NUMBER.sub("N", text).split())
     clause_end = CLAUSE_END.search(text, ERROR_CLAUSE_MINIMUM)
     head = text[:clause_end.start()] if clause_end else text
+    if clause_end and WRAPPER_CLAUSE.search(head):
+        # "javascript_tool failed: <cause>" says nothing on its own, so keep the cause too.
+        next_end = CLAUSE_END.search(text, clause_end.end() + ERROR_CLAUSE_MINIMUM)
+        head = text[:next_end.start()] if next_end else text
     return head[:ERROR_HEAD_LIMIT] or "(empty)"
 
 
