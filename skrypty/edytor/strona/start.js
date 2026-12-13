@@ -1,5 +1,6 @@
-// Ekran główny: dwa kroki aktualizacji. „1. Centrala” – zmiany do przejęcia do centrali (albo nowsze w centrali
-// do wgrania do ~/.claude), „2. Projekty” – projekty w tyle za centralą z „Aktualizuj” i „Aktualizuj wszystkie”.
+// Ekran główny „Do zrobienia”: trzy kroki po kolei. „1. Przejmij do centrali” – zmiany z ~/.claude i z projektów
+// oraz propozycje projektów, „2. Wgraj do ~/.claude” – ogólne nowsze w centrali (te same pozycje z kierunkiem
+// „do-claude”), „3. Aktualizuj projekty” – projekty w tyle za centralą z „Aktualizuj” i „Aktualizuj wszystkie”.
 'use strict';
 (() => {
   const { el, api, komunikat, kolorujRoznice } = Edytor;
@@ -82,12 +83,42 @@
         przycisk('Pomiń', 'pomin', 'maly')));
   }
 
-  function krokCentrala() {
-    return el('section', { class: 'krok', 'aria-labelledby': 'krok-centrala' },
-      el('div', { class: 'rzad naglowek-kroku' }, el('h2', { id: 'krok-centrala' }, '1. Centrala')),
-      pozycje.length ? el('ul', { class: 'lista-projektow' }, pozycje.map(wierszZmiany))
-        : el('p', { class: 'male' }, pominiete ? `Nic do przejęcia (pominięte: ${pominiete}).` : 'Nic do przejęcia.'));
+  // Krok ekranu „Do zrobienia”: numer w kółku, tytuł, opcjonalny przycisk w nagłówku; bez spraw krótki stan
+  // „Nic do zrobienia” – karta zostaje, żeby kolejność kroków była zawsze widoczna.
+  // Przycisk (i) rozwija objaśnienie kroku (teksty z makiety); rozwinięte zostają rozwinięte po odświeżeniu.
+  const OBJASNIENIA = {
+    'krok-przejmij': () => ['Zmiany zrobione poza centralą (skill poprawiony w sesji innego projektu, propozycja z ',
+      el('code', {}, '.claude/do-centrali/'), ') trafiają do centrali i do jej gita. Najpierw to, bo inaczej krok 2 nadpisze je starą wersją z centrali.'],
+    'krok-wgraj': () => ['Zasady i skille ogólne z centrali kopiowane do ', el('code', {}, '~/.claude'),
+      ', czyli do wszystkich Twoich sesji Claude Code. Poprzednia wersja odkładana jest do ', el('code', {}, '~/.claude/skille-poprzednie/'), '.'],
+    'krok-projekty': () => ['Nowy wzór centrali (zasady, skille, ustawienia) trafia do projektu jako materiał do naniesienia. '
+      + 'Na koniec, bo wzór ma już zawierać to, co przejęte w kroku 1.'],
+  };
+  const rozwiniete = new Set();
+  function objasnienie(id, tytul) {
+    const tresc = el('div', { class: 'objasnienie', id: `${id}-objasnienie`, hidden: !rozwiniete.has(id) }, OBJASNIENIA[id]());
+    const przycisk = el('button', {
+      class: 'info', type: 'button', 'aria-expanded': String(rozwiniete.has(id)), 'aria-controls': tresc.id,
+      'aria-label': `Objaśnienie: ${tytul}`, title: 'Objaśnienie',
+      onclick: () => {
+        const otwarte = tresc.hidden;
+        tresc.hidden = !otwarte;
+        przycisk.setAttribute('aria-expanded', String(otwarte));
+        if (otwarte) rozwiniete.add(id); else rozwiniete.delete(id);
+      },
+    }, 'i');
+    return [przycisk, tresc];
   }
+
+  function krok(nr, id, tytul, sprawy, przycisk = null) {
+    const [info, tresc] = objasnienie(id, tytul);
+    return el('section', { class: 'krok', 'aria-labelledby': id },
+      el('div', { class: 'rzad naglowek-kroku' },
+        el('div', { class: 'tytul-kroku' }, el('h2', { id }, el('span', { class: 'nr', 'aria-hidden': 'true' }, nr), tytul), info), przycisk),
+      tresc,
+      sprawy.length ? el('ul', { class: 'lista-projektow' }, sprawy) : el('p', { class: 'male' }, 'Nic do zrobienia.'));
+  }
+  const strzalka = tekst => el('div', { class: 'strzalka-kroku male', 'aria-hidden': 'true' }, tekst);
   const zmian = n => (n === 1 ? 'zmianę'
     : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'zmiany' : 'zmian');
 
@@ -115,20 +146,51 @@
 
   function rysuj(kontener, { miejsca }) {
     const stany = Edytor.aktualizacja.stany();
-    const projekty = miejsca.filter(m => !m.wzor);
-    const wTyle = projekty.filter(m => (stany[m.id] || {}).stan === 'zmiany');
-    // Najpierw projekty w tyle, potem reszta (kolejność z listy w obu grupach).
+    // Najpierw projekty w tyle, potem bez znanej wersji centrali (kolejność z listy w obu grupach); aktualne
+    // widać w pasku bocznym z ✓.
+    const projekty = sprawyProjektow(miejsca);
+    const wTyle = projekty.filter(m => stany[m.id].stan === 'zmiany');
     const doZrobienia = wTyle.filter(m => doNaniesienia(stany[m.id]));
     const kolejne = [...wTyle, ...projekty.filter(m => !wTyle.includes(m))];
-    kontener.replaceChildren(krokCentrala(),
-      el('section', { class: 'krok', 'aria-labelledby': 'krok-projekty' },
-        el('div', { class: 'rzad naglowek-kroku' }, el('h2', { id: 'krok-projekty' }, '2. Projekty'),
-          doZrobienia.length > 1 ? el('button', { class: 'glowny', onclick: () => Edytor.aktualizacja.aktualizujWszystkie(doZrobienia) },
-            `Aktualizuj wszystkie (${doZrobienia.length})`) : null),
-        projekty.length
-          ? el('ul', { class: 'lista-projektow' }, kolejne.map(m => wierszProjektu(m, stany[m.id])))
-          : el('p', { class: 'male' }, 'Brak projektów.')));
+    kontener.replaceChildren(
+      el('p', { class: 'male wstep-krokow' }, 'Rób od góry: każdy krok korzysta z poprzedniego.',
+        pominiete ? ` Pominięte do następnej zmiany: ${pominiete}.` : null),
+      krok(1, 'krok-przejmij', 'Przejmij do centrali', pozycje.filter(p => p.kierunek !== 'do-claude').map(wierszZmiany)),
+      strzalka('↓ potem'),
+      krok(2, 'krok-wgraj', 'Wgraj do ~/.claude', pozycje.filter(p => p.kierunek === 'do-claude').map(wierszZmiany)),
+      strzalka('↓ na koniec'),
+      krok(3, 'krok-projekty', 'Aktualizuj projekty', kolejne.map(m => wierszProjektu(m, stany[m.id])),
+        doZrobienia.length > 1 ? el('button', { class: 'glowny', onclick: () => Edytor.aktualizacja.aktualizujWszystkie(doZrobienia) },
+          `Aktualizuj wszystkie (${doZrobienia.length})`) : null));
   }
 
+  // Projekty ze sprawą w kroku 3: w tyle za centralą albo bez znanej wersji centrali (do jednorazowego dopasowania).
+  const sprawyProjektow = miejsca => miejsca.filter(m => !m.wzor && Edytor.aktualizacja.stany()[m.id]
+    && Edytor.aktualizacja.stany()[m.id].stan !== 'aktualny');
+
+  // Widok projektu z paska bocznego: to, co ekran „Do zrobienia” pokazuje dla tego projektu – jego wiersz
+  // aktualizacji i zmiany z niego do przejęcia do centrali – oraz plakietka poziomu jak nad kolumną projektu.
+  let wybrany = null;
+  function rysujProjekt(kontener, { miejsca }) {
+    const m = miejsca.find(x => x.id === wybrany);
+    if (!m) {
+      kontener.replaceChildren(el('p', { class: 'male' }, 'Nie ma takiego projektu (może usunięty z listy?).'));
+      return;
+    }
+    const zmiany = pozycje.filter(p => p.miejsce === m.id);
+    kontener.replaceChildren(...[ // replaceChildren wstawia null jako tekst „null”
+      el('section', { class: 'krok', 'aria-labelledby': 'krok-projekt' },
+        el('div', { class: 'rzad naglowek-kroku' }, el('h2', { id: 'krok-projekt' }, m.nazwa),
+          Edytor.poziom ? Edytor.poziom.plakietka(m) : null),
+        el('div', { class: 'male' }, el('code', {}, m.sciezka)),
+        el('ul', { class: 'lista-projektow' }, wierszProjektu(m, Edytor.aktualizacja.stany()[m.id]))),
+      zmiany.length ? el('section', { class: 'krok', 'aria-labelledby': 'krok-projekt-zmiany' },
+        el('h2', { id: 'krok-projekt-zmiany' }, 'Do przejęcia do centrali'),
+        el('ul', { class: 'lista-projektow' }, zmiany.map(wierszZmiany))) : null].filter(Boolean));
+  }
+
+  // Licznik „Do zrobienia” w pasku bocznym: tyle spraw, ile wierszy w trzech krokach.
+  Edytor.doZrobienia = miejsca => pozycje.length + sprawyProjektow(miejsca).length;
   Edytor.widoki.start = { rysuj };
+  Edytor.widoki.projekt = { rysuj: rysujProjekt, ustaw: ({ miejsce }) => { wybrany = miejsce; } };
 })();

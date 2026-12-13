@@ -7,18 +7,17 @@
   --tlo-neutralne: #2b2d33; --tlo-zolte: #3a2f12; --tlo-zielone: #15321f; --tlo-czerwone: #3d1a18;
   --cien: #0008; --tlo-za-oknem: rgba(0, 0, 0, .6);
   /* Odstępy (margin, padding, gap) i zaokrąglenia: nowe elementy biorą wartości stąd (pilnuje testy/style-zmienne.test.js) */
+  --wysokosc-naglowka: 50px; /* przyklejony nagłówek: pod nim przykleja się pasek boczny */
   --odstep-1: 2px; --odstep-2: 4px; --odstep-3: 6px; --odstep-4: 8px; --odstep-5: 10px; --odstep-6: 12px; --odstep-7: 20px;
   --zaokraglenie-male: 4px; --zaokraglenie: 6px; --zaokraglenie-karty: 8px; --zaokraglenie-plakietki: 10px; --zaokraglenie-okna: 10px;
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: var(--tlo); color: var(--tekst); }
-header { display: flex; flex-wrap: wrap; gap: var(--odstep-5); align-items: center; padding: var(--odstep-5) var(--odstep-6); background: var(--tlo-naglowka); border-bottom: 1px solid var(--linia); position: sticky; top: 0; z-index: 2; }
-header b { margin-right: var(--odstep-3); }
-nav { display: flex; gap: var(--odstep-2); margin-right: auto; flex-wrap: wrap; }
+header { min-height: var(--wysokosc-naglowka); display: flex; flex-wrap: wrap; gap: var(--odstep-5); align-items: center; padding: var(--odstep-5) var(--odstep-6); background: var(--tlo-naglowka); border-bottom: 1px solid var(--linia); position: sticky; top: 0; z-index: 2; }
+header b { margin-right: auto; }
 button { font: inherit; color: var(--tekst); background: var(--karta2); border: 1px solid var(--linia); border-radius: var(--zaokraglenie); padding: var(--odstep-3) var(--odstep-6); cursor: pointer; }
 button:hover { border-color: var(--akcent); }
 button:focus-visible, textarea:focus-visible, input:focus-visible, td.kom:focus-visible { outline: 2px solid var(--akcent); outline-offset: 1px; }
-nav button[aria-current="true"] { border-color: var(--akcent); color: var(--akcent); font-weight: 600; }
 button.glowny { background: var(--akcent); color: var(--tekst-na-akcencie); border-color: var(--akcent); font-weight: 600; }
 button.maly { padding: var(--odstep-2) var(--odstep-4); font-size: 13px; }
 /* Ikony (ikony.js): kreska w kolorze tekstu, obok napisu */
@@ -173,14 +172,37 @@ tr.wiersz-projektu:focus-visible { outline: 2px solid var(--akcent); outline-off
 .opis-poziomu .nazwa { display: flex; align-items: center; gap: var(--odstep-3); }
 textarea.punkty-poziomu { min-height: 160px; font-family: system-ui, sans-serif; }
 .opis-poziomu input[type=text] { font-family: system-ui, sans-serif; }
-/* Ekran główny „Aktualizacje”: dwa kroki, mało tekstu; dawne karty pod „Więcej”. */
-#zakladki-wiecej { display: contents; }
-#zakladki-wiecej[hidden] { display: none; }
-body[data-rodzaj="start"] :is(#wstep, #polecane, #rozjazd, #lista-sekcja) { display: none; }
-#wiecej > .ic { transition: transform .15s; }
-#wiecej[aria-expanded="true"] > .ic { transform: rotate(90deg); }
+/* Układ: pasek boczny z lewej (przyklejony pod nagłówkiem), obok widok; na telefonie pasek to przewijany rząd u góry */
+.uklad { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+#bok { position: sticky; top: var(--wysokosc-naglowka); max-height: calc(100vh - var(--wysokosc-naglowka)); overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--odstep-1); padding: var(--odstep-6); background: var(--tlo-naglowka); border-right: 1px solid var(--linia); min-height: calc(100vh - var(--wysokosc-naglowka)); }
+.grupa-boku { display: contents; }
+#bok button { display: flex; align-items: center; gap: var(--odstep-3); width: 100%; text-align: left; background: none; border-color: transparent; padding: var(--odstep-3) var(--odstep-4); }
+#bok button:hover { border-color: var(--linia); }
+#bok button[aria-current="true"] { background: var(--tlo-akcentu); color: var(--akcent); font-weight: 600; }
+#bok button > .znacznik, #bok button > .licznik { margin-left: auto; }
+.nazwa-boku { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.naglowek-boku { margin: var(--odstep-6) 0 var(--odstep-2); padding: 0 var(--odstep-4); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--szary); }
+.licznik { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--odstep-3); border-radius: var(--zaokraglenie-plakietki); background: var(--zolty); color: var(--tekst-na-akcencie); font-size: 12px; font-weight: 700; }
+@media (max-width: 700px) {
+  .uklad { grid-template-columns: minmax(0, 1fr); }
+  #bok { position: static; max-height: none; min-height: 0; flex-direction: row; align-items: center; overflow-x: auto; padding: var(--odstep-4) var(--odstep-6); border-right: 0; border-bottom: 1px solid var(--linia); }
+  #bok button { width: auto; white-space: nowrap; flex: none; }
+  .naglowek-boku { display: none; }
+  .nazwa-boku { overflow: visible; }
+}
+/* Ekran główny „Do zrobienia” i widok projektu: kroki w kartach, bez opisu tabeli i pasków nad nią */
+body:is([data-rodzaj="start"], [data-rodzaj="projekt"]) :is(#wstep, #polecane, #rozjazd, #lista-sekcja) { display: none; }
 .krok { background: var(--karta); border: 1px solid var(--linia); border-radius: var(--zaokraglenie-karty); padding: var(--odstep-6); margin-bottom: var(--odstep-6); }
 .krok h2 { font-size: 17px; margin: 0; }
+.tytul-kroku, .tytul-kroku h2 { display: flex; align-items: center; gap: var(--odstep-4); }
+button.info { width: 22px; height: 22px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; font: italic 700 13px Georgia, serif; color: var(--szary); flex: none; }
+button.info[aria-expanded="true"] { color: var(--akcent); border-color: var(--akcent); }
+.objasnienie { margin-top: var(--odstep-4); padding: var(--odstep-4) var(--odstep-6); border-left: 3px solid var(--akcent); background: var(--tlo-akcentu); border-radius: var(--zaokraglenie); font-size: 14px; }
+.nr { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--tlo-akcentu); color: var(--akcent); font-size: 13px; font-weight: 700; flex: none; }
+.wstep-krokow { margin: 0 0 var(--odstep-4); }
+.strzalka-kroku { margin: calc(-1 * var(--odstep-2)) 0 var(--odstep-2); padding-left: var(--odstep-6); }
+body[data-rodzaj="start"] #widok { max-width: 900px; }
 .naglowek-kroku { justify-content: space-between; margin-top: 0; }
 .lista-projektow { list-style: none; margin: var(--odstep-4) 0 0; padding: 0; }
 .projekt-start { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--odstep-4); padding: var(--odstep-5) 0; border-top: 1px solid var(--linia); }

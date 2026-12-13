@@ -209,7 +209,7 @@ class TestSerwer(Srodowisko):
     def test_strona_i_brak_wyjscia_poza_folder(self):
         kod, tresc = self.zapytaj("/")
         self.assertEqual(kod, 200)
-        self.assertIn(b"Edytor", tresc)
+        self.assertIn("<title>Centrala – edytor</title>".encode(), tresc)
         self.assertEqual(self.zapytaj("/../serwer.py")[0], 404)
         self.assertEqual(self.zapytaj("/", host="evil.example:80")[0], 403)
 
