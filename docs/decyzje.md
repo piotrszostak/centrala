@@ -733,3 +733,7 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - Za ciasny: dużo pytań o zgodę, komendy padające na sandboksie albo prośby o jego wyłączenie (→ konkretny wyjątek), własny kod na kontenerze bez potrzeby. Za luźny: poziom daje więcej, niż projekt używa (rozmowy nie sięgają poza folder → ciaśniejszy poziom bez utraty funkcji).
 - Odrzucone: skill w projekcie (koszt tokenów, każdy projekt osobno), audyt na przycisk, sam raport bez naprawy.
 - (założenie) okno historii 30 dni; progi „dużo” ustalone przy budowie.
+## 2026-12-13 – narzędzie stylów w projektach z "type": "module"
+- Błąd (zgłoszony z projektu przepisy): `narzedzia/style-zmienne.js` używa `require`, więc w projekcie z `"type": "module"` w `package.json` padało („require is not defined in ES module scope”), a bramka blokowała każdy commit ze stylami; padało też zapisywanie starych miejsc przy `./zaloz-projekt` na folderze z kodem i przy `./aktualizuj-projekt`.
+- Wybór: `wzor/narzedzia/package.json` z `{ "type": "commonjs" }` – jak w `.claude/hooks/`; trafia do projektów zwykłą drogą nowych plików wzoru (zakładanie, aktualizacja, edytor). Odrzucone: zmiana nazwy na `.cjs` (więcej odwołań do zmiany: bramka, README, skrypty, edytor, testy).
+- Test: `testy/narzedzie-stylow.test.js` – bramka i `./zaloz-projekt` w projekcie z `"type": "module"`.
