@@ -300,6 +300,44 @@ class Naniesienie(Srodowisko):
             A.podglad(self.centrala, self.miejsce("alfa"))
 
 
+class ListaWyjatkowStylow(Srodowisko):
+    """Pierwsze wgranie narzędzia stylów: lista wyjątków z obecnych miejsc projektu, nie pusta ze wzoru."""
+
+    LISTA = "narzedzia/style-wyjatki.txt"
+
+    def wersja_z_narzedziem(self):
+        narzedzia = CENTRALA / "wzor/narzedzia"
+        return self.wersja_b({f"wzor/narzedzia/{n}": (narzedzia / n).read_text(encoding="utf-8")
+                              for n in ("style-zmienne.js", "style-wyjatki.txt")})
+
+    def test_lista_z_obecnych_miejsc_projektu_jako_prosta_zmiana(self):
+        d = self.projekt("alfa")
+        zapisz(d, {"web/a.css": ".a { color: #fff; }\n.b { gap: var(--g); }\n", "web/b.svelte": "<style>\n.c { margin: 3px; }\n</style>\n"})
+        commit(d, "style")
+        self.wersja_z_narzedziem()
+        proste = {p.sciezka: p for p in A.policz(self.centrala, self.miejsce("alfa")).proste}
+        szablon = (CENTRALA / "wzor" / self.LISTA).read_text(encoding="utf-8")
+        self.assertEqual(proste[self.LISTA].nowa, szablon + "web/a.css: color: #fff\nweb/b.svelte: margin: 3px\n")
+        self.assertEqual(proste[self.LISTA].rodzaj, "dodany")
+        miejsce = self.miejsce("alfa")
+        A.nanies(self.centrala, miejsce, A.podglad(self.centrala, miejsce)["znacznik"], M.Dziennik())
+        self.assertEqual((d / self.LISTA).read_text(encoding="utf-8"), proste[self.LISTA].nowa)
+
+    def test_projekt_z_wlasna_lista_bez_zmiany(self):
+        d = self.projekt("beta")
+        zapisz(d, {self.LISTA: "# moja\nweb/a.css: color: #fff\n"})
+        commit(d, "lista")
+        self.wersja_z_narzedziem()
+        w = A.policz(self.centrala, self.miejsce("beta"))
+        self.assertNotIn(self.LISTA, [p.sciezka for p in w.proste + w.konflikty])
+
+    def test_projekt_bez_stylow_dostaje_pusta_liste(self):
+        self.projekt("gamma")
+        self.wersja_z_narzedziem()
+        proste = {p.sciezka: p for p in A.policz(self.centrala, self.miejsce("gamma")).proste}
+        self.assertEqual(proste[self.LISTA].nowa, (CENTRALA / "wzor" / self.LISTA).read_text(encoding="utf-8"))
+
+
 class PrzygotowanieDlaAgenta(Srodowisko):
     """Konflikty: edytor sam uruchamia ./aktualizuj-projekt, więc zostaje tylko /aktualizuj-projekt w projekcie."""
 

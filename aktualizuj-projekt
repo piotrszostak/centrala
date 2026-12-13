@@ -128,6 +128,18 @@ for para in "stary:$STARA" "nowy:$NOWA"; do
   python3 -I "$CENTRALA/skrypty/wstaw_znaczniki.py" "$cel" "$PROJEKT" "$NAZWA"
 done
 
+# Pierwsze wgranie narzędzia stylów: lista wyjątków w nowy/ to obecne miejsca projektu spoza zmiennych z :root
+# (bramka zablokuje tylko nowe), a gdy projekt ma już listę – jego lista (już naniesiona, nic do zmiany).
+WYJATKI_STYLOW=narzedzia/style-wyjatki.txt
+if [ -f "$AKTUALIZACJA/nowy/$WYJATKI_STYLOW" ] && [ ! -e "$AKTUALIZACJA/stary/$WYJATKI_STYLOW" ]; then
+  if [ -f "$PROJEKT/$WYJATKI_STYLOW" ]; then
+    cp -- "$PROJEKT/$WYJATKI_STYLOW" "$AKTUALIZACJA/nowy/$WYJATKI_STYLOW"
+  else
+    command -v node >/dev/null || blad "brak programu node (potrzebny do zapisania obecnych miejsc w stylach na liście $WYJATKI_STYLOW)."
+    node "$AKTUALIZACJA/nowy/narzedzia/style-zmienne.js" --wyjatki "$PROJEKT" > "$AKTUALIZACJA/nowy/$WYJATKI_STYLOW"
+  fi
+fi
+
 # Lista zmian: A – nowy plik, M – zmieniony (także prawo wykonania), D – usunięty; ścieżki względem projektu.
 (
   cd -- "$AKTUALIZACJA"

@@ -7,6 +7,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -23,6 +24,10 @@ USTAWIENIA_WZORU = "wzor/" + USTAWIENIA
 # Pliki poziomu kontener: źródło w centrali → ścieżka w projekcie (jak w ./zaloz-projekt i ./zabezpiecz-projekt).
 PLIKI_POZIOMU = {"kontener": {"skrypty/kontener/claude-w-kontenerze": "claude-w-kontenerze",
                               "skrypty/kontener/Containerfile": ".claude/kontener/Containerfile"}}
+# Lista starych miejsc w stylach (jak w ./aktualizuj-projekt): przy pierwszym wgraniu narzędzia powstaje z obecnego
+# stanu projektu, a gdy projekt już ją ma, zostaje jego.
+WYJATKI_STYLOW = "narzedzia/style-wyjatki.txt"
+NARZEDZIE_STYLOW = "wzor/narzedzia/style-zmienne.js"
 # Bez znanej wersji ./aktualizuj-projekt odmawia: wersję zapisuje raz ./zaloz-projekt <ścieżka> z promptem z formularza.
 BEZ_ZMIAN = "więc edytor nie policzy zmian wzoru"
 POWOD_USTAWIEN = ("ustawienia projektu powstają scaleniem ustawień poziomu z ustawieniami projektu, więc zmianę "
@@ -139,6 +144,23 @@ def _blob(centrala, commit, sciezka):
     return _git(centrala, "cat-file", "blob", reszta.split("\t", 1)[0]).stdout, tryb
 
 
+def _lista_wyjatkow_stylow(centrala, nowa, miejsce):
+    """Lista wyjątków z obecnych miejsc projektu, z narzędzia stylów w nowej wersji centrali."""
+    narzedzie = _blob(centrala, nowa, NARZEDZIE_STYLOW)[0]
+    if narzedzie is None:
+        raise M.BladUzytkownika(f"Centrala ma {WYJATKI_STYLOW} bez {NARZEDZIE_STYLOW}, więc nie da się zapisać starych miejsc w stylach.")
+    if shutil.which("node") is None:
+        raise M.BladUzytkownika(f"Brak programu node, potrzebnego do zapisania starych miejsc w stylach ({WYJATKI_STYLOW}).")
+    with tempfile.TemporaryDirectory() as tmp:
+        skrypt = Path(tmp) / "style-zmienne.js"
+        skrypt.write_bytes(narzedzie)
+        r = subprocess.run(["node", str(skrypt), "--wyjatki", str(Path(miejsce.repo).resolve())],
+                           capture_output=True, timeout=120)
+    if r.returncode != 0:
+        raise M.BladUzytkownika("Nie udało się zapisać starych miejsc w stylach: " + r.stderr.decode(errors="replace").strip())
+    return r.stdout
+
+
 def _znaczniki(tresc, miejsce):
     """Jak skrypty/wstaw_znaczniki.py: nazwa i ścieżki projektu w plikach tekstowych."""
     if tresc is None or b"\0" in tresc:
@@ -198,6 +220,10 @@ def policz(centrala, miejsce):
     for sciezka, stare_b, nowe_b, wykonywalny in zmiany:
         stare_b, nowe_b = _znaczniki(stare_b, miejsce), _znaczniki(nowe_b, miejsce)
         projekt = _w_projekcie(miejsce, sciezka)
+        if sciezka == WYJATKI_STYLOW and stare_b is None and nowe_b is not None:
+            if projekt is not None:
+                continue  # projekt ma już swoją listę
+            nowe_b = _lista_wyjatkow_stylow(centrala, nowa, miejsce)
         if projekt == nowe_b:
             continue  # już jest
         rodzaj = "dodany" if stare_b is None else "usuniety" if nowe_b is None else "zmieniony"

@@ -55,8 +55,18 @@ if [ -n "$trafione" ]; then
   printf 'Bramka: w zmianach jest token (wartości nie pokazuję):\n%sUsuń go z kodu, trzymaj w pliku z .gitignore i unieważnij u dostawcy, jeśli trafił gdziekolwiek dalej.\n' "$raport" >&2
   exit 1
 fi
+# Style (.css i <style> w .svelte/.vue/.html): kolory, odstępy i zaokrąglenia ze zmiennych w :root.
+# Blokuje tylko nowe miejsca; stare są w narzedzia/style-wyjatki.txt. Bez plików stylów w commicie nic nie robi.
+STYLE=narzedzia/style-zmienne.js
+if [ -f "$STYLE" ] && printf '%s\n' "$staged" | grep -qiE '\.(css|svelte|vue|html?)$'; then
+  if ! command -v node >/dev/null; then
+    echo "Bramka: w commicie są style, a do ich sprawdzenia ($STYLE) potrzebny jest program node, którego tu nie ma." >&2
+    exit 1
+  fi
+  node "$STYLE" --bramka || exit 1
+fi
 if [ -z "$SPRAWDZENIE" ]; then
-  echo 'Bramka: OK (tylko sekrety; sprawdzanie kodu ustawia /nowy-projekt).'
+  echo 'Bramka: OK (sekrety i style; sprawdzanie kodu ustawia /nowy-projekt).'
   exit 0
 fi
 left=$(git status --porcelain -- $SPRAWDZANE | grep -v '^[MADRC] ')

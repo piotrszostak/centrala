@@ -163,6 +163,16 @@ if [ "$POZIOM" = kontener ]; then
   tresc_ogolnych "$OGOLNE_WYBOR" "$CENTRALA" > "$MATERIAL/wzor/.claude/kontener/ogolne"
 fi
 python3 -I "$CENTRALA/skrypty/wstaw_znaczniki.py" "$MATERIAL/wzor" "$PROJEKT" "$NAZWA"
+# Folder z kodem: obecne miejsca w stylach spoza zmiennych z :root trafiają na listę wyjątków, żeby bramka
+# blokowała tylko nowe. Nowy folder zostaje z pustą listą ze wzoru.
+STYLE_INFO=""
+if [ "$MIAL_KOD" -eq 1 ] && [ -f "$MATERIAL/wzor/narzedzia/style-zmienne.js" ]; then
+  if command -v node >/dev/null; then
+    node "$MATERIAL/wzor/narzedzia/style-zmienne.js" --wyjatki "$PROJEKT" > "$MATERIAL/wzor/narzedzia/style-wyjatki.txt"
+  else
+    STYLE_INFO="Brak programu node: lista starych miejsc w stylach (narzedzia/style-wyjatki.txt) jest pusta, więc bramka zablokuje każde stare miejsce w zmienianym pliku stylów. Uzupełnij ją po instalacji node: node narzedzia/style-zmienne.js --wyjatki > narzedzia/style-wyjatki.txt"
+  fi
+fi
 tresc_poziomu "$POZIOM" > "$MATERIAL/wzor/.claude/poziom"
 WERSJA_INFO="$(zapisz_wersje "$MATERIAL/wzor/.claude/centrala-wersja")"
 
@@ -235,6 +245,7 @@ printf 'Wpływ Claude'"'"'a na komputer: %s. %s.\n' "$(poziom_numer "$POZIOM")" 
 printf '%s\n' "$WERSJA_INFO"
 [ -z "$COMMIT" ] || printf '%s\n' "$COMMIT"
 [ -z "$HOOKI_INFO" ] || printf '%s\n' "$HOOKI_INFO"
+[ -z "$STYLE_INFO" ] || printf '%s\n' "$STYLE_INFO"
 if [ "${#POMINIETE[@]}" -gt 0 ]; then
   printf 'Twoje pliki zostały bez zmian (wersja ze wzoru do porównania w .centrala/wzor/):\n'
   printf '  %s\n' "${POMINIETE[@]}"
