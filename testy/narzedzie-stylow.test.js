@@ -253,3 +253,22 @@ test('./aktualizuj-projekt przy pierwszym wgraniu narzędzia: lista z obecnych m
   assert.strictEqual(r2.status, 0, r2.stderr + r2.stdout);
   assert.strictEqual(czytaj(akt, 'nowy', 'narzedzia', 'style-wyjatki.txt'), czytaj(projekt, 'narzedzia', 'style-wyjatki.txt'));
 });
+
+test('projekt z "type": "module" w package.json: narzędzie zostaje w CommonJS – bramka i ./zaloz-projekt działają', (t) => {
+  const { tmp, env } = srodowisko(t);
+  const modul = { 'package.json': '{ "name": "x", "type": "module" }\n' };
+  const dir = repoZBramka(env, tmp);
+  const dobre = commit(env, dir, { ...modul, 'app.css': ':root { --k: #fff; }\n.a { color: var(--k); }\n' });
+  assert.strictEqual(dobre.status, 0, dobre.out);
+  const zle = commit(env, dir, { 'app.css': '.a { color: #fff; }\n' });
+  assert.notStrictEqual(zle.status, 0, zle.out);
+  assert.match(zle.out, /app\.css:1: color: #fff/);
+
+  const zKodem = path.join(tmp, 'z modulem');
+  zapisz(zKodem, { ...modul, 'app.css': '.a { color: #fff; }\n' });
+  const r = spawnSync(path.join(CENTRALA, 'zaloz-projekt'), [zKodem, '--poziom', 'izolacja', '--bez-przegladarki'],
+    { encoding: 'utf8', env, input: '' });
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.strictEqual(czytaj(zKodem, 'narzedzia', 'style-wyjatki.txt'), czytaj(SZABLON_LISTY) + 'app.css: color: #fff\n');
+  assert.deepStrictEqual(JSON.parse(czytaj(zKodem, 'narzedzia', 'package.json')), { type: 'commonjs' });
+});
