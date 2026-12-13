@@ -6,8 +6,11 @@ same dawne linie centrali, nowsza jest centrala („do-claude”, akcja „Wgraj
 „Pomiń” pamięta odcisk obu stron w pliku centrali poza gitem; pozycja wraca, gdy któraś strona się zmieni."""
 import hashlib
 import json
+import subprocess
+import tempfile
 from pathlib import Path
 
+import aktualizacja as A
 import globalne as G
 import historia as H
 import miejsca as M
@@ -109,12 +112,68 @@ def _skill_projektu(wzor, m, nazwa):
     kierunek = _kierunek(repo, rozne)
     if kierunek == DO_CLAUDE:
         return None
-    opis = (f"zmieniony w {m.nazwa}" if kierunek == DO_CENTRALI
-            else f"zmieniony w {m.nazwa}, ale bez nowszych linii wzoru: różnicę scali /aktualizuj-projekt w {m.nazwa}")
-    return {"id": f"projekt:{m.id}:skill:{nazwa}", "rodzaj": "skill", "nazwa": nazwa, "skad": m.nazwa,
-            "kierunek": kierunek, "opis": opis, "miejsce": m.id,
-            "roznica": _roznica(rozne, DO_CENTRALI, lambda s: f"{m.nazwa}/{SK.WLACZONE}/{nazwa}/{Path(s).relative_to(folder)}"),
-            "odcisk": _odcisk(we_wzorze, jako_wzor)}
+    p = {"id": f"projekt:{m.id}:skill:{nazwa}", "rodzaj": "skill", "nazwa": nazwa, "skad": m.nazwa,
+         "kierunek": kierunek, "opis": f"zmieniony w {m.nazwa}", "miejsce": m.id,
+         "roznica": _roznica(rozne, DO_CENTRALI, lambda s: f"{m.nazwa}/{SK.WLACZONE}/{nazwa}/{Path(s).relative_to(folder)}"),
+         "odcisk": _odcisk(we_wzorze, jako_wzor)}
+    if kierunek == OBIE:
+        scalone, powod = _scalenie(wzor, m, folder, we_wzorze, jako_wzor)
+        if scalone:
+            # Różnica pokazuje to, co zmieni „Scal do wzoru”: obecny wzór → wynik scalenia.
+            obie = any(t != jako_wzor.get(s) for s, t in scalone.items())  # wzór zmieniony od wersji projektu
+            p.update(scal=True, opis=f"zmieniony w {m.nazwa}, " + ("a wzór ma nowsze linie: „Scal do wzoru” połączy obie zmiany"
+                                                                    if obie else "z poprawionymi liniami wzoru: „Scal do wzoru” je przeniesie"),
+                     roznica=_roznica({str(folder / s): (_bajty(we_wzorze.get(s)), _bajty(t)) for s, t in scalone.items()},
+                                      DO_CENTRALI, lambda s: f"wzór po scaleniu ({Path(s).relative_to(folder)})"))
+        else:
+            p["opis"] = (f"zmieniony w {m.nazwa}, ale bez nowszych linii wzoru ({powod}): "
+                         f"różnicę scali /aktualizuj-projekt w {m.nazwa}")
+    return p
+
+
+def _scalenie(wzor, m, folder, we_wzorze, jako_wzor):
+    """Scalenie trójstronne plików skilla w postaci wzoru: baza – wzór z wersji centrali zapisanej w projekcie,
+    nasze – obecny wzór, ich – projekt. Zwraca ({ścieżka w skillu: nowa treść|None}, None) tylko ze zmienionymi
+    plikami wzoru albo (None, powód), gdy scalić się nie da."""
+    wersja = A._wersja_projektu(m)
+    if not wersja:
+        return None, "projekt nie ma zapisanej wersji centrali"
+    if A._git(wzor.repo, "rev-parse", "-q", "--verify", f"{wersja}^{{commit}}").returncode != 0:
+        return None, "wersji centrali z projektu nie ma w historii centrali"
+    wynik = {}
+    for s in sorted(set(we_wzorze) | set(jako_wzor)):
+        nasze, ich = we_wzorze.get(s), jako_wzor.get(s)
+        if nasze == ich:
+            continue
+        baza = A._tekst(A._blob(wzor.repo, wersja, str(folder / s))[0])
+        if baza is False:
+            return None, "plik binarny"
+        if ich == baza:
+            continue  # projekt tego pliku nie zmieniał
+        if nasze == baza:
+            wynik[s] = ich
+        elif None in (baza, nasze, ich):
+            return None, "plik dodany albo usunięty po obu stronach"
+        else:
+            wynik[s] = _scal_plik(baza, nasze, ich)
+            if wynik[s] is None:
+                return None, "te same linie zmienione po obu stronach"
+    if not wynik:
+        return None, "scalenie nic nie zmienia we wzorze"
+    if "SKILL.md" in wynik and wynik["SKILL.md"] is None:
+        return None, "projekt usunął SKILL.md"
+    return wynik, None
+
+
+def _scal_plik(baza, nasze, ich):
+    """git merge-file -p: wynik bez konfliktu albo None."""
+    with tempfile.TemporaryDirectory() as tmp:
+        sciezki = []
+        for nazwa, tresc in (("nasze", nasze), ("baza", baza), ("ich", ich)):
+            (Path(tmp) / nazwa).write_text(tresc, encoding="utf-8")
+            sciezki.append(str(Path(tmp) / nazwa))
+        r = subprocess.run(["git", "merge-file", "-p", *sciezki], capture_output=True)
+    return r.stdout.decode("utf-8") if r.returncode == 0 else None
 
 
 def _z_projektow(miejsca):
@@ -179,9 +238,9 @@ def przejmij(centrala, og, miejsca, id_, cel=None):
         _, skrot, wgrane = G.zapisz(og, plan, M.znacznik(og, plan))
         return {"commit": skrot, "wgrane": wgrane, "opis": plan.opis}
     if p["kierunek"] == OBIE:
-        # Przejęcie usunęłoby nowsze linie wzoru; scalenie należy do /aktualizuj-projekt w projekcie.
+        # Przejęcie usunęłoby nowsze linie wzoru; scala „Scal do wzoru” albo /aktualizuj-projekt w projekcie.
         raise M.BladUzytkownika(f"Projekt {p['skad']} nie ma nowszych linii wzoru: przejęcie by je usunęło. "
-                                f"Różnicę scali /aktualizuj-projekt w {p['skad']}.")
+                                + ("Użyj „Scal do wzoru”." if p.get("scal") else f"Różnicę scali /aktualizuj-projekt w {p['skad']}."))
     # Skill z projektu do wzoru: osobny dziennik, więc commit obejmuje tylko ten skill.
     wzor = next(m for m in miejsca if m.wzor)
     plan = SK.plan(miejsca, wzor.id, "kopiuj", {"id": p["nazwa"], "z": p["miejsce"]})
@@ -195,6 +254,27 @@ def przejmij(centrala, og, miejsca, id_, cel=None):
             pom[inna["id"]] = inna["odcisk"]
     _zapisz_pominiete(centrala, pom)
     return {"commit": skrot, "wgrane": [], "opis": plan.opis}
+
+
+def scal(og, miejsca, id_):
+    """Skill z nowymi liniami w projekcie i we wzorze: wynik scalenia trójstronnego do wzoru, z commitem w centrali.
+    Pozycja znika sama: wszystkie linie projektu są już w historii wzoru."""
+    p = _pozycja(og, id_, miejsca)
+    if not p.get("miejsce") or p.get("propozycja") or p["kierunek"] != OBIE:
+        raise M.BladUzytkownika("Scalenie jest tylko dla skilla zmienionego i w projekcie, i we wzorze. Użyj „Przejmij”.")
+    if not p.get("scal"):
+        raise M.BladUzytkownika(f"Tego skilla nie da się scalić samoczynnie: {p['opis']}.")
+    wzor = next(m for m in miejsca if m.wzor)
+    m = next(x for x in miejsca if x.id == p["miejsce"])
+    we_wzorze = SK._pliki(wzor, SK.WLACZONE, p["nazwa"])
+    jako_wzor = {s: M.przenies_tekst(t, m, wzor) for s, t in SK._pliki(m, SK.WLACZONE, p["nazwa"]).items()}
+    folder = wzor.plik(f"{SK.WLACZONE}/{p['nazwa']}").resolve().relative_to(wzor.repo.resolve())
+    scalone, _ = _scalenie(wzor, m, folder, we_wzorze, jako_wzor)
+    plan = M.Plan(f"skill {p['nazwa']}: scalenie zmian z projektu {m.nazwa} do wzoru",
+                  [M.Zmiana(f"{SK.WLACZONE}/{p['nazwa']}/{s}", t) for s, t in sorted(scalone.items())])
+    dziennik = M.Dziennik()
+    M.zapisz(wzor, plan, M.znacznik(wzor, plan), dziennik)
+    return {"commit": M.zacommituj(wzor, dziennik), "wgrane": [], "opis": plan.opis}
 
 
 def wgraj(og, miejsca, id_):
@@ -215,16 +295,18 @@ def pomin(centrala, og, miejsca, id_):
 
 
 def obsluz(edytor, metoda, czesci, dane, miejsca):
-    """API pod /api/centrala[/przejmij|/wgraj|/pomin]. Zwraca (kod, obiekt JSON)."""
+    """API pod /api/centrala[/przejmij|/scal|/wgraj|/pomin]. Zwraca (kod, obiekt JSON)."""
     og = edytor.ogolne()
     if czesci == [] and metoda == "GET":
         widoczne, pominiete = pozycje(edytor.centrala, og, miejsca)
         return 200, {"pozycje": widoczne, "pominiete": pominiete}
     id_ = (dane or {}).get("id", "")
-    if metoda == "POST" and czesci in (["przejmij"], ["wgraj"], ["pomin"]):
+    if metoda == "POST" and czesci in (["przejmij"], ["scal"], ["wgraj"], ["pomin"]):
         with edytor.blokada:
             if czesci == ["przejmij"]:
                 return 200, przejmij(edytor.centrala, og, miejsca, id_, (dane or {}).get("cel"))
+            if czesci == ["scal"]:
+                return 200, scal(og, miejsca, id_)
             if czesci == ["wgraj"]:
                 return 200, wgraj(og, miejsca, id_)
             return 200, pomin(edytor.centrala, og, miejsca, id_)

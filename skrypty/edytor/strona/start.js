@@ -26,6 +26,7 @@
     try {
       const w = await api(`centrala/${co}`, { id: p.id, ...dodatkowe });
       komunikat(co === 'przejmij' ? `Commit ${w.commit} w centrali: ${p.nazwa} przejęty.${w.uwaga ? ' ' + w.uwaga : ''}`
+        : co === 'scal' ? `Commit ${w.commit} w centrali: ${p.nazwa} scalony do wzoru.`
         : co === 'wgraj' ? (w.wgrane || []).join(' ') : `${p.nazwa}: pominięte do następnej zmiany.`);
     } catch (e) {
       komunikat(e.message, true);
@@ -75,9 +76,10 @@
         p.roznica ? el('details', {}, el('summary', { class: 'male' }, 'Pokaż różnicę'),
           el('pre', {}, ...kolorujRoznice(p.roznica))) : null),
       el('div', { class: 'rzad' },
-        // Z projektu tylko „Przejmij” (do projektu nanosi „Aktualizuj”); z projektu bez nowszych linii wzoru – tylko
-        // „Pomiń” (scala /aktualizuj-projekt). „obie” z ~/.claude: przyciski bez wyróżnienia, wybór po obejrzeniu różnicy.
-        p.miejsce ? (doCentrali ? przycisk('Przejmij', 'przejmij', 'glowny') : null)
+        // Z projektu tylko „Przejmij” (do projektu nanosi „Aktualizuj”); z projektu bez nowszych linii wzoru „Scal do wzoru”,
+        // gdy scalenie przechodzi bez konfliktu, inaczej tylko „Pomiń” (scala /aktualizuj-projekt). „obie” z ~/.claude:
+        // przyciski bez wyróżnienia, wybór po obejrzeniu różnicy.
+        p.miejsce ? (doCentrali ? przycisk('Przejmij', 'przejmij', 'glowny') : p.scal ? przycisk('Scal do wzoru', 'scal', 'glowny') : null)
           : p.kierunek === 'obie' ? [przycisk('Przejmij', 'przejmij', ''), przycisk('Wgraj do ~/.claude', 'wgraj', '')]
             : doCentrali ? przycisk('Przejmij', 'przejmij', 'glowny') : przycisk('Wgraj do ~/.claude', 'wgraj', 'glowny'),
         przycisk('Pomiń', 'pomin', 'maly')));

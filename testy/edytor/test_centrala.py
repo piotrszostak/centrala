@@ -194,5 +194,89 @@ class ZProjektow(Baza):
             self.ed.obsluz("POST", "/api/centrala/wgraj", {}, {"id": "projekt:alfa:skill:naprawa"})
 
 
+class ScalDoWzoru(Baza):
+    """Skill z nowymi liniami w projekcie i we wzorze: „Scal do wzoru” – scalenie trójstronne względem wzoru z wersji
+    centrali zapisanej w projekcie (bez niej albo przy konflikcie tylko „Pomiń”)."""
+    ID = "projekt:alfa:skill:naprawa"
+    BAZA = ZProjektow.NAPRAWA + "\nLinia pierwsza.\nLinia druga.\nLinia trzecia.\nLinia czwarta.\n"
+    skill_w, wzor, projekty = ZProjektow.skill_w, ZProjektow.wzor, ZProjektow.projekty
+
+    def setUp(self):
+        super().setUp()
+        self.wzor("naprawa", self.BAZA)
+        self.wersja = git(self.centrala, "rev-parse", "HEAD").strip()
+
+    def w_projekcie(self, tresc, wersja=True, plik=".claude/centrala-wersja"):
+        if wersja:
+            (self.a / plik).write_text((self.wersja if wersja is True else wersja) + "\n")
+        self.skill_w(self.a, "naprawa", tresc.replace("__NAZWA__", "alfa"))
+
+    def plik_wzoru(self):
+        return (self.centrala / "wzor/.claude/skills/naprawa/SKILL.md").read_text()
+
+    def obie_strony(self, **kw):
+        self.w_projekcie(self.BAZA.replace("Linia pierwsza.", "Linia pierwsza poprawiona w __NAZWA__."), **kw)
+        self.wzor("naprawa", self.BAZA + "Nowsze we wzorze.\n")
+
+    def test_scalenie_bez_konfliktu_przycisk_i_commit(self):
+        self.obie_strony()
+        p = self.projekty()[self.ID]
+        self.assertEqual(p["kierunek"], "obie")
+        self.assertTrue(p["scal"])
+        self.assertIn("Scal do wzoru", p["opis"])
+        self.assertIn("+Linia pierwsza poprawiona w __NAZWA__.", p["roznica"])
+        self.assertNotIn("-Nowsze we wzorze.", p["roznica"], "różnica to zmiana wzoru, nowsze linie zostają")
+        w = self.akcja("scal", self.ID)
+        self.assertTrue(w["commit"])
+        self.assertEqual(self.plik_wzoru(), self.BAZA.replace("Linia pierwsza.", "Linia pierwsza poprawiona w __NAZWA__.")
+                         + "Nowsze we wzorze.\n")
+        self.assertIn("scalenie", self.ostatni_commit())
+        self.assertTrue(self.czysta_centrala())
+        self.assertNotIn(self.ID, self.projekty())
+
+    def test_poprawiona_linia_bez_zmian_wzoru(self):
+        self.w_projekcie(self.BAZA.replace("Linia druga.", "Linia druga poprawiona."))
+        p = self.projekty()[self.ID]
+        self.assertEqual((p["kierunek"], p["scal"]), ("obie", True), "zmieniona linia: brakuje starej linii wzoru")
+        self.assertIn("poprawionymi liniami", p["opis"])
+        self.akcja("scal", self.ID)
+        self.assertEqual(self.plik_wzoru(), self.BAZA.replace("Linia druga.", "Linia druga poprawiona."))
+        self.assertNotIn(self.ID, self.projekty())
+
+    def test_dawny_plik_wersji_tez_sie_liczy(self):
+        self.obie_strony(plik=".claude/starter-wersja")
+        self.assertTrue(self.projekty()[self.ID]["scal"])
+
+    def test_konflikt_bez_przycisku(self):
+        self.w_projekcie(self.BAZA.replace("Linia druga.", "Linia druga z projektu."))
+        self.wzor("naprawa", self.BAZA.replace("Linia druga.", "Linia druga ze wzoru."))
+        p = self.projekty()[self.ID]
+        self.assertFalse(p.get("scal"))
+        self.assertIn("/aktualizuj-projekt", p["opis"])
+        with self.assertRaisesRegex(M.BladUzytkownika, "/aktualizuj-projekt"):
+            self.akcja("scal", self.ID)
+        self.assertIn("Linia druga ze wzoru.", self.plik_wzoru(), "wzór nietknięty")
+
+    def test_bez_wersji_centrali_bez_przycisku(self):
+        self.obie_strony(wersja=False)
+        p = self.projekty()[self.ID]
+        self.assertFalse(p.get("scal"))
+        self.assertIn("/aktualizuj-projekt", p["opis"])
+
+    def test_wersja_spoza_historii_bez_przycisku(self):
+        self.obie_strony(wersja="0" * 40)
+        self.assertFalse(self.projekty()[self.ID].get("scal"))
+
+    def test_przejmij_nadal_odmawia(self):
+        self.obie_strony()
+        with self.assertRaisesRegex(M.BladUzytkownika, "Scal do wzoru"):
+            self.akcja("przejmij", self.ID)
+
+    def test_scal_tylko_dla_obu_stron(self):
+        self.w_projekcie(self.BAZA + "Tylko w projekcie.\n")
+        with self.assertRaisesRegex(M.BladUzytkownika, "Przejmij"):
+            self.akcja("scal", self.ID)
+
+
 if __name__ == "__main__":
     unittest.main()
