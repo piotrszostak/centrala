@@ -2,8 +2,21 @@
 (rodzaj: zasada | skill | ustawienie, cel: wzór | ogólne, dlaczego, opcjonalnie sekcja albo skill), pod nim treść.
 Zasada trafia na koniec sekcji (albo pliku) w CLAUDE.md wzoru albo w zasadach ogólnych centrali; skill projektu –
 do wzoru albo do skilli ogólnych; ustawienie (fragment JSON) – do ustawień wzoru (scalenie, listy bez powtórzeń).
-Pozycja znika, gdy cel już ma tę treść, a po przejęciu albo „Pomiń” – do kolejnej zmiany pliku propozycji."""
+Pozycja znika, gdy cel już ma tę treść, a po przejęciu albo „Pomiń” – do kolejnej zmiany pliku propozycji.
+
+Zasada:
+- „sekcja” to nazwa nagłówka markdown, z krzyżykami albo bez („Praca” = „# Praca” = „## Praca”); nagłówek tego samego
+  poziomu ma pierwszeństwo. Brak takiego nagłówka – na koniec pliku.
+- Notatka dla edytora (pokazana przy propozycji, nie trafia do zasad): od pierwszego akapitu zaczynającego się od
+  „Uwaga dla edytora”, „Notatka dla edytora” albo „Sprawdzenie” do końca; a gdy treść zaczyna się od listy – także od
+  pierwszego akapitu (po pustym wierszu), który nie jest punktem listy ani jego wcięciem.
+- Punkt listy, który już jest w pliku, nie jest dopisywany drugi raz. Punkt podobny do istniejącego punktu listy
+  (difflib, podobieństwo co najmniej PODOBNE) zastępuje go w miejscu, razem z jego wciętymi wierszami; reszta na koniec sekcji.
+
+Skill, którego projekt nie ma (Claude opisał go, a nie zbudował): pozycja „opis skilla” z treścią do podejrzenia
+i samym „Pomiń” – zbudować go trzeba w sesji centrali."""
 import copy
+import difflib
 import hashlib
 import json
 import re
@@ -20,6 +33,9 @@ WZOR, OGOLNE = "wzor", "ogolne"
 CELE = {"wzor": WZOR, "wzór": WZOR, "ogolne": OGOLNE, "ogólne": OGOLNE}
 RODZAJE = ("zasada", "skill", "ustawienie")
 NAZWY_CELU = {WZOR: "wzór", OGOLNE: "ogólne (~/.claude)"}
+PODOBNE = 0.8  # od tego podobieństwa (difflib.SequenceMatcher.ratio) nowy punkt listy zastępuje istniejący
+ZNACZNIKI_NOTATKI = ("uwaga dla edytora", "notatka dla edytora", "sprawdzenie")
+OPIS_SKILLA = "opis skilla – poproś Claude'a w centrali o zbudowanie, potem Pomiń"
 
 
 def czytaj(tekst):
@@ -41,13 +57,73 @@ def czytaj(tekst):
     return naglowek, m.group(2).strip("\n") + "\n"
 
 
+def _punkt_listy(wiersz):
+    return bool(re.match(r"([-*+]|\d+[.)])\s", wiersz))
+
+
+def rozdziel(tresc):
+    """(zasada, notatka dla edytora albo "") – reguła w docstringu modułu."""
+    akapity = re.split(r"\n[ \t]*\n", tresc.strip("\n"))
+    lista = _punkt_listy(akapity[0])
+    for i, akapit in enumerate(akapity):
+        znacznik = akapit.lower().startswith(ZNACZNIKI_NOTATKI)
+        poza_lista = i > 0 and lista and not _punkt_listy(akapit) and not akapit[:1].isspace()
+        if znacznik or poza_lista:
+            return "\n\n".join(akapity[:i]) + "\n", "\n\n".join(akapity[i:]).strip()
+    return tresc, ""
+
+
+def _sekcja(wiersze, sekcja):
+    """Indeks nagłówka o nazwie z „sekcja” (krzyżyki opcjonalne) albo None."""
+    nazwa = (sekcja or "").lstrip("#").strip()
+    if not nazwa:
+        return None
+    poziom = len(sekcja.strip()) - len(sekcja.strip().lstrip("#"))
+    trafione = [(i, len(m.group(1))) for i, w in enumerate(wiersze)
+                if (m := re.match(r"(#+)\s+(.*?)\s*$", w)) and m.group(2) == nazwa]
+    return next((i for i, p in trafione if p == poziom), trafione[0][0] if trafione else None)
+
+
+def _punkty(linie):
+    """Punkty listy razem z wierszami ciągu dalszego (bez znacznika punktu); inne wiersze osobno."""
+    punkty = []
+    for linia in linie:
+        if punkty and not _punkt_listy(linia) and _punkt_listy(punkty[-1][0]):
+            punkty[-1].append(linia)
+        else:
+            punkty.append([linia])
+    return punkty
+
+
+def _zastepowany(wiersze, punkt, nowe):
+    """Indeks istniejącego punktu listy, który ten punkt zastępuje (najbardziej podobny, co najmniej PODOBNE)."""
+    if not _punkt_listy(punkt[0]):
+        return None
+    oceny = [(difflib.SequenceMatcher(None, w, punkt[0], autojunk=False).ratio(), i)
+             for i, w in enumerate(wiersze) if _punkt_listy(w) and w not in nowe]
+    ocena, i = max(oceny, default=(0, None))
+    return i if ocena >= PODOBNE else None
+
+
 def _dopisz(tekst, linie, sekcja):
-    """Linie na końcu sekcji (nagłówek dokładnie jak w pliku, do następnego nagłówka) albo na końcu pliku."""
+    """Punkty zastępujące podobne – w miejscu; nowe – na końcu sekcji (do następnego nagłówka) albo pliku."""
     wiersze = tekst.splitlines()
+    nowe, na_koniec = set(linie), []
+    for punkt in _punkty(linie):
+        if all(x in wiersze for x in punkt):
+            continue
+        i = _zastepowany(wiersze, punkt, nowe)
+        if i is None:
+            na_koniec += punkt
+            continue
+        j = i + 1
+        while j < len(wiersze) and wiersze[j][:1].isspace() and wiersze[j].strip():
+            j += 1
+        wiersze[i:j] = punkt
     koniec = len(wiersze)
-    if sekcja and sekcja in wiersze:
-        start = wiersze.index(sekcja)
-        poziom = len(sekcja) - len(sekcja.lstrip("#"))
+    start = _sekcja(wiersze, sekcja)
+    if start is not None:
+        poziom = len(wiersze[start]) - len(wiersze[start].lstrip("#"))
         for i in range(start + 1, len(wiersze)):
             w = wiersze[i]
             if w.startswith("#") and len(w) - len(w.lstrip("#")) <= poziom:
@@ -55,7 +131,7 @@ def _dopisz(tekst, linie, sekcja):
                 break
     while koniec > 0 and not wiersze[koniec - 1].strip():
         koniec -= 1
-    return "\n".join(wiersze[:koniec] + linie + wiersze[koniec:]).rstrip("\n") + "\n"
+    return "\n".join(wiersze[:koniec] + na_koniec + wiersze[koniec:]).rstrip("\n") + "\n"
 
 
 def _scal(cel, fragment):
@@ -87,6 +163,7 @@ def plan(miejsca, og, m, naglowek, tresc, cel):
     docel = wzor if cel == WZOR else og
     if rodzaj == "zasada":
         sciezka = "CLAUDE.md" if cel == WZOR else G.ZASADY
+        tresc = rozdziel(tresc)[0]
         tekst = M.przenies_tekst(tresc, m, wzor) if cel == WZOR else tresc
         linie = [x for x in tekst.splitlines() if x.strip()]
         obecny = docel.czytaj(sciezka) or ""
@@ -96,8 +173,9 @@ def plan(miejsca, og, m, naglowek, tresc, cel):
                              [M.Zmiana(sciezka, _dopisz(obecny, linie, naglowek.get("sekcja")))])
     if rodzaj == "skill":
         nazwa = naglowek["skill"]
-        if not SK._pliki(m, SK.WLACZONE, nazwa):
-            raise M.BladUzytkownika(f"w {m.nazwa} nie ma skilla „{nazwa}”")
+        if _opis_skilla(m, naglowek):
+            raise M.BladUzytkownika(f"Opis skilla „{nazwa}” (w {m.nazwa} nie ma takiego skilla): poproś Claude'a "
+                                    "w sesji centrali o zbudowanie go, potem „Pomiń”.")
         lista = miejsca if cel == WZOR else M.z_ogolnymi(miejsca, og)
         p = SK.plan(lista, docel.id, "kopiuj", {"id": nazwa, "z": m.id})
         return docel, (p if p.zmiany else None)
@@ -108,6 +186,10 @@ def plan(miejsca, og, m, naglowek, tresc, cel):
     if nowe == stare:
         return docel, None
     return docel, M.Plan(f"ustawienie z {m.nazwa} (wzór)", [M.Zmiana(U.PLIK, U._format(obecny, stare, nowe))])
+
+
+def _opis_skilla(m, naglowek):
+    return naglowek["rodzaj"] == "skill" and not SK._pliki(m, SK.WLACZONE, naglowek["skill"])
 
 
 def _odcisk(tekst):
@@ -145,12 +227,20 @@ def pozycje(miejsca, og):
                  "folder": folder}
             try:
                 naglowek, tresc = czytaj(tekst)
+                if _opis_skilla(m, naglowek):
+                    wynik.append({**p, "rodzaj": "skill", "nazwa": naglowek["skill"], "cel": naglowek["cel"],
+                                  "dlaczego": naglowek.get("dlaczego", ""), "opis": OPIS_SKILLA, "opis_skilla": True,
+                                  "tresc": tresc})
+                    continue
                 docel, pl = plan(miejsca, og, m, naglowek, tresc, naglowek["cel"])
             except M.BladUzytkownika as blad:
                 wynik.append({**p, "blad": f"Plik {folder}/{plik.name}: {blad}.", "opis": "propozycja nieczytelna"})
                 continue
             if pl is None:
                 continue
+            notatka = rozdziel(tresc)[1] if naglowek["rodzaj"] == "zasada" else ""
+            if notatka:
+                p["notatka"] = notatka
             wynik.append({**p, "rodzaj": naglowek["rodzaj"], "nazwa": _tytul(naglowek, tresc, plik), "cel": naglowek["cel"],
                           "dlaczego": naglowek.get("dlaczego", ""), "opis": f"propozycja z {m.nazwa}",
                           "zmiana_celu": naglowek["rodzaj"] != "ustawienie",

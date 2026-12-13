@@ -140,8 +140,8 @@ Jeden wniosek na wiadomość, na poziomie tego, co się dla mnie zmienia. Jeśli
 
 Przyjęty wniosek ogólny w projekcie z centrali (ma `.claude/centrala-wersja` albo dawny `.claude/starter-wersja`) od razu przekazujesz do centrali:
 
-- **Zasada**: zapisz propozycję `.claude/do-centrali/<id>.md`: nagłówek między liniami `---` (`rodzaj: zasada`, `cel: wzór` albo `cel: ogólne`, `dlaczego:` jednym zdaniem; opcjonalnie `sekcja:` – nagłówek z `CLAUDE.md`), pod nim treść zasady. Cel `wzór` dla zasad o pracy w projekcie, `ogólne` dla zasad dla wszystkich folderów.
-- **Skill albo automat**: propozycji jeszcze nie ma czego wskazać. W opisie kandydata (punkt 9) ostatni krok każe ją zapisać po zbudowaniu (`rodzaj: skill` z polem `skill: <nazwa>` albo `rodzaj: ustawienie` z fragmentem JSON).
+- **Zasada**: zapisz propozycję `.claude/do-centrali/<id>.md`: nagłówek między liniami `---` (`rodzaj: zasada`, `cel: wzór` albo `cel: ogólne`, `dlaczego:` jednym zdaniem; opcjonalnie `sekcja:` – nazwa nagłówka z `CLAUDE.md`, z `#` albo bez), pod nim treść zasady jako punkty listy. Informację dla człowieka (jak sprawdzić, zastrzeżenia) dajesz osobnym akapitem po pustym wierszu, zaczętym od „Uwaga dla edytora:” albo „Sprawdzenie:” – edytor pokaże ją przy propozycji, a do zasad jej nie przeniesie. Punkt rozszerzający istniejącą zasadę piszesz w całości, na jej wzór: edytor zamieni starą linię w miejscu. Cel `wzór` dla zasad o pracy w projekcie, `ogólne` dla zasad dla wszystkich folderów.
+- **Skill albo automat**: propozycji jeszcze nie ma czego wskazać. W opisie kandydata (punkt 9) ostatni krok każe ją zapisać po zbudowaniu (`rodzaj: skill` z polem `skill: <nazwa>` albo `rodzaj: ustawienie` z fragmentem JSON). Propozycję skilla, którego projekt nie ma, edytor pokazuje tylko jako opis do zbudowania w centrali (do podejrzenia i „Pomiń”).
 
 W propozycji nie ma cytatów ani promptów, bo plik trafia do gita projektu: sama zmiana i powód własnymi słowami. Do rejestru dopisujesz linię `Centrala: <data> przekazane w .claude/do-centrali/<id>.md` (albo `po zbudowaniu`). Edytor centrali pokazuje propozycję z „Przejmij” i „Pomiń”.
 

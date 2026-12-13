@@ -32,9 +32,11 @@
     Edytor.odswiez();
   }
 
-  // Propozycja z projektu: powód od Claude'a, przełącznik celu (wzór / ogólne), plik nieczytelny – tylko „Pomiń”.
+  // Propozycja z projektu: powód i notatka od Claude'a, przełącznik celu (wzór / ogólne); plik nieczytelny
+  // i opis skilla do zbudowania w centrali – tylko „Pomiń” (opis z treścią do podejrzenia).
   function wierszPropozycji(p) {
     let cel = p.cel;
+    const bezPrzejecia = p.blad || p.opis_skilla;
     const przelacznik = p.zmiana_celu ? el('div', { class: 'rzad przelacznik-roznic', role: 'group', 'aria-label': 'Dokąd w centrali' },
       Object.entries(CELE).map(([id, napis]) => el('button', {
         class: 'maly', 'aria-pressed': String(id === cel),
@@ -53,8 +55,10 @@
         el('div', { class: 'male' }, `${RODZAJE[p.rodzaj] || p.rodzaj} · ${p.opis}`),
         p.blad ? el('div', { class: 'ostrzezenie' }, p.blad) : null,
         p.dlaczego ? el('div', { class: 'male' }, `Dlaczego: ${p.dlaczego}`) : null,
+        p.notatka ? el('div', { class: 'male notatka' }, p.notatka) : null,
+        p.opis_skilla ? el('details', {}, el('summary', { class: 'male' }, 'Pokaż opis'), el('pre', {}, p.tresc)) : null,
         przelacznik, roznica),
-      el('div', { class: 'rzad' }, p.blad ? null : przejmij, pomin));
+      el('div', { class: 'rzad' }, bezPrzejecia ? null : przejmij, pomin));
   }
 
   function wierszZmiany(p) {

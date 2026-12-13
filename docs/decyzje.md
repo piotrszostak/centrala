@@ -665,3 +665,9 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - `ocena-projektu` ogólny w `skrypty/globalne/skills/`, ładuje się sam z fraz (bez `disable-model-invocation`), treść jak w propozycji.
 - (założenie) W `/na-telefonie` USB jako krok 0b przed siecią lokalną; przy nim kroki 1–3 odpadają.
 - (założenie) W formularzu nowa praktyka „Krytyczna ocena całego projektu” w „Pamięci i porządku”, polecana „Zaproponuj”; wersja katalogu 2026-12-13.1. Odrzucone: grupa „Automatyczna kontrola jakości” (ocenę uruchamia się na prośbę, nie działa sama).
+
+## 2026-12-13 – Edytor: propozycje z projektów po pierwszym prawdziwym użyciu (globtroter)
+- Sekcja z nagłówka propozycji to nazwa nagłówka markdown, z `#` albo bez, dowolnego poziomu (ten sam poziom ma pierwszeństwo). Wcześniej dokładne porównanie z wierszem i zasada lądowała na końcu pliku.
+- (założenie) Notatka dla edytora: od akapitu zaczętego od „Uwaga dla edytora”, „Notatka dla edytora” albo „Sprawdzenie” do końca, a gdy treść zaczyna się od listy – od pierwszego akapitu po pustym wierszu, który nie jest punktem listy ani wcięciem. Pokazana przy propozycji pod „Dlaczego”, do zasad nie trafia. Format opisany w `/post-mortem`. Odrzucone: osobne pole w nagłówku (stare pliki i nawyk autorów).
+- (założenie) Zamiana zamiast dubla: punkt listy z propozycji zastępuje w miejscu najbardziej podobny istniejący punkt w całym pliku, gdy `difflib.SequenceMatcher.ratio()` ≥ 0,8 (rozszerzona „Dalej / kontynuuj” – 0,88; różne zasady o tym samym początku „Tokeny:” – 0,48). Punkt, który już jest w pliku, nie jest dopisywany drugi raz. Odrzucone: ta sama końcówka po dwukropku (nie łapie poprawek w końcówce).
+- Propozycja `rodzaj: skill` bez skilla w projekcie to „opis skilla – poproś Claude'a w centrali o zbudowanie, potem Pomiń”: treść do podejrzenia i tylko „Pomiń”, bez błędu. Tak samo, gdy centrala ma już skill o tej nazwie (nie da się stwierdzić, że opis naniesiony).
