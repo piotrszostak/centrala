@@ -727,3 +727,9 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 
 ## 2026-12-13 – przewodnik nie poleca już poziomu „pytania”
 - Wybór użytkownika: przy rzeczach spoza folderu projektu przewodnik poleca izolację z wyjątkami (folder, program, domena), które agent proponuje, a użytkownik wgrywa jednym kliknięciem w edytorze; „pytania” zostają do ręcznego wyboru. Powód: na „pytaniach” użytkownik i tak zgadza się na wszystko, więc pytania tylko spowalniają i uczą odruchowego „tak”. Odrzucone: tryb bez pytań o zmiany plików na poziomie „pytania”, zostawienie jak było.
+
+## 2026-12-13 – audyt poziomu projektów w edytorze (wypytanie)
+- Wybór użytkownika: audyt w edytorze, liczony przy starcie w tle (wynik zapamiętany do nowych rozmów), na karcie projektu i w „Do zrobienia”, z przyciskiem naprawy (zmiana poziomu przez `./zabezpiecz-projekt` z commitem albo wgranie wyjątku). Podstawa: ustawienia i kod projektu oraz rozmowy z `~/.claude/projects`.
+- Za ciasny: dużo pytań o zgodę, komendy padające na sandboksie albo prośby o jego wyłączenie (→ konkretny wyjątek), własny kod na kontenerze bez potrzeby. Za luźny: poziom daje więcej, niż projekt używa (rozmowy nie sięgają poza folder → ciaśniejszy poziom bez utraty funkcji).
+- Odrzucone: skill w projekcie (koszt tokenów, każdy projekt osobno), audyt na przycisk, sam raport bez naprawy.
+- (założenie) okno historii 30 dni; progi „dużo” ustalone przy budowie.
