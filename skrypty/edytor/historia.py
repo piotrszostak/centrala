@@ -1,5 +1,5 @@
 """Kierunek zmiany z historii gita: które linie są nowe po jednej stronie, a które kopia usunie po drugiej.
-Używa go krok „1. Starter” (starter.py) i kopiowanie skilli oraz zasad w tabeli pod „Więcej”."""
+Używa go krok „1. Centrala” (centrala.py) i kopiowanie skilli oraz zasad w tabeli pod „Więcej”."""
 import hashlib
 import subprocess
 

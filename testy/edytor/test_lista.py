@@ -8,8 +8,8 @@ import threading
 import unittest
 from pathlib import Path
 
-STARTER = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
+CENTRALA = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(CENTRALA / "skrypty" / "edytor"))
 
 import miejsca as M  # noqa: E402
 import serwer  # noqa: E402
@@ -25,19 +25,19 @@ class ZLista(Srodowisko):
             ".claude/skills/naprawa/SKILL.md": SKILL.format(n="naprawa").replace("__NAZWA__", "gamma")})
         self.alfa2 = repo(self.inne / "alfa", {"CLAUDE.md": "# alfa\n"})  # ta sama nazwa folderu co alfa w bazie
         (self.inne / "bez-gita").mkdir()
-        self.lista = self.starter / M.LISTA
+        self.lista = self.centrala / M.LISTA
         self.tekst = (f"# Projekty spoza folderu bazowego\n\n{self.gamma}\n  \n{self.baza / 'alfa'}\n"
-                      f"{self.starter}\n# {self.tmp / 'zakomentowany'}\n{self.inne / 'nie-ma'}\n"
+                      f"{self.centrala}\n# {self.tmp / 'zakomentowany'}\n{self.inne / 'nie-ma'}\n"
                       f"{self.inne / 'bez-gita'}\n{self.alfa2}\n{self.gamma}/\nwzgledna/sciezka\n")
         self.lista.write_text(self.tekst)
 
     def przeglad(self):
-        return M.przeglad(self.starter, self.baza)
+        return M.przeglad(self.centrala, self.baza)
 
 
 class TestZnajdowanie(ZLista):
-    def test_baza_potem_lista_bez_powtorek_startera_i_zlych_wpisow(self):
-        miejsca = M.znajdz(self.starter, self.baza)
+    def test_baza_potem_lista_bez_powtorek_centrali_i_zlych_wpisow(self):
+        miejsca = M.znajdz(self.centrala, self.baza)
         self.assertEqual([m.id for m in miejsca],
                          ["wzor", "alfa", "beta", str(self.gamma.resolve()), str(self.alfa2.resolve())])
         self.assertEqual(miejsca[3].repo, self.gamma.resolve())
@@ -48,7 +48,7 @@ class TestZnajdowanie(ZLista):
         self.assertEqual([(w.sciezka, w.stan) for w in wpisy], [
             (str(self.gamma), "projekt"),
             (str(self.baza / "alfa"), "w-bazie"),
-            (str(self.starter), "starter"),
+            (str(self.centrala), "centrala"),
             (str(self.inne / "nie-ma"), "brak-folderu"),
             (str(self.inne / "bez-gita"), "bez-gita"),
             (str(self.alfa2), "projekt"),
@@ -59,7 +59,7 @@ class TestZnajdowanie(ZLista):
         self.assertEqual(wpisy[6].miejsce, str(self.gamma.resolve()))
 
     def test_ta_sama_nazwa_w_dwoch_miejscach(self):
-        miejsca = M.znajdz(self.starter, self.baza)
+        miejsca = M.znajdz(self.centrala, self.baza)
         alfa, alfa2 = miejsca[1], miejsca[4]
         self.assertEqual((alfa.id, alfa.nazwa), ("alfa", "alfa"), "id i nazwa projektu z bazy bez zmian")
         self.assertNotEqual(alfa.id, alfa2.id)
@@ -71,7 +71,7 @@ class TestZnajdowanie(ZLista):
         trzecia = repo(self.tmp / "x" / "inne" / "alfa", {"CLAUDE.md": "# alfa\n"})
         with self.lista.open("a") as f:
             f.write(f"{trzecia}\n")
-        nazwy = [m.nazwa for m in M.znajdz(self.starter, self.baza)]
+        nazwy = [m.nazwa for m in M.znajdz(self.centrala, self.baza)]
         self.assertEqual(nazwy[-2:], [f"alfa ({self.inne.resolve()})", f"alfa ({trzecia.parent.resolve()})"])
         self.assertEqual(len(set(nazwy)), len(nazwy))
 
@@ -84,17 +84,17 @@ class TestZnajdowanie(ZLista):
 
     def test_brak_listy_i_pusta_lista(self):
         self.lista.unlink()
-        self.assertEqual([m.id for m in M.znajdz(self.starter, self.baza)], ["wzor", "alfa", "beta"])
+        self.assertEqual([m.id for m in M.znajdz(self.centrala, self.baza)], ["wzor", "alfa", "beta"])
         self.lista.write_text("# tylko komentarz\n\n")
         self.assertEqual(self.przeglad()[1], [])
 
     def test_inny_plik_listy(self):
         inna = self.tmp / "moja.lista"
         inna.write_text(f"{self.alfa2}\n")
-        self.assertEqual([m.id for m in M.znajdz(self.starter, self.baza, inna)][-1], str(self.alfa2.resolve()))
+        self.assertEqual([m.id for m in M.znajdz(self.centrala, self.baza, inna)][-1], str(self.alfa2.resolve()))
 
     def test_macierz_z_projektem_z_listy(self):
-        w = {r["id"]: r for r in skille.macierz(M.znajdz(self.starter, self.baza))["wiersze"]}
+        w = {r["id"]: r for r in skille.macierz(M.znajdz(self.centrala, self.baza))["wiersze"]}
         self.assertEqual(w["naprawa"]["komorki"][str(self.gamma.resolve())], "jak-wzor")
 
 
@@ -106,7 +106,7 @@ class TestUsuwanie(ZLista):
 
     def test_projekt_z_listy_znika_z_macierzy_a_pliki_zostaja(self):
         M.usun_z_listy(self.lista, f"  {self.alfa2}  ")
-        self.assertNotIn(str(self.alfa2.resolve()), [m.id for m in M.znajdz(self.starter, self.baza)])
+        self.assertNotIn(str(self.alfa2.resolve()), [m.id for m in M.znajdz(self.centrala, self.baza)])
         self.assertTrue((self.alfa2 / "CLAUDE.md").is_file())
         self.assertIn("# Projekty spoza folderu bazowego\n\n", self.lista.read_text())
 
@@ -120,7 +120,7 @@ class TestUsuwanie(ZLista):
         self.lista.chmod(0o640)
         M.usun_z_listy(self.lista, "wzgledna/sciezka")
         self.assertEqual(self.lista.stat().st_mode & 0o777, 0o640)
-        self.assertEqual(sorted(p.name for p in self.starter.iterdir() if p.name.startswith(".projekty")), [])
+        self.assertEqual(sorted(p.name for p in self.centrala.iterdir() if p.name.startswith(".projekty")), [])
 
     def test_brak_pliku_listy(self):
         self.lista.unlink()
@@ -131,7 +131,7 @@ class TestUsuwanie(ZLista):
 class TestSerwerLista(ZLista):
     def setUp(self):
         super().setUp()
-        self.serwer, self.edytor, _ = serwer.uruchom(self.starter, self.baza, srodowisko={}, dom=self.tmp / "dom")
+        self.serwer, self.edytor, _ = serwer.uruchom(self.centrala, self.baza, srodowisko={}, dom=self.tmp / "dom")
         self.port = self.serwer.server_address[1]
         threading.Thread(target=self.serwer.serve_forever, daemon=True).start()
         self.addCleanup(self.serwer.server_close)
@@ -180,10 +180,15 @@ class TestStartZLista(unittest.TestCase):
         with self.assertRaises(SystemExit):
             serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, Path.home() / "projekty.lista", dom=tmp)
         with self.assertRaises(SystemExit):
-            serwer.sprawdz_start(STARTER, tmp, {"CLAUDECODE": "1"}, Path(tmp) / "projekty.lista", dom=tmp)
+            serwer.sprawdz_start(CENTRALA, tmp, {"CLAUDECODE": "1"}, Path(tmp) / "projekty.lista", dom=tmp)
         serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, Path(tmp) / "projekty.lista", dom=tmp)
         serwer.sprawdz_start(tmp, tmp, {"CLAUDECODE": "1"}, dom=tmp)
-        serwer.sprawdz_start(STARTER, Path.home(), {}, Path.home() / "projekty.lista")
+        serwer.sprawdz_start(CENTRALA, Path.home(), {}, Path.home() / "projekty.lista")
+
+    def test_opcja_centrali_i_dawna_nazwa_opcji(self):
+        self.assertEqual(serwer.argumenty([]).centrala, str(CENTRALA))
+        self.assertEqual(serwer.argumenty(["--centrala", "/x"]).centrala, "/x")
+        self.assertEqual(serwer.argumenty(["--starter", "/y"]).centrala, "/y", "dawna nazwa opcji działa dalej")
 
 
 if __name__ == "__main__":

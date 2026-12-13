@@ -12,7 +12,7 @@ from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, przeni
 NAZWA = "uprawnienia"
 PLIK = ".claude/settings.json"
 SCHEMAT = "https://json.schemastore.org/claude-code-settings.json"
-UWAGA_OGOLNE = ("~/.claude/settings.json nie ma wersji w starterze: ./zainstaluj-globalne tylko dopisuje w nim odczyt "
+UWAGA_OGOLNE = ("~/.claude/settings.json nie ma wersji w centrali: ./zainstaluj-globalne tylko dopisuje w nim odczyt "
                 "~/.claude/skills i ~/.claude/projects dla sandboxa (allowRead), a resztę zostawia, więc ta zmiana zostanie.")
 
 
@@ -279,7 +279,7 @@ class _Stan:
                 try:
                     ustawienia = json.loads(P.plik_ustawien(self.wzor.repo, poziom).read_text(encoding="utf-8"))
                 except (OSError, ValueError):
-                    poziom, ustawienia = None, self.wd  # starter bez pliku poziomu: jak dotąd, ze wzorem
+                    poziom, ustawienia = None, self.wd  # centrala bez pliku poziomu: jak dotąd, ze wzorem
             self._poziomy[m.id] = (poziom if poziom != "izolacja" else None, ustawienia)
         return self._poziomy[m.id]
 

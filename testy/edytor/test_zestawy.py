@@ -1,4 +1,4 @@
-"""Zestawy poziomów w edytorze (karta „Poziomy” → „Zestawy”): kolumny to pliki ustawień poziomów w starterze,
+"""Zestawy poziomów w edytorze (karta „Poziomy” → „Zestawy”): kolumny to pliki ustawień poziomów w centrali,
 wiersze jak w karcie Uprawnienia, edycja przez plan uprawnień, commit razem ze zmianami wzoru."""
 import json
 import shutil
@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-STARTER = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
+CENTRALA = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(CENTRALA / "skrypty" / "edytor"))
 
 import miejsca as M  # noqa: E402
 import poziom as P  # noqa: E402
@@ -25,20 +25,20 @@ class Zestawy(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        self.starter = self.tmp / "starter"
-        pliki = [P.plik_ustawien(STARTER, p) for p in P.POZIOMY] + [STARTER / P.PLIK_OPISOW]
+        self.centrala = self.tmp / "centrala"
+        pliki = [P.plik_ustawien(CENTRALA, p) for p in P.POZIOMY] + [CENTRALA / P.PLIK_OPISOW]
         for zrodlo in pliki:
-            cel = self.starter / zrodlo.relative_to(STARTER)
+            cel = self.centrala / zrodlo.relative_to(CENTRALA)
             cel.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(zrodlo, cel)
-        (self.starter / "wzor/CLAUDE.md").write_text("# __NAZWA__\n")
-        git(self.starter, "init", "-q", "-b", "main")
-        git(self.starter, "config", "user.name", "Test")
-        git(self.starter, "config", "user.email", "test@example.com")
-        git(self.starter, "add", "-A")
-        git(self.starter, "commit", "-q", "-m", "start")
+        (self.centrala / "wzor/CLAUDE.md").write_text("# __NAZWA__\n")
+        git(self.centrala, "init", "-q", "-b", "main")
+        git(self.centrala, "config", "user.name", "Test")
+        git(self.centrala, "config", "user.email", "test@example.com")
+        git(self.centrala, "add", "-A")
+        git(self.centrala, "commit", "-q", "-m", "start")
         (self.tmp / "sandbox").mkdir()
-        self.edytor = serwer.Edytor(self.starter, self.tmp / "sandbox", self.tmp / "lista", self.tmp / "dom")
+        self.edytor = serwer.Edytor(self.centrala, self.tmp / "sandbox", self.tmp / "lista", self.tmp / "dom")
 
     def api(self, metoda, sciezka, dane=None, zapytanie=None):
         return self.edytor.obsluz(metoda, sciezka, zapytanie or {}, dane or {})
@@ -71,18 +71,18 @@ class Zestawy(unittest.TestCase):
         self.assertEqual([z["sciezka"] for z in p["zmiany"]], ["skrypty/ustawienia-swobodnie.json"])
         kod, w = self.api("POST", "/api/zestawy/zapisz", {**dane, "znacznik": p["znacznik"]})
         self.assertEqual(kod, 200)
-        plik = P.plik_ustawien(self.starter, "swobodnie")
+        plik = P.plik_ustawien(self.centrala, "swobodnie")
         self.assertIn("WebFetch", json.loads(plik.read_text())["permissions"]["deny"])
-        self.assertNotIn("WebFetch", json.dumps(json.loads(P.plik_ustawien(self.starter, "pytania").read_text())))
-        # Zmiana czeka na commit pod wzorem startera (przycisk na dole strony), nie pod osobną kolumną.
-        wzor = next(m for m in M.znajdz(self.starter, self.tmp / "sandbox") if m.wzor)
+        self.assertNotIn("WebFetch", json.dumps(json.loads(P.plik_ustawien(self.centrala, "pytania").read_text())))
+        # Zmiana czeka na commit pod wzorem centrali (przycisk na dole strony), nie pod osobną kolumną.
+        wzor = next(m for m in M.znajdz(self.centrala, self.tmp / "sandbox") if m.wzor)
         _, miejsca = self.api("GET", "/api/miejsca")
         self.assertEqual(next(m for m in miejsca["miejsca"] if m["wzor"])["niezacommitowane"],
                          [p["opis"]])
         kod, c = self.api("POST", "/api/commit", {"miejsce": wzor.id})
         self.assertEqual(kod, 200)
-        self.assertIn("ustawienia-swobodnie.json", git(self.starter, "show", "--name-only", "--format=", "HEAD"))
-        self.assertEqual(git(self.starter, "status", "--porcelain"), "")
+        self.assertIn("ustawienia-swobodnie.json", git(self.centrala, "show", "--name-only", "--format=", "HEAD"))
+        self.assertEqual(git(self.centrala, "status", "--porcelain"), "")
 
     def test_szczegoly_i_kopiowanie_miedzy_poziomami(self):
         kod, s = self.api("GET", "/api/zestawy/szczegoly", zapytanie={"miejsce": "zestaw-pytania", "id": "sandbox.enabled"})
@@ -91,7 +91,7 @@ class Zestawy(unittest.TestCase):
         kod, p = self.api("POST", "/api/zestawy/podglad", dane)
         self.assertEqual(kod, 200)
         self.api("POST", "/api/zestawy/zapisz", {**dane, "znacznik": p["znacznik"]})
-        self.assertIs(json.loads(P.plik_ustawien(self.starter, "pytania").read_text())["sandbox"]["enabled"], True)
+        self.assertIs(json.loads(P.plik_ustawien(self.centrala, "pytania").read_text())["sandbox"]["enabled"], True)
 
     def test_opisy_poziomow_odczyt_zapis_i_commit_pod_wzorem(self):
         kod, o = self.api("GET", "/api/zestawy/opisy")
@@ -102,7 +102,7 @@ class Zestawy(unittest.TestCase):
         kod, w = self.api("POST", "/api/zestawy/opis", dane)
         self.assertEqual(kod, 200)
         self.assertEqual(w["poziom"]["zdanie"], "nowe zdanie.")
-        self.assertIn("uwaga testowa", (self.starter / P.PLIK_OPISOW).read_text())
+        self.assertIn("uwaga testowa", (self.centrala / P.PLIK_OPISOW).read_text())
         _, miejsca = self.api("GET", "/api/miejsca")
         self.assertEqual(next(m for m in miejsca["miejsca"] if m["wzor"])["niezacommitowane"], ["opis poziomu 3. Swobodnie"])
         with self.assertRaises(M.BladUzytkownika):
@@ -110,7 +110,7 @@ class Zestawy(unittest.TestCase):
 
     def test_obca_zmiana_w_pliku_opisow_blokuje_zapis_opisu(self):
         # Ręczna, niezacommitowana poprawka pliku opisów nie może wejść do commita edytora po cichu.
-        plik = self.starter / P.PLIK_OPISOW
+        plik = self.centrala / P.PLIK_OPISOW
         plik.write_text(plik.read_text() + "\n# ręczna poprawka\n")
         swob = self.api("GET", "/api/zestawy/opisy")[1]["poziomy"][2]
         with self.assertRaisesRegex(M.BladUzytkownika, "spoza edytora"):
@@ -135,15 +135,15 @@ class Zestawy(unittest.TestCase):
         self.assertTrue(any("opis poziomu 3. Swobodnie" in u for u in p["uwagi"]))
 
     def test_znaczniki_wzoru_zostaja(self):
-        m = Z.miejsca(self.starter)[1]
-        self.assertEqual(M.przenies_tekst("__FOLDER_PROJEKTU__/x", Z.miejsca(self.starter)[0], m), "__FOLDER_PROJEKTU__/x")
+        m = Z.miejsca(self.centrala)[1]
+        self.assertEqual(M.przenies_tekst("__FOLDER_PROJEKTU__/x", Z.miejsca(self.centrala)[0], m), "__FOLDER_PROJEKTU__/x")
 
     def test_nieznane_miejsce_i_sciezka_poza_plikiem_poziomu(self):
         with self.assertRaises(M.BladUzytkownika):  # 409 zwraca dopiero handler HTTP
             self.api("POST", "/api/zestawy/podglad", {"miejsce": "nie-ma", "akcja": "dodaj",
                                                      "dane": {"lista": "permissions.deny", "wpis": "X"}})
         with self.assertRaises(M.BladUzytkownika):
-            M._bezpieczna(Z.miejsca(self.starter)[2], "../poza.json")
+            M._bezpieczna(Z.miejsca(self.centrala)[2], "../poza.json")
 
 
 if __name__ == "__main__":

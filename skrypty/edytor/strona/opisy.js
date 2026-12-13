@@ -1,5 +1,5 @@
 // Opisy poziomów pod tabelą zestawów (karta „Poziomy” → „Zestawy”): zdanie i punkty „+ zaleta”, „− wada”,
-// „! ograniczenie” każdego poziomu; zapis w starterze, commit przyciskiem na dole strony (pod wzorem).
+// „! ograniczenie” każdego poziomu; zapis w centrali, commit przyciskiem na dole strony (pod wzorem).
 'use strict';
 (() => {
   const { el, api, komunikat } = Edytor;

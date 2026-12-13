@@ -24,12 +24,12 @@ Edytor.rodzaje.skille = {
     const kopiujZ = przyciskiKopii('Kopiuj z:', zeSkillem, m => [
       `Kopiuj skill ${nazwa} z ${m.nazwa} do ${miejsce.nazwa}`, [miejsce.id, 'kopiuj', { id: nazwa, z: m.id }]]);
 
-    // Kolumna ogólnych: rozjazd starter ↔ ~/.claude z akcjami przejęcia i przywrócenia.
+    // Kolumna ogólnych: rozjazd centrala ↔ ~/.claude z akcjami przejęcia i przywrócenia.
     const r = miejsce.ogolne && szczegoly.rozjazd;
     const rozjazd = r ? el('div', { class: 'ostrzezenie' },
       el('div', { class: 'rzad' }, el('span', {}, (Edytor.ETYKIETY[r.stan] || [r.stan, r.stan])[1] + '.'),
         ...Edytor.akcjeRozjazdu('skille', nazwa, r.stan, `skill ${nazwa}`)),
-      r.roznica ? el('details', {}, el('summary', { class: 'male' }, 'Różnice: starter → ~/.claude'),
+      r.roznica ? el('details', {}, el('summary', { class: 'male' }, 'Różnice: centrala → ~/.claude'),
         el('pre', {}, ...Edytor.kolorujRoznice(r.roznica))) : null) : null;
     const tylkoOdczyt = Boolean(szczegoly.tylko_odczyt);
 
@@ -100,29 +100,29 @@ Edytor.rodzaje.skille = {
         Edytor.zapisz(miejsce.id, 'edytuj', { id: nazwa, pliki });
       },
     }, 'Zapisz…');
-    // Kolumna ogólnych: zmiana idzie do startera (commit) i od razu do ~/.claude/skills (stara wersja do skille-poprzednie).
+    // Kolumna ogólnych: zmiana idzie do centrali (commit) i od razu do ~/.claude/skills (stara wersja do skille-poprzednie).
     const og = Boolean(miejsce.ogolne);
     const przelacz = szczegoly.wlaczony
       ? el('button', { onclick: () => Edytor.zapisz(miejsce.id, 'wylacz', { id: nazwa }) },
-        og ? 'Wyłącz w starterze i zdejmij z ~/.claude…' : 'Wyłącz…')
+        og ? 'Wyłącz w centrali i zdejmij z ~/.claude…' : 'Wyłącz…')
       : el('button', { onclick: () => Edytor.zapisz(miejsce.id, 'wlacz', { id: nazwa }) },
-        og ? 'Włącz w starterze i wgraj do ~/.claude…' : 'Włącz…');
+        og ? 'Włącz w centrali i wgraj do ~/.claude…' : 'Włącz…');
     const usun = el('button', {
       onclick: () => {
         const pytanie = og
-          ? `Usunąć skill ${nazwa} ze startera (commit) i z ~/.claude/skills? Wersja z ~/.claude trafi do ~/.claude/skille-poprzednie/. Zobaczysz jeszcze podgląd zmian.`
+          ? `Usunąć skill ${nazwa} z centrali (commit) i z ~/.claude/skills? Wersja z ~/.claude trafi do ~/.claude/skille-poprzednie/. Zobaczysz jeszcze podgląd zmian.`
           : `Usunąć skill ${nazwa} z miejsca ${miejsce.nazwa}? Zobaczysz jeszcze podgląd zmian.`;
         if (confirm(pytanie)) Edytor.zapisz(miejsce.id, 'usun', { id: nazwa });
       },
-    }, og ? 'Usuń ze startera i z ~/.claude…' : 'Usuń…');
+    }, og ? 'Usuń z centrali i z ~/.claude…' : 'Usuń…');
 
     const kopiujDo = przyciskiKopii('Kopiuj do:', inne, m => [
       `Kopiuj skill ${nazwa} z ${miejsce.nazwa} do ${m.nazwa}`, [m.id, 'kopiuj', { id: nazwa, z: miejsce.id }]]);
 
     const opisStanu = tylkoOdczyt
-      ? 'Treść z ~/.claude/skills (tylko do odczytu): przejmij skill do startera, żeby go zmieniać.'
+      ? 'Treść z ~/.claude/skills (tylko do odczytu): przejmij skill do centrali, żeby go zmieniać.'
       : miejsce.ogolne
-      ? 'Skill ogólny: źródło w starterze (skrypty/globalne/skills/). Zapis robi tam commit i od razu wgrywa skill do ~/.claude/skills.'
+      ? 'Skill ogólny: źródło w centrali (skrypty/globalne/skills/). Zapis robi tam commit i od razu wgrywa skill do ~/.claude/skills.'
         + (szczegoly.wlaczony ? '' : ' Wyłączony: leży w skrypty/globalne/skille-wylaczone/ i nie ma go w ~/.claude/skills.')
       : szczegoly.wlaczony ? 'Włączony.' : 'Wyłączony: leży w .claude/skille-wylaczone/ i Claude go nie widzi.';
     kontener.replaceChildren(...[

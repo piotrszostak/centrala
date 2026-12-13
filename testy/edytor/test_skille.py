@@ -79,14 +79,14 @@ class TestWylaczWlacz(Plany):
         git(self.alfa.repo, "add", "-A")
         git(self.alfa.repo, "commit", "-qm", "odnośnik")
         self.wykonaj(self.alfa, p)
-        self.assertEqual(skille.stan(M.znajdz(self.starter, self.baza), "wlasny")["alfa"], "wylaczony")
+        self.assertEqual(skille.stan(M.znajdz(self.centrala, self.baza), "wlasny")["alfa"], "wylaczony")
         self.assertFalse((self.alfa.tresc / ".claude/skills/wlasny").exists())
 
     def test_wlacz_we_wzorze(self):
         p = self.plan(self.wzor, "wylacz", id="naprawa")
         self.assertIn(".claude/skille-wylaczone/naprawa/SKILL.md", self.zmiany(p))
         self.wykonaj(self.wzor, p)
-        self.assertTrue((self.starter / "wzor/.claude/skille-wylaczone/naprawa/SKILL.md").is_file())
+        self.assertTrue((self.centrala / "wzor/.claude/skille-wylaczone/naprawa/SKILL.md").is_file())
         p = self.plan(self.beta, "wlacz", id="naprawa")
         self.assertEqual(set(self.zmiany(p)), {".claude/skille-wylaczone/naprawa/SKILL.md", ".claude/skills/naprawa/SKILL.md"})
 
@@ -159,8 +159,8 @@ class TestPoluzowania(Plany):
         (skill / "scripts").mkdir(parents=True)
         (skill / "SKILL.md").write_text(SKILL.format(n="post-mortem"))
         (skill / "scripts/session_digest.py").write_text("print('wzor')\n")
-        git(self.starter, "add", "-A")
-        git(self.starter, "commit", "-qm", "post-mortem")
+        git(self.centrala, "add", "-A")
+        git(self.centrala, "commit", "-qm", "post-mortem")
 
     def test_kopia_skryptu_spoza_sandboxa(self):
         p = self.plan(self.alfa, "kopiuj", id="post-mortem", z="wzor")
