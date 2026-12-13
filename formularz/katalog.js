@@ -921,7 +921,7 @@ window.CENTRALA_CATALOG = {
           "layer": "rule",
           "recommended": "always",
           "recommendedReason": "Nie musisz z góry wiedzieć, czego potrzebujesz. Zasady powstają z prawdziwych sytuacji, a nie z listy.",
-          "summary": "Gdy drugi raz poprawiasz agenta w tej samej sprawie, powtarzasz tę samą prośbę albo jakaś zasada Ci przeszkadza, agent proponuje jedną linię zmiany: dopisać, złagodzić albo usunąć zasadę. Zmiana wchodzi po Twojej zgodzie.",
+          "summary": "Gdy drugi raz poprawiasz agenta w tej samej sprawie, powtarzasz tę samą prośbę albo jakaś zasada Ci przeszkadza, agent proponuje jedną linię zmiany: dopisać, złagodzić albo usunąć zasadę. Zmiana wchodzi po Twojej zgodzie. Co jakiś czas `/post-mortem` szuka powtórek w Twoich rozmowach. Wnioski przydatne wszędzie przekazuje do centrali, a w centrali zbiera je ze wszystkich projektów.",
           "benefit": "Konfiguracja dopasowuje się do tego, jak naprawdę pracujesz, a formularz jest tylko punktem startu.",
           "cost": "Od czasu do czasu jedno krótkie pytanie w trakcie pracy.",
           "centrala": {
