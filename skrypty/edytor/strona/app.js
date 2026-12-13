@@ -367,15 +367,25 @@ const Edytor = (() => {
     if (w && w.ustaw) w.ustaw(opcje);
     window.scrollTo(0, 0);
     komunikat('');
-    odswiez().then(pokazAktywnyWBoku);
+    odswiez();
   }
 
-  // Na telefonie pasek boczny to przewijany rząd: wybrana pozycja (np. po przejściu z plakietki poziomu) ma być w widoku.
-  function pokazAktywnyWBoku() {
-    const bok = $('#bok'), b = bok.querySelector('button[aria-current="true"]');
-    if (!b || bok.scrollWidth <= bok.clientWidth) return;
-    const r = b.getBoundingClientRect(), br = bok.getBoundingClientRect();
-    if (r.left < br.left || r.right > br.right) bok.scrollLeft += r.left - br.left - (br.width - r.width) / 2;
+  // Na telefonie pasek boczny to szuflada z lewej (styl.css): otwiera ją przycisk ☰, zamyka wybór pozycji, tło albo Esc.
+  // Pod otwartą szufladą treść jest bezczynna (inert), żeby Tab nie uciekał pod przyciemnienie.
+  const waskiEkran = matchMedia('(max-width: 700px)');
+  const bokOtwarty = () => document.body.classList.contains('bok-otwarty');
+  function otworzBok() {
+    document.body.classList.add('bok-otwarty');
+    $('#menu').setAttribute('aria-expanded', 'true');
+    $('.glowna').inert = true;
+    ($('#bok button[aria-current="true"]') || $('#bok button')).focus();
+  }
+  function zamknijBok(oddajFokus = false) {
+    if (!bokOtwarty()) return;
+    document.body.classList.remove('bok-otwarty');
+    $('#menu').setAttribute('aria-expanded', 'false');
+    $('.glowna').inert = false;
+    if (oddajFokus) $('#menu').focus();
   }
 
   function pokazWybrana() {
@@ -685,7 +695,16 @@ const Edytor = (() => {
     }));
     $('#szukaj').addEventListener('input', () => filtruj(true));
     $('#odswiez').addEventListener('click', () => { if (moznaPorzucic()) { stan.niezapisane = null; odswiez(); } });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#podglad').open) zamknijPanelPytajac(); });
+    $('#menu').addEventListener('click', () => (bokOtwarty() ? zamknijBok(true) : otworzBok()));
+    $('#tlo-boku').addEventListener('click', () => zamknijBok(true));
+    $('#bok').addEventListener('click', e => { if (e.target.closest('button')) zamknijBok(true); });
+    // Ekran poszerzony przy otwartej szufladzie (obrót telefonu, zmiana okna): zamknij, żeby treść nie została bezczynna.
+    waskiEkran.addEventListener('change', () => { if (!waskiEkran.matches) zamknijBok(); });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || $('#podglad').open) return;
+      if (bokOtwarty()) zamknijBok(true);
+      else zamknijPanelPytajac();
+    });
     window.addEventListener('beforeunload', e => { if (maNiezapisane()) e.preventDefault(); });
     odswiez();
   }
