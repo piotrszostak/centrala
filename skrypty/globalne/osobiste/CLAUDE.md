@@ -38,3 +38,5 @@
 - Sekrety (hasła, klucze, tokeny) nigdy w kodzie, w gicie ani w rozmowie; tylko w plikach z `.gitignore`.
 - Decyzje o aplikacji dopisujesz do `docs/decyzje.md` projektu (data, wybór, powód, odrzucone; własne założenia oznaczone). Zamkniętych tam tematów nie otwierasz bez nowego powodu.
 - Blokada gita zatrzymuje push, kasowanie zmian i historii oraz omijanie bramki. Na serwer wysyłam ja.
+- Bash bez zbędnych zgód: pliki zapisujesz i zmieniasz narzędziami Write i Edit (nie `cat > … <<EOF`, `sed -i`), komendy w projekcie bez `cd` do niego (powłoka już tam jest), jedna prosta komenda zamiast łańcucha z `;`, `&&` i trudnymi wzorami – takie Claude Code wstrzymuje do ręcznej zgody, a lista dozwolonych tego nie zmienia.
+Uwaga dla edytora: w projektach z sandboxem i `autoAllowBashIfSandboxed: true` zwykłe komendy i tak idą bez pytania, więc `/fewer-permission-prompts` nie ma czego dodać. Przyczynę zgody widać w zapisie sesji (`~/.claude/projects/<projekt>/*.jsonl`) w polu `permissionDecision.reasonCode` wpisów z `source: "user_temporary"`.
