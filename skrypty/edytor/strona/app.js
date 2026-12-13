@@ -27,7 +27,7 @@ const Edytor = (() => {
   };
   const ZRODLA_DATY = { commit: '', zmiany: ' · niezacommit.', plik: ' · data pliku' };
   const OPIS_ZRODLA = { commit: 'data ostatniego commita', zmiany: 'niezacommitowane zmiany: data pliku', plik: 'bez gita: data pliku' };
-  const stan = { rodzaj: 'start', wiecej: false, miejsca: [], ogolne: null, lista: { plik: '', wpisy: [] }, macierz: { wiersze: [] }, wybrana: null, niezapisane: null,
+  const stan = { rodzaj: 'start', opcje: {}, miejsca: [], ogolne: null, lista: { plik: '', wpisy: [] }, macierz: { wiersze: [] }, wybrana: null, niezapisane: null,
     zwiniete: {} }; // zwiniete: `${rodzaj}|${grupa}` → czy grupa wierszy zwinięta (domyślnie z serwera)
   const $ = s => document.querySelector(s);
   const el = (tag, wlasciwosci = {}, ...dzieci) => {
@@ -76,6 +76,36 @@ const Edytor = (() => {
     k.hidden = !tekst;
   }
 
+  // Pasek boczny: „Do zrobienia” z licznikiem spraw (start.js), projekty z plakietką stanu aktualizacji
+  // (aktualizacja.js; kliknięcie otwiera widok projektu) i widoki wzoru oraz ~/.claude.
+  function plakietkaProjektu(s) {
+    if (!s) return null;
+    if (s.stan === 'zmiany') return el('span', { class: 'znacznik s-inny', title: 'Centrala ma nowszy wzór: projekt czeka na aktualizację' }, 'aktualizacja');
+    const aktualny = s.stan === 'aktualny';
+    const opis = aktualny ? 'aktualny: projekt ma obecny wzór centrali' : 'wersja centrali nieznana';
+    return el('span', { class: `znacznik sama-ikona ${aktualny ? 's-jest' : 's-brak'}`, title: opis, role: 'img', 'aria-label': opis },
+      ikona(aktualny ? 'ptaszek' : 'pytanie'));
+  }
+
+  function rysujBok() {
+    const ile = Edytor.doZrobienia ? Edytor.doZrobienia() : 0;
+    $('#licznik').textContent = ile;
+    $('#licznik').hidden = !ile;
+    $('#licznik').title = `Spraw do zrobienia: ${ile}`;
+    const stany = Edytor.aktualizacja ? Edytor.aktualizacja.stany() : {};
+    const projekty = stan.miejsca.filter(m => !m.wzor);
+    $('#bok-projekty').replaceChildren(...(projekty.length ? projekty.map(m => el('button', {
+      'data-projekt': m.id, title: m.sciezka, onclick: () => przejdz('projekt', { miejsce: m.id }),
+    }, ikona('projekt'), el('span', { class: 'nazwa-boku' }, m.nazwa), plakietkaProjektu(stany[m.id])))
+      : [el('span', { class: 'male' }, 'Brak projektów.')]));
+    zaznaczBok(stan.rodzaj);
+  }
+
+  function zaznaczBok(karta) {
+    document.querySelectorAll('#bok button').forEach(b => b.setAttribute('aria-current', String(b.dataset.projekt
+      ? karta === 'projekt' && b.dataset.projekt === stan.opcje.miejsce : b.dataset.rodzaj === karta)));
+  }
+
   // Rozwijane okienko z tekstem (opis, różnica): przy pierwszym rozwinięciu przycisk „Kopiuj” z całą treścią,
   // bo zaznaczanie myszą wychodzi poza okienko. „toggle” nie bubbluje – łapany w fazie przechwytywania.
   document.addEventListener('toggle', e => {
@@ -116,6 +146,7 @@ const Edytor = (() => {
       stan.macierz = x;
       if (stan.wybrana && !kolumny().some(m => m.id === stan.wybrana.miejsce.id)) stan.wybrana = null;
       if (!w) $('#panel').hidden = !stan.wybrana;
+      rysujBok();
       rysujMacierz();
       rysujListe();
       rysujRozjazd();
@@ -170,7 +201,7 @@ const Edytor = (() => {
   const PODKARTY = {
     poziomy: 'Wpływ Claude\'a na komputer w każdym projekcie. Kliknij projekt, żeby zobaczyć poziomy z zaletami i wadami i zmienić poziom.',
     zestawy: 'Co każdy poziom ustawia w nowym projekcie (.claude/settings.json). Kliknij komórkę, żeby zmienić albo skopiować z innego poziomu. '
-      + 'Zmiana trafia do centrali; istniejące projekty przejmą ją aktualizacją („centrala nowsza” w „Aktualizacjach”).',
+      + 'Zmiana trafia do centrali; istniejące projekty przejmą ją aktualizacją (krok „Aktualizuj projekty” w „Do zrobienia”).',
   };
 
   function rysujMacierz() {
@@ -187,15 +218,8 @@ const Edytor = (() => {
         b.setAttribute('aria-pressed', b.dataset.pod === stan.rodzaj ? 'true' : 'false'));
       $('#podkarty-opis').textContent = poziomy;
     }
-    // Ekran główny „Aktualizacje”: dawne karty schowane pod „Więcej” (widać je zawsze poza ekranem głównym).
     document.body.dataset.rodzaj = stan.rodzaj;
-    const wiecej = stan.rodzaj !== 'start' || stan.wiecej;
-    $('#zakladki-wiecej').hidden = !wiecej;
-    $('#wiecej').hidden = stan.rodzaj !== 'start';
-    $('#wiecej').setAttribute('aria-expanded', String(wiecej));
-    const karta = poziomy ? 'poziomy' : stan.rodzaj; // „Zestawy” to część karty „Poziomy”
-    document.querySelectorAll('#zakladki button[data-rodzaj]').forEach(b =>
-      b.setAttribute('aria-current', b.dataset.rodzaj === karta ? 'true' : 'false'));
+    zaznaczBok(poziomy ? 'poziomy' : stan.rodzaj); // „Zestawy” to część karty „Poziomy”
     if (w) {
       t.replaceChildren();
       return;
@@ -338,11 +362,20 @@ const Edytor = (() => {
     if (!moznaPorzucic()) return;
     zamknijPanel();
     stan.rodzaj = rodzaj;
+    stan.opcje = opcje;
     const w = widok();
     if (w && w.ustaw) w.ustaw(opcje);
     window.scrollTo(0, 0);
     komunikat('');
-    odswiez();
+    odswiez().then(pokazAktywnyWBoku);
+  }
+
+  // Na telefonie pasek boczny to przewijany rząd: wybrana pozycja (np. po przejściu z plakietki poziomu) ma być w widoku.
+  function pokazAktywnyWBoku() {
+    const bok = $('#bok'), b = bok.querySelector('button[aria-current="true"]');
+    if (!b || bok.scrollWidth <= bok.clientWidth) return;
+    const r = b.getBoundingClientRect(), br = bok.getBoundingClientRect();
+    if (r.left < br.left || r.right > br.right) bok.scrollLeft += r.left - br.left - (br.width - r.width) / 2;
   }
 
   function pokazWybrana() {
@@ -646,11 +679,7 @@ const Edytor = (() => {
   function start() {
     document.querySelectorAll('[data-ikona]').forEach(e => e.prepend(ikona(e.dataset.ikona)));
     if (!haslo) komunikat('Brak hasła w adresie: otwórz adres wypisany w terminalu przez ./edytor.', true);
-    document.querySelectorAll('#zakladki button[data-rodzaj]').forEach(b => b.addEventListener('click', () => {
-      stan.wiecej = false;
-      przejdz(b.dataset.rodzaj);
-    }));
-    $('#wiecej').addEventListener('click', () => { stan.wiecej = !stan.wiecej; rysujMacierz(); });
+    document.querySelectorAll('#bok button[data-rodzaj]').forEach(b => b.addEventListener('click', () => przejdz(b.dataset.rodzaj)));
     document.querySelectorAll('#podkarty button').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.pod !== stan.rodzaj) przejdz(b.dataset.pod);
     }));

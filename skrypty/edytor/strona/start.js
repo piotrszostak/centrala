@@ -130,5 +130,30 @@
           : el('p', { class: 'male' }, 'Brak projektów.')));
   }
 
+  // Widok projektu z paska bocznego: to, co ekran „Do zrobienia” pokazuje dla tego projektu – jego wiersz
+  // aktualizacji i zmiany z niego do przejęcia do centrali – oraz plakietka poziomu jak nad kolumną projektu.
+  let wybrany = null;
+  function rysujProjekt(kontener, { miejsca }) {
+    const m = miejsca.find(x => x.id === wybrany);
+    if (!m) {
+      kontener.replaceChildren(el('p', { class: 'male' }, 'Nie ma takiego projektu (może usunięty z listy?).'));
+      return;
+    }
+    const zmiany = pozycje.filter(p => p.miejsce === m.id);
+    kontener.replaceChildren(...[ // replaceChildren wstawia null jako tekst „null”
+      el('section', { class: 'krok', 'aria-labelledby': 'krok-projekt' },
+        el('div', { class: 'rzad naglowek-kroku' }, el('h2', { id: 'krok-projekt' }, m.nazwa),
+          Edytor.poziom ? Edytor.poziom.plakietka(m) : null),
+        el('div', { class: 'male' }, el('code', {}, m.sciezka)),
+        el('ul', { class: 'lista-projektow' }, wierszProjektu(m, Edytor.aktualizacja.stany()[m.id]))),
+      zmiany.length ? el('section', { class: 'krok', 'aria-labelledby': 'krok-projekt-zmiany' },
+        el('h2', { id: 'krok-projekt-zmiany' }, 'Do przejęcia do centrali'),
+        el('ul', { class: 'lista-projektow' }, zmiany.map(wierszZmiany))) : null].filter(Boolean));
+  }
+
+  // Liczba spraw dla licznika „Do zrobienia” w pasku bocznym: zmiany do przejęcia albo wgrania i projekty w tyle.
+  Edytor.doZrobienia = () => pozycje.length
+    + Object.values(Edytor.aktualizacja.stany()).filter(s => s.stan === 'zmiany').length;
   Edytor.widoki.start = { rysuj };
+  Edytor.widoki.projekt = { rysuj: rysujProjekt, ustaw: ({ miejsce }) => { wybrany = miejsce; } };
 })();
