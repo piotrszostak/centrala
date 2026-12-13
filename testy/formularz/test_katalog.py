@@ -1,23 +1,23 @@
-"""Katalog formularza: każdy skill startera (wzoru i globalny) i każda zasada wzoru należy do dokładnie jednej praktyki."""
+"""Katalog formularza: każdy skill centrali (wzoru i globalny) i każda zasada wzoru należy do dokładnie jednej praktyki."""
 import json
 import sys
 import unittest
 from collections import Counter
 from pathlib import Path
 
-STARTER = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(STARTER / "skrypty" / "edytor"))
+CENTRALA = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(CENTRALA / "skrypty" / "edytor"))
 
 import zasady as Z  # noqa: E402
 
-WZOR = STARTER / "wzor"
-GLOBALNE = STARTER / "skrypty" / "globalne" / "skills"
+WZOR = CENTRALA / "wzor"
+GLOBALNE = CENTRALA / "skrypty" / "globalne" / "skills"
 POMIJANE = {"__nazwa__", "ten projekt"}
 
 
 def wczytaj_katalog():
-    tekst = (STARTER / "formularz" / "katalog.js").read_text(encoding="utf-8")
-    poczatek = tekst.index("\nwindow.STARTER_CATALOG = ") + 1 + len("window.STARTER_CATALOG = ")
+    tekst = (CENTRALA / "formularz" / "katalog.js").read_text(encoding="utf-8")
+    poczatek = tekst.index("\nwindow.CENTRALA_CATALOG = ") + 1 + len("window.CENTRALA_CATALOG = ")
     return json.loads(tekst[poczatek: tekst.rindex(";")])
 
 
@@ -31,7 +31,7 @@ def zasady_wzoru():
     return wynik
 
 
-def skille_startera():
+def skille_centrali():
     """Skille kopiowane do projektu (wzór) i do ~/.claude/skills (globalne); nazwy nie mogą się powtarzać."""
     wzor = [p.parent.name for p in (WZOR / ".claude" / "skills").glob("*/SKILL.md")]
     globalne = [p.parent.name for p in GLOBALNE.glob("*/SKILL.md")]
@@ -44,8 +44,8 @@ def odwolania(katalog, rodzaj):
     wynik = list(katalog["always"][rodzaj]) + list(katalog["isolation"][rodzaj])
     for g in katalog["practiceGroups"]:
         for p in g["practices"]:
-            if p["starter"]:
-                wynik += p["starter"][rodzaj]
+            if p["centrala"]:
+                wynik += p["centrala"][rodzaj]
     return wynik
 
 
@@ -55,7 +55,7 @@ class TestKatalog(unittest.TestCase):
 
     def test_kazdy_skill_wzoru_raz(self):
         licznik = Counter(odwolania(self.k, "skills"))
-        self.assertEqual(sorted(licznik), skille_startera())
+        self.assertEqual(sorted(licznik), skille_centrali())
         self.assertEqual([s for s, n in licznik.items() if n > 1], [])
 
     def test_kazda_zasada_wzoru_raz(self):
@@ -76,10 +76,10 @@ class TestKatalog(unittest.TestCase):
                     self.assertTrue(p.get(pole), (p["id"], pole))
                 self.assertIn(p["recommended"], tryby, p["id"])
                 self.assertIn(p["layer"], warstwy, p["id"])
-                if p["starter"] is None:
+                if p["centrala"] is None:
                     self.assertTrue(p.get("agentNotes"), f"{p['id']}: praktyka spoza wzoru potrzebuje agentNotes")
                 else:
-                    self.assertTrue(p["starter"]["skills"] or p["starter"]["rules"], p["id"])
+                    self.assertTrue(p["centrala"]["skills"] or p["centrala"]["rules"], p["id"])
         self.assertEqual([i for i, n in Counter(idy).items() if n > 1], [])
 
     def test_pytania_profilu(self):

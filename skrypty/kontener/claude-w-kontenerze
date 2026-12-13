@@ -13,11 +13,11 @@
 # - Folder projektu jest podpięty pod tę samą ścieżkę co na komputerze i jest katalogiem roboczym,
 #   więc ścieżki w .git/config, hookach i $CLAUDE_PROJECT_DIR się zgadzają.
 # - Nic innego z komputera nie jest podpięte (~/.gitconfig, ~/.ssh, gniazda); autor commitów jest
-#   w .git/config projektu. Wyjątek: zasady i skille ogólne wybrane w .claude/kontener/ogolne (ze startera
+#   w .git/config projektu. Wyjątek: zasady i skille ogólne wybrane w .claude/kontener/ogolne (z centrali
 #   albo z ~/.claude), tylko do odczytu.
 # - Pliki, które potem działają na komputerze (ten skrypt, .claude/settings*.json, .claude/hooks,
 #   .githooks, zbuduj, narzedzia), są w kontenerze tylko do odczytu: Claude bez pytań o zgodę nie zmieni ich po cichu.
-# - Konto Claude'a leży w wolumenie podmana claude-starter-konto, wspólnym dla projektów z kontenerem:
+# - Konto Claude'a leży w wolumenie podmana claude-centrala-konto, wspólnym dla projektów z kontenerem:
 #   logujesz się raz, przy pierwszym uruchomieniu (adres z terminala otwierasz w przeglądarce).
 # - Podman bez roota z --userns=keep-id: w środku działasz jako Ty, pliki w projekcie mają Twojego właściciela.
 # - Claude działa z --dangerously-skip-permissions: granicą jest kontener. Blokada gita (hook)
@@ -26,7 +26,7 @@ set -euo pipefail
 
 PROJEKT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 CONTAINERFILE="$PROJEKT/.claude/kontener/Containerfile"
-WOLUMEN=claude-starter-konto
+WOLUMEN=claude-centrala-konto
 DOM=/home/claude-kontener
 
 if ! command -v podman >/dev/null 2>&1; then
@@ -42,7 +42,7 @@ fi
 
 if [ ! -f "$CONTAINERFILE" ]; then
   echo "Brak pliku z opisem obrazu: $CONTAINERFILE" >&2
-  echo "Skopiuj go ze startera (skrypty/kontener/Containerfile) albo załóż projekt ponownie przez ./zaloz-projekt." >&2
+  echo "Skopiuj go z centrali (skrypty/kontener/Containerfile) albo załóż projekt ponownie przez ./zaloz-projekt." >&2
   exit 1
 fi
 
@@ -61,7 +61,7 @@ esac
 komenda+=("$@")
 
 suma=$(sha256sum "$CONTAINERFILE" | cut -c1-12)
-OBRAZ="localhost/claude-starter:$suma"
+OBRAZ="localhost/claude-centrala:$suma"
 
 if [ -n "$przebuduj" ] || ! podman image exists "$OBRAZ"; then
   echo "Buduję obraz $OBRAZ (kilka minut za pierwszym razem)…" >&2
@@ -81,19 +81,21 @@ podepnij_ogolne() {
   else echo "Uwaga: brak pliku zasad ogólnych $zasady – kontener ruszy bez nich." >&2; fi
 }
 zrodlo=$(wartosc ZRODLO)
-starter=$(wartosc STARTER)
-# Ścieżka startera od katalogu domowego (~/…, zapis od 2026-12-12) albo bezwzględna (starsze projekty).
-case "$starter" in
-  "~") starter=$HOME ;;
-  "~/"*) starter="${HOME%/}/${starter#"~/"}" ;;
+centrala=$(wartosc CENTRALA)
+# Projekty sprzed zmiany nazwy (2026-12-13) mają klucz STARTER= i wartości starter-krotkie|starter-pelne.
+[ -n "$centrala" ] || centrala=$(wartosc STARTER)
+# Ścieżka centrali od katalogu domowego (~/…, zapis od 2026-12-12) albo bezwzględna (starsze projekty).
+case "$centrala" in
+  "~") centrala=$HOME ;;
+  "~/"*) centrala="${HOME%/}/${centrala#"~/"}" ;;
 esac
 case "$zrodlo" in
-  starter-krotkie) podepnij_ogolne "$starter/skrypty/globalne/skills" "$starter/skrypty/globalne/CLAUDE.md" ;;
-  starter-pelne) podepnij_ogolne "$starter/skrypty/globalne/skills" "$starter/skrypty/globalne/osobiste/CLAUDE.md" ;;
+  centrala-krotkie | starter-krotkie) podepnij_ogolne "$centrala/skrypty/globalne/skills" "$centrala/skrypty/globalne/CLAUDE.md" ;;
+  centrala-pelne | starter-pelne) podepnij_ogolne "$centrala/skrypty/globalne/skills" "$centrala/skrypty/globalne/osobiste/CLAUDE.md" ;;
   komputer) podepnij_ogolne "$HOME/.claude/skills" "$HOME/.claude/CLAUDE.md" ;;
   brak) ;;
   *) echo "Uwaga: brak wyboru zasad i skilli ogólnych (.claude/kontener/ogolne) – kontener ruszy bez nich." >&2
-     echo "Ustawisz go w folderze startera: ./zabezpiecz-projekt \"$PROJEKT\" --poziom kontener" >&2 ;;
+     echo "Ustawisz go w folderze centrali: ./zabezpiecz-projekt \"$PROJEKT\" --poziom kontener" >&2 ;;
 esac
 
 # Pliki uruchamiane potem na komputerze: w kontenerze tylko do odczytu. Brakujące ustawienia i foldery

@@ -4,7 +4,7 @@ description: Dopasowuje świeżo założony projekt – wypytanie o preferencje,
 disable-model-invocation: true
 ---
 
-Projekt powstał ze startera (`./zaloz-projekt`) i ma już komplet: zasady w `CLAUDE.md`, skille, automaty i izolację w `.claude/settings.json`. Ten skill dopasowuje go do osoby i do aplikacji. Najpierw rozpoznanie (tylko odczyt), potem wypytanie, potem jeden plan do akceptacji. Każda nowa biblioteka i każde narzędzie systemowe to osobna karta decyzji.
+Projekt powstał z centrali (`./zaloz-projekt`) i ma już komplet: zasady w `CLAUDE.md`, skille, automaty i izolację w `.claude/settings.json`. Ten skill dopasowuje go do osoby i do aplikacji. Najpierw rozpoznanie (tylko odczyt), potem wypytanie, potem jeden plan do akceptacji. Każda nowa biblioteka i każde narzędzie systemowe to osobna karta decyzji.
 
 Zmiana `zbuduj`, `narzedzia/`, `.githooks/` i `.claude/hooks/` wymaga zgody w oknie Claude Code (strażnik izolacji). Przy zakładaniu to normalne: uprzedź o tym jednym zdaniem przed planem. Plików ustawień (`.claude/settings.json`) nie możesz zmieniać wcale: każdą potrzebną zmianę podajesz użytkownikowi jako dokładny fragment do wklejenia i przypominasz o restarcie.
 
@@ -14,7 +14,7 @@ Co już jest: kod, język, testy, `package.json` albo odpowiednik, sekcja „Ten
 
 ## 2. Wypytanie o preferencje
 
-Karta do klikania (`AskUserQuestion`), najwyżej trzy pytania naraz. Pierwsza opcja to ustawienie autora startera, z dopiskiem „(jak autor startera)”. Skutek każdej opcji w jednym zdaniu. Gdzie karty nie ma: pytania numerowane, a „tak” przyjmuje pierwsze opcje. Gdy osoba napisze „jak autor”, pomiń wypytanie i weź wszystkie pierwsze opcje.
+Karta do klikania (`AskUserQuestion`), najwyżej trzy pytania naraz. Pierwsza opcja to ustawienie autora centrali, z dopiskiem „(jak autor centrali)”. Skutek każdej opcji w jednym zdaniu. Gdzie karty nie ma: pytania numerowane, a „tak” przyjmuje pierwsze opcje. Gdy osoba napisze „jak autor”, pomiń wypytanie i weź wszystkie pierwsze opcje.
 
 **Runda 1:**
 - **Język** rozmowy, zasad i skilli: polski bez zmian · tłumaczenie (na jaki; czy nazwy skilli też, np. `/wypytaj` → `/interview`).

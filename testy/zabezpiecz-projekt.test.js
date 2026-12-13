@@ -7,8 +7,8 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const STARTER = path.resolve(__dirname, '..');
-const SKRYPT = path.join(STARTER, 'zabezpiecz-projekt');
+const CENTRALA = path.resolve(__dirname, '..');
+const SKRYPT = path.join(CENTRALA, 'zabezpiecz-projekt');
 
 function git(dir, ...args) {
   const r = spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8' });
@@ -30,7 +30,7 @@ function projekt(pliki = {}) {
   return dir;
 }
 
-// Atrapy plików kontenera (przygotowuje je osobna część startera, skrypty/kontener/).
+// Atrapy plików kontenera (przygotowuje je osobna część centrali, skrypty/kontener/).
 const KONTENER = fs.mkdtempSync(path.join(os.tmpdir(), 'kontener-'));
 fs.writeFileSync(path.join(KONTENER, 'claude-w-kontenerze'), '#!/bin/sh\necho atrapa\n');
 fs.writeFileSync(path.join(KONTENER, 'Containerfile'), 'FROM atrapa\n');
@@ -38,7 +38,7 @@ fs.writeFileSync(path.join(KONTENER, 'Containerfile'), 'FROM atrapa\n');
 // Domyślnie poziom 1 (izolacja), jak dawne zachowanie skryptu; inne poziomy przez flagi.
 function uruchom(dir, flagi = ['--poziom', 'izolacja'], env = {}) {
   return spawnSync(SKRYPT, [dir, ...flagi], { encoding: 'utf8', input: '',
-    env: { ...process.env, STARTER_KONTENER: KONTENER, ...env } });
+    env: { ...process.env, CENTRALA_KONTENER: KONTENER, ...env } });
 }
 const zacommituj = dir => { git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', 'krok'); };
 
@@ -254,7 +254,7 @@ test('pytania bez ustawień w projekcie: plik poziomu 2 i bez /sprawdz-izolacje'
   const dir = projekt();
   const r = uruchom(dir, ['--bez-izolacji']);
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
-  const wzor2 = JSON.parse(fs.readFileSync(path.join(STARTER, 'skrypty', 'ustawienia-bez-izolacji.json'), 'utf8'));
+  const wzor2 = JSON.parse(fs.readFileSync(path.join(CENTRALA, 'skrypty', 'ustawienia-bez-izolacji.json'), 'utf8'));
   assert.deepStrictEqual(ustawienia(dir), wzor2);
   assert.ok(!fs.existsSync(path.join(dir, '.claude', 'skills', 'sprawdz-izolacje')));
   assert.ok(fs.existsSync(path.join(dir, '.claude', 'hooks', 'blokada-gita.js')));
@@ -292,7 +292,7 @@ test('poziom 4 (kontener): własny zestaw ustawień i pliki kontenera; inna wers
   const dir = projekt({ '.claude/kontener/Containerfile': 'FROM moje\n' });
   const r = uruchom(dir, ['--poziom', 'kontener', '--ogolne', '1']);
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
-  const wzor4 = JSON.parse(fs.readFileSync(path.join(STARTER, 'skrypty', 'ustawienia-kontener.json'), 'utf8'));
+  const wzor4 = JSON.parse(fs.readFileSync(path.join(CENTRALA, 'skrypty', 'ustawienia-kontener.json'), 'utf8'));
   assert.deepStrictEqual(ustawienia(dir), wzor4);
   assert.strictEqual(ustawienia(dir).sandbox, undefined);
   assert.strictEqual(ustawienia(dir).permissions.defaultMode, 'default');
@@ -300,15 +300,15 @@ test('poziom 4 (kontener): własny zestaw ustawień i pliki kontenera; inna wers
   assert.ok(fs.statSync(path.join(dir, 'claude-w-kontenerze')).mode & 0o100, 'wykonywalny');
   assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/kontener/Containerfile'), 'utf8'), 'FROM atrapa\n');
   assert.strictEqual(fs.readFileSync(path.join(dir, '.claude/kontener/Containerfile.przed-zabezpieczeniem'), 'utf8'), 'FROM moje\n');
-  assert.match(fs.readFileSync(path.join(dir, '.claude/kontener/ogolne'), 'utf8'), /^ZRODLO=starter-krotkie$/m);
+  assert.match(fs.readFileSync(path.join(dir, '.claude/kontener/ogolne'), 'utf8'), /^ZRODLO=centrala-krotkie$/m);
   assert.match(fs.readFileSync(path.join(dir, '.claude/poziom'), 'utf8'), /^kontener$/m);
   assert.match(r.stdout, /\.\/claude-w-kontenerze/);
 });
 
-test('poziom 4 bez plików kontenera w starterze: odmowa bez zmian', () => {
+test('poziom 4 bez plików kontenera w centrali: odmowa bez zmian', () => {
   const pusty = fs.mkdtempSync(path.join(os.tmpdir(), 'kontener-pusty-'));
   const dir = projekt();
-  const r = uruchom(dir, ['--poziom', '4'], { STARTER_KONTENER: pusty });
+  const r = uruchom(dir, ['--poziom', '4'], { CENTRALA_KONTENER: pusty });
   assert.notStrictEqual(r.status, 0);
   assert.match(r.stderr, /brak pliku kontenera/);
   assert.strictEqual(git(dir, 'status', '--porcelain'), '');

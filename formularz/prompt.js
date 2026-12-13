@@ -51,6 +51,14 @@
     return stan;
   }
 
+  // Zapis formularza w pamięci przeglądarki; drugi klucz to zapis sprzed zmiany nazwy na „centrala”.
+  const KLUCZE_ZAPISU = ['centrala-formularz', 'starter-formularz'];
+
+  function czytajZapis(katalog, pamiec) {
+    const klucz = KLUCZE_ZAPISU.find(k => pamiec.getItem(k) !== null);
+    return klucz ? scalZapis(katalog, JSON.parse(pamiec.getItem(klucz))) : null;
+  }
+
   function dopisek(stan, id) {
     return ((stan.answerNotes || {})[id] || '').trim();
   }
@@ -98,7 +106,7 @@
 
   function liniaProjektu(projekt) {
     if (!projekt) {
-      return ['- Brak danych projektu (formularz otwarty w starterze, nie w projekcie): ustal je w rozpoznaniu.'];
+      return ['- Brak danych projektu (formularz otwarty w centrali, nie w projekcie): ustal je w rozpoznaniu.'];
     }
     const takNie = w => (w ? 'tak' : 'nie');
     const poziom = poziomProjektu(projekt);
@@ -109,8 +117,8 @@
       `- Izolacja: ${projekt.isolation ? 'włączona' : 'wyłączona'} (isolation: ${Boolean(projekt.isolation)})`,
       `- Kod w folderze przed startem: ${takNie(projekt.hadCode)} (hadCode)`,
       `- Własne CLAUDE.md przed startem: ${takNie(projekt.hadClaudeMd)} (hadClaudeMd)`,
-      `- Projekt był już ze startera: ${takNie(projekt.hadStarter)} (hadStarter)`,
-      `- Wersja startera: ${projekt.starterVersion || '(nieznana)'}`,
+      `- Projekt był już z centrali: ${takNie(projekt.hadCentrala)} (hadCentrala)`,
+      `- Wersja centrali: ${projekt.centralaVersion || '(nieznana)'}`,
     ];
   }
 
@@ -185,7 +193,7 @@
     const profil = katalog.profileQuestions.filter(p => p.id !== 'expectations');
     const oczekiwania = katalog.profileQuestions.find(p => p.id === 'expectations');
     return [
-      'Przeczytaj `.starter/START.md` i poprowadź mnie według tych wyborów.',
+      'Przeczytaj `.centrala/START.md` i poprowadź mnie według tych wyborów.',
       '',
       `=== WYBORY STARTU PROJEKTU (katalog ${katalog.version}) ===`,
       `Ścieżka formularza: ${SCIEZKI[(stan.settings || {}).path] || SCIEZKI.quick}${liniaDopisku(stan, SCIEZKA)}`,
@@ -215,7 +223,7 @@
   // „Bez formularza”: same dane projektu; wybory agent zbiera na czacie według START.md.
   function zbudujPromptCzatu(katalog, projekt) {
     return [
-      'Przeczytaj `.starter/START.md` i poprowadź mnie. Nie wypełniałem formularza: zapytaj mnie o wybory na czacie (START.md, „Bez formularza”).',
+      'Przeczytaj `.centrala/START.md` i poprowadź mnie. Nie wypełniałem formularza: zapytaj mnie o wybory na czacie (START.md, „Bez formularza”).',
       '',
       `=== WYBORY STARTU PROJEKTU (katalog ${katalog.version}) ===`,
       'Ścieżka formularza: bez formularza (pytania na czacie)',
@@ -227,6 +235,8 @@
     ].join('\n');
   }
 
-  eksport.StarterPrompt = { zbudujPrompt, zbudujPromptCzatu, domyslnyStan, trybPraktyki, scalZapis, poziomProjektu };
-  if (typeof module !== 'undefined' && module.exports) module.exports = eksport.StarterPrompt;
+  eksport.CentralaPrompt = {
+    zbudujPrompt, zbudujPromptCzatu, domyslnyStan, trybPraktyki, scalZapis, czytajZapis, KLUCZE_ZAPISU, poziomProjektu,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = eksport.CentralaPrompt;
 })(typeof window !== 'undefined' ? window : globalThis);

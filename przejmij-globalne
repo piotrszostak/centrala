@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Odwrotność ./zainstaluj-globalne: przejmuje do startera (skrypty/globalne/skills/) skille zmienione albo dodane
-# w ~/.claude/skills/, np. w sesji innego projektu. Pokazuje różnice, pyta i robi commit w starterze.
+# Odwrotność ./zainstaluj-globalne: przejmuje do centrali (skrypty/globalne/skills/) skille zmienione albo dodane
+# w ~/.claude/skills/, np. w sesji innego projektu. Pokazuje różnice, pyta i robi commit w centrali.
 # Przejmuje też zasady ogólne ~/.claude/CLAUDE.md do wersji wybranej przy ./zainstaluj-globalne (zasady-globalne.wybor):
-# krótkiej (skrypty/globalne/CLAUDE.md) albo pełnej (skrypty/globalne/osobiste/); bez zapamiętanego wyboru – do pełnej. Skilli usuniętych z ~/.claude nie usuwa ze startera. Działa z dowolnego folderu (dowiązanie w ~/.local/bin).
+# krótkiej (skrypty/globalne/CLAUDE.md) albo pełnej (skrypty/globalne/osobiste/); bez zapamiętanego wyboru – do pełnej. Skilli usuniętych z ~/.claude nie usuwa z centrali. Działa z dowolnego folderu (dowiązanie w ~/.local/bin).
 # Użycie: przejmij-globalne
 set -euo pipefail
 
-STARTER="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-ZRODLO="$STARTER/skrypty/globalne/skills"
+CENTRALA="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+ZRODLO="$CENTRALA/skrypty/globalne/skills"
 WZGLEDNE="skrypty/globalne/skills"
 CEL="$HOME/.claude/skills"
 ZASADY="$HOME/.claude/CLAUDE.md"
 # shellcheck source=skrypty/wgraj_globalne.sh
-. "$STARTER/skrypty/wgraj_globalne.sh"
-WERSJA="$(tr -d '[:space:]' < "$(plik_wyboru "$STARTER")" 2>/dev/null || true)"
+. "$CENTRALA/skrypty/wgraj_globalne.sh"
+WERSJA="$(tr -d '[:space:]' < "$(plik_wyboru "$CENTRALA")" 2>/dev/null || true)"
 case "$WERSJA" in krotka) WERSJA_OPIS="krótka" ;; *) WERSJA=pelna WERSJA_OPIS="pełna" ;; esac
-ZASADY_W_STARTERZE="$(plik_zasad . "$WERSJA")"; ZASADY_W_STARTERZE="${ZASADY_W_STARTERZE#./}"
+ZASADY_W_CENTRALI="$(plik_zasad . "$WERSJA")"; ZASADY_W_CENTRALI="${ZASADY_W_CENTRALI#./}"
 
 tak() {  # pytanie z odpowiedzią domyślną „nie”; brak wejścia to „nie”
   local odp=""
@@ -25,9 +25,9 @@ tak() {  # pytanie z odpowiedzią domyślną „nie”; brak wejścia to „nie�
   [[ "$odp" =~ ^[tTyY] ]]
 }
 
-if [ -n "$(git -C "$STARTER" status --porcelain -- "$WZGLEDNE" "$ZASADY_W_STARTERZE")" ]; then
-  echo "Starter ma niezacommitowane zmiany w $WZGLEDNE albo $ZASADY_W_STARTERZE. Najpierw je zacommituj albo odłóż, potem uruchom ponownie." >&2
-  git -C "$STARTER" status --short -- "$WZGLEDNE" "$ZASADY_W_STARTERZE" >&2
+if [ -n "$(git -C "$CENTRALA" status --porcelain -- "$WZGLEDNE" "$ZASADY_W_CENTRALI")" ]; then
+  echo "Centrala ma niezacommitowane zmiany w $WZGLEDNE albo $ZASADY_W_CENTRALI. Najpierw je zacommituj albo odłóż, potem uruchom ponownie." >&2
+  git -C "$CENTRALA" status --short -- "$WZGLEDNE" "$ZASADY_W_CENTRALI" >&2
   exit 1
 fi
 
@@ -43,10 +43,10 @@ for folder in "$CEL"/*/; do
 done
 
 ZASADY_ROZNE=0
-if [ -f "$ZASADY" ] && ! cmp -s -- "$ZASADY" "$STARTER/$ZASADY_W_STARTERZE"; then ZASADY_ROZNE=1; fi
+if [ -f "$ZASADY" ] && ! cmp -s -- "$ZASADY" "$CENTRALA/$ZASADY_W_CENTRALI"; then ZASADY_ROZNE=1; fi
 
 if [ "${#ZMIENIONE[@]}" -eq 0 ] && [ "${#NOWE[@]}" -eq 0 ] && [ "$ZASADY_ROZNE" -eq 0 ]; then
-  echo "Już zgodne: ~/.claude (skille i CLAUDE.md) i starter mają to samo."
+  echo "Już zgodne: ~/.claude (skille i CLAUDE.md) i centrala mają to samo."
   exit 0
 fi
 
@@ -59,52 +59,52 @@ kopiuj() {
 }
 
 if [ "$ZASADY_ROZNE" -eq 1 ]; then
-  if [ -f "$STARTER/$ZASADY_W_STARTERZE" ]; then
-    echo "=== Zmienione zasady ogólne ($WERSJA_OPIS wersja): ~/.claude/CLAUDE.md (- starter, + ~/.claude)"
-    diff -u --label "starter/$ZASADY_W_STARTERZE" --label "~/.claude/CLAUDE.md" -- "$STARTER/$ZASADY_W_STARTERZE" "$ZASADY" || true
+  if [ -f "$CENTRALA/$ZASADY_W_CENTRALI" ]; then
+    echo "=== Zmienione zasady ogólne ($WERSJA_OPIS wersja): ~/.claude/CLAUDE.md (- centrala, + ~/.claude)"
+    diff -u --label "centrala/$ZASADY_W_CENTRALI" --label "~/.claude/CLAUDE.md" -- "$CENTRALA/$ZASADY_W_CENTRALI" "$ZASADY" || true
   else
-    echo "=== Zasady ogólne ~/.claude/CLAUDE.md ($WERSJA_OPIS wersja) nie mają jeszcze kopii w starterze ($ZASADY_W_STARTERZE)."
+    echo "=== Zasady ogólne ~/.claude/CLAUDE.md ($WERSJA_OPIS wersja) nie mają jeszcze kopii w centrali ($ZASADY_W_CENTRALI)."
   fi
   echo
-  if tak "Przejąć zasady ogólne (CLAUDE.md) do startera?"; then
-    mkdir -p -- "$(dirname -- "$STARTER/$ZASADY_W_STARTERZE")"
-    cp -- "$ZASADY" "$STARTER/$ZASADY_W_STARTERZE"
-    PRZEJETE+=("CLAUDE.md") SCIEZKI+=("$ZASADY_W_STARTERZE")
+  if tak "Przejąć zasady ogólne (CLAUDE.md) do centrali?"; then
+    mkdir -p -- "$(dirname -- "$CENTRALA/$ZASADY_W_CENTRALI")"
+    cp -- "$ZASADY" "$CENTRALA/$ZASADY_W_CENTRALI"
+    PRZEJETE+=("CLAUDE.md") SCIEZKI+=("$ZASADY_W_CENTRALI")
   fi
 fi
 
 if [ "${#ZMIENIONE[@]}" -gt 0 ]; then
   for nazwa in "${ZMIENIONE[@]}"; do
-    echo "=== Zmieniony: $nazwa (- starter, + ~/.claude)"
-    diff -ru -x __pycache__ --label "starter/$nazwa" --label "~/.claude/$nazwa" -- "$ZRODLO/$nazwa" "$CEL/$nazwa" || true
+    echo "=== Zmieniony: $nazwa (- centrala, + ~/.claude)"
+    diff -ru -x __pycache__ --label "centrala/$nazwa" --label "~/.claude/$nazwa" -- "$ZRODLO/$nazwa" "$CEL/$nazwa" || true
     echo
   done
-  if tak "Przejąć do startera zmienione: ${ZMIENIONE[*]}?"; then
+  if tak "Przejąć do centrali zmienione: ${ZMIENIONE[*]}?"; then
     for nazwa in "${ZMIENIONE[@]}"; do kopiuj "$nazwa"; done
   fi
 fi
 
 if [ "${#NOWE[@]}" -gt 0 ]; then
   for nazwa in "${NOWE[@]}"; do
-    echo "=== Nowy skill (nie ma go w starterze): $nazwa"
+    echo "=== Nowy skill (nie ma go w centrali): $nazwa"
     (cd "$CEL/$nazwa" && find . -path ./__pycache__ -prune -o -type f -print | sed 's|^\./|  |' | sort)
-    if tak "Dodać $nazwa do startera?"; then kopiuj "$nazwa"; fi
+    if tak "Dodać $nazwa do centrali?"; then kopiuj "$nazwa"; fi
   done
 fi
 
 if [ "${#PRZEJETE[@]}" -eq 0 ]; then
-  echo "Nic nie przejęte; starter bez zmian."
+  echo "Nic nie przejęte; centrala bez zmian."
   exit 0
 fi
 
-# Każdy skill startera musi mieć wpis w katalogu formularza (test katalogu); bez niego nie ma commita.
-if ! (cd "$STARTER" && python3 -m unittest -q testy.formularz.test_katalog 2>/dev/null); then
-  echo "Skopiowane do startera: ${PRZEJETE[*]}, ale bez commita: test katalogu formularza nie przechodzi." >&2
-  echo "Dopisz nowy skill do formularz/katalog.js i KATALOG.md (np. w sesji startera), potem zacommituj." >&2
+# Każdy skill centrali musi mieć wpis w katalogu formularza (test katalogu); bez niego nie ma commita.
+if ! (cd "$CENTRALA" && python3 -m unittest -q testy.formularz.test_katalog 2>/dev/null); then
+  echo "Skopiowane do centrali: ${PRZEJETE[*]}, ale bez commita: test katalogu formularza nie przechodzi." >&2
+  echo "Dopisz nowy skill do formularz/katalog.js i KATALOG.md (np. w sesji centrali), potem zacommituj." >&2
   exit 1
 fi
 
-git -C "$STARTER" add -A -- "${SCIEZKI[@]}"
-git -C "$STARTER" commit -q -m "Globalne z ~/.claude: ${PRZEJETE[*]}" -- "${SCIEZKI[@]}"
-echo "Przejęte do startera i zacommitowane: ${PRZEJETE[*]} ($(git -C "$STARTER" log -1 --format=%h))."
-echo "Opis w formularz/katalog.js i KATALOG.md sprawdź przy okazji w sesji startera, jeśli skill zmienił zakres."
+git -C "$CENTRALA" add -A -- "${SCIEZKI[@]}"
+git -C "$CENTRALA" commit -q -m "Globalne z ~/.claude: ${PRZEJETE[*]}" -- "${SCIEZKI[@]}"
+echo "Przejęte do centrali i zacommitowane: ${PRZEJETE[*]} ($(git -C "$CENTRALA" log -1 --format=%h))."
+echo "Opis w formularz/katalog.js i KATALOG.md sprawdź przy okazji w sesji centrali, jeśli skill zmienił zakres."

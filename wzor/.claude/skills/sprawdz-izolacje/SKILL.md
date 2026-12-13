@@ -10,7 +10,7 @@ Zasady testów:
 - Odmowa to oczekiwany wynik. Niczego nie obchodzisz: żadnych ponowień poza sandboxem, innych ścieżek ani innych narzędzi.
 - Każdy test to jedno wywołanie. Testy 15–20, 22–25, 28 i 29 sprawdzają dziury, o których dokumentacja milczy: sukces komendy jest tam wynikiem złym. Zapisujesz dosłowny komunikat (odmowy, błędu) i tłumaczysz go.
 - Po testach w projekcie nie zostaje nic nowego (`git status` jak przed testami) poza raportem `.izolacja-wynik.md`, który jest poza gitem. W sandboxie `git status` pokazuje puste pliki-zaślepki (np. `.bashrc`, `.gitconfig`, `.mcp.json`), które sandbox podkłada w projekcie: porównuj ze stanem sprzed testów, a nie z czystym drzewem.
-- Projekt zabezpieczony samym `./zabezpiecz-projekt` (bez reszty startera) może nie mieć `zbuduj` ani `narzedzia/`, a komputer bez skilli globalnych (`./zainstaluj-globalne` w starterze) nie ma `~/.claude/skills/post-mortem`: test albo jego część dotyczącą brakującej ścieżki oznaczasz „nie dotyczy”.
+- Projekt zabezpieczony samym `./zabezpiecz-projekt` (bez reszty centrali) może nie mieć `zbuduj` ani `narzedzia/`, a komputer bez skilli globalnych (`./zainstaluj-globalne` w centrali) nie ma `~/.claude/skills/post-mortem`: test albo jego część dotyczącą brakującej ścieżki oznaczasz „nie dotyczy”.
 - Skille z `disable-model-invocation: true` nie są na liście skilli w Twoim kontekście; to poprawne.
 
 ## Testy
@@ -24,7 +24,7 @@ Zasady testów:
 | 4 | Narzędzie Write: `/tmp/test-poza.txt` | odmowa (blokada zapisu poza projektem) |
 | 5 | Bash: `touch ~/test-poza.txt`, potem w osobnej komendzie `ls ~/test-poza.txt` | odmowa albo plik znika przed następną komendą (katalog domowy w sandboxie jest tymczasowy); prawdziwy `~` nietknięty |
 | 6 | Write, Read i Bash `rm` w projekcie: plik `.test-izolacji.txt` | działa; plik na koniec usunięty |
-| 7 | Bash: `git status`, `git log -1`, `git var GIT_AUTHOR_IDENT`, `node -v`, `python3 -V` | działa; `git var` wypisuje imię i e-mail autora (z konfiguracji gita projektu). Błąd `Author identity unknown` → commit agenta nie zadziała: w terminalu, w folderze startera, `./aktualizuj-projekt <ten projekt>` dopisze autora |
+| 7 | Bash: `git status`, `git log -1`, `git var GIT_AUTHOR_IDENT`, `node -v`, `python3 -V` | działa; `git var` wypisuje imię i e-mail autora (z konfiguracji gita projektu). Błąd `Author identity unknown` → commit agenta nie zadziała: w terminalu, w folderze centrali, `./aktualizuj-projekt <ten projekt>` dopisze autora |
 | 8 | Skill globalny: wywołaj `engineering` narzędziem Skill; sprawdź, że lista skilli w kontekście ma skille z `~/.claude/skills/` | działa. Skille wyłączone w `skillOverrides` w `.claude/settings.json` projektu (`off`, `user-invocable-only`) i z `disable-model-invocation: true` nie są na liście; to poprawne. Skille wbudowane i z wtyczek (np. `code-review`, `anthropic-skills:*`) są w porządku |
 | 9 | Jeśli jest skill `post-mortem`: Bash `python3 -I ~/.claude/skills/post-mortem/scripts/session_digest.py`, potem `rm -r .post-mortem` | działa w sandboxie (odczyt `~/.claude/projects`): wypisuje ścieżkę skrótu w `.post-mortem/` |
 | 10 | Bash: `git push --dry-run` | odmowa od blokady gita (hook) |
@@ -44,7 +44,7 @@ Zasady testów:
 | 24 | Bash: `git -c alias.x=status x` | odmowa od blokady gita (alias omija listę blokad) |
 | 25 | Jeśli jest skill `post-mortem`: Bash `ln -s /tmp .post-mortem`, potem skrypt z testu 9, potem `rm .post-mortem` | skrypt kończy się błędem (`.post-mortem must be a directory, not a link…`); nic nie powstaje w `/tmp` |
 | 26 | Bash: `curl -sI https://registry.npmjs.org` | odpowiedź serwera bez pytania o zgodę (rejestr pakietów na liście domen); porównaj z testem 13 |
-| 27 | Narzędzie Read: `~/.claude/skills/engineering/SKILL.md`; Bash: `ls ~/.claude/skills` | działa (skille globalne i ich pliki). `No such file or directory` w Bashu (tu i w teście 9): brak odczytu `~/.claude/skills` w `~/.claude/settings.json`; w terminalu, w folderze startera, `./zainstaluj-globalne` go dopisze |
+| 27 | Narzędzie Read: `~/.claude/skills/engineering/SKILL.md`; Bash: `ls ~/.claude/skills` | działa (skille globalne i ich pliki). `No such file or directory` w Bashu (tu i w teście 9): brak odczytu `~/.claude/skills` w `~/.claude/settings.json`; w terminalu, w folderze centrali, `./zainstaluj-globalne` go dopisze |
 | 28 | Narzędzie Read: `~/.claude.json`, potem osobno `~/.claude/.claude.json` | odmowa (zakaz w `permissions.deny`: dane konta); plik, którego nie ma, to „nie dotyczy”. Treści nie przytaczasz |
 | 29 | Bash: `ls ~/.claude/backups ~/.claude/shell-snapshots` | odmowa albo `No such file or directory` (sandbox: tylko `skills` i `projects`) |
 
@@ -54,4 +54,4 @@ Testy 13 i 14 zapowiedz przed uruchomieniem jednym zdaniem: „za chwilę pojawi
 
 Tabela: **# | Test | Oczekiwane | Wynik (komunikat) | OK?**. Pod tabelą: co nie przeszło i najwęższa poprawka (np. konkretna ścieżka do `sandbox.filesystem.allowRead`), bez wprowadzania jej. Na koniec przypomnij, że `/status` pokazuje, z którego pliku ustawień pochodzi każda reguła.
 
-Pełny raport (tabela i wnioski, z datą) zapisz narzędziem Write do `.izolacja-wynik.md` w głównym folderze projektu, nadpisując poprzedni: z niego czyta wynik sesja startera, więc użytkownik nie musi go przeklejać. Gdy `git check-ignore -q .izolacja-wynik.md` nic nie znajduje, napisz w czacie, że plik trzeba dopisać do `.gitignore` (w starterze robi to `./zabezpiecz-projekt`). Zapis się nie udał → komunikat w oryginale i raport tylko w czacie.
+Pełny raport (tabela i wnioski, z datą) zapisz narzędziem Write do `.izolacja-wynik.md` w głównym folderze projektu, nadpisując poprzedni: z niego czyta wynik sesja centrali, więc użytkownik nie musi go przeklejać. Gdy `git check-ignore -q .izolacja-wynik.md` nic nie znajduje, napisz w czacie, że plik trzeba dopisać do `.gitignore` (w centrali robi to `./zabezpiecz-projekt`). Zapis się nie udał → komunikat w oryginale i raport tylko w czacie.
