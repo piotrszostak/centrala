@@ -18,6 +18,7 @@ const IKONY = {
   uwaga: 'M12 3l9.5 17h-19z M12 10v4 M12 17h.01', // trójkąt ostrzegawczy
   reka: 'M8 13V5.5a1.5 1.5 0 013 0V11 M11 10.5V4.5a1.5 1.5 0 013 0V11 M14 10.5V6a1.5 1.5 0 013 0v7c0 4-2.5 8-7 8-3 0-4.5-1.5-6-4l-1.5-3a1.5 1.5 0 012.5-1.5L8 15', // tylko ręcznie
   terminal: 'M4 7l5 5-5 5 M12 17h8',
+  menu: 'M4 6h16 M4 12h16 M4 18h16', // trzy kreski (☰): pokaż pasek boczny na telefonie
   rozwin: 'M9 6l6 6-6 6', // grot w prawo: zwinięta grupa wierszy (rozwinięta obraca go w dół)
 };
 

@@ -172,7 +172,7 @@ tr.wiersz-projektu:focus-visible { outline: 2px solid var(--akcent); outline-off
 .opis-poziomu .nazwa { display: flex; align-items: center; gap: var(--odstep-3); }
 textarea.punkty-poziomu { min-height: 160px; font-family: system-ui, sans-serif; }
 .opis-poziomu input[type=text] { font-family: system-ui, sans-serif; }
-/* Układ: pasek boczny z lewej (przyklejony pod nagłówkiem), obok widok; na telefonie pasek to przewijany rząd u góry */
+/* Układ: pasek boczny z lewej (przyklejony pod nagłówkiem), obok widok; na telefonie wysuwana szuflada (niżej) */
 .uklad { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
 #bok { position: sticky; top: var(--wysokosc-naglowka); max-height: calc(100vh - var(--wysokosc-naglowka)); overflow-y: auto;
   display: flex; flex-direction: column; gap: var(--odstep-1); padding: var(--odstep-6); background: var(--tlo-naglowka); border-right: 1px solid var(--linia); min-height: calc(100vh - var(--wysokosc-naglowka)); }
@@ -184,12 +184,21 @@ textarea.punkty-poziomu { min-height: 160px; font-family: system-ui, sans-serif;
 .nazwa-boku { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .naglowek-boku { margin: var(--odstep-6) 0 var(--odstep-2); padding: 0 var(--odstep-4); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--szary); }
 .licznik { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 var(--odstep-3); border-radius: var(--zaokraglenie-plakietki); background: var(--zolty); color: var(--tekst-na-akcencie); font-size: 12px; font-weight: 700; }
+#menu, #tlo-boku { display: none; }
+/* Na telefonie pasek boczny wysuwa się z lewej nad treść (przycisk ☰ w nagłówku, app.js); tło za nim przyciemnia resztę */
 @media (max-width: 700px) {
   .uklad { grid-template-columns: minmax(0, 1fr); }
-  #bok { position: static; max-height: none; min-height: 0; flex-direction: row; align-items: center; overflow-x: auto; padding: var(--odstep-4) var(--odstep-6); border-right: 0; border-bottom: 1px solid var(--linia); }
-  #bok button { width: auto; white-space: nowrap; flex: none; }
-  .naglowek-boku { display: none; }
-  .nazwa-boku { overflow: visible; }
+  #menu { display: inline-flex; }
+  #bok { position: fixed; inset: 0 auto 0 0; z-index: 5; width: min(280px, 85vw); max-height: none; min-height: 0; box-shadow: 0 4px 16px var(--cien);
+    transform: translateX(-100%); visibility: hidden; transition: transform .2s ease-out, visibility 0s .2s; }
+  #tlo-boku { display: block; position: fixed; inset: 0; z-index: 4; background: var(--tlo-za-oknem); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+  body.bok-otwarty #bok { transform: none; visibility: visible; transition: transform .2s ease-out; }
+  body.bok-otwarty #tlo-boku { opacity: 1; visibility: visible; transition: opacity .2s; }
+  body.bok-otwarty { overflow: hidden; }
+  #bok button { min-height: 44px; }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  #bok, #tlo-boku, body.bok-otwarty #bok, body.bok-otwarty #tlo-boku { transition: none; }
 }
 /* Ekran główny „Do zrobienia” i widok projektu: kroki w kartach, bez opisu tabeli i pasków nad nią */
 body:is([data-rodzaj="start"], [data-rodzaj="projekt"]) :is(#wstep, #polecane, #rozjazd, #lista-sekcja) { display: none; }
