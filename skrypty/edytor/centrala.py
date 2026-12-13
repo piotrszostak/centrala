@@ -1,4 +1,4 @@
-"""Krok „1. Centrala” na ekranie głównym: zmiany do przejęcia do centrali, każda z kierunkiem.
+"""Krok „1 Przejmij do centrali” w „Do zrobienia”: zmiany do przejęcia do centrali, każda z kierunkiem.
 Ogólne: skille i zasady z ~/.claude różne od centrali. Z projektów: skille wzoru z liniami, których wzór nie miał,
 oraz propozycje zapisane przez Claude'a w projekcie (propozycje.py). Kierunek z historii centrali: gdy treść w ~/.claude to
 same dawne linie centrali, nowsza jest centrala („do-claude”, akcja „Wgraj”); nowe linie tylko w ~/.claude –
@@ -202,7 +202,7 @@ def wgraj(og, miejsca, id_):
     if p.get("propozycja"):
         raise M.BladUzytkownika("Propozycję z projektu przejmuje się do centrali, nie wgrywa.")
     if "miejsce" in p:
-        raise M.BladUzytkownika("Do projektu zmiany z centrali nanosi „Aktualizuj” w kroku „2. Projekty”.")
+        raise M.BladUzytkownika("Do projektu zmiany z centrali nanosi „Aktualizuj” w kroku „3 Aktualizuj projekty”.")
     return {"wgrane": G.przywroc(og, *_rodzaj_i_id(p))}
 
 

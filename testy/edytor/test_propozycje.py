@@ -1,5 +1,5 @@
 """Propozycje do centrali zapisane przez Claude'a w projekcie (.claude/do-centrali/<nazwa>.md): pozycje w kroku
-„1. Centrala” z celem (wzór albo ogólne), przejęcie zasady, skilla i ustawień, pliki nieczytelne."""
+„1 Przejmij do centrali” z celem (wzór albo ogólne), przejęcie zasady, skilla i ustawień, pliki nieczytelne."""
 import hashlib
 import json
 import sys

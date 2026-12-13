@@ -1,4 +1,4 @@
-"""Krok „1. Centrala” na ekranie głównym edytora: zmiany do przejęcia z ~/.claude (kierunek z historii centrali),
+"""Krok „1 Przejmij do centrali” w „Do zrobienia”: zmiany do przejęcia z ~/.claude (kierunek z historii centrali),
 akcje „Przejmij”, „Wgraj do ~/.claude” i „Pomiń” (pamiętane, dopóki treść się nie zmieni)."""
 import shutil
 import sys

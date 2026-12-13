@@ -1,5 +1,5 @@
-"""Kopia skilla albo zasady w tabeli pod „Więcej”: uwaga w podglądzie, gdy cel ma nowsze linie, które kopia usunie
-(kierunek z historii gita celu, jak w kroku „1. Centrala”). Kopia nadal jest możliwa."""
+"""Kopia skilla albo zasady w tabelach Skille i Zasady: uwaga w podglądzie, gdy cel ma nowsze linie, które kopia usunie
+(kierunek z historii gita celu, jak w kroku „1 Przejmij do centrali”). Kopia nadal jest możliwa."""
 import sys
 import unittest
 from pathlib import Path

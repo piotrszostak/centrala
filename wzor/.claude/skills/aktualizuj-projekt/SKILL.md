@@ -12,7 +12,7 @@ Wzór centrali zmienił się od założenia projektu. Skrypt centrali `./aktuali
 
 Niczego nie zmieniasz bez akceptacji. Zmiany projektu (opis aplikacji, kontener, bramka, własne zasady i wyjątki) zostają.
 
-Brak `.centrala-aktualizacja/` → powiedz, że najpierw trzeba w edytorze centrali, na ekranie „Aktualizacje”, kliknąć „Aktualizuj” przy tym projekcie (zapasowo: w terminalu, w folderze centrali, `./aktualizuj-projekt <ścieżka do tego projektu>`), i przerwij.
+Brak `.centrala-aktualizacja/` → powiedz, że najpierw trzeba w edytorze centrali, w „Do zrobienia” (krok 3), kliknąć „Aktualizuj” przy tym projekcie (zapasowo: w terminalu, w folderze centrali, `./aktualizuj-projekt <ścieżka do tego projektu>`), i przerwij.
 
 ## 1. Porównanie (tylko odczyt)
 

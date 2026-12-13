@@ -113,7 +113,7 @@ class Edytor:
             return zestawy.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
         if czesci[:1] == ["polecane"]:  # polecane w formularzu startu z odpowiedzi projektów
             return polecane.obsluz(self, metoda, czesci[1:], dane, miejsca)
-        if czesci[:1] == ["centrala"]:  # krok „1. Centrala”: zmiany do przejęcia do centrali
+        if czesci[:1] == ["centrala"]:  # krok „1 Przejmij do centrali”: zmiany do przejęcia do centrali
             return zmiany_centrali.obsluz(self, metoda, czesci[1:], dane, miejsca)
         if czesci[:1] == ["aktualizacja"]:  # aktualizacja projektu z centrali
             return aktualizacja.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
