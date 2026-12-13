@@ -659,3 +659,9 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - `README.md` to krótka wizytówka po angielsku (prośba użytkownika); pełny opis po polsku przeniesiony do `README.pl.md`, z odnośnikami w obie strony.
 - (założenie) Właściciel praw w licencji: nazwa konta GitHub z adresu repozytorium, bez imienia i nazwiska.
 - Sprawdzone przed publikacją: brak sekretów w plikach (trafienia to przykłady w testach bramki). Adres e-mail autora jest we wszystkich commitach historii – zostaje, bo przepisanie historii zatrzymuje blokada gita; decyzja użytkownika.
+
+## 2026-12-13 – Skill `ocena-projektu` i telefon przez USB w `/na-telefonie`
+- Wybór: przejęte z propozycji projektu globtroter (`.claude/do-centrali/ocena-projektu-recznie.md` i `.claude/do-startera/telefon-przez-adb.md`). Powód: krytyczną ocenę całego projektu użytkownik zlecał co parę dni innymi słowami, więc zakres i forma wyniku za każdym razem wychodziły inaczej; przez USB (`adb reverse`) telefon dostaje adres localhost, więc działają offline, instalacja i schowek bez zapory i flag Chrome, a agent sam stuka i robi zrzuty.
+- `ocena-projektu` ogólny w `skrypty/globalne/skills/`, ładuje się sam z fraz (bez `disable-model-invocation`), treść jak w propozycji.
+- (założenie) W `/na-telefonie` USB jako krok 0b przed siecią lokalną; przy nim kroki 1–3 odpadają.
+- (założenie) W formularzu nowa praktyka „Krytyczna ocena całego projektu” w „Pamięci i porządku”, polecana „Zaproponuj”; wersja katalogu 2026-12-13.1. Odrzucone: grupa „Automatyczna kontrola jakości” (ocenę uruchamia się na prośbę, nie działa sama).

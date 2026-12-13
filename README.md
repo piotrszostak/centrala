@@ -14,7 +14,7 @@ Centrala ("headquarters" in Polish) sets up new and existing projects for workin
   4. *Container* – the project folder only, inside a rootless Podman container.
 - **Start form** (`formularz/`) – a local page that builds the first prompt for the agent from your preferences.
 - **`./edytor`** – a local web editor showing skills, rules and permissions across all your projects, with one-click updates in both directions.
-- **15 general skills** for `~/.claude/skills` (test-first, bug fixing, prototyping, code review in plain language and more), installed with `./zainstaluj-globalne`.
+- **16 general skills** for `~/.claude/skills` (test-first, bug fixing, prototyping, code review in plain language and more), installed with `./zainstaluj-globalne`.
 
 ## Requirements
 

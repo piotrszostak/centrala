@@ -1,7 +1,7 @@
 // Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
 // Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
 window.CENTRALA_CATALOG = {
-  "version": "2026-12-12.1",
+  "version": "2026-12-13.1",
   "modes": [
     {
       "id": "always",
@@ -961,6 +961,22 @@ window.CENTRALA_CATALOG = {
           "centrala": {
             "skills": [
               "przeglad-zasad"
+            ],
+            "rules": []
+          }
+        },
+        {
+          "id": "project-review",
+          "title": "Krytyczna ocena całego projektu",
+          "layer": "skill",
+          "recommended": "propose",
+          "recommendedReason": "Ma sens, gdy projekt ma już trochę kodu, danych i planu, a Ty chcesz spojrzeć na całość.",
+          "summary": "Na „oceń projekt” agent czyta cały projekt bez zmieniania czegokolwiek i ocenia go zawsze w tych samych trzech częściach: treść (czy dane i teksty są prawdziwe i mają źródło), technika (kod, testy, przestrzeganie zasad) i plan. Każda uwaga ma dowód, a na koniec dostajesz najważniejsze sprawy i poprawki do przyjęcia.",
+          "benefit": "Ocena za każdym razem w tym samym zakresie i formie, niezależnie od tego, jak o nią poprosisz.",
+          "cost": "Sporo tokenów (z nich liczy się zużycie limitu Claude'a) na jedno czytanie całego projektu.",
+          "centrala": {
+            "skills": [
+              "ocena-projektu"
             ],
             "rules": []
           }

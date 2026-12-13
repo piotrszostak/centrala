@@ -2,7 +2,7 @@
 
 English summary: [README.md](README.md).
 
-Centrala zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`), skillami (gotowymi procedurami, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania: 15 ogólnych w `~/.claude/skills`, wspólnych dla projektów i kopiowanych tam przez `./zainstaluj-globalne`, oraz 3 do obsługi centrali w projekcie), blokadą gita, bramką przed commitem i ustawieniami wybranego poziomu wpływu Claude'a na komputer. Wszystko inne leży w samym projekcie. Ogólny skill zmieniony w sesji dowolnego projektu wraca do centrali komendą `przejmij-globalne` (w terminalu, z dowolnego folderu). Spis: [KATALOG.md](KATALOG.md).
+Centrala zakłada nowy projekt z kompletem: zasadami pracy z agentem (`CLAUDE.md`), skillami (gotowymi procedurami, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania: 16 ogólnych w `~/.claude/skills`, wspólnych dla projektów i kopiowanych tam przez `./zainstaluj-globalne`, oraz 3 do obsługi centrali w projekcie), blokadą gita, bramką przed commitem i ustawieniami wybranego poziomu wpływu Claude'a na komputer. Wszystko inne leży w samym projekcie. Ogólny skill zmieniony w sesji dowolnego projektu wraca do centrali komendą `przejmij-globalne` (w terminalu, z dowolnego folderu). Spis: [KATALOG.md](KATALOG.md).
 
 **Poziom wpływu na komputer** wybierasz przy zakładaniu projektu. Skrypt zadaje cztery krótkie pytania (skąd kod, czy Claude potrzebuje rzeczy spoza folderu, czy są sekrety, aplikacja czy terminal), poleca poziom z powodem i pokazuje wszystkie cztery; `?numer` wypisuje zalety, wady i ograniczenia. Domyślnego nie ma, trzeba wpisać numer.
 
