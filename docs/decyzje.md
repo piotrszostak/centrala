@@ -679,3 +679,10 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 ## 2026-12-13 – Raport kończy się sekcją „W edytorze”
 - Wybór (z post-mortem, kandydat `edytor-co-kliknac`): w `CLAUDE.md` centrali, pod zasadą o krokach dla użytkownika, zasada: zmiana, która ma dotrzeć do prawdziwych projektów albo do `~/.claude`, kończy raport sekcją „W edytorze” (przyciski po kolei z nazwą i miejscem, co ma się pokazać, jak agent sprawdzi wynik po „kliknąłem”). Powód: 8 razy w 4 sesjach (12-10 – 12-13) użytkownik nie wiedział, co kliknąć w edytorze i czy przepływ zadziałał; ogólna zasada o krokach nie była stosowana do kliknięć w edytorze.
 - Tylko centrala: nie wzór i nie zasady ogólne (dotyczy edytora centrali). Odrzucone na teraz: funkcja „Co teraz” w edytorze – wraca, jeśli następny post-mortem znów znajdzie takie prośby.
+
+## 2026-12-13 – Notatka przekazania sama na koniec zadania
+- Wybór (z post-mortem, kandydat `przekazanie-na-koniec`): zasada „Zadanie skończone i zacommitowane: sam piszesz `HANDOVER.md` skillem `przekazanie`…” w `CLAUDE.md` centrali, we wzorze i w obu wersjach zasad ogólnych; skill `przekazanie` bez `disable-model-invocation`, z frazami w opisie. Powód: użytkownik wpisywał `/przekazanie` 15 razy w 14 sesjach (12-10 – 12-13), a zasada tylko proponowała, a skill był ręczny.
+- (założenie) W „Zaproponuj w porę” `/przekazanie` zostaje tylko dla długiej rozmowy w trakcie zadania. W krótkiej wersji zasad ogólnych zasada bez końcówki o `/przekazanie` (tam nie ma linii „Zaproponuj w porę”).
+- (założenie) W formularzu praktyka „Notatka przekazania” polecana „Zawsze” i ma tę zasadę; wersja katalogu 2026-12-13.2.
+- Zmiany zasad i skilla weszły przez pomyłkę w commit 209e007 równoległej sesji (zasada „W edytorze”), katalog i ten wpis – w osobnym commicie.
+

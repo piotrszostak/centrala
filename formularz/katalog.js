@@ -1,7 +1,7 @@
 // Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
 // Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
 window.CENTRALA_CATALOG = {
-  "version": "2026-12-13.1",
+  "version": "2026-12-13.2",
   "modes": [
     {
       "id": "always",
@@ -937,16 +937,18 @@ window.CENTRALA_CATALOG = {
           "id": "handoff",
           "title": "Notatka przekazania",
           "layer": "skill",
-          "recommended": "propose",
-          "recommendedReason": "Potrzebna tylko przy długich sesjach, więc agent zaproponuje ją we właściwej chwili.",
-          "summary": "Gdy rozmowa robi się długa, agent zapisuje, co ustalono i co zostało do zrobienia, żeby nowa sesja mogła zacząć z czystą głową.",
-          "benefit": "Długa praca nie gubi wątku, a nowa sesja nie zaczyna od zera.",
-          "cost": "Minuta na przeczytanie notatki.",
+          "recommended": "always",
+          "recommendedReason": "Prawie każda sesja kończy się prośbą o notatkę, więc agent pisze ją sam po skończonym zadaniu.",
+          "summary": "Gdy zadanie jest skończone i zapisane w historii (commit), agent sam zapisuje, co ustalono i co zostało do zrobienia, żeby nowa sesja zaczęła tam, gdzie skończyła ta. W trakcie długiej rozmowy zaproponuje notatkę wcześniej.",
+          "benefit": "Długa praca nie gubi wątku, a nowa sesja nie zaczyna od zera. Nie musisz pamiętać o `/przekazanie`.",
+          "cost": "Minuta na przeczytanie notatki i trochę tokenów na koniec zadania.",
           "centrala": {
             "skills": [
               "przekazanie"
             ],
-            "rules": []
+            "rules": [
+              "jak ze mną pracować/zadanie skończone i zacommitowane"
+            ]
           }
         },
         {
