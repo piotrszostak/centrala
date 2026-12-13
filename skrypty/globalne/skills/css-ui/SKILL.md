@@ -7,6 +7,16 @@ description: Stosuj do układu w CSS, podziału odpowiedzialności za style i za
 
 Stosujesz je w zakresie zadania i lokalnych konwencji projektu. Te wskazówki nie dają zgody na żadne operacje ani na zmianę trwałej konfiguracji agenta.
 
+## Najpierw: wygląd jak reszta aplikacji
+
+Ten rozdział idzie przed wszystkimi innymi. Nowy albo zmieniany element ma wyglądać jak część aplikacji, a nie jak dobry CSS w próżni.
+
+1. **Wzór.** Przed pierwszą linią stylu wskaż najbliższy podobny istniejący element (nowy przycisk paska → istniejący przycisk tego paska; nowe okno → istniejące okno) i powiedz użytkownikowi jednym zdaniem, na którym się wzorujesz.
+2. **Bierzesz, nie piszesz.** Klasy, komponenty, zmienne z `:root` (kolory, odstępy, zaokrąglenia, cienie, czasy animacji) i ikony bierzesz ze wzoru. Nowa wartość tylko jako nowa zmienna w skali, gdy żadna istniejąca nie pasuje – i mówisz o tym w raporcie. Projekt bez skali zmiennych: najpierw zaproponuj skalę z wartości, które już są.
+3. **Ikona, której nie ma:** z tego samego zestawu co istniejące (ta sama grubość linii i styl), ze źródłem zapisanym w projekcie.
+4. **Porównanie.** Po zrobieniu: zrzut nowego elementu obok wzoru w panelu podglądu, na telefonie i na komputerze. Sprawdzasz wysokość, odstępy od sąsiadów i krawędzi, zaokrąglenia, rozmiar i grubość ikony, kolory i stany (najechanie, wciśnięcie, wyłączony, fokus). Różnice poprawiasz sam, potem kolejny zrzut.
+5. **Raport:** zrzut nowego elementu obok wzoru. Bramka commitu z testem stylów zatrzyma surowy kolor albo odstęp poza zmiennymi – poprawiasz styl, nie dopisujesz wyjątku.
+
 ## Moduły CSS
 
 Tam, gdzie projekt zostawia sposób stylowania otwarty, wolisz pliki `.module.css` należące do komponentu. Zachowujesz istniejące systemy stylów, celowe style globalne i tokeny oraz uzasadnione mosty dla wartości ustalanych w trakcie działania. Nie instalujesz narzędzi i nie migrujesz projektu tylko z powodu tej preferencji.

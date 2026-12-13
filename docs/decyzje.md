@@ -718,3 +718,7 @@ Powód: przez „Przejmij” przy takiej pozycji wzór dostał starą wersję `n
 - Wybór użytkownika: brakująca ikona z tego samego zestawu, ze źródłem. Odrzucone: karta z kandydatkami.
 - Wybór użytkownika: w istniejących projektach obecne miejsca zapisane jako stare, bramka blokuje tylko nowe; stare poprawiane przy pracy w danym pliku. Odrzucone: porządki przed blokadą, tylko nowe projekty.
 - (założenie) Test obejmuje .css i <style> w .svelte/.vue/.html, bez Kotlina; projekt bez skali zmiennych dostaje najpierw propozycję skali z obecnych wartości.
+
+## 2026-12-13 – drawing-board zostaje, agent go proponuje
+- Wybór użytkownika: drawing-board zostaje (mimo 0 użyć); agent proponuje go, gdy użytkownikowi nie podoba się wygląd ekranu albo chce czegoś świeżego. `/prototyp` zostaje domyślny przy zmianach w istniejącym ekranie. Odrzucone: usunięcie, uruchamianie tylko ręczne.
+- css-ui: dopisany na początku rozdział „Najpierw: wygląd jak reszta aplikacji” (wzór, branie zamiast pisania, ikony z tego samego zestawu, porównanie na zrzucie, zrzut w raporcie) według wpisu wyżej.
