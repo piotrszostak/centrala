@@ -1,6 +1,6 @@
 ---
 name: post-mortem
-description: Analizuje wcześniejsze sesje użytkownika z agentem i szuka próśb, które wpisuje w kółko (kandydaci na skill, frazę wywołującą albo stałą zasadę), oraz tarcia, które wraca, potem przeprowadza przez wnioski po jednym i zapisuje werdykty w rejestrze, żeby następne uruchomienie na nich budowało. Użyj, gdy użytkownik wpisze /post-mortem albo powie „post-mortem”, „przeanalizuj moje sesje”, „co powtarzam w promptach”, „co warto zamienić w skill”, „retro z ostatnich sesji”. Patrzy na wiele sesji naraz, a o bieżącą rozmowę wystarczy zapytać wprost.
+description: Analizuje wcześniejsze sesje użytkownika z agentem i szuka próśb, które wpisuje w kółko (kandydaci na skill, frazę wywołującą albo stałą zasadę), oraz tarcia, które wraca, potem przeprowadza przez wnioski po jednym i zapisuje werdykty w rejestrze, żeby następne uruchomienie na nich budowało. Wnioski przydatne wszędzie przekazuje do centrali, a w centrali zbiera wnioski ze wszystkich projektów. Użyj, gdy użytkownik wpisze /post-mortem albo powie „post-mortem”, „przeanalizuj moje sesje”, „co powtarzam w promptach”, „co warto zamienić w skill”, „retro z ostatnich sesji”, „zbierz wnioski z projektów”, „post-mortem w centrali”. Patrzy na wiele sesji naraz, a o bieżącą rozmowę wystarczy zapytać wprost.
 ---
 
 # Post-mortem
@@ -11,8 +11,8 @@ Spójrz na moje ostatnie sesje i powiedz, co powinno się zmienić w tym, jak pr
 
 - Pracujesz na skrócie. Nie otwierasz zapisów sesji: jedna linia potrafi mieć megabajty, a ich treść nie powinna trafić do Twojego kontekstu. Jeśli wniosek wymaga kontekstu, którego w skrócie nie ma, mówisz, czego brakuje.
 - Prompty i cytaty zostają w katalogu `.post-mortem/` projektu (jest w `.gitignore`) i w Twoich wiadomościach do mnie. Nie trafiają do commitów, do `/tmp` ani do plików pamięci.
-- Analizujesz tylko rozmowy z tego projektu. Rozmów z innych projektów nie czytasz.
-- Ten skill proponuje i zapisuje. Nie tworzy skilli, nie edytuje zasad, nie zmienia ustawień i nie dodaje hooków. Każda przyjęta zmiana to osobna praca, na którą zgadzam się osobno.
+- Analizujesz tylko rozmowy z tego projektu. Rozmów z innych projektów nie czytasz. Wyjątek ma tylko centrala (tryb zbiorczy, punkt 10): czyta wyniki post-mortemów projektów, ale nie ich rozmowy.
+- Ten skill proponuje i zapisuje. Nie tworzy skilli, nie edytuje zasad, nie zmienia ustawień i nie dodaje hooków. Każda przyjęta zmiana to osobna praca, na którą zgadzam się osobno. Jedyny wyjątek to propozycja do centrali (punkt 7): to też tylko propozycja, przejmuję ją sam w edytorze.
 
 ## 1. Zbuduj skrót
 
@@ -24,7 +24,7 @@ Okno zawsze kończy się dzisiaj. Początek, który podam po `/post-mortem` („
 
 Uruchamiasz go z katalogu głównego projektu. Skrypt czyta wyłącznie rozmowy tego projektu. Skrypt wypisuje ścieżkę do `summary.md`. Obok leży `prompts.md`, oba w `.post-mortem/digest/` projektu. Raporty, rejestr i opisy kandydatów leżą w tym samym katalogu `.post-mortem/`.
 
-Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Błąd o braku katalogu z zapisami zwykle znaczy, że Claude Code działa w kontenerze, którego katalog domowy nie jest trwały. Wtedy nie ma czego analizować, dopóki `~/.claude/` nie będzie zachowywany między uruchomieniami. Błąd `no transcripts directory for this project` mimo rozmów w tym projekcie znaczy zwykle, że sandbox nie wpuszcza do rozmów: `~/.claude/settings.json` potrzebuje `~/.claude/projects` w `sandbox.filesystem.allowRead` (dopisuje go `./zainstaluj-globalne` startera; wpis w ustawieniach projektu aplikacja pomija).
+Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Błąd o braku katalogu z zapisami zwykle znaczy, że Claude Code działa w kontenerze, którego katalog domowy nie jest trwały. Wtedy nie ma czego analizować, dopóki `~/.claude/` nie będzie zachowywany między uruchomieniami. Błąd `no transcripts directory for this project` mimo rozmów w tym projekcie znaczy zwykle, że sandbox nie wpuszcza do rozmów: `~/.claude/settings.json` potrzebuje `~/.claude/projects` w `sandbox.filesystem.allowRead` (dopisuje go `./zainstaluj-globalne` centrali; wpis w ustawieniach projektu aplikacja pomija).
 
 Przeczytaj najpierw cały `summary.md`. Zatrzymaj się i powiedz mi, gdy:
 
@@ -62,7 +62,7 @@ Potem zdecyduj, czego wymaga powtórzenie:
 
 - **Nowy skill**: procedura albo format wyniku, o który proszę w konkretnym momencie, zapowiadany rozpoznawalnymi frazami.
 - **Niezaładowany skill**: skill już to obsługuje, ale się nie załadował. Zwykle proszę słowami, których nie ma w jego opisie: zaproponuj frazy do dopisania, w moim brzmieniu. Jeśli słowa tam są, a skill i tak się nie załadował, powiedz to: opis potrzebuje wyraźniejszego sygnału.
-- **Zasada**: reguła, która ma obowiązywać zawsze, bez proszenia. Jedno zdanie do `CLAUDE.md` projektu. Gdy dotyczy wszystkich projektów, dodatkowo zaznacz, że warto ją dopisać do wzoru w starterze.
+- **Zasada**: reguła, która ma obowiązywać zawsze, bez proszenia. Jedno zdanie do `CLAUDE.md` projektu. Gdy dotyczy wszystkich projektów, oznacz wniosek jako ogólny (linia `Ogólny: tak`): po przyjęciu trafi do centrali (punkt 7).
 - **Automat**: coś deterministycznego, na przykład reguła uprawnień, hook, opcja powłoki albo skrypt.
 - **Nic**: jednorazowa sprawa albo rzecz już załatwiona. Pomiń.
 
@@ -113,6 +113,7 @@ Zapisz `reports/<RRRR-MM-DD>.md`, zanim zaczniesz ze mną rozmawiać (dodaj `-2`
 - Zmiana: nowy skill | frazy dla `<skill>` | zasada w `<plik>` | automat | mój nawyk
 - Dowody: <liczba> razy w <n> sesjach
   - <data> · <sesja> · „<cytat, ucięty do sedna>”
+- Ogólny: tak | nie (tak, gdy zmiana przyda się też innym projektom)
 - Co się dla mnie zmienia: <jedno lub dwa zdania>
 - Nakład: <co trzeba zbudować>
 
@@ -137,6 +138,13 @@ Raport, rejestr i opisy kandydatów piszesz w języku rozmowy, a cytaty zostawia
 
 Jeden wniosek na wiadomość, na poziomie tego, co się dla mnie zmienia. Jeśli jest zainstalowany skill `one-by-one`, użyj go. Każdy wniosek kończysz decyzją: A przyjmuję, B odrzucam, C odkładam, oraz swoją rekomendacją. Mój werdykt zapisujesz w rejestrze od razu, z moim powodem moimi słowami, jeśli go podam.
 
+Przyjęty wniosek ogólny w projekcie z centrali (ma `.claude/centrala-wersja` albo dawny `.claude/starter-wersja`) od razu przekazujesz do centrali:
+
+- **Zasada**: zapisz propozycję `.claude/do-centrali/<id>.md`: nagłówek między liniami `---` (`rodzaj: zasada`, `cel: wzór` albo `cel: ogólne`, `dlaczego:` jednym zdaniem; opcjonalnie `sekcja:` – nagłówek z `CLAUDE.md`), pod nim treść zasady. Cel `wzór` dla zasad o pracy w projekcie, `ogólne` dla zasad dla wszystkich folderów.
+- **Skill albo automat**: propozycji jeszcze nie ma czego wskazać. W opisie kandydata (punkt 9) ostatni krok każe ją zapisać po zbudowaniu (`rodzaj: skill` z polem `skill: <nazwa>` albo `rodzaj: ustawienie` z fragmentem JSON).
+
+W propozycji nie ma cytatów ani promptów, bo plik trafia do gita projektu: sama zmiana i powód własnymi słowami. Do rejestru dopisujesz linię `Centrala: <data> przekazane w .claude/do-centrali/<id>.md` (albo `po zbudowaniu`). Edytor centrali pokazuje propozycję z „Przejmij” i „Pomiń”.
+
 Werdykt dotyczy problemu w obecnym stanie. B znaczy: przestań to podnosić, niezależnie od tego, co wcześniej zbudowano. Jeśli nie podoba mi się tylko rozwiązanie i chcę innego, powiem to: zaproponuj inne i zostaw wniosek otwarty.
 
 ## 8. Rejestr
@@ -151,6 +159,7 @@ Werdykt dotyczy problemu w obecnym stanie. B znaczy: przestań to podnosić, nie
 - Change: <jak w raporcie>
 - Status: proposed | accepted | rejected | deferred | done
 - History: <data> proposed in reports/<plik>; <data> accepted
+- Centrala: <tylko przy wniosku ogólnym: data i plik propozycji>
 - Note: <mój powód, jeśli go podam>
 ```
 
@@ -164,7 +173,7 @@ Dla każdego przyjętego wniosku, który wymaga pracy, napisz `candidates/<id>.m
 - proponowana forma, a dla skilla jego nazwa i frazy wywołujące w moim brzmieniu;
 - sąsiednie skille albo zasady i czym ten się od nich różni;
 - jak wygląda „gotowe” i jakich zgód wymaga;
-- ostatni krok: ustaw wpis w rejestrze na `done` z datą i miejscem, w którym zmiana wylądowała.
+- ostatni krok: ustaw wpis w rejestrze na `done` z datą i miejscem, w którym zmiana wylądowała; przy wniosku ogólnym najpierw zapisz propozycję do centrali (punkt 7) i dopisz ją w linii `Centrala`.
 
 Na koniec podaj po jednej linii na każdy omówiony wniosek z werdyktem, ścieżki raportu i rejestru oraz dla każdego kandydata gotowy prompt:
 
@@ -173,3 +182,15 @@ Przeczytaj <pełna ścieżka do opisu kandydata> i zbuduj to.
 ```
 
 Nie zaczynaj budowania w tej samej turze, chyba że o to poproszę.
+
+## 10. Tryb zbiorczy w centrali
+
+Gdy pracujesz w samej centrali (w głównym folderze są `zaloz-projekt` i `wzor/`), oprócz kroków 1–9 dla jej własnych rozmów zbierasz wnioski z projektów.
+
+1. Projekty: ścieżki z `projekty.lista` centrali oraz foldery obok centrali z `.claude/centrala-wersja` albo dawnym `.claude/starter-wersja`. Z każdego czytasz tylko `.post-mortem/ledger.md`, raporty z `.post-mortem/reports/` z okna oraz propozycje w `.claude/do-centrali/` (i dawnym `.claude/do-startera/`). Projekt bez `.post-mortem/` wymieniasz w raporcie jako „bez post-mortemu” i proponujesz go tam uruchomić, gdy ma rozmowy z okna.
+2. Ten sam problem w różnych projektach ma różne identyfikatory: łącz po tym, na czym polega, nie po nazwie. Wniosek centrali powstaje, gdy problem wraca w co najmniej dwóch projektach (licz wystąpienia z ich raportów) albo gdy projekt przekazał go jako ogólny. Próg z punktów 3 i 4 dotyczy wtedy sumy, a w dowodach podajesz projekt przy każdym wystąpieniu.
+3. Werdykty projektów się liczą: `rejected` w jednym projekcie przy `accepted` w innym to sygnał, że zmiana pasuje tylko do części projektów. Wtedy proponujesz ją jako wybór w formularzu startu, a nie we wzorze dla wszystkich.
+4. Propozycje z projektów, które czekają w edytorze, wymieniasz z rekomendacją „Przejmij” albo „Pomiń”. Te już przejęte (treść jest we wzorze albo w zasadach ogólnych) sprawdzasz jak `done`: czy problem wrócił w projektach po tej dacie.
+5. Zmiana z wniosku centrali to zmiana we wzorze, w zasadach ogólnych (`skrypty/globalne/`), w skillach ogólnych albo w formularzu startu. Rejestr i raporty zostają w `.post-mortem/` centrali; identyfikator wniosku centrali może być taki jak w projekcie, a w `History` zapisujesz, z których projektów przyszły dowody.
+
+W raporcie centrali dodaj po „Zakresie” linię `- Projekty: <nazwa> (<n> wniosków), …, bez post-mortemu: <nazwy>`, a przy każdym wniosku linię `- Projekty: <nazwy>`.
