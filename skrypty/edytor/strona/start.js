@@ -85,10 +85,37 @@
 
   // Krok ekranu „Do zrobienia”: numer w kółku, tytuł, opcjonalny przycisk w nagłówku; bez spraw krótki stan
   // „Nic do zrobienia” – karta zostaje, żeby kolejność kroków była zawsze widoczna.
+  // Przycisk (i) rozwija objaśnienie kroku (teksty z makiety); rozwinięte zostają rozwinięte po odświeżeniu.
+  const OBJASNIENIA = {
+    'krok-przejmij': () => ['Zmiany zrobione poza centralą (skill poprawiony w sesji innego projektu, propozycja z ',
+      el('code', {}, '.claude/do-centrali/'), ') trafiają do centrali i do jej gita. Najpierw to, bo inaczej krok 2 nadpisze je starą wersją z centrali.'],
+    'krok-wgraj': () => ['Zasady i skille ogólne z centrali kopiowane do ', el('code', {}, '~/.claude'),
+      ', czyli do wszystkich Twoich sesji Claude Code. Poprzednia wersja odkładana jest do ', el('code', {}, '~/.claude/skille-poprzednie/'), '.'],
+    'krok-projekty': () => ['Nowy wzór centrali (zasady, skille, ustawienia) trafia do projektu jako materiał do naniesienia. '
+      + 'Na koniec, bo wzór ma już zawierać to, co przejęte w kroku 1.'],
+  };
+  const rozwiniete = new Set();
+  function objasnienie(id, tytul) {
+    const tresc = el('div', { class: 'objasnienie', id: `${id}-objasnienie`, hidden: !rozwiniete.has(id) }, OBJASNIENIA[id]());
+    const przycisk = el('button', {
+      class: 'info', type: 'button', 'aria-expanded': String(rozwiniete.has(id)), 'aria-controls': tresc.id,
+      'aria-label': `Objaśnienie: ${tytul}`, title: 'Objaśnienie',
+      onclick: () => {
+        const otwarte = tresc.hidden;
+        tresc.hidden = !otwarte;
+        przycisk.setAttribute('aria-expanded', String(otwarte));
+        if (otwarte) rozwiniete.add(id); else rozwiniete.delete(id);
+      },
+    }, 'i');
+    return [przycisk, tresc];
+  }
+
   function krok(nr, id, tytul, sprawy, przycisk = null) {
+    const [info, tresc] = objasnienie(id, tytul);
     return el('section', { class: 'krok', 'aria-labelledby': id },
       el('div', { class: 'rzad naglowek-kroku' },
-        el('h2', { id, class: 'tytul-kroku' }, el('span', { class: 'nr', 'aria-hidden': 'true' }, nr), tytul), przycisk),
+        el('div', { class: 'tytul-kroku' }, el('h2', { id }, el('span', { class: 'nr', 'aria-hidden': 'true' }, nr), tytul), info), przycisk),
+      tresc,
       sprawy.length ? el('ul', { class: 'lista-projektow' }, sprawy) : el('p', { class: 'male' }, 'Nic do zrobienia.'));
   }
   const strzalka = tekst => el('div', { class: 'strzalka-kroku male', 'aria-hidden': 'true' }, tekst);
