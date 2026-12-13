@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Wgrywanie skilli i zasad ogólnych z centrali do ~/.claude; poprzednia wersja trafia do
-# ~/.claude/skille-poprzednie/<data i czas>/. Wspólne dla ./zainstaluj-globalne (source) i edytora (komenda).
+# ~/.claude/skille-poprzednie/<data i czas>/. Wspólne dla ./wgraj-ogolne (source) i edytora (komenda).
 # Komenda: wgraj_globalne.sh <centrala> skill <nazwa> | odloz-skill <nazwa> | zasady <krotka|pelna>
 # Wypisuje stan (nowy, zmieniony, bez-zmian, odlozony, brak, wgrane, wgrane-odlozone) i, gdy coś odłożyła,
 # w drugiej linii folder z poprzednią wersją.

@@ -175,7 +175,7 @@ class TestZapisZasad(ZCentrala):
         self.assertTrue(self.czysta_centrala())
         self.assertEqual(self.w_domu("CLAUDE.md").read_text(), "# Zasady\n\n- Moje: inne.\n", "bez wgrania")
         self.assertFalse((self.dom / ".claude/skille-poprzednie").exists())
-        self.assertTrue(any("nie wgrane" in t and "zainstaluj-globalne" in t for t in w["wgrane"]), w["wgrane"])
+        self.assertTrue(any("nie wgrane" in t and "wgraj-ogolne" in t for t in w["wgrane"]), w["wgrane"])
 
     def test_wylaczona_obok_pliku_wersji_bez_wgrania(self):
         self.zapisz("zasady", "wylacz", id=KARTA)
@@ -255,7 +255,7 @@ class TestRozjazd(ZCentrala):
         self.w_domu("CLAUDE.md").write_text("moje\n")
         r = self.rozjazd()["zasady"]
         self.assertEqual((r["stan"], r["wersja"]), ("nieznana-wersja", None))
-        with self.assertRaisesRegex(M.BladUzytkownika, "zainstaluj-globalne"):
+        with self.assertRaisesRegex(M.BladUzytkownika, "wgraj-ogolne"):
             self.ed.obsluz("POST", "/api/ogolne/przywroc", {}, {"rodzaj": "zasady"})
         self.assertEqual(self.w_domu("CLAUDE.md").read_text(), "moje\n")
 

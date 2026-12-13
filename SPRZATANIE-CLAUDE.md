@@ -1,6 +1,6 @@
 # Sprzątanie `~/.claude` po dawnej paczce `/instaluj`
 
-**Dlaczego:** dawna paczka kopiowała skille, hooki i zasady do `~/.claude`, czyli do wszystkich projektów naraz. Od 2026-11-30 ogólne skille centrali też są w `~/.claude/skills` (kopiuje je `./zainstaluj-globalne`), ale hooki i zasady pracy są w projektach. Gdy zostawisz stare hooki, każdy (automat uruchamiany przy narzędziu, np. blokada gita) działa dwa razy, a stare zasady z `~/.claude/CLAUDE.md` mieszają się z zasadami projektu.
+**Dlaczego:** dawna paczka kopiowała skille, hooki i zasady do `~/.claude`, czyli do wszystkich projektów naraz. Od 2026-11-30 ogólne skille centrali też są w `~/.claude/skills` (kopiuje je `./wgraj-ogolne`), ale hooki i zasady pracy są w projektach. Gdy zostawisz stare hooki, każdy (automat uruchamiany przy narzędziu, np. blokada gita) działa dwa razy, a stare zasady z `~/.claude/CLAUDE.md` mieszają się z zasadami projektu.
 
 Te kroki wykonujesz sam, w terminalu i w edytorze. Agent nie robi tego za Ciebie, bo zmienia to konfigurację wszystkich Twoich projektów.
 
@@ -18,12 +18,12 @@ Ostrzeżenie `Cannot stat: No such file or directory` („nie można odczytać: 
 
 | Co | Co zrobić | Dlaczego |
 |---|---|---|
-| Skille z paczki w `~/.claude/skills/` | Zastąpić aktualnymi: `./zainstaluj-globalne` (stare wersje odłoży do `~/.claude/skille-poprzednie/`); `nowy-projekt` usunąć | Ogólne skille centrali żyją w `~/.claude/skills`; `nowy-projekt` jest tylko w projektach |
+| Skille z paczki w `~/.claude/skills/` | Zastąpić aktualnymi: `./wgraj-ogolne` (stare wersje odłoży do `~/.claude/skille-poprzednie/`); `nowy-projekt` usunąć | Ogólne skille centrali żyją w `~/.claude/skills`; `nowy-projekt` jest tylko w projektach |
 | Hooki `~/.claude/hooks/blokada-gita.js` i `formatuj.js` | Usunąć | Centrala ma blokadę gita w `.claude/hooks/` projektu, a formatowania po edycji już nie używa |
 | Wpisy `hooks` w `~/.claude/settings.json` | Usunąć ręcznie (krok 4) | Bez plików hooków dawałyby błędy, z plikami działałyby podwójnie |
-| Zasady w `~/.claude/CLAUDE.md` | Zastąpić wersją z centrali: `./zainstaluj-globalne`, wybór 1 (krótka) albo 2 (Twoja pełna) – krok 5 | Zasady paczki są w `CLAUDE.md` każdego projektu. Obie wersje centrali mówią, co przy sprzeczności z projektem: krótka – wygrywa projekt, pełna – agent pyta kartą; stare zasady paczki tego nie mówią i mieszałyby się z wyborami z formularza startu |
+| Zasady w `~/.claude/CLAUDE.md` | Zastąpić wersją z centrali: `./wgraj-ogolne`, wybór 1 (krótka) albo 2 (Twoja pełna) – krok 5 | Zasady paczki są w `CLAUDE.md` każdego projektu. Obie wersje centrali mówią, co przy sprzeczności z projektem: krótka – wygrywa projekt, pełna – agent pyta kartą; stare zasady paczki tego nie mówią i mieszałyby się z wyborami z formularza startu |
 | Własne zasady w `~/.claude/CLAUDE.md` (spoza paczki) | Przenieść do `wzor/CLAUDE.md` centrali albo do `CLAUDE.md` konkretnego projektu | Wtedy trafią tylko tam, gdzie mają działać |
-| Własne skille w `~/.claude/skills/` | Zostają albo trafiają do `skrypty/globalne/skills/` centrali | Wtedy `./zainstaluj-globalne` przeniesie je na inny komputer |
+| Własne skille w `~/.claude/skills/` | Zostają albo trafiają do `skrypty/globalne/skills/` centrali | Wtedy `./wgraj-ogolne` przeniesie je na inny komputer |
 | `~/.claude/MOJA-KONFIGURACJA.md` | Zastąpić wersją `skrypty/globalne/MOJA-KONFIGURACJA.md` (krok 5) | Opisuje globalną instalację, której już nie ma |
 | `attribution` w `settings.json` | Może zostać | Tylko wyłącza podpis Claude w commitach, niczego nie dubluje |
 | Dane logowania, `projects/` (rozmowy i pamięć), `plugins/`, sesje i historia, `~/.claude.json`, pozostałe klucze `settings.json` | Nie ruszać | To Twoje konto, rozmowy i ustawienia aplikacji, a nie paczka |
@@ -39,7 +39,7 @@ ls ~/.claude/skills ~/.claude/hooks
 Skille: aktualne wersje z centrali (w folderze centrali; na pytanie o zasady ogólne naciśnij Enter, zasady są w kroku 5), potem stary `nowy-projekt` (zapyta o potwierdzenie):
 
 ```bash
-./zainstaluj-globalne
+./wgraj-ogolne
 ```
 
 ```bash
@@ -65,7 +65,7 @@ python3 -m json.tool ~/.claude/settings.json > /dev/null && echo "settings.json 
 W `~/.claude/CLAUDE.md` przenieś własne zasady w wybrane miejsce. Potem wgraj zasady z centrali (w folderze centrali; wybierz 1 – krótka albo 2 – Twoja pełna; obecny plik skrypt odłoży do `~/.claude/skille-poprzednie/`):
 
 ```bash
-./zainstaluj-globalne
+./wgraj-ogolne
 ```
 
 Mapę konfiguracji zastąp wersją z centrali (stary plik zostaje obok z datą):

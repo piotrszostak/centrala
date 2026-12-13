@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Kopiuje skille globalne centrali (skrypty/globalne/skills/) do ~/.claude/skills/.
+# Zmieniony skill o tej samej nazwie odkłada do ~/.claude/skille-poprzednie/<data i czas>/; innych skilli nie rusza.
+# Zakłada dowiązanie ~/.local/bin/przejmij-ogolne (komenda zwrotna, z dowolnego folderu).
+# Pyta, którą wersję zasad ogólnych wgrać do ~/.claude/CLAUDE.md (krótka dla innych albo pełna osobista);
+# Enter albo brak odpowiedzi zostawia obecne, poprzednie zasady odkłada obok skilli. Wybór zapamiętuje
+# w zasady-globalne.wybor (poza gitem): edytor wgrywa potem tę wersję po każdej zmianie zasad.
+# Kopiowanie i odkładanie robi skrypty/wgraj_globalne.sh, z którego korzysta też edytor.
+# Dopisuje w ~/.claude/settings.json odczyt ~/.claude/skills i ~/.claude/projects dla sandboxa projektów.
+# Użycie: ./wgraj-ogolne
+set -euo pipefail
+
+CENTRALA="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=skrypty/wgraj_globalne.sh
+source "$CENTRALA/skrypty/wgraj_globalne.sh"
+ZRODLO="$CENTRALA/skrypty/globalne/skills"
+CEL="$HOME/.claude/skills"
+ODLOZONE="$HOME/.claude/skille-poprzednie/$(date +%F-%H%M%S)"
+
+# Pytanie na początku: zła odpowiedź kończy skrypt, zanim cokolwiek zmieni.
+ZASADY="$HOME/.claude/CLAUDE.md"
+echo "Zasady ogólne do $ZASADY: 1 – krótka wersja dla innych, 2 – Twoja pełna (osobiste), Enter – zostaw obecne."
+WYBOR=""
+read -r -p "Wybór [1/2/Enter]: " WYBOR || true
+echo
+case "$WYBOR" in
+  1) WERSJA=krotka ZASADY_NAZWA="krótka" ;;
+  2) WERSJA=pelna ZASADY_NAZWA="pełna" ;;
+  "") WERSJA="" ;;
+  *) echo "Nieznany wybór „$WYBOR”: nic nie zmieniono. Wpisz 1, 2 albo naciśnij Enter." >&2; exit 1 ;;
+esac
+
+mkdir -p -- "$CEL"
+NOWE=() ZMIENIONE=() BEZ_ZMIAN=()
+for folder in "$ZRODLO"/*/; do
+  nazwa="$(basename -- "$folder")"
+  case "$(wgraj_skill "$folder" "$CEL" "$ODLOZONE")" in
+    nowy) NOWE+=("$nazwa") ;;
+    zmieniony) ZMIENIONE+=("$nazwa") ;;
+    *) BEZ_ZMIAN+=("$nazwa") ;;
+  esac
+done
+
+ZASADY_WYNIK="CLAUDE.md: zostawione bez zmian (nie wybrano wersji)."
+if [ -n "$WERSJA" ]; then
+  echo "$WERSJA" >"$(plik_wyboru "$CENTRALA")"
+  case "$(wgraj_zasady "$(plik_zasad "$CENTRALA" "$WERSJA")" "$ZASADY" "$ODLOZONE")" in
+    bez-zmian) ZASADY_WYNIK="CLAUDE.md: już ta wersja, bez zmian." ;;
+    wgrane) ZASADY_WYNIK="CLAUDE.md: wgrana wersja $ZASADY_NAZWA." ;;
+    *) ZASADY_WYNIK="CLAUDE.md: wgrana wersja $ZASADY_NAZWA. Poprzednie zasady w $ODLOZONE/CLAUDE.md" ;;
+  esac
+fi
+
+# Sandbox projektu czyta ~/.claude tylko z wyjątkiem w ustawieniach globalnych (allowRead projektu aplikacja
+# desktopowa pomija): skille z plikami i rozmowy dla /post-mortem. Reszta ustawień zostaje.
+USTAWIENIA="$HOME/.claude/settings.json"
+python3 -I - "$USTAWIENIA" <<'PY'
+import json, os, sys
+plik = sys.argv[1]
+s = json.load(open(plik, encoding="utf-8")) if os.path.exists(plik) else {}
+lista = s.setdefault("sandbox", {}).setdefault("filesystem", {}).setdefault("allowRead", [])
+nowe = [x for x in ("~/.claude/skills", "~/.claude/projects") if x not in lista]
+if nowe or not os.path.exists(plik):
+    lista += nowe
+    with open(plik, "w", encoding="utf-8") as f:
+        f.write(json.dumps(s, ensure_ascii=False, indent=2) + "\n")
+    print(f"{plik}: odczyt {', '.join(nowe)} dla sandboxa projektów")
+PY
+
+# Komenda zwrotna z dowolnego folderu: zmiany skilli z ~/.claude do centrali.
+BIN="$HOME/.local/bin"
+mkdir -p -- "$BIN"
+if [ "$(readlink -- "$BIN/przejmij-ogolne" 2>/dev/null)" != "$CENTRALA/przejmij-ogolne" ]; then
+  ln -sfn -- "$CENTRALA/przejmij-ogolne" "$BIN/przejmij-ogolne"
+  echo "Komenda przejmij-ogolne: $BIN/przejmij-ogolne"
+fi
+case ":$PATH:" in *":$BIN:"*) ;; *) echo "Uwaga: $BIN nie jest w PATH; dopisz go, żeby przejmij-ogolne działało z każdego folderu." ;; esac
+
+[ "${#NOWE[@]}" -eq 0 ] || printf 'Nowe w %s: %s\n' "$CEL" "${NOWE[*]}"
+[ "${#ZMIENIONE[@]}" -eq 0 ] || printf 'Podmienione: %s (poprzednie wersje w %s)\n' "${ZMIENIONE[*]}" "$ODLOZONE"
+[ "${#BEZ_ZMIAN[@]}" -eq 0 ] || printf 'Już aktualne, bez zmian: %s\n' "${BEZ_ZMIAN[*]}"
+echo "$ZASADY_WYNIK"
+echo "Nowa sesja Claude Code zobaczy zmiany."

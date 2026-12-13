@@ -565,7 +565,7 @@ const Edytor = (() => {
     'nie-wgrany': 'jest w centrali, ale nie ma go w ~/.claude/skills',
     'tylko-w-claude': 'jest tylko w ~/.claude/skills, nie z centrali',
     'nie-wgrane': 'brak ~/.claude/CLAUDE.md',
-    'nieznana-wersja': 'treść ~/.claude/CLAUDE.md nie pasuje ani do krótkiej, ani do pełnej wersji z centrali, a wybór wersji nie jest zapamiętany (./zainstaluj-globalne go zapisze); „Przejmij” zapisze ją jako pełną',
+    'nieznana-wersja': 'treść ~/.claude/CLAUDE.md nie pasuje ani do krótkiej, ani do pełnej wersji z centrali, a wybór wersji nie jest zapamiętany (./wgraj-ogolne go zapisze); „Przejmij” zapisze ją jako pełną',
   };
   const przejmij = (rodzaj, id) => zapisz(stan.ogolne.id, 'przejmij', id ? { id } : {});
   async function przywroc(rodzaj, id, opis) {
