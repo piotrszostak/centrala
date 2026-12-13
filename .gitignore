@@ -4,4 +4,6 @@ _prototyp/
 projekty.lista
 zasady-globalne.wybor
 .edytor-pominiete.json
+.edytor-audyt.json
+.edytor-audyt.json.tmp
 .claude/worktrees/

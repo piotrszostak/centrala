@@ -1,6 +1,7 @@
 // Ekran główny „Do zrobienia”: trzy kroki po kolei. „1. Przejmij do centrali” – zmiany z ~/.claude i z projektów
 // oraz propozycje projektów, „2. Wgraj do ~/.claude” – ogólne nowsze w centrali (te same pozycje z kierunkiem
 // „do-claude”), „3. Aktualizuj projekty” – projekty w tyle za centralą z „Aktualizuj” i „Aktualizuj wszystkie”.
+// Pod nimi osobna karta „Dopasuj poziom projektów” z audytu poziomu (audyt.js).
 'use strict';
 (() => {
   const { el, api, komunikat, kolorujRoznice } = Edytor;
@@ -95,6 +96,10 @@
       ', czyli do wszystkich Twoich sesji Claude Code. Poprzednia wersja odkładana jest do ', el('code', {}, '~/.claude/skille-poprzednie/'), '.'],
     'krok-projekty': () => ['Nowy wzór centrali (zasady, skille, ustawienia) trafia do projektu jako materiał do naniesienia. '
       + 'Na koniec, bo wzór ma już zawierać to, co przejęte w kroku 1.'],
+    'krok-poziom': () => ['Edytor porównuje poziom wpływu Claude\'a na komputer z tym, jak projekt naprawdę pracuje: '
+      + 'z jego ustawień i z rozmów Claude Code z ostatnich 30 dni (czyta je tylko na tym komputerze, z ',
+    el('code', {}, '~/.claude/projects'), '). „Za ciasny” – dużo pytań o zgodę albo powtarzające się blokady sandboksa; '
+      + '„za luźny” – poziom daje więcej, niż projekt używa. Niezależne od kroków 1–3.'],
   };
   const rozwiniete = new Set();
   function objasnienie(id, tytul) {
@@ -112,13 +117,13 @@
     return [przycisk, tresc];
   }
 
-  function krok(nr, id, tytul, sprawy, przycisk = null) {
+  function krok(nr, id, tytul, sprawy, przycisk = null, pusto = 'Nic do zrobienia.') {
     const [info, tresc] = objasnienie(id, tytul);
     return el('section', { class: 'krok', 'aria-labelledby': id },
       el('div', { class: 'rzad naglowek-kroku' },
         el('div', { class: 'tytul-kroku' }, el('h2', { id }, el('span', { class: 'nr', 'aria-hidden': 'true' }, nr), tytul), info), przycisk),
       tresc,
-      sprawy.length ? el('ul', { class: 'lista-projektow' }, sprawy) : el('p', { class: 'male' }, 'Nic do zrobienia.'));
+      sprawy.length ? el('ul', { class: 'lista-projektow' }, sprawy) : el('p', { class: 'male' }, pusto));
   }
   const strzalka = tekst => el('div', { class: 'strzalka-kroku male', 'aria-hidden': 'true' }, tekst);
   const zmian = n => (n === 1 ? 'zmianę'
@@ -163,7 +168,18 @@
       strzalka('↓ na koniec'),
       krok(3, 'krok-projekty', 'Aktualizuj projekty', kolejne.map(m => wierszProjektu(m, stany[m.id])),
         doZrobienia.length > 1 ? el('button', { class: 'glowny', onclick: () => Edytor.aktualizacja.aktualizujWszystkie(doZrobienia) },
-          `Aktualizuj wszystkie (${doZrobienia.length})`) : null));
+          `Aktualizuj wszystkie (${doZrobienia.length})`) : null),
+      ...krokPoziomu(miejsca));
+  }
+
+  // Audyt poziomu (audyt.js): osobna karta pod krokami 1–3, z tarczą zamiast numeru, bo nie zależy od nich.
+  function krokPoziomu(miejsca) {
+    const A = Edytor.audyt;
+    if (!A) return [];
+    const s = A.stan();
+    return [strzalka('↓ osobno'),
+      krok(ikona('tarcza'), 'krok-poziom', 'Dopasuj poziom projektów', A.wiersze(miejsca), null,
+        s.gotowe ? 'Nic do zrobienia: poziomy pasują albo za mało rozmów do oceny.' : 'Audyt liczy się w tle…')];
   }
 
   // Projekty ze sprawą w kroku 3: w tyle za centralą albo bez znanej wersji centrali (do jednorazowego dopasowania).
@@ -183,16 +199,21 @@
     kontener.replaceChildren(...[ // replaceChildren wstawia null jako tekst „null”
       el('section', { class: 'krok', 'aria-labelledby': 'krok-projekt' },
         el('div', { class: 'rzad naglowek-kroku' }, el('h2', { id: 'krok-projekt' }, m.nazwa),
-          Edytor.poziom ? Edytor.poziom.plakietka(m) : null),
+          // plakietka poziomu i obok werdykt audytu poziomu (audyt.js)
+          el('div', { class: 'rzad plakietki-projektu' }, Edytor.poziom ? Edytor.poziom.plakietka(m) : null,
+            Edytor.audyt ? Edytor.audyt.plakietka(m) : null)),
         el('div', { class: 'male' }, el('code', {}, m.sciezka)),
         el('ul', { class: 'lista-projektow' }, wierszProjektu(m, Edytor.aktualizacja.stany()[m.id]))),
+      Edytor.audyt && Edytor.audyt.werdykt(m) ? el('section', { class: 'krok', 'aria-labelledby': 'krok-projekt-poziom' },
+        el('h2', { id: 'krok-projekt-poziom' }, 'Audyt poziomu'),
+        el('ul', { class: 'lista-projektow' }, Edytor.audyt.wiersz(m))) : null,
       zmiany.length ? el('section', { class: 'krok', 'aria-labelledby': 'krok-projekt-zmiany' },
         el('h2', { id: 'krok-projekt-zmiany' }, 'Do przejęcia do centrali'),
         el('ul', { class: 'lista-projektow' }, zmiany.map(wierszZmiany))) : null].filter(Boolean));
   }
 
-  // Licznik „Do zrobienia” w pasku bocznym: tyle spraw, ile wierszy w trzech krokach.
-  Edytor.doZrobienia = miejsca => pozycje.length + sprawyProjektow(miejsca).length;
+  // Licznik „Do zrobienia” w pasku bocznym: tyle spraw, ile wierszy w krokach (z audytem poziomu).
+  Edytor.doZrobienia = miejsca => pozycje.length + sprawyProjektow(miejsca).length + (Edytor.audyt ? Edytor.audyt.ile(miejsca) : 0);
   Edytor.widoki.start = { rysuj };
   Edytor.widoki.projekt = { rysuj: rysujProjekt, ustaw: ({ miejsce }) => { wybrany = miejsce; } };
 })();

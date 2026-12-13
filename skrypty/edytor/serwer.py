@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import aktualizacja
+import audyt
 import polecane
 import centrala as zmiany_centrali
 import globalne
@@ -64,6 +65,7 @@ class Edytor:
         self.haslo = secrets.token_urlsafe(24)
         self.dziennik = M.Dziennik()
         self.blokada = threading.Lock()
+        self.audyt = audyt.Audyt(self.centrala, self.dom)  # audyt poziomu projektów: liczony w tle
 
     def miejsca(self):
         return M.znajdz(self.centrala, self.baza, self.lista)
@@ -115,6 +117,8 @@ class Edytor:
             return polecane.obsluz(self, metoda, czesci[1:], dane, miejsca)
         if czesci[:1] == ["centrala"]:  # krok „1 Przejmij do centrali”: zmiany do przejęcia do centrali
             return zmiany_centrali.obsluz(self, metoda, czesci[1:], dane, miejsca)
+        if czesci[:1] == ["audyt"]:  # audyt poziomu projektów z rozmów Claude Code
+            return audyt.obsluz(self, metoda, czesci[1:], dane, miejsca)
         if czesci[:1] == ["aktualizacja"]:  # aktualizacja projektu z centrali
             return aktualizacja.obsluz(self, metoda, czesci[1:], zapytanie, dane, miejsca)
         if len(czesci) != 2 or czesci[0] not in RODZAJE:
@@ -239,6 +243,7 @@ def uruchom(centrala, baza, port=0, przegladarka=True, srodowisko=os.environ, li
     port = serwer.server_address[1]
     serwer.RequestHandlerClass = handler(edytor, port)
     adres = f"http://127.0.0.1:{port}/#{edytor.haslo}"
+    edytor.audyt.start(edytor.miejsca())  # w tle: strona pokaże wynik, gdy będzie gotowy
     return serwer, edytor, adres
 
 

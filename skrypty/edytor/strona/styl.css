@@ -160,6 +160,8 @@ tr.wiersz-projektu:focus-visible { outline: 2px solid var(--akcent); outline-off
 .tabela-poziomow td { vertical-align: middle; }
 .komorka-poziomu { display: flex; flex-wrap: wrap; gap: var(--odstep-2) var(--odstep-4); align-items: center; }
 .komorka-poziomu .plakietka-poziomu { margin-top: 0; }
+.rzad.plakietki-projektu { margin-top: 0; gap: var(--odstep-3); }
+.plakietki-projektu .plakietka-poziomu { margin-top: 0; }
 .s-niezacommitowane { background: var(--tlo-czerwone); color: var(--czerwony); }
 .zapis-poziomu { border: 1px solid var(--zolty); border-radius: var(--zaokraglenie-karty); padding: var(--odstep-4) var(--odstep-5); margin: var(--odstep-4) 0; }
 .zapis-poziomu p { margin: 0 0 var(--odstep-3); }

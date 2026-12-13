@@ -190,5 +190,5 @@
     ustaw: ({ projekt = null }) => { widok.projekt = projekt; widok.zostaw = false; },
     przyZamknieciu: () => { widok.projekt = null; widok.zostaw = false; zaznaczWiersz(); },
   };
-  Edytor.poziom = { plakietka };
+  Edytor.poziom = { plakietka, wynik }; // wynik: też po naprawie z audytu poziomu (audyt.js)
 })();
