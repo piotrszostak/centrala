@@ -7,12 +7,12 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const STARTER = path.resolve(__dirname, '..');
-const SKRYPT = path.join(STARTER, 'zaloz-projekt');
-const BEZ_IZOLACJI = path.join(STARTER, 'skrypty', 'ustawienia-bez-izolacji.json');
-const KONTENER = path.join(STARTER, 'skrypty', 'ustawienia-kontener.json');
-const SWOBODNIE = path.join(STARTER, 'skrypty', 'ustawienia-swobodnie.json');
-const POZIOMY = path.join(STARTER, 'skrypty', 'poziomy.sh');
+const CENTRALA = path.resolve(__dirname, '..');
+const SKRYPT = path.join(CENTRALA, 'zaloz-projekt');
+const BEZ_IZOLACJI = path.join(CENTRALA, 'skrypty', 'ustawienia-bez-izolacji.json');
+const KONTENER = path.join(CENTRALA, 'skrypty', 'ustawienia-kontener.json');
+const SWOBODNIE = path.join(CENTRALA, 'skrypty', 'ustawienia-swobodnie.json');
+const POZIOMY = path.join(CENTRALA, 'skrypty', 'poziomy.sh');
 
 function git(dir, ...args) {
   const r = spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8' });
@@ -25,13 +25,13 @@ function srodowisko() {
   // Autor z własnego ~/.gitconfig testu: skrypt czyta go z konfiguracji gita, nie ze zmiennych GIT_AUTHOR_*.
   const gitconfig = path.join(tmp, 'gitconfig');
   fs.writeFileSync(gitconfig, '[user]\n\tname = Test\n\temail = test@example.com\n[init]\n\tdefaultBranch = main\n');
-  // Atrapy plików kontenera (przygotowuje je osobna część startera, skrypty/kontener/).
+  // Atrapy plików kontenera (przygotowuje je osobna część centrali, skrypty/kontener/).
   const kontener = path.join(tmp, 'kontener');
   fs.mkdirSync(kontener);
   fs.writeFileSync(path.join(kontener, 'claude-w-kontenerze'), '#!/bin/sh\necho atrapa\n');
   fs.writeFileSync(path.join(kontener, 'Containerfile'), 'FROM atrapa\n');
   const env = { ...process.env, GIT_CONFIG_GLOBAL: gitconfig, PROJEKTY_DIR: path.join(tmp, 'baza'),
-    PROJEKTY_LISTA: path.join(tmp, 'projekty.lista'), STARTER_KONTENER: kontener };
+    PROJEKTY_LISTA: path.join(tmp, 'projekty.lista'), CENTRALA_KONTENER: kontener };
   return { tmp, env };
 }
 
@@ -56,7 +56,7 @@ function folderZPlikami(tmp, nazwa, pliki, zGitem = false) {
 }
 
 const czytaj = (...p) => fs.readFileSync(path.join(...p), 'utf8');
-const projektJs = dir => JSON.parse(czytaj(dir, '.starter/formularz/projekt.js').replace(/^window\.STARTER_PROJECT = /, '').replace(/;\s*$/, ''));
+const projektJs = dir => JSON.parse(czytaj(dir, '.centrala/formularz/projekt.js').replace(/^window\.CENTRALA_PROJECT = /, '').replace(/;\s*$/, ''));
 const sledzone = dir => git(dir, 'ls-files').split('\n').filter(Boolean);
 
 test('sama nazwa zakłada nowy folder w bazie z pełnym wzorem i izolacją', () => {
@@ -70,13 +70,13 @@ test('sama nazwa zakłada nowy folder w bazie z pełnym wzorem i izolacją', () 
   assert.ok(fs.existsSync(path.join(dir, 'zbuduj')));
   assert.strictEqual(JSON.parse(czytaj(dir, '.claude/settings.json')).sandbox.enabled, true);
   assert.deepStrictEqual(projektJs(dir), { name: 'nowa-apka', path: dir, level: 'izolacja', levelName: 'Izolacja', isolation: true,
-    hadCode: false, hadClaudeMd: false, hadStarter: false,
-    starterVersion: projektJs(dir).starterVersion });
-  assert.ok(fs.existsSync(path.join(dir, '.starter/formularz/katalog.js')));
-  assert.strictEqual(czytaj(dir, '.starter/.gitignore'), '*\n');
+    hadCode: false, hadClaudeMd: false, hadCentrala: false,
+    centralaVersion: projektJs(dir).centralaVersion });
+  assert.ok(fs.existsSync(path.join(dir, '.centrala/formularz/katalog.js')));
+  assert.strictEqual(czytaj(dir, '.centrala/.gitignore'), '*\n');
   assert.strictEqual(git(dir, 'config', 'core.hooksPath').trim(), '.githooks');
-  assert.match(git(dir, 'log', '--format=%s'), /Start projektu ze startera/);
-  assert.ok(!sledzone(dir).some(p => p.startsWith('.starter/')));
+  assert.match(git(dir, 'log', '--format=%s'), /Start projektu z centrali/);
+  assert.ok(!sledzone(dir).some(p => p.startsWith('.centrala/')));
   assert.strictEqual(git(dir, 'status', '--porcelain'), '');
   assert.ok(czytaj(env.PROJEKTY_LISTA).split('\n').includes(dir));
   assert.match(r.stdout, /Wpływ Claude'a na komputer: 1\. Izolacja\./);
@@ -130,7 +130,7 @@ test('poziom 4 bez terminala i bez --ogolne: odmowa, folder nie powstaje', () =>
   const dir = path.join(tmp, 'bez-ogolnych');
   const r = uruchom(env, dir, '--poziom', 'kontener');
   assert.notStrictEqual(r.status, 0);
-  assert.match(r.stderr, /--ogolne starter-krotkie/);
+  assert.match(r.stderr, /--ogolne centrala-krotkie/);
   assert.ok(!fs.existsSync(dir));
   assert.match(uruchom(env, dir, '--poziom', 'kontener', '--ogolne', 'zle').stderr, /nieznane źródło ogólnych/);
 });
@@ -138,9 +138,9 @@ test('poziom 4 bez terminala i bez --ogolne: odmowa, folder nie powstaje', () =>
 test('poziom 4 (kontener): własny zestaw ustawień, pliki kontenera w projekcie i w commicie startu', () => {
   const { tmp, env } = srodowisko();
   const dir = path.join(tmp, 'w-kontenerze');
-  // Katalog domowy nad starterem: ścieżka startera w pliku ogólnych od katalogu domowego.
-  const dom = path.dirname(fs.realpathSync(STARTER));
-  const r = uruchom({ ...env, HOME: dom }, dir, '--poziom', 'kontener', '--ogolne', 'starter-pelne');
+  // Katalog domowy nad centralą: ścieżka centrali w pliku ogólnych od katalogu domowego.
+  const dom = path.dirname(fs.realpathSync(CENTRALA));
+  const r = uruchom({ ...env, HOME: dom }, dir, '--poziom', 'kontener', '--ogolne', 'centrala-pelne');
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.deepStrictEqual(JSON.parse(czytaj(dir, '.claude/settings.json')), JSON.parse(czytaj(KONTENER)));
   assert.strictEqual(czytaj(dir, 'claude-w-kontenerze'), '#!/bin/sh\necho atrapa\n');
@@ -151,15 +151,15 @@ test('poziom 4 (kontener): własny zestaw ustawień, pliki kontenera w projekcie
   assert.ok(sledzone(dir).includes('.claude/kontener/ogolne'));
   assert.ok(sledzone(dir).includes('.claude/poziom'));
   assert.match(czytaj(dir, '.claude/poziom'), /^kontener$/m);
-  assert.match(czytaj(dir, '.claude/kontener/ogolne'), new RegExp(`^ZRODLO=starter-pelne\nSTARTER=~/${path.basename(STARTER)}\n`, 'm'));
+  assert.match(czytaj(dir, '.claude/kontener/ogolne'), new RegExp(`^ZRODLO=centrala-pelne\nCENTRALA=~/${path.basename(CENTRALA)}\n`, 'm'));
   assert.strictEqual(git(dir, 'status', '--porcelain'), '');
   assert.deepStrictEqual([projektJs(dir).level, projektJs(dir).levelName, projektJs(dir).isolation], ['kontener', 'Kontener', false]);
   assert.match(r.stdout, /\.\/claude-w-kontenerze/);
 });
 
-test('poziom 4 bez plików kontenera w starterze: czytelny błąd, nic nie zostaje', () => {
+test('poziom 4 bez plików kontenera w centrali: czytelny błąd, nic nie zostaje', () => {
   const { tmp, env } = srodowisko();
-  fs.rmSync(path.join(env.STARTER_KONTENER, 'Containerfile'));
+  fs.rmSync(path.join(env.CENTRALA_KONTENER, 'Containerfile'));
   const dir = path.join(tmp, 'bez-kontenera');
   const r = uruchom(env, dir, '--poziom', '4');
   assert.notStrictEqual(r.status, 0);
@@ -188,14 +188,14 @@ test('nieznany poziom: odmowa', () => {
 });
 
 // Treść pliku .claude/kontener/ogolne prosto z skrypty/poziomy.sh, z wybranym katalogiem domowym.
-function trescOgolnych(starter, dom) {
-  const r = spawnSync('bash', ['-c', `. "${POZIOMY}"; tresc_ogolnych brak "$1"`, '-', starter],
+function trescOgolnych(centrala, dom) {
+  const r = spawnSync('bash', ['-c', `. "${POZIOMY}"; tresc_ogolnych brak "$1"`, '-', centrala],
     { encoding: 'utf8', env: { ...process.env, HOME: dom } });
   assert.strictEqual(r.status, 0, r.stderr);
-  return r.stdout.match(/^STARTER=(.*)$/m)[1];
+  return r.stdout.match(/^CENTRALA=(.*)$/m)[1];
 }
 
-test('plik ogólnych: starter pod katalogiem domowym od ~, poza nim bezwzględnie', () => {
+test('plik ogólnych: centrala pod katalogiem domowym od ~, poza nim bezwzględnie', () => {
   assert.strictEqual(trescOgolnych('/home/ala/sandbox/centrala', '/home/ala'), '~/sandbox/centrala');
   assert.strictEqual(trescOgolnych('/home/ala/sandbox/centrala', '/home/ala/'), '~/sandbox/centrala');
   assert.strictEqual(trescOgolnych('/home/ala', '/home/ala'), '~');
@@ -261,11 +261,11 @@ test('folder z kodem bez gita: własne pliki nietknięte i poza commitem', () =>
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.strictEqual(czytaj(dir, 'CLAUDE.md'), 'moje zasady\n');
   assert.strictEqual(czytaj(dir, '.gitignore'), 'node_modules/\n');
-  assert.match(czytaj(dir, '.starter/wzor/CLAUDE.md'), /^# z kodem$/m);
+  assert.match(czytaj(dir, '.centrala/wzor/CLAUDE.md'), /^# z kodem$/m);
   const pj = projektJs(dir);
   assert.strictEqual(pj.hadCode, true);
   assert.strictEqual(pj.hadClaudeMd, true);
-  assert.strictEqual(pj.hadStarter, false);
+  assert.strictEqual(pj.hadCentrala, false);
   assert.deepStrictEqual(sledzone(dir), []);
   assert.match(r.stdout, /Bez commita: dodane pliki/);
   assert.match(r.stdout, /nie jest w gicie/);
@@ -279,9 +279,31 @@ test('czyste repozytorium z własnymi ustawieniami: zostają, podpowiedź o zabe
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.strictEqual(czytaj(dir, '.claude/settings.json'), wlasne);
   assert.match(r.stdout, /zabezpiecz-projekt ".*" --poziom izolacja/);
-  assert.strictEqual(projektJs(dir).hadStarter, true);
+  assert.strictEqual(projektJs(dir).hadCentrala, true);
   assert.strictEqual(git(dir, 'log', '--format=%s').trim(), 'start');
   assert.match(git(dir, 'status', '--porcelain'), /^\?\? CLAUDE\.md$/m);
+});
+
+test('projekt sprzed zmiany nazwy na „centrala”: .claude/starter-wersja i niedokończony .starter/ rozpoznane', () => {
+  const { tmp, env } = srodowisko();
+  const dawny = folderZPlikami(tmp, 'dawny', { 'README.md': 'x\n', '.claude/starter-wersja': '0123456789abcdef0123456789abcdef01234567\n' }, true);
+  const r = uruchom(env, dawny, '--izolacja');
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.strictEqual(projektJs(dawny).hadCentrala, true);
+
+  const zaczete = folderZPlikami(tmp, 'zaczete-dawniej', { '.starter/x': '' });
+  const o = uruchom(env, zaczete, '--poziom', 'izolacja');
+  assert.notStrictEqual(o.status, 0);
+  assert.match(o.stderr, /\.starter już istnieje/);
+  assert.deepStrictEqual(fs.readdirSync(zaczete), ['.starter']);
+});
+
+test('dawne nazwy źródła ogólnych (--ogolne starter-krotkie) dają nowe', () => {
+  const { tmp, env } = srodowisko();
+  const dir = path.join(tmp, 'dawne-ogolne');
+  const r = uruchom(env, dir, '--poziom', 'kontener', '--ogolne', 'starter-krotkie');
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.match(czytaj(dir, '.claude/kontener/ogolne'), /^ZRODLO=centrala-krotkie$/m);
 });
 
 test('istniejąca lista: komentarze i inne wpisy zostają, bez powtórek', () => {
@@ -289,7 +311,7 @@ test('istniejąca lista: komentarze i inne wpisy zostają, bez powtórek', () =>
   fs.writeFileSync(env.PROJEKTY_LISTA, '# moje\n/inny/projekt\n');
   const dir = path.join(tmp, 'p1');
   assert.strictEqual(uruchom(env, dir, '--poziom', '2').status, 0);
-  fs.rmSync(path.join(dir, '.starter'), { recursive: true });
+  fs.rmSync(path.join(dir, '.centrala'), { recursive: true });
   assert.strictEqual(uruchom(env, dir, '--poziom', '2').status, 0);
   assert.strictEqual(czytaj(env.PROJEKTY_LISTA), `# moje\n/inny/projekt\n${dir}\n`);
 });
@@ -301,15 +323,15 @@ test('odmowy niczego nie zmieniają', () => {
   let r = uruchom(env, brudne, '--poziom', 'izolacja');
   assert.notStrictEqual(r.status, 0);
   assert.match(r.stderr, /niezacommitowane/);
-  assert.ok(!fs.existsSync(path.join(brudne, '.starter')));
+  assert.ok(!fs.existsSync(path.join(brudne, '.centrala')));
 
-  const zaczete = folderZPlikami(tmp, 'zaczete', { '.starter/x': '' });
+  const zaczete = folderZPlikami(tmp, 'zaczete', { '.centrala/x': '' });
   r = uruchom(env, zaczete, '--poziom', 'izolacja');
   assert.match(r.stderr, /już istnieje/);
-  assert.deepStrictEqual(fs.readdirSync(zaczete), ['.starter']);
+  assert.deepStrictEqual(fs.readdirSync(zaczete), ['.centrala']);
 
-  r = uruchom(env, path.join(STARTER, 'wzor'), '--poziom', 'izolacja');
-  assert.match(r.stderr, /w starterze/);
+  r = uruchom(env, path.join(CENTRALA, 'wzor'), '--poziom', 'izolacja');
+  assert.match(r.stderr, /w centrali/);
 
   const wewnatrz = path.join(folderZPlikami(tmp, 'nad', { 'a.txt': 'a\n' }, true), 'pod');
   r = uruchom(env, wewnatrz, '--poziom', 'izolacja');
@@ -364,7 +386,7 @@ test('rekomendacja: wszystkie 16 kombinacji odpowiedzi', () => {
 
 // Stałe zapisy sprzed przeniesienia opisów do skrypty/poziomy-opisy.txt: przewodnik ma wyglądać tak samo.
 test('opisy poziomów z pliku danych: zdania, szczegóły i ekran przewodnika bez zmian', () => {
-  const dane = path.join(STARTER, 'testy', 'dane');
+  const dane = path.join(CENTRALA, 'testy', 'dane');
   const opisy = spawnSync('bash', ['-c',
     `. "${POZIOMY}"; for p in "\${POZIOMY[@]}"; do printf '[%s]\\n' "$p"; poziom_zdanie "$p"; poziom_szczegoly "$p"; done`],
   { encoding: 'utf8' });

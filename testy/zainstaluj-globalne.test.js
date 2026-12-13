@@ -7,23 +7,23 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const STARTER = path.resolve(__dirname, '..');
-const SKRYPT = path.join(STARTER, 'zainstaluj-globalne');
-const ZRODLO = path.join(STARTER, 'skrypty', 'globalne', 'skills');
+const CENTRALA = path.resolve(__dirname, '..');
+const SKRYPT = path.join(CENTRALA, 'zainstaluj-globalne');
+const ZRODLO = path.join(CENTRALA, 'skrypty', 'globalne', 'skills');
 
 function dom() {
   return fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'globalne-')));
 }
 
 // Odpowiedź na pytanie o zasady ogólne idzie na wejście; domyślnie Enter (zostaw). Zapamiętany wybór wersji
-// trafia do pliku w próbnym katalogu domowym zamiast do startera (GLOBALNE_WYBOR).
+// trafia do pliku w próbnym katalogu domowym zamiast do centrali (GLOBALNE_WYBOR).
 const wybor = home => path.join(home, 'zasady-globalne.wybor');
 function uruchom(home, wejscie = '') {
   return spawnSync(SKRYPT, [], { encoding: 'utf8', input: wejscie, env: { ...process.env, HOME: home, GLOBALNE_WYBOR: wybor(home) } });
 }
 
-const KROTKA = path.join(STARTER, 'skrypty', 'globalne', 'CLAUDE.md');
-const PELNA = path.join(STARTER, 'skrypty', 'globalne', 'osobiste', 'CLAUDE.md');
+const KROTKA = path.join(CENTRALA, 'skrypty', 'globalne', 'CLAUDE.md');
+const PELNA = path.join(CENTRALA, 'skrypty', 'globalne', 'osobiste', 'CLAUDE.md');
 const czytaj = plik => fs.readFileSync(plik, 'utf8');
 
 const skille = () => fs.readdirSync(ZRODLO).sort();
@@ -48,7 +48,7 @@ test('drugie uruchomienie niczego nie zmienia ani nie odkłada', () => {
   assert.match(r.stdout, /bez zmian/);
 });
 
-test('zmieniony skill: stara wersja odłożona, nowa ze startera; cudze skille zostają', () => {
+test('zmieniony skill: stara wersja odłożona, nowa z centrali; cudze skille zostają', () => {
   const home = dom();
   const cel = path.join(home, '.claude', 'skills');
   fs.mkdirSync(path.join(cel, 'wypytaj'), { recursive: true });
@@ -92,7 +92,7 @@ test('dowiązanie komendy zwrotnej w ~/.local/bin, bez komunikatu przy drugim ur
   const r1 = uruchom(home);
   assert.strictEqual(r1.status, 0, r1.stderr + r1.stdout);
   const link = path.join(home, '.local', 'bin', 'przejmij-globalne');
-  assert.strictEqual(fs.readlinkSync(link), path.join(STARTER, 'przejmij-globalne'));
+  assert.strictEqual(fs.readlinkSync(link), path.join(CENTRALA, 'przejmij-globalne'));
   assert.match(r1.stdout, /przejmij-globalne/);
   const r2 = uruchom(home);
   assert.doesNotMatch(r2.stdout, /Komenda przejmij-globalne/);
@@ -146,7 +146,7 @@ test('zasady ogólne: wybór wersji zapamiętany dla edytora, Enter go nie zmien
 });
 
 test('plik zapamiętanego wyboru jest poza gitem', () => {
-  const r = spawnSync('git', ['-C', STARTER, 'check-ignore', '-q', 'zasady-globalne.wybor']);
+  const r = spawnSync('git', ['-C', CENTRALA, 'check-ignore', '-q', 'zasady-globalne.wybor']);
   assert.strictEqual(r.status, 0, 'zasady-globalne.wybor w .gitignore');
 });
 
@@ -157,18 +157,18 @@ test('skille i zasady wgrywa wspólny skrypt, z którego korzysta też edytor', 
   fs.mkdirSync(path.join(home, '.claude', 'skills', 'wypytaj'), { recursive: true });
   fs.writeFileSync(path.join(home, '.claude', 'skills', 'wypytaj', 'SKILL.md'), 'stara\n');
   fs.writeFileSync(zasady, 'stare\n');
-  const wspolny = path.join(STARTER, 'skrypty', 'wgraj_globalne.sh');
+  const wspolny = path.join(CENTRALA, 'skrypty', 'wgraj_globalne.sh');
   const env = { ...process.env, HOME: home };
-  let r = spawnSync('bash', [wspolny, STARTER, 'skill', 'wypytaj'], { encoding: 'utf8', env });
+  let r = spawnSync('bash', [wspolny, CENTRALA, 'skill', 'wypytaj'], { encoding: 'utf8', env });
   assert.strictEqual(r.status, 0, r.stderr);
   const [stan, odlozone] = r.stdout.trim().split('\n');
   assert.strictEqual(stan, 'zmieniony');
   assert.strictEqual(czytaj(path.join(odlozone, 'wypytaj', 'SKILL.md')), 'stara\n');
   assert.strictEqual(czytaj(path.join(home, '.claude', 'skills', 'wypytaj', 'SKILL.md')), czytaj(path.join(ZRODLO, 'wypytaj', 'SKILL.md')));
-  r = spawnSync('bash', [wspolny, STARTER, 'zasady', 'krotka'], { encoding: 'utf8', env });
+  r = spawnSync('bash', [wspolny, CENTRALA, 'zasady', 'krotka'], { encoding: 'utf8', env });
   assert.strictEqual(r.stdout.split('\n')[0], 'wgrane-odlozone', r.stderr);
   assert.strictEqual(czytaj(zasady), czytaj(KROTKA));
-  r = spawnSync('bash', [wspolny, STARTER, 'skill', '../x'], { encoding: 'utf8', env });
+  r = spawnSync('bash', [wspolny, CENTRALA, 'skill', '../x'], { encoding: 'utf8', env });
   assert.notStrictEqual(r.status, 0, 'nazwa skilla bez ukośników');
 });
 

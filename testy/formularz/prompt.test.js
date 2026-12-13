@@ -7,19 +7,19 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const FORMULARZ = path.join(__dirname, '..', '..', 'formularz');
-const { zbudujPrompt, domyslnyStan, scalZapis, poziomProjektu } = require(path.join(FORMULARZ, 'prompt.js'));
+const { zbudujPrompt, domyslnyStan, scalZapis, czytajZapis, poziomProjektu } = require(path.join(FORMULARZ, 'prompt.js'));
 
 function wczytajKatalog() {
   const okno = {};
   vm.runInNewContext(fs.readFileSync(path.join(FORMULARZ, 'katalog.js'), 'utf8'), { window: okno });
-  return JSON.parse(JSON.stringify(okno.STARTER_CATALOG)); // tablice z tego samego świata co assert
+  return JSON.parse(JSON.stringify(okno.CENTRALA_CATALOG)); // tablice z tego samego świata co assert
 }
 
 const katalog = wczytajKatalog();
 const praktyki = katalog.practiceGroups.flatMap(g => g.practices);
 const PROJEKT = {
   name: 'mapa-mysli', path: '/home/osoba/sandbox/mapa-mysli', isolation: true,
-  hadCode: false, hadClaudeMd: false, starterVersion: 'abc1234',
+  hadCode: false, hadClaudeMd: false, centralaVersion: 'abc1234',
 };
 
 // Linie listy pod nagłówkiem „### <etykieta> (<id>)” aż do następnego nagłówka.
@@ -49,7 +49,7 @@ function stan(zmiany = {}) {
 test('prompt zaczyna się zdaniem o START.md, ma blok z wersją katalogu i koniec', () => {
   const p = zbudujPrompt(katalog, stan(), PROJEKT);
   const linie = p.split('\n');
-  assert.strictEqual(linie[0], 'Przeczytaj `.starter/START.md` i poprowadź mnie według tych wyborów.');
+  assert.strictEqual(linie[0], 'Przeczytaj `.centrala/START.md` i poprowadź mnie według tych wyborów.');
   assert.ok(p.includes(`=== WYBORY STARTU PROJEKTU (katalog ${katalog.version}) ===`));
   assert.strictEqual(linie.at(-1), '=== KONIEC WYBORÓW ===');
   assert.ok(p.includes('Ścieżka formularza: szybka'));
@@ -79,7 +79,7 @@ test('dane projektu i stan izolacji', () => {
   assert.ok(z.includes('- Folder: /home/osoba/sandbox/mapa-mysli'));
   assert.ok(z.includes('- Izolacja: włączona (isolation: true)'));
   assert.ok(z.includes('- Kod w folderze przed startem: nie (hadCode)'));
-  assert.ok(z.includes('- Wersja startera: abc1234'));
+  assert.ok(z.includes('- Wersja centrali: abc1234'));
   const bez = zbudujPrompt(katalog, stan(), { ...PROJEKT, isolation: false, hadCode: true });
   assert.ok(bez.includes('- Izolacja: wyłączona (isolation: false)'));
   assert.ok(bez.includes('- Kod w folderze przed startem: tak (hadCode)'));
@@ -197,6 +197,20 @@ test('zapis z dopiskami wraca; zły albo z innej wersji katalogu: start od polec
   assert.strictEqual(scalZapis(katalog, { catalogVersion: katalog.version }), null);
 });
 
+// Pamięć przeglądarki z interfejsem localStorage (getItem zwraca null dla braku klucza).
+function pamiec(wpisy) {
+  return { getItem: k => (k in wpisy ? wpisy[k] : null) };
+}
+
+test('zapis pod dawnym kluczem „starter-formularz” wczytuje się; nowy klucz ma pierwszeństwo', () => {
+  const stary = JSON.stringify({ ...STARY_ZAPIS, catalogVersion: katalog.version });
+  assert.strictEqual(czytajZapis(katalog, pamiec({ 'starter-formularz': stary })).answers.experience, 'scripts');
+  const nowy = JSON.stringify({ ...domyslnyStan(katalog), answerNotes: { commits: 'nowy' } });
+  const s = czytajZapis(katalog, pamiec({ 'starter-formularz': stary, 'centrala-formularz': nowy }));
+  assert.strictEqual(s.answerNotes.commits, 'nowy');
+  assert.strictEqual(czytajZapis(katalog, pamiec({})), null);
+});
+
 test('pominięte pytanie dodatkowe opisane jako nieobowiązkowe, zwykłe jako brak', () => {
   const szybka = zbudujPrompt(katalog, stan({ answers: { explanationStyle: '', surface: [] } }), PROJEKT);
   assert.match(szybka, /\[explanationStyle\]: \(pominięte; pytanie dodatkowe, na ścieżce szybkiej zwinięte\)/);
@@ -224,7 +238,7 @@ test('zasada o drobiazgach technicznych w rozmowie najwyżej raz', () => {
 test('bez formularza: krótki prompt z danymi projektu, pytania na czacie', () => {
   const { zbudujPromptCzatu } = require(path.join(FORMULARZ, 'prompt.js'));
   const p = zbudujPromptCzatu(katalog, PROJEKT);
-  assert.match(p, /^Przeczytaj `\.starter\/START\.md`/);
+  assert.match(p, /^Przeczytaj `\.centrala\/START\.md`/);
   assert.match(p, /„Bez formularza”/);
   assert.ok(p.includes(`=== WYBORY STARTU PROJEKTU (katalog ${katalog.version}) ===`));
   assert.ok(p.includes('Ścieżka formularza: bez formularza (pytania na czacie)'));

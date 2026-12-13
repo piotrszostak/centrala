@@ -49,7 +49,7 @@ poziom_szczegoly() {
   done < <(_poziom_sekcja "$1")
 }
 
-# Plik ustawień projektu dla poziomu (ścieżka względem startera); każdy poziom ma własny zestaw.
+# Plik ustawień projektu dla poziomu (ścieżka względem centrali); każdy poziom ma własny zestaw.
 # Kontener poza kontenerem pyta jak 2 (zestaw na start ten sam co 2); bez pytań w kontenerze załatwia
 # flaga przy uruchomieniu, nie settings.json.
 poziom_plik_ustawien() {
@@ -61,7 +61,7 @@ poziom_plik_ustawien() {
   esac
 }
 
-# Dawny plik ustawień poziomu: w wersjach startera bez pliku z poziom_plik_ustawien źródłem był ten
+# Dawny plik ustawień poziomu: w wersjach centrali bez pliku z poziom_plik_ustawien źródłem był ten
 # (kontener do 2026-12-09 brał zestaw poziomu 2). Pusty, gdy poziom nie zmieniał pliku.
 poziom_dawny_plik_ustawien() {
   case "$1" in
@@ -177,12 +177,12 @@ przewodnik_poziomu() {
 
 # Zasady i skille ogólne w kontenerze: skąd ./claude-w-kontenerze podpina je tylko do odczytu.
 # Wybór leży w projekcie w .claude/kontener/ogolne (czytany jako dane, nie wykonywany).
-OGOLNE=(starter-krotkie starter-pelne komputer brak)
+OGOLNE=(centrala-krotkie centrala-pelne komputer brak)
 
 ogolne_opis() {
   case "$1" in
-    starter-krotkie) echo "ze startera, krótka wersja zasad (skrypty/globalne/CLAUDE.md) i skille ogólne startera" ;;
-    starter-pelne) echo "ze startera, pełna wersja zasad (skrypty/globalne/osobiste/CLAUDE.md) i skille ogólne startera" ;;
+    centrala-krotkie) echo "z centrali, krótka wersja zasad (skrypty/globalne/CLAUDE.md) i skille ogólne centrali" ;;
+    centrala-pelne) echo "z centrali, pełna wersja zasad (skrypty/globalne/osobiste/CLAUDE.md) i skille ogólne centrali" ;;
     komputer) echo "z Twojego ~/.claude (CLAUDE.md i skills), jak w projektach poza kontenerem" ;;
     brak) echo "bez ogólnych: tylko zasady i skille projektu" ;;
   esac
@@ -192,6 +192,8 @@ ogolne_opis() {
 ogolne_z_wartosci() {
   local w=$1 o
   case "$w" in [1-4]) echo "${OGOLNE[$((w - 1))]}"; return 0 ;; esac
+  # Dawne nazwy sprzed zmiany nazwy na „centrala” (2026-12-13).
+  case "$w" in starter-krotkie | starter-pelne) w="centrala-${w#starter-}" ;; esac
   for o in "${OGOLNE[@]}"; do [ "$o" = "$w" ] && { echo "$o"; return 0; }; done
   return 1
 }
@@ -203,7 +205,7 @@ przewodnik_ogolnych() {
   for i in "${!OGOLNE[@]}"; do
     printf '  %d. %s%s\n' $((i + 1)) "$(ogolne_opis "${OGOLNE[$i]}")" "$([ "$i" -ne 0 ] || echo " (polecane)")"
   done
-  zapytaj "Odpowiedź (1–4):" "Wpisz numer od 1 do 4." 1=starter-krotkie 2=starter-pelne 3=komputer 4=brak || return 1
+  zapytaj "Odpowiedź (1–4):" "Wpisz numer od 1 do 4." 1=centrala-krotkie 2=centrala-pelne 3=komputer 4=brak || return 1
   OGOLNE_WYBOR=$ODP
 }
 
@@ -216,16 +218,16 @@ od_katalogu_domowego() {
   else echo "$1"; fi
 }
 
-# Treść pliku .claude/kontener/ogolne: wybór i folder startera, z którego go wziąć.
+# Treść pliku .claude/kontener/ogolne: wybór i folder centrali, z którego go wziąć.
 tresc_ogolnych() {
   printf '# Skąd ./claude-w-kontenerze bierze zasady i skille ogólne (podpina je tylko do odczytu).\n'
-  printf '# Zmiana: ./zabezpiecz-projekt <projekt> --poziom kontener --ogolne <%s> w folderze startera.\n' "$(IFS='|'; echo "${OGOLNE[*]}")"
-  printf 'ZRODLO=%s\nSTARTER=%s\n' "$1" "$(od_katalogu_domowego "$2")"
+  printf '# Zmiana: ./zabezpiecz-projekt <projekt> --poziom kontener --ogolne <%s> w folderze centrali.\n' "$(IFS='|'; echo "${OGOLNE[*]}")"
+  printf 'ZRODLO=%s\nCENTRALA=%s\n' "$1" "$(od_katalogu_domowego "$2")"
 }
 
 # Treść .claude/poziom w projekcie (czyta go edytor: skrypty/edytor/poziom.py).
 tresc_poziomu() {
   printf "# Poziom wpływu Claude'a na komputer (izolacja|pytania|swobodnie|kontener).\n"
-  printf '# Zmieniasz go ./zabezpiecz-projekt albo w edytorze startera, nie ręcznie.\n'
+  printf '# Zmieniasz go ./zabezpiecz-projekt albo w edytorze centrali, nie ręcznie.\n'
   printf '%s\n' "$1"
 }

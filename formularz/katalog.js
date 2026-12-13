@@ -1,6 +1,6 @@
 // Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
 // Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
-window.STARTER_CATALOG = {
+window.CENTRALA_CATALOG = {
   "version": "2026-12-12.1",
   "modes": [
     {
@@ -196,7 +196,7 @@ window.STARTER_CATALOG = {
     }
   ],
   "always": {
-    "summary": "Te rzeczy są w każdym projekcie ze startera, bez wyboru.",
+    "summary": "Te rzeczy są w każdym projekcie z centrali, bez wyboru.",
     "items": [
       {
         "title": "Plik zasad projektu",
@@ -219,8 +219,8 @@ window.STARTER_CATALOG = {
         "summary": ".claude/MOJA-KONFIGURACJA.md: spis ustawień agenta – co gdzie leży i jak to wyłączyć."
       },
       {
-        "title": "Skille do obsługi startera",
-        "summary": "Skill to zapisana procedura agenta, wywoływana komendą z ukośnikiem. /nowy-projekt spisuje opis aplikacji na starcie, a /aktualizuj-projekt wciąga aktualizacje ze startera."
+        "title": "Skille do obsługi centrali",
+        "summary": "Skill to zapisana procedura agenta, wywoływana komendą z ukośnikiem. /nowy-projekt spisuje opis aplikacji na starcie, a /aktualizuj-projekt wciąga aktualizacje z centrali."
       }
     ],
     "skills": [
@@ -262,7 +262,7 @@ window.STARTER_CATALOG = {
           "summary": "Przed większą funkcją agent zadaje Ci pytania i do każdego dodaje odpowiedź, którą sam by wybrał. Kończy, gdy nie zostało nic do zgadywania.",
           "benefit": "Mniej przeróbek w stylu „nie o to mi chodziło”.",
           "cost": "Kilka minut odpowiadania przed każdą większą rzeczą.",
-          "starter": {
+          "centrala": {
             "skills": [
               "wypytaj"
             ],
@@ -278,7 +278,7 @@ window.STARTER_CATALOG = {
           "summary": "Zanim agent ruszy zmianę dotykającą kilku miejsc, zapisuje krótki plan: co powstanie, co zobaczysz na ekranie, czego nie rusza. Zaczyna po Twoim „ok”.",
           "benefit": "Widzisz kierunek, zanim powstanie kod, i możesz go tanio zmienić.",
           "cost": "Jedna dodatkowa wiadomość do przeczytania.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "jak ze mną pracować/przed zmianą wyglądu lub działania która dotyka kilku"
@@ -294,7 +294,7 @@ window.STARTER_CATALOG = {
           "summary": "Gdy nie wiesz, jak coś ma wyglądać albo się zachowywać, agent buduje dwa lub trzy warianty do przeklikania. Wybierasz jeden, reszta idzie do kosza.",
           "benefit": "Decydujesz na podstawie tego, co widzisz, a nie opisu.",
           "cost": "Czas i tokeny (z nich liczy się zużycie limitu Claude'a) na kod, który z założenia zostanie wyrzucony.",
-          "starter": {
+          "centrala": {
             "skills": [
               "prototyp"
             ],
@@ -310,7 +310,7 @@ window.STARTER_CATALOG = {
           "summary": "Agent dzieli pracę na kroki, po których aplikacja nadal się uruchamia i da się ją obejrzeć. Nie zaczyna trzech rzeczy naraz.",
           "benefit": "Gdy coś się zepsuje, wiadomo, który krok to zrobił, i łatwo go cofnąć.",
           "cost": "Duże funkcje powstają w kilku podejściach zamiast jednym.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "praca z kodem/małe kroki"
@@ -326,7 +326,7 @@ window.STARTER_CATALOG = {
           "summary": "Jeden plik z Twoimi pojęciami: czym u Ciebie jest węzeł, gałąź, mapa, szkic. Agent używa tych słów w rozmowie i w nazwach w kodzie.",
           "benefit": "Krótsze rozmowy i spójne nazwy. Agent nie wymyśla trzech określeń na to samo.",
           "cost": "Trzeba czasem zatwierdzić nowe pojęcie.",
-          "starter": null,
+          "centrala": null,
           "agentNotes": "Plik słownika w projekcie i wskazanie go w CLAUDE.md. Nowe pojęcie dopisujesz dopiero po potwierdzeniu przez użytkownika. Zacznij od pojęć, które padły w opisie aplikacji. Gdy projekt już to ma, zostaje tak, jak działa; sprzeczność z wybranym trybem rozstrzygasz kartą.",
           "references": [
             {
@@ -344,7 +344,7 @@ window.STARTER_CATALOG = {
           "summary": "Po każdej ważniejszej decyzji agent dopisuje trzy zdania: co wybraliśmy, dlaczego, co odrzuciliśmy.",
           "benefit": "Za miesiąc wiesz, skąd się coś wzięło, a agent nie otwiera na nowo zamkniętych tematów.",
           "cost": "Jeden plik, który powoli rośnie.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "praca z kodem/decyzje o aplikacji dopisujesz do docs decyzje md"
@@ -360,7 +360,7 @@ window.STARTER_CATALOG = {
           "summary": "Makieta to rysunek ekranu przed zbudowaniem, a brief to krótki opis zamówienia. Agent pisze brief do wklejenia agentowi, który rysuje makiety. Przy przeprojektowaniu spisuje wszystkie funkcje, żeby żadna nie zginęła.",
           "benefit": "Makiety powstają z pełnej wiedzy o aplikacji, a nie z pamięci.",
           "cost": "Osobne narzędzie do makiet.",
-          "starter": {
+          "centrala": {
             "skills": [
               "drawing-board"
             ],
@@ -384,7 +384,7 @@ window.STARTER_CATALOG = {
           "summary": "Sekret to hasło, klucz albo token dostępu do usługi (np. klucz do płatności). Nigdy nie trafia do kodu ani do repozytorium (projektu z historią zmian w gicie). Agent trzyma sekrety w osobnym pliku, który git pomija.",
           "benefit": "Nie opublikujesz przypadkiem klucza razem z kodem.",
           "cost": "Nic, dopóki aplikacja nie korzysta z zewnętrznych usług.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "praca z kodem/sekrety hasła klucze tokeny nigdy w kodzie w"
@@ -400,7 +400,7 @@ window.STARTER_CATALOG = {
           "summary": "Projekt ma kopię na serwerze w prywatnym repozytorium (miejscu na kod z całą historią zmian, widocznym tylko dla Ciebie), na przykład na GitHubie, GitLabie albo Codebergu.",
           "benefit": "Awaria dysku nie kasuje projektu. Możesz pracować z drugiego komputera.",
           "cost": "Konto w serwisie i decyzja, komu powierzasz kod. Wysyłka zawsze za Twoją zgodą.",
-          "starter": null,
+          "centrala": null,
           "agentNotes": "Karta decyzji z porównaniem serwisów. Konto i logowanie użytkownik zakłada sam. Wysyłka tylko na wyraźną prośbę, zgodnie z ustawieniem blokady komend gita.",
           "references": [
             {
@@ -418,7 +418,7 @@ window.STARTER_CATALOG = {
           "summary": "Biblioteka to gotowy kod innych autorów dołączany do aplikacji (np. do rysowania wykresów), a karta decyzji to pytanie z opcjami do kliknięcia. Zanim agent doda do projektu cudzą bibliotekę, pokazuje, po co ona jest, jakie są alternatywy (w tym napisanie tego samemu) i czy ktoś ją jeszcze utrzymuje.",
           "benefit": "Wiesz, z czego składa się Twoja aplikacja. Mniej porzuconych i zbędnych bibliotek.",
           "cost": "Krótka decyzja przy każdej nowej bibliotece.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "jak ze mną pracować/nowa biblioteka"
@@ -434,7 +434,7 @@ window.STARTER_CATALOG = {
           "summary": "Open source to oprogramowanie z otwartym kodem, które wolno używać i zmieniać za darmo. Agent wybiera tylko takie biblioteki i narzędzia, przy podobnych opcjach europejskie, bez płatnych usług i okresów próbnych. Grafiki, także testowe, bierze z domeny publicznej (materiały bez praw autorskich do przestrzegania) i zapisuje ich źródło. Każdą propozycję uzasadnia prostym „dlaczego”.",
           "benefit": "Nic w projekcie nie kosztuje i nic nie zniknie przez zmianę licencji.",
           "cost": "Czasem mniej wygodna opcja niż płatna usługa.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "źródła i licencje/tylko otwarte oprogramowanie licencja open source np mit",
@@ -454,7 +454,7 @@ window.STARTER_CATALOG = {
           "summary": "Format danych to sposób, w jaki aplikacja zapisuje pracę użytkowników (pliki, pamięć przeglądarki, baza). Agent zmienia go tylko po karcie decyzji (pytaniu z opcjami do kliknięcia), a stare dane dalej się wczytują.",
           "benefit": "Aktualizacja aplikacji nie gubi niczyich danych.",
           "cost": "Test ze stałym przykładem danych przy każdej zmianie formatu.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "praca z kodem/format danych zapisanych przez użytkowników pliki pamięć przeglądarki"
@@ -478,7 +478,7 @@ window.STARTER_CATALOG = {
           "summary": "Formatter (narzędzie do układania kodu) sam porządkuje wcięcia, odstępy i łamanie linii w jednolity sposób po każdej zmianie.",
           "benefit": "Czytelne różnice między wersjami i zero dyskusji o wcięciach.",
           "cost": "Nic po jednorazowym ustawieniu.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "praca z kodem/przed commitem uruchamiasz formatowanie projektu komenda w ten"
@@ -500,7 +500,7 @@ window.STARTER_CATALOG = {
           "summary": "Sprawdzanie typów pilnuje, żeby dane pasowały do miejsca użycia (np. tekst nie trafia tam, gdzie ma być liczba). Linter to program, który czyta kod i wskazuje typowe pomyłki, np. nieużywaną zmienną. Oba wyłapują całą klasę błędów, zanim aplikacja w ogóle się uruchomi.",
           "benefit": "Agent natychmiast dowiaduje się o pomyłce i sam ją poprawia.",
           "cost": "Dla Ciebie nic. Agent czasem poświęci chwilę na poprawienie typów.",
-          "starter": null,
+          "centrala": null,
           "agentNotes": "W nowym projekcie TypeScript z trybem strict. W istniejącym kodzie wprowadzasz sprawdzanie stopniowo: najpierw nowe i zmieniane pliki, a obecne błędy zapisujesz jako stan wyjściowy, którego nie wolno pogarszać. Przejście z JavaScriptu na TypeScript to osobna karta decyzji, tak samo linter i zestaw reguł (w JS/TS rekomendowany Oxlint, w TypeScripcie z `--type-aware`; inne opcje: ESLint, Biome). Dodaj skrypty sprawdzające do package.json i wpisz je do CLAUDE.md jako obowiązkowe przed uznaniem pracy za skończoną. Poza zapisanym stanem wyjściowym nie wyłączasz reguł i nie dodajesz wyjątków po to, żeby sprawdzenie przeszło. Gdy projekt już to ma, zostaje tak, jak działa; sprzeczność z wybranym trybem rozstrzygasz kartą.",
           "references": [
             {
@@ -522,7 +522,7 @@ window.STARTER_CATALOG = {
           "summary": "Test to mały program, który sprawdza, czy kod robi to, co powinien. Dla logiki aplikacji (dodanie węzła, przeniesienie gałęzi, cofnij, zapis i odczyt mapy) agent najpierw pisze test opisujący oczekiwane zachowanie, a dopiero potem kod.",
           "benefit": "Rzeczy raz zrobione nie psują się po cichu przy następnych zmianach.",
           "cost": "Agent pracuje trochę wolniej i zużywa więcej tokenów (z nich liczy się zużycie limitu Claude'a).",
-          "starter": {
+          "centrala": {
             "skills": [
               "testy-najpierw"
             ],
@@ -540,7 +540,7 @@ window.STARTER_CATALOG = {
           "summary": "Sprawdzenie kodu (np. testy), zanim zmiana trafi do historii projektu (commit = zapis zmiany w historii gita). Formatowanie, typy i testy uruchamiają się same przed każdym commitem, a commit z błędami nie przechodzi.",
           "benefit": "W historii projektu są tylko wersje, które przeszły sprawdzenie.",
           "cost": "Każdy commit trwa od kilku do kilkunastu sekund dłużej.",
-          "starter": null,
+          "centrala": null,
           "agentNotes": "Bramka `.githooks/pre-commit` ze wzoru pilnuje sekretów. Gdy projekt ma własny hook, który się od niej różni: różnice słowami i wersja wzoru z komendami projektu w `SPRAWDZANE` i `SPRAWDZENIE`, po zgodzie. Przy „zawsze” ustaw je tak jak w `/nowy-projekt` (krok 5), gdy projekt ma formatowanie, typy albo testy. Przy „pomiń” zostaje sama ochrona sekretów.",
           "references": [
             {
@@ -562,7 +562,7 @@ window.STARTER_CATALOG = {
           "summary": "Zanim agent powie „gotowe”, uruchamia aplikację i sprawdza zmianę w przeglądarce tak, jak zrobiłby to użytkownik.",
           "benefit": "Rzadziej słyszysz „gotowe”, po czym nic nie działa.",
           "cost": "Więcej czasu i tokenów (z nich liczy się zużycie limitu Claude'a) na zadanie.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "praca z kodem/zmiana widoczna na ekranie nie jest skończona dopóki"
@@ -578,7 +578,7 @@ window.STARTER_CATALOG = {
           "summary": "Ścieżka to typowy przebieg pracy od początku do końca. Automat klika po aplikacji jak użytkownik: tworzy mapę, dodaje węzły, zapisuje, otwiera ponownie.",
           "benefit": "Pewność, że podstawowe ścieżki działają po każdej większej zmianie.",
           "cost": "Wolniejsze niż testy logiki i wymagają poprawek, gdy zmienia się wygląd.",
-          "starter": null,
+          "centrala": null,
           "agentNotes": "Zaproponuj, gdy aplikacja ma pierwszą ścieżkę działającą od początku do końca. Zacznij od 3-5 scenariuszy. Uruchamiaj je przed wydaniem i po większych zmianach, nie przy każdym commicie. Gdy projekt już to ma, zostaje tak, jak działa; sprzeczność z wybranym trybem rozstrzygasz kartą.",
           "references": [
             {
@@ -596,7 +596,7 @@ window.STARTER_CATALOG = {
           "summary": "Po większej zmianie drugi agent, który nie widział rozmowy, czyta samą zmianę i szuka błędów oraz zbędnych komplikacji.",
           "benefit": "Druga para oczu łapie to, co autor przeoczył. Kod wolniej zarasta.",
           "cost": "Dodatkowe tokeny (z nich liczy się zużycie limitu Claude'a) przy większych zmianach.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "praca z kodem/po zmianie w więcej niż jednym pliku logiki"
@@ -620,7 +620,7 @@ window.STARTER_CATALOG = {
           "summary": "Opisowe nazwy, oszczędne komentarze, kod podzielony tak, żeby każda część robiła jedną rzecz, ponowne użycie zamiast kopiowania. Gdy projekt ma już własne zwyczaje (konwencje), wygrywają one.",
           "benefit": "Kod łatwiej zmienić za miesiąc.",
           "cost": "Brak.",
-          "starter": {
+          "centrala": {
             "skills": [
               "engineering"
             ],
@@ -636,7 +636,7 @@ window.STARTER_CATALOG = {
           "summary": "Interfejs to to, co widać i klika się na ekranie. Agent dba o układ w CSS (języku opisującym wygląd), kolory i odstępy zapisane raz pod nazwą (np. „kolor-główny”), wygląd przycisków i pól w każdym stanie (np. wyłączony, z błędem) i dostępność: czytelne nazwy, widoczne zaznaczenie przy obsłudze klawiaturą, jasne błędy formularzy. Ten sam interfejs działa na telefonie i komputerze, a animacje szanują systemowe „ogranicz ruch”.",
           "benefit": "Interfejs działa też z klawiatury i z czytnikiem ekranu (programem, który czyta ekran na głos).",
           "cost": "Brak w projekcie bez ekranu.",
-          "starter": {
+          "centrala": {
             "skills": [
               "css-ui"
             ],
@@ -660,7 +660,7 @@ window.STARTER_CATALOG = {
           "summary": "Persona to wymyślony typ użytkownika, np. ktoś, kto pierwszy raz widzi aplikację. Agent wciela się w kilka różnych person, a każda osobno przechodzi aplikację po zrzutach ekranu. Na koniec raport: gdzie się gubią.",
           "benefit": "Widzisz aplikację oczami kogoś, kto jej nie zna.",
           "cost": "Dużo tokenów (z nich liczy się zużycie limitu Claude'a) na jeden przebieg.",
-          "starter": {
+          "centrala": {
             "skills": [
               "user-roleplay"
             ],
@@ -676,7 +676,7 @@ window.STARTER_CATALOG = {
           "summary": "Agent prowadzi Cię przez sprawdzenie dotyku i płynności na prawdziwym telefonie.",
           "benefit": "Wychodzą błędy, których nie pokaże przeglądarka na komputerze.",
           "cost": "Telefon i serwer podglądu (aplikacja uruchomiona na komputerze i otwierana na telefonie przez domowe Wi-Fi).",
-          "starter": {
+          "centrala": {
             "skills": [
               "na-telefonie"
             ],
@@ -700,7 +700,7 @@ window.STARTER_CATALOG = {
           "summary": "Przy decyzji o wyglądzie, działaniu albo technologii agent pokazuje dwie lub trzy opcje, skutek każdej, jej koszt i swoją rekomendację. Jedna decyzja na wiadomość.",
           "benefit": "Wybierasz świadomie, a agent nie decyduje za Ciebie o produkcie.",
           "cost": "Więcej krótkich pytań w trakcie pracy.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "jak ze mną pracować/kartą decyzji do klikania askuserquestion 2 3 opcje"
@@ -716,7 +716,7 @@ window.STARTER_CATALOG = {
           "summary": "Agent wyjaśnia nowe pojęcie przy pierwszym użyciu, najlepiej na przykładzie z Twojej aplikacji, i nie zasypuje Cię żargonem. Gdy masz coś zrobić sam, dostajesz numerowane kroki z gotowymi komendami.",
           "benefit": "Rozumiesz, co się dzieje, bez szukania każdego słowa.",
           "cost": "Odpowiedzi bywają odrobinę dłuższe.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "jak ze mną pracować/po polsku prosto i krótko",
@@ -735,7 +735,7 @@ window.STARTER_CATALOG = {
           "summary": "Każde zadanie kończy się trzema punktami: co zrobiłem, jak to sprawdziłem, czego nie sprawdziłem.",
           "benefit": "Wiesz, na ile możesz ufać słowu „gotowe”.",
           "cost": "Nic.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "jak ze mną pracować/koniec zadania",
@@ -752,7 +752,7 @@ window.STARTER_CATALOG = {
           "summary": "Na końcu zadania agent może dodać jedną lub dwie podpowiedzi: dobrą praktykę, której Ci brakuje, albo rzecz wartą zrobienia w następnej kolejności.",
           "benefit": "Poznajesz dobre praktyki dokładnie wtedy, gdy są Ci potrzebne.",
           "cost": "Czasem podpowiedź będzie nietrafiona.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "jak ze mną pracować/na koniec najwyżej dwie podpowiedzi każda z jednym",
@@ -769,7 +769,7 @@ window.STARTER_CATALOG = {
           "summary": "Skill (zapisana procedura agenta) uruchamiany krótką komendą, po której agent tłumaczy ostatnią wiadomość jeszcze raz: prościej, z kontekstem i na przykładzie.",
           "benefit": "Jedno słowo zamiast opisywania, czego nie rozumiesz.",
           "cost": "Nic.",
-          "starter": {
+          "centrala": {
             "skills": [
               "nie-rozumiem"
             ],
@@ -785,7 +785,7 @@ window.STARTER_CATALOG = {
           "summary": "Na Twoją prośbę agent przygotowuje krótkie lekcje o tym, co właśnie powstaje w Twoim projekcie, i pamięta, czego już się nauczyłeś.",
           "benefit": "Uczysz się na własnej aplikacji, a nie na abstrakcyjnych przykładach.",
           "cost": "Czas na lekcje i sporo tokenów (z nich liczy się zużycie limitu Claude'a). Osobny folder z materiałami.",
-          "starter": null,
+          "centrala": null,
           "agentNotes": "Skill wywoływany przez użytkownika. Źródło jest rozbudowane (lekcje HTML, zapis postępów, lista zasobów). Zacznij od małej wersji: cel nauki, jedna krótka lekcja powiązana z bieżącą pracą, zapis tego, co opanowane. Rozbudowuj dopiero, gdy użytkownik z tego korzysta.",
           "references": [
             {
@@ -803,7 +803,7 @@ window.STARTER_CATALOG = {
           "summary": "Dłuższy wynik albo problem agent podaje po jednym elemencie na wiadomość i czeka na Twoją odpowiedź.",
           "benefit": "Każdą rzecz rozumiesz, zanim przyjdzie następna.",
           "cost": "Więcej wiadomości.",
-          "starter": {
+          "centrala": {
             "skills": [
               "one-by-one"
             ],
@@ -819,7 +819,7 @@ window.STARTER_CATALOG = {
           "summary": "Terminal to okno do wpisywania komend. Gdy coś trzeba zmienić w systemie poza projektem (np. zainstalować program), agent podaje jedną sprawdzoną komendę, Ty ją uruchamiasz i wklejasz wynik.",
           "benefit": "Wiesz, co robi każda komenda, a błąd wychodzi od razu.",
           "cost": "Wolniej niż jeden długi skrypt.",
-          "starter": {
+          "centrala": {
             "skills": [
               "terminal-walkthrough"
             ],
@@ -843,7 +843,7 @@ window.STARTER_CATALOG = {
           "summary": "Podagent to osobny pomocnik, którego agent uruchamia do jednej części zadania, np. jeden poprawia ekran, a drugi zapis danych. Plan ma punkt „które kroki równolegle”. Twoje „ok” na plan oznacza zgodę, żeby te kroki zrobili osobni podagenci.",
           "benefit": "Większe zadania kończą się szybciej.",
           "cost": "Więcej zużytych tokenów (z nich liczy się zużycie limitu Claude'a) naraz.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "jak ze mną pracować/moje ok na plan to wyraźna prośba o",
@@ -860,7 +860,7 @@ window.STARTER_CATALOG = {
           "summary": "Agent nie czyta całych plików, tylko szuka w nich i czyta potrzebne fragmenty. W trakcie pracy testuje jeden obszar, a całość przed commitem (zapisem zmiany w historii). Zrzuty ekranu robi tylko przy zmianach wyglądu.",
           "benefit": "Dłuższe rozmowy i mniejsze zużycie tokenów (z nich liczy się limit Claude'a).",
           "cost": "Brak.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "jak ze mną pracować/tokeny"
@@ -884,7 +884,7 @@ window.STARTER_CATALOG = {
           "summary": "Agent najpierw doprowadza do tego, że błąd da się wywołać jedną komendą. Potem wypisuje kilka możliwych przyczyn (hipotez), sprawdza je po kolei i na koniec dodaje test, który pilnuje, żeby błąd nie wrócił.",
           "benefit": "Błędy są naprawiane u źródła zamiast zaklejane.",
           "cost": "Naprawa trudnego błędu trwa dłużej, za to rzadziej wraca.",
-          "starter": {
+          "centrala": {
             "skills": [
               "naprawa"
             ],
@@ -908,7 +908,7 @@ window.STARTER_CATALOG = {
           "summary": "Model (sztuczna inteligencja, na której działa agent) zna narzędzia z chwili, gdy go uczono, a one się zmieniają. Zanim agent użyje biblioteki (gotowego kodu innych autorów, np. Capacitora do aplikacji na telefon), sprawdza oficjalną dokumentację dla wersji, którą masz w projekcie, i mówi, co sprawdził.",
           "benefit": "Mniej kodu pisanego pod nieaktualną wersję narzędzia.",
           "cost": "Chwila na czytanie przy pierwszym użyciu każdego narzędzia.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "praca z kodem/przed użyciem biblioteki sprawdź oficjalną dokumentację dla wersji"
@@ -924,7 +924,7 @@ window.STARTER_CATALOG = {
           "summary": "Gdy drugi raz poprawiasz agenta w tej samej sprawie, powtarzasz tę samą prośbę albo jakaś zasada Ci przeszkadza, agent proponuje jedną linię zmiany: dopisać, złagodzić albo usunąć zasadę. Zmiana wchodzi po Twojej zgodzie.",
           "benefit": "Konfiguracja dopasowuje się do tego, jak naprawdę pracujesz, a formularz jest tylko punktem startu.",
           "cost": "Od czasu do czasu jedno krótkie pytanie w trakcie pracy.",
-          "starter": {
+          "centrala": {
             "skills": [
               "post-mortem"
             ],
@@ -942,7 +942,7 @@ window.STARTER_CATALOG = {
           "summary": "Gdy rozmowa robi się długa, agent zapisuje, co ustalono i co zostało do zrobienia, żeby nowa sesja mogła zacząć z czystą głową.",
           "benefit": "Długa praca nie gubi wątku, a nowa sesja nie zaczyna od zera.",
           "cost": "Minuta na przeczytanie notatki.",
-          "starter": {
+          "centrala": {
             "skills": [
               "przekazanie"
             ],
@@ -958,7 +958,7 @@ window.STARTER_CATALOG = {
           "summary": "Raz na tydzień lub dwa agent patrzy, co ostatnio szło źle, i proponuje zmiany w zasadach, skillach (zapisanych procedurach) i automatach. Każdą zatwierdzasz Ty.",
           "benefit": "Konfiguracja dopasowuje się do Ciebie, zamiast się zestarzeć.",
           "cost": "Kwadrans co jakiś czas.",
-          "starter": {
+          "centrala": {
             "skills": [
               "przeglad-zasad"
             ],
@@ -974,7 +974,7 @@ window.STARTER_CATALOG = {
           "summary": "Skill to zapisana procedura agenta na konkretną sytuację, np. /naprawa przy błędzie. Agent pisze skille i zasady krótko, Twoim językiem, bez wstępów i objaśnień. To, po co coś jest i jak to wyłączyć, zapisuje w jednym miejscu: w mapie konfiguracji.",
           "benefit": "Znasz swoją konfigurację i panujesz nad nią, zamiast mieć czarną skrzynkę.",
           "cost": "Nic.",
-          "starter": {
+          "centrala": {
             "skills": [],
             "rules": [
               "jak ze mną pracować/moje zasady i skille"

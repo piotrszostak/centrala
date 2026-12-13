@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Przygotowuje folder projektu (nowy albo z kodem) do startu z Claude Code: dokłada brakujące
-# pliki wzoru, nic nie nadpisuje, kładzie formularz startu w .starter/ (poza gitem) i dopisuje
+# pliki wzoru, nic nie nadpisuje, kładzie formularz startu w .centrala/ (poza gitem) i dopisuje
 # projekt do listy edytora. Gita zakłada, gdy go brak. Przewodnik zadaje cztery pytania o projekt,
 # poleca poziom wpływu Claude'a na komputer i prosi o wybór (1 izolacja, 2 pytania, 3 swobodnie,
 # 4 kontener; reguła w skrypty/poziomy.sh, opisy w poziomy-opisy.txt; --poziom pomija przewodnik). Kładzie pasujące
@@ -15,11 +15,11 @@ blad() {
   exit 1
 }
 
-STARTER="$(dirname "$(realpath "$0")")"
+CENTRALA="$(dirname "$(realpath "$0")")"
 # shellcheck source=skrypty/poziomy.sh
-. "$STARTER/skrypty/poziomy.sh"
+. "$CENTRALA/skrypty/poziomy.sh"
 
-uzycie="Użycie: $(basename "$0") <folder albo nazwa> [--poziom izolacja|pytania|swobodnie|kontener (albo 1–4)] [--ogolne starter-krotkie|starter-pelne|komputer|brak (przy kontenerze)] [--bez-przegladarki]"
+uzycie="Użycie: $(basename "$0") <folder albo nazwa> [--poziom izolacja|pytania|swobodnie|kontener (albo 1–4)] [--ogolne centrala-krotkie|centrala-pelne|komputer|brak (przy kontenerze)] [--bez-przegladarki]"
 CEL="" POZIOM="" OGOLNE_WYBOR="" PRZEGLADARKA=1
 while [ "$#" -gt 0 ]; do
   arg=$1; shift
@@ -49,15 +49,15 @@ while [ "$#" -gt 0 ]; do
 done
 [ -n "$CEL" ] || { printf '%s\n' "$uzycie" >&2; blad "podaj folder projektu, np. ./zaloz-projekt ~/kod/moja-aplikacja"; }
 [ -n "$POZIOM" ] || [ -t 0 ] || blad "bez terminala nie zapytam o poziom wpływu Claude'a na komputer. Dodaj --poziom izolacja, pytania, swobodnie albo kontener (lub numer 1–4)."
-# Pliki kontenera przygotowuje osobna część startera; zmienna STARTER_KONTENER służy testom.
-KONTENER_ZRODLO="${STARTER_KONTENER:-$STARTER/skrypty/kontener}"
+# Pliki kontenera przygotowuje osobna część centrali; zmienna CENTRALA_KONTENER służy testom.
+KONTENER_ZRODLO="${CENTRALA_KONTENER:-$CENTRALA/skrypty/kontener}"
 
-WZOR="$STARTER/wzor"
-LISTA="${PROJEKTY_LISTA:-$STARTER/projekty.lista}"
-# shellcheck source=skrypty/wersja_startera.sh
-. "$STARTER/skrypty/wersja_startera.sh"
+WZOR="$CENTRALA/wzor"
+LISTA="${PROJEKTY_LISTA:-$CENTRALA/projekty.lista}"
+# shellcheck source=skrypty/wersja_centrali.sh
+. "$CENTRALA/skrypty/wersja_centrali.sh"
 # shellcheck source=skrypty/autor_gita.sh
-. "$STARTER/skrypty/autor_gita.sh"
+. "$CENTRALA/skrypty/autor_gita.sh"
 [ -d "$WZOR" ] || blad "nie znaleziono folderu wzoru: $WZOR"
 command -v git >/dev/null || blad "brak programu git."
 command -v python3 >/dev/null || blad "brak programu python3 (potrzebny do wstawienia nazwy i ścieżek)."
@@ -83,10 +83,13 @@ NAZWA="$(basename -- "$PROJEKT")"
 
 case "$PROJEKT" in
   / | "$HOME" | "$(realpath "$HOME")") blad "$PROJEKT to katalog domowy albo główny, a nie projekt." ;;
-  "$STARTER" | "$STARTER"/*) blad "projekt nie może leżeć w starterze." ;;
+  "$CENTRALA" | "$CENTRALA"/*) blad "projekt nie może leżeć w centrali." ;;
 esac
-STAR="$PROJEKT/.starter"
-[ ! -e "$STAR" ] || blad "$STAR już istnieje: poprzedni start nie został dokończony. Dokończ go (wklej prompt z formularza w Claude Code) albo usuń ten folder."
+MATERIAL="$PROJEKT/.centrala"
+# .starter to ten sam folder sprzed zmiany nazwy na „centrala” (2026-12-13).
+for folder in "$MATERIAL" "$PROJEKT/.starter"; do
+  [ ! -e "$folder" ] || blad "$folder już istnieje: poprzedni start nie został dokończony. Dokończ go (wklej prompt z formularza w Claude Code) albo usuń ten folder."
+done
 
 MIAL_GITA=0
 if [ -e "$PROJEKT/.git" ]; then
@@ -104,19 +107,22 @@ MIAL_KOD=0
 [ -z "$(find "$PROJEKT" -mindepth 1 -maxdepth 1 ! -name .git -print -quit)" ] || MIAL_KOD=1
 MIAL_CLAUDE_MD=0
 [ ! -e "$PROJEKT/CLAUDE.md" ] || MIAL_CLAUDE_MD=1
-# Projekt ze starszego startera rozpoznajemy po mapie konfiguracji albo zapisanej wersji.
-MIAL_STARTER=0
-[ ! -e "$PROJEKT/.claude/MOJA-KONFIGURACJA.md" ] && [ ! -e "$PROJEKT/.claude/starter-wersja" ] || MIAL_STARTER=1
+# Projekt ze starszej wersji centrali rozpoznajemy po mapie konfiguracji albo zapisanej wersji.
+MIAL_CENTRALA=0
+# .claude/starter-wersja: zapis wersji sprzed zmiany nazwy na „centrala”.
+for plik in MOJA-KONFIGURACJA.md centrala-wersja starter-wersja; do
+  [ ! -e "$PROJEKT/.claude/$plik" ] || MIAL_CENTRALA=1
+done
 
 if [ -z "$POZIOM" ]; then
   przewodnik_poziomu || blad "nie wybrano poziomu. Niczego nie zmieniono."
 fi
 if [ "$POZIOM" = kontener ]; then
   for plik in claude-w-kontenerze Containerfile; do
-    [ -f "$KONTENER_ZRODLO/$plik" ] || blad "brak pliku kontenera w starterze: $KONTENER_ZRODLO/$plik. Wybierz inny poziom albo uzupełnij starter."
+    [ -f "$KONTENER_ZRODLO/$plik" ] || blad "brak pliku kontenera w centrali: $KONTENER_ZRODLO/$plik. Wybierz inny poziom albo uzupełnij centralę."
   done
   if [ -z "$OGOLNE_WYBOR" ]; then
-    [ -t 0 ] || blad "bez terminala nie zapytam, skąd kontener ma brać zasady i skille ogólne. Dodaj --ogolne starter-krotkie, starter-pelne, komputer albo brak."
+    [ -t 0 ] || blad "bez terminala nie zapytam, skąd kontener ma brać zasady i skille ogólne. Dodaj --ogolne centrala-krotkie, centrala-pelne, komputer albo brak."
     przewodnik_ogolnych || blad "nie wybrano źródła zasad i skilli ogólnych. Niczego nie zmieniono."
   fi
 fi
@@ -130,7 +136,7 @@ posprzataj() {
   if [ "$NOWY_FOLDER" -eq 1 ]; then
     rm -rf -- "$PROJEKT"
   else
-    rm -rf -- "$STAR"
+    rm -rf -- "$MATERIAL"
     local p
     for p in "${DODANE[@]}"; do rm -f -- "$PROJEKT/$p"; done
     [ "$MIAL_GITA" -eq 1 ] || rm -rf -- "$PROJEKT/.git"
@@ -139,43 +145,43 @@ posprzataj() {
 }
 trap posprzataj EXIT
 
-# Pełny wzór z wstawioną nazwą i ścieżkami: do porównania w .starter/wzor/ i źródło brakujących plików.
-mkdir -p -- "$STAR/wzor"
-printf '*\n' > "$STAR/.gitignore"
-cp -a -- "$WZOR/." "$STAR/wzor/"
+# Pełny wzór z wstawioną nazwą i ścieżkami: do porównania w .centrala/wzor/ i źródło brakujących plików.
+mkdir -p -- "$MATERIAL/wzor"
+printf '*\n' > "$MATERIAL/.gitignore"
+cp -a -- "$WZOR/." "$MATERIAL/wzor/"
 # Skille i zasady wyłączone we wzorze (edytor) nie są częścią nowego projektu.
-rm -rf -- "$STAR/wzor/.claude/skille-wylaczone" "$STAR/wzor/.claude/zasady-wylaczone.md"
-# Pamięć podręczna Pythona z testów w starterze nie jest częścią wzoru.
-find "$STAR/wzor" -name __pycache__ -type d -prune -exec rm -rf -- {} +
-[ "$POZIOM" = izolacja ] || cp -- "$STARTER/$(poziom_plik_ustawien "$POZIOM")" "$STAR/wzor/.claude/settings.json"
+rm -rf -- "$MATERIAL/wzor/.claude/skille-wylaczone" "$MATERIAL/wzor/.claude/zasady-wylaczone.md"
+# Pamięć podręczna Pythona z testów w centrali nie jest częścią wzoru.
+find "$MATERIAL/wzor" -name __pycache__ -type d -prune -exec rm -rf -- {} +
+[ "$POZIOM" = izolacja ] || cp -- "$CENTRALA/$(poziom_plik_ustawien "$POZIOM")" "$MATERIAL/wzor/.claude/settings.json"
 if [ "$POZIOM" = kontener ]; then
   # Pliki kontenera wchodzą do projektu i do commitu startu jak reszta wzoru.
-  mkdir -p -- "$STAR/wzor/.claude/kontener"
-  cp -- "$KONTENER_ZRODLO/claude-w-kontenerze" "$STAR/wzor/claude-w-kontenerze"
-  chmod +x -- "$STAR/wzor/claude-w-kontenerze"
-  cp -- "$KONTENER_ZRODLO/Containerfile" "$STAR/wzor/.claude/kontener/Containerfile"
-  tresc_ogolnych "$OGOLNE_WYBOR" "$STARTER" > "$STAR/wzor/.claude/kontener/ogolne"
+  mkdir -p -- "$MATERIAL/wzor/.claude/kontener"
+  cp -- "$KONTENER_ZRODLO/claude-w-kontenerze" "$MATERIAL/wzor/claude-w-kontenerze"
+  chmod +x -- "$MATERIAL/wzor/claude-w-kontenerze"
+  cp -- "$KONTENER_ZRODLO/Containerfile" "$MATERIAL/wzor/.claude/kontener/Containerfile"
+  tresc_ogolnych "$OGOLNE_WYBOR" "$CENTRALA" > "$MATERIAL/wzor/.claude/kontener/ogolne"
 fi
-python3 -I "$STARTER/skrypty/wstaw_znaczniki.py" "$STAR/wzor" "$PROJEKT" "$NAZWA"
-tresc_poziomu "$POZIOM" > "$STAR/wzor/.claude/poziom"
-WERSJA_INFO="$(zapisz_wersje "$STAR/wzor/.claude/starter-wersja")"
+python3 -I "$CENTRALA/skrypty/wstaw_znaczniki.py" "$MATERIAL/wzor" "$PROJEKT" "$NAZWA"
+tresc_poziomu "$POZIOM" > "$MATERIAL/wzor/.claude/poziom"
+WERSJA_INFO="$(zapisz_wersje "$MATERIAL/wzor/.claude/centrala-wersja")"
 
-cp -a -- "$STARTER/formularz" "$STAR/formularz"
-if [ -f "$STAR/formularz/START.md" ]; then mv -- "$STAR/formularz/START.md" "$STAR/START.md"; fi
-python3 -I - "$STAR/formularz/projekt.js" "$NAZWA" "$PROJEKT" "$POZIOM" "$POZIOM_NAZWA" "$MIAL_KOD" "$MIAL_CLAUDE_MD" "$MIAL_STARTER" "$(wersja_startera || true)" <<'PY'
+cp -a -- "$CENTRALA/formularz" "$MATERIAL/formularz"
+if [ -f "$MATERIAL/formularz/START.md" ]; then mv -- "$MATERIAL/formularz/START.md" "$MATERIAL/START.md"; fi
+python3 -I - "$MATERIAL/formularz/projekt.js" "$NAZWA" "$PROJEKT" "$POZIOM" "$POZIOM_NAZWA" "$MIAL_KOD" "$MIAL_CLAUDE_MD" "$MIAL_CENTRALA" "$(wersja_centrali || true)" <<'PY'
 import json, sys
-plik, nazwa, sciezka, poziom, nazwa_poziomu, kod, claude_md, starter, wersja = sys.argv[1:]
+plik, nazwa, sciezka, poziom, nazwa_poziomu, kod, claude_md, centrala, wersja = sys.argv[1:]
 dane = {"name": nazwa, "path": sciezka, "level": poziom, "levelName": nazwa_poziomu,
         "isolation": poziom == "izolacja", "hadCode": kod == "1",
-        "hadClaudeMd": claude_md == "1", "hadStarter": starter == "1", "starterVersion": wersja}
+        "hadClaudeMd": claude_md == "1", "hadCentrala": centrala == "1", "centralaVersion": wersja}
 with open(plik, "w", encoding="utf-8") as f:
-    f.write("window.STARTER_PROJECT = " + json.dumps(dane, ensure_ascii=False) + ";\n")
+    f.write("window.CENTRALA_PROJECT = " + json.dumps(dane, ensure_ascii=False) + ";\n")
 PY
 
 # Brakujące pliki wzoru (także zaślepki, które muszą istnieć dla denyWrite); istniejące zostają.
 POMINIETE=()
 while IFS= read -r -d '' plik; do
-  wzgl="${plik#"$STAR/wzor/"}"
+  wzgl="${plik#"$MATERIAL/wzor/"}"
   if [ -e "$PROJEKT/$wzgl" ] || [ -L "$PROJEKT/$wzgl" ]; then
     POMINIETE+=("$wzgl")
   else
@@ -183,7 +189,7 @@ while IFS= read -r -d '' plik; do
     cp -a -- "$plik" "$PROJEKT/$wzgl"
     DODANE+=("$wzgl")
   fi
-done < <(find "$STAR/wzor" \( -type f -o -type l \) -print0 | sort -z)
+done < <(find "$MATERIAL/wzor" \( -type f -o -type l \) -print0 | sort -z)
 
 if [ "$MIAL_GITA" -eq 0 ]; then
   git -C "$PROJEKT" init -q -b main
@@ -193,7 +199,7 @@ if [ -z "$(git -C "$PROJEKT" config --local --get core.hooksPath || true)" ] && 
   # Bramka z .githooks/ działa od pierwszego commita (sandbox nie pozwala agentowi zmienić .git/config).
   git -C "$PROJEKT" config core.hooksPath .githooks
 else
-  HOOKI_INFO="Projekt ma własne hooki gita, więc bramka startera (.githooks/) nie jest włączona; agent opisze różnicę."
+  HOOKI_INFO="Projekt ma własne hooki gita, więc bramka centrali (.githooks/) nie jest włączona; agent opisze różnicę."
 fi
 
 GOTOWE=1
@@ -206,8 +212,8 @@ if AUTOR_INFO="$(zapisz_autora "$PROJEKT")"; then
     [ "${#DODANE[@]}" -eq 0 ] || COMMIT="Bez commita: dodane pliki ze wzoru (${#DODANE[@]}) czekają na przejrzenie; agent zacommituje je po planie."
   elif [ "${#DODANE[@]}" -gt 0 ]; then
     git -C "$PROJEKT" add -- "${DODANE[@]}"
-    if git -C "$PROJEKT" commit -q -m "Start projektu ze startera"; then
-      COMMIT="Commit „Start projektu ze startera” z dodanymi plikami."
+    if git -C "$PROJEKT" commit -q -m "Start projektu z centrali"; then
+      COMMIT="Commit „Start projektu z centrali” z dodanymi plikami."
     else
       COMMIT="Commit się nie udał (komunikat wyżej). Dodane pliki czekają w gicie; agent pomoże je zacommitować."
     fi
@@ -217,20 +223,20 @@ else
 fi
 [ -z "$AUTOR_INFO" ] || printf '%s\n' "$AUTOR_INFO"
 
-# Lista projektów dla edytora (poza gitem startera).
+# Lista projektów dla edytora (poza gitem centrali).
 if [ ! -e "$LISTA" ]; then
   printf '# Projekty widoczne w edytorze (./edytor): jedna ścieżka na linię. Dopisuje ./zaloz-projekt.\n' > "$LISTA"
 fi
 grep -Fxq -- "$PROJEKT" "$LISTA" || printf '%s\n' "$PROJEKT" >> "$LISTA"
 
-FORMULARZ="$STAR/formularz/index.html"
+FORMULARZ="$MATERIAL/formularz/index.html"
 printf 'Projekt przygotowany: %s\n' "$PROJEKT"
 printf 'Wpływ Claude'"'"'a na komputer: %s. %s.\n' "$(poziom_numer "$POZIOM")" "$POZIOM_NAZWA"
 printf '%s\n' "$WERSJA_INFO"
 [ -z "$COMMIT" ] || printf '%s\n' "$COMMIT"
 [ -z "$HOOKI_INFO" ] || printf '%s\n' "$HOOKI_INFO"
 if [ "${#POMINIETE[@]}" -gt 0 ]; then
-  printf 'Twoje pliki zostały bez zmian (wersja ze wzoru do porównania w .starter/wzor/):\n'
+  printf 'Twoje pliki zostały bez zmian (wersja ze wzoru do porównania w .centrala/wzor/):\n'
   printf '  %s\n' "${POMINIETE[@]}"
   if printf '%s\n' "${POMINIETE[@]}" | grep -Fxq .claude/settings.json; then
     printf 'Masz własne .claude/settings.json, więc wybrany poziom (%s) jeszcze nie działa. Po starcie ustaw go: ./zabezpiecz-projekt "%s" --poziom %s\n' "$POZIOM_NAZWA" "$PROJEKT" "$POZIOM"
@@ -261,6 +267,6 @@ Następne kroki:
      $FORMULARZ
      i kliknij „Kopiuj prompt”.
   2. $OTWORZ
-  3. Wklej prompt. Agent pokaże plan, a po Twoim „ok” ustawi projekt i usunie .starter/.
+  3. Wklej prompt. Agent pokaże plan, a po Twoim „ok” ustawi projekt i usunie .centrala/.
 Projekt widać też w edytorze (./edytor).
 KONIEC

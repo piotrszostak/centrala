@@ -1,6 +1,6 @@
 # Autor commitów w konfiguracji gita samego projektu (.git/config).
 # Sandbox projektu nie widzi ~/.gitconfig, więc bez tego commit agenta kończy się
-# „Author identity unknown”. Wczytywane przez skrypty startera (source).
+# „Author identity unknown”. Wczytywane przez skrypty centrali (source).
 
 # Kopiuje imię i e-mail, które git widzi w projekcie (globalne, także z includeIf), do jego .git/config z argumentu, gdy projekt ich nie ma.
 # Wypisuje zdanie do raportu skryptu; kod 1, gdy autora nie ma także globalnie.

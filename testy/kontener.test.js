@@ -81,7 +81,7 @@ test('pierwsze uruchomienie buduje obraz z Containerfile projektu, a potem uruch
   const [exists, build, run] = a.wywolania();
   assert.deepStrictEqual(exists.slice(0, 2), ['image', 'exists']);
   const obraz = exists[2];
-  assert.match(obraz, /^localhost\/claude-starter:[0-9a-f]{12}$/);
+  assert.match(obraz, /^localhost\/claude-centrala:[0-9a-f]{12}$/);
   assert.strictEqual(build[0], 'build');
   assert.deepStrictEqual(wartosci(build, '-t'), [obraz]);
   assert.deepStrictEqual(wartosci(build, '-f'), [path.join(dir, '.claude', 'kontener', 'Containerfile')]);
@@ -98,12 +98,12 @@ test('obraz istnieje: bez budowania; podpięty tylko folder projektu (ta sama ś
   const wyw = a.wywolania();
   assert.ok(!wyw.some(w => w[0] === 'build'), 'nie powinno budować');
   const run = wyw.find(w => w[0] === 'run');
-  const opcje = run.slice(0, run.findIndex(x => x.startsWith('localhost/claude-starter:')));
+  const opcje = run.slice(0, run.findIndex(x => x.startsWith('localhost/claude-centrala:')));
   assert.ok(opcje.includes('--rm'));
   assert.ok(opcje.includes('--userns=keep-id'));
   assert.deepStrictEqual(wartosci(opcje, '--volume'), [
     `${dir}:${dir}`,
-    'claude-starter-konto:/home/claude-kontener/.claude:U',
+    'claude-centrala-konto:/home/claude-kontener/.claude:U',
     ...['claude-w-kontenerze', '.claude/settings.json', '.claude/settings.local.json', '.claude/hooks', '.githooks']
       .map(p => `${dir}/${p}:${dir}/${p}:ro`),
   ]);
@@ -155,7 +155,7 @@ test('--uruchom podmienia claude na podaną komendę; bez komendy błąd', () =>
 // Podpięcia z opcji `podman run` w kolejności (bez projektu i wolumenu konta).
 function dodatkowePodpiecia(a) {
   const run = a.wywolania().find(w => w[0] === 'run');
-  const opcje = run.slice(0, run.findIndex(x => x.startsWith('localhost/claude-starter:')));
+  const opcje = run.slice(0, run.findIndex(x => x.startsWith('localhost/claude-centrala:')));
   return wartosci(opcje, '--volume').slice(2);
 }
 
@@ -163,54 +163,54 @@ function zOgolnymi(dir, tresc) {
   fs.writeFileSync(path.join(dir, '.claude', 'kontener', 'ogolne'), tresc);
 }
 
-test('ogólne ze startera, pełna wersja: skille i osobiste zasady tylko do odczytu', () => {
+test('ogólne z centrali, pełna wersja: skille i osobiste zasady tylko do odczytu', () => {
   const dir = projekt();
-  const starter = fs.mkdtempSync(path.join(os.tmpdir(), 'starter-'));
-  fs.mkdirSync(path.join(starter, 'skrypty', 'globalne', 'skills'), { recursive: true });
-  fs.mkdirSync(path.join(starter, 'skrypty', 'globalne', 'osobiste'), { recursive: true });
-  fs.writeFileSync(path.join(starter, 'skrypty', 'globalne', 'osobiste', 'CLAUDE.md'), '# zasady\n');
-  zOgolnymi(dir, `# komentarz\nZRODLO=starter-pelne\nSTARTER=${starter}\n`);
+  const centrala = fs.mkdtempSync(path.join(os.tmpdir(), 'centrala-'));
+  fs.mkdirSync(path.join(centrala, 'skrypty', 'globalne', 'skills'), { recursive: true });
+  fs.mkdirSync(path.join(centrala, 'skrypty', 'globalne', 'osobiste'), { recursive: true });
+  fs.writeFileSync(path.join(centrala, 'skrypty', 'globalne', 'osobiste', 'CLAUDE.md'), '# zasady\n');
+  zOgolnymi(dir, `# komentarz\nZRODLO=centrala-pelne\nCENTRALA=${centrala}\n`);
   const a = atrapa();
   const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
   assert.strictEqual(r.status, 0, r.stderr);
   assert.deepStrictEqual(dodatkowePodpiecia(a).slice(0, 2), [
-    `${starter}/skrypty/globalne/skills:/home/claude-kontener/.claude/skills:ro`,
-    `${starter}/skrypty/globalne/osobiste/CLAUDE.md:/home/claude-kontener/.claude/CLAUDE.md:ro`,
+    `${centrala}/skrypty/globalne/skills:/home/claude-kontener/.claude/skills:ro`,
+    `${centrala}/skrypty/globalne/osobiste/CLAUDE.md:/home/claude-kontener/.claude/CLAUDE.md:ro`,
   ]);
 });
 
-test('ogólne ze startera od katalogu domowego (~/…): ścieżka liczona od HOME', () => {
+test('ogólne z centrali od katalogu domowego (~/…): ścieżka liczona od HOME', () => {
   const dir = projekt();
   const dom = fs.mkdtempSync(path.join(os.tmpdir(), 'dom-'));
-  const starter = path.join(dom, 'sandbox', 'centrala');
-  fs.mkdirSync(path.join(starter, 'skrypty', 'globalne', 'skills'), { recursive: true });
-  fs.writeFileSync(path.join(starter, 'skrypty', 'globalne', 'CLAUDE.md'), '# zasady\n');
-  zOgolnymi(dir, 'ZRODLO=starter-krotkie\nSTARTER=~/sandbox/centrala\n');
+  const centrala = path.join(dom, 'sandbox', 'centrala');
+  fs.mkdirSync(path.join(centrala, 'skrypty', 'globalne', 'skills'), { recursive: true });
+  fs.writeFileSync(path.join(centrala, 'skrypty', 'globalne', 'CLAUDE.md'), '# zasady\n');
+  zOgolnymi(dir, 'ZRODLO=centrala-krotkie\nCENTRALA=~/sandbox/centrala\n');
   const a = atrapa();
   const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1', HOME: dom } });
   assert.strictEqual(r.status, 0, r.stderr);
   assert.deepStrictEqual(dodatkowePodpiecia(a).slice(0, 2), [
-    `${starter}/skrypty/globalne/skills:/home/claude-kontener/.claude/skills:ro`,
-    `${starter}/skrypty/globalne/CLAUDE.md:/home/claude-kontener/.claude/CLAUDE.md:ro`,
+    `${centrala}/skrypty/globalne/skills:/home/claude-kontener/.claude/skills:ro`,
+    `${centrala}/skrypty/globalne/CLAUDE.md:/home/claude-kontener/.claude/CLAUDE.md:ro`,
   ]);
 });
 
-test('stary plik ogólnych z bezwzględną ścieżką startera działa dalej (stały przykład)', () => {
+test('stary plik ogólnych (STARTER=, starter-krotkie, ścieżka bezwzględna) działa dalej (stały przykład)', () => {
   const dir = projekt();
-  const starter = fs.mkdtempSync(path.join(os.tmpdir(), 'starter-'));
-  fs.mkdirSync(path.join(starter, 'skrypty', 'globalne', 'skills'), { recursive: true });
-  fs.writeFileSync(path.join(starter, 'skrypty', 'globalne', 'CLAUDE.md'), '# zasady\n');
-  // Plik w postaci zapisywanej przez starter przed 2026-12-12 (tylko STARTER podmieniony na folder testu).
+  const centrala = fs.mkdtempSync(path.join(os.tmpdir(), 'centrala-'));
+  fs.mkdirSync(path.join(centrala, 'skrypty', 'globalne', 'skills'), { recursive: true });
+  fs.writeFileSync(path.join(centrala, 'skrypty', 'globalne', 'CLAUDE.md'), '# zasady\n');
+  // Plik w postaci zapisywanej przed 2026-12-12, jeszcze z nazwą „starter” (tylko ścieżka podmieniona na folder testu).
   const stary = '# Skąd ./claude-w-kontenerze bierze zasady i skille ogólne (podpina je tylko do odczytu).\n'
     + '# Zmiana: ./zabezpiecz-projekt <projekt> --poziom kontener --ogolne <starter-krotkie|starter-pelne|komputer|brak> w folderze startera.\n'
     + 'ZRODLO=starter-krotkie\nSTARTER=/home/ps/sandbox/centrala\n';
-  zOgolnymi(dir, stary.replace('/home/ps/sandbox/centrala', starter));
+  zOgolnymi(dir, stary.replace('/home/ps/sandbox/centrala', centrala));
   const a = atrapa();
   const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1', HOME: fs.mkdtempSync(path.join(os.tmpdir(), 'dom-')) } });
   assert.strictEqual(r.status, 0, r.stderr);
   assert.deepStrictEqual(dodatkowePodpiecia(a).slice(0, 2), [
-    `${starter}/skrypty/globalne/skills:/home/claude-kontener/.claude/skills:ro`,
-    `${starter}/skrypty/globalne/CLAUDE.md:/home/claude-kontener/.claude/CLAUDE.md:ro`,
+    `${centrala}/skrypty/globalne/skills:/home/claude-kontener/.claude/skills:ro`,
+    `${centrala}/skrypty/globalne/CLAUDE.md:/home/claude-kontener/.claude/CLAUDE.md:ro`,
   ]);
 });
 
@@ -218,7 +218,7 @@ test('ogólne z komputera: ~/.claude; brakujący plik zasad tylko z uwagą', () 
   const dir = projekt();
   const dom = fs.mkdtempSync(path.join(os.tmpdir(), 'dom-'));
   fs.mkdirSync(path.join(dom, '.claude', 'skills'), { recursive: true });
-  zOgolnymi(dir, 'ZRODLO=komputer\nSTARTER=/nie/ma\n');
+  zOgolnymi(dir, 'ZRODLO=komputer\nCENTRALA=/nie/ma\n');
   const a = atrapa();
   const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1', HOME: dom } });
   assert.strictEqual(r.status, 0, r.stderr);
@@ -229,7 +229,7 @@ test('ogólne z komputera: ~/.claude; brakujący plik zasad tylko z uwagą', () 
 test('plik wyboru to dane: komenda w nim się nie wykonuje', () => {
   const dir = projekt();
   const slad = path.join(dir, 'wykonane');
-  zOgolnymi(dir, `ZRODLO=brak\ntouch ${slad}\nSTARTER=$(touch ${slad})\n`);
+  zOgolnymi(dir, `ZRODLO=brak\ntouch ${slad}\nCENTRALA=$(touch ${slad})\n`);
   const a = atrapa();
   const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
   assert.strictEqual(r.status, 0, r.stderr);
