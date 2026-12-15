@@ -21,7 +21,7 @@ tryb auto: Claude działa bez pytania, Claude Code sam ocenia ryzyko komend.
   + Claude Code blokuje ryzykowne akcje (np. curl | bash, force push, kasowanie istniejących plików).
   + Blokada groźnych komend gita (przed pomyłką, nie przed uporem) i bramka przed commitem zostają.
   − Claude może zmienić pliki poza projektem i korzystać z sieci; ocenia to automat, który może się pomylić.
-  ! Tryb auto włącza Claude Code, nie plik projektu: w terminalu (od wersji 2.1.283) jest domyślny,
+  ! Tryb auto włącza Claude Code, nie plik projektu: w terminalu (od wersji 2.1.284) jest domyślny,
     poza tym Shift+Tab, claude --permission-mode auto albo przełącznik trybu w aplikacji.
   ! Wymaga nowszego modelu (np. Opus 4.6 lub Sonnet 4.6 i nowsze); bez niego Claude Code pyta jak w 2.
 [kontener]

@@ -831,3 +831,7 @@ Użytkownik przyjął wszystkie rekomendacje („wszystko ok”).
 - **Wybór:** `/ocena-projektu` ma czwartą część, robioną najpierw: czy problem jest prawdziwy i wart kosztu, jakie gotowe rozwiązania istnieją dla całości i większych części (szukanie w sieci; nazwa, odnośnik, licencja, data ostatniego wydania; otwarte, przy podobnych europejskie), czy wybrane podejście jest od nich lepsze. Gotowe rozwiązanie nierozważone w decyzji to nowy powód do jej otwarcia. Katalog formularza (`project-review`) opisuje cztery części.
 - **Dlaczego:** użytkownik pytał, czy ocena sprawdza sens projektu i wymyślanie koła na nowo; trzy dotychczasowe części oceniały projekt tylko według jego własnych dokumentów, a zamknięte decyzje blokowały pytanie o podejście.
 - **Odrzucone:** osobny skill (dwa przeglądy całości zamiast jednego).
+
+## 2026-12-15 – Tryb auto domyślny od 2.1.284, nie 2.1.283
+- **Wybór:** opis poziomu 3 (`skrypty/poziomy-opisy.txt`) podaje 2.1.284. Dziennik zmian Claude Code: 2.1.283 – sesje u innych dostawców i z wyłączoną telemetrią startują w auto bez ustawionego trybu; 2.1.284 – „on every plan and provider” (terminal i VS Code), `permissions.defaultMode` dalej to nadpisuje (potwierdza wpis poziomu 2: `defaultMode: "default"`). Lista blokowanych akcji z opisu (curl | bash, force push, kasowanie plików sprzed sesji) zgodna z dokumentacją auto mode (sekcja o domyślnych blokadach czytana ze streszczenia, nie dosłownie).
+- **Dlaczego:** twierdzenie było otwarte w przekazaniu; 2.1.283 nie dotyczyło zwykłego konta Anthropic.

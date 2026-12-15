@@ -110,7 +110,7 @@ class OpisyPoziomow(unittest.TestCase):
             self.assertEqual(o["szczegoly"], punkty, o["id"])
             self.assertTrue(punkty)
         swobodnie = opisy[2]["szczegoly"]  # punkt w dwóch liniach pliku to jeden punkt
-        self.assertTrue(any("(od wersji 2.1.283) jest domyślny, poza tym Shift+Tab" in s["tekst"] for s in swobodnie))
+        self.assertTrue(any("(od wersji 2.1.284) jest domyślny, poza tym Shift+Tab" in s["tekst"] for s in swobodnie))
 
     def test_zapis_jednego_poziomu_reszta_pliku_bez_zmian(self):
         przed = self.plik.read_text(encoding="utf-8")
