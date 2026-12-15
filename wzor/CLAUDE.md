@@ -47,6 +47,7 @@ Do uzupełnienia przez `/nowy-projekt`: jedno zdanie o aplikacji, komendy (uruch
 - Sekrety (hasła, klucze, tokeny) nigdy w kodzie, w gicie ani w rozmowie; tylko w plikach z `.gitignore`.
 - Decyzje o aplikacji dopisujesz do `docs/decyzje.md` projektu (data, wybór, powód, odrzucone; własne założenia oznaczone). Zamkniętych tam tematów nie otwierasz bez nowego powodu.
 - Blokada gita zatrzymuje push, kasowanie zmian i historii oraz omijanie bramki. Na serwer wysyłam ja.
+- Przed prośbą o sprawdzenie na prawdziwym telefonie sprawdzasz sam, co się da: testy z udawaną przeglądarką telefonu (userAgent, ekran dotykowy) i podgląd w rozmiarze telefonu. Użytkownikowi zostawiasz tylko to, czego nie da się udać, i nazywasz to wprost.
 
 # Granice pracy
 
