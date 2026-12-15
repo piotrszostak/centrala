@@ -10,34 +10,37 @@ Odpowiedź (1–2):
 Polecam: 1. Izolacja – kod jest Twój i wszystko mieści się w folderze projektu.
 
 Jaki wpływ ma mieć Claude na komputer?
- 1. Izolacja – Claude czyta i zapisuje tylko folder projektu, komendy działają w sandboksie. (polecane dla tego projektu)
+ 1. Izolacja – Claude pracuje tylko w folderze projektu, komendy działają w sandboksie. (polecane dla tego projektu)
  2. Projekt i pytania – bez sandboksa; Claude Code pyta o zgodę przed zmianami i komendami.
  3. Swobodnie – tryb auto: Claude działa bez pytania, Claude Code sam ocenia ryzyko komend.
  4. Kontener – Claude Code w kontenerze (podman), który widzi tylko folder projektu.
 Numer wybiera, ?numer pokazuje zalety, wady i ograniczenia.
 Wybór (1–4): 1. Izolacja:
-  + Claude nie czyta ani nie zapisuje niczego poza folderem projektu, także przez komendy.
+  + Poza folderem projektu Claude nic nie zapisuje, a z katalogu domowego czyta tylko
+    skille i zapisy rozmów z ~/.claude; dotyczy to też komend.
   + Komendy w sandboksie idą bez pytania; sieć tylko do npm, PyPI, crates.io i GitHuba.
-  + Blokada groźnych komend gita i bramka przed commitem.
-  − Inne domeny i programy spoza sandboksa (np. podman, adb) trzeba dopisywać jako wyjątki.
+  + Blokada groźnych komend gita (przed pomyłką, nie przed uporem) i bramka przed commitem.
+  − Kilka komend gita (merge, worktree) i adb działa poza sandboksem; inne domeny i programy
+    (np. podman) trzeba dopisywać jako wyjątki. Szczegóły: docs/ograniczenia.md.
   − Na starcie restart Claude Code i sprawdzenie /sprawdz-izolacje.
   ! Wymaga sandboksa Claude Code (na Linuksie bubblewrap i socat); bez niego komendy nie ruszą.
 Wybór (1–4): 2. Projekt i pytania:
   + Bez wyjątków do dopisywania: każdy program i domena, ale po Twojej zgodzie.
-  + Blokada groźnych komend gita i bramka przed commitem zostają.
+  + Blokada groźnych komend gita (przed pomyłką, nie przed uporem) i bramka przed commitem zostają.
   − Dużo pytań o zgodę; łatwo odruchowo klikać „tak”.
   − Po zgodzie komenda działa z Twoimi uprawnieniami na całym komputerze (pliki, klucze, sieć).
   ! Projekt ustawia tryb startowy z pytaniami; tryb wybrany ręcznie w aplikacji desktop ma pierwszeństwo.
 Wybór (1–4): 3. Swobodnie:
   + Claude pracuje bez przerw na pytania, także przy długich zadaniach.
   + Claude Code blokuje ryzykowne akcje (np. curl | bash, force push, kasowanie istniejących plików).
-  + Blokada groźnych komend gita i bramka przed commitem zostają.
+  + Blokada groźnych komend gita (przed pomyłką, nie przed uporem) i bramka przed commitem zostają.
   − Claude może zmienić pliki poza projektem i korzystać z sieci; ocenia to automat, który może się pomylić.
   ! Tryb auto włącza Claude Code, nie plik projektu: w terminalu (od wersji 2.1.283) jest domyślny,
     poza tym Shift+Tab, claude --permission-mode auto albo przełącznik trybu w aplikacji.
   ! Wymaga nowszego modelu (np. Opus 4.6 lub Sonnet 4.6 i nowsze); bez niego Claude Code pyta jak w 2.
 Wybór (1–4): 4. Kontener:
-  + Claude widzi tylko folder projektu; reszta komputera (klucze, ~/.claude, inne projekty) jest poza zasięgiem.
+  + Claude widzi tylko folder projektu i wybrane zasady i skille ogólne (do odczytu);
+    klucze, reszta ~/.claude i inne projekty są poza zasięgiem.
   + W środku bez pytań o zgodę; blokada groźnych komend gita i bramka przed commitem zostają.
   − W kontenerze Claude ma pełną sieć i może zmienić wszystko w folderze projektu (cofniesz to gitem).
   − Narzędzia, których projekt potrzebuje, muszą być w obrazie (.claude/kontener/Containerfile).

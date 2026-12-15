@@ -40,7 +40,7 @@
   // Dane projektu dopisuje ./zaloz-projekt w projekt.js; bez nich to podgląd w centrali.
   const projekt = window.CENTRALA_PROJECT || null;
   const ZDANIA_POZIOMOW = {
-    izolacja: 'Claude pracuje tylko w folderze projektu i nie widzi reszty komputera: nie czyta ani nie zapisuje niczego poza tym folderem.',
+    izolacja: 'Claude pracuje tylko w folderze projektu i nie widzi reszty komputera: poza tym folderem nic nie zapisuje, a z katalogu domowego czyta tylko skille i zapisy rozmów z ~/.claude.',
     pytania: 'Claude może czytać i zapisywać pliki także poza folderem projektu, ale o komendy i zapisy pyta o zgodę, jak zwykły Claude Code.',
     swobodnie: 'Claude działa bez pytania o zgodę, także poza folderem projektu; Claude Code sam ocenia ryzyko komend.',
     kontener: 'Claude działa w kontenerze i widzi tylko folder projektu, a w środku pracuje bez pytań o zgodę.',

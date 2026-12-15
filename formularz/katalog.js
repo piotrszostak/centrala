@@ -1,7 +1,7 @@
 // Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
 // Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
 window.CENTRALA_CATALOG = {
-  "version": "2026-12-13.8",
+  "version": "2026-12-15.1",
   "modes": [
     {
       "id": "always",
@@ -234,7 +234,7 @@ window.CENTRALA_CATALOG = {
   },
   "isolation": {
     "title": "Izolacja",
-    "summary": "Izolacja to odgrodzenie agenta od reszty komputera. To polecany z czterech poziomów wpływu Claude'a na komputer, które wybierasz w terminalu przy zakładaniu projektu: agent nie czyta ani nie zapisuje niczego poza folderem projektu, komendy działają w sandboksie (odgrodzonym środowisku, z którego nie sięgną do Twoich plików), a sieć bez pytania działa tylko do npm, PyPI, crates.io i GitHuba (serwisów z bibliotekami i kodem). Zasady o granicach pracy i skill /sprawdz-izolacje (procedura sprawdzająca te blokady, z raportem w pliku poza gitem) działają tylko na tym poziomie.",
+    "summary": "Izolacja to odgrodzenie agenta od reszty komputera. To polecany z czterech poziomów wpływu Claude'a na komputer, które wybierasz w terminalu przy zakładaniu projektu: agent nic nie zapisuje poza folderem projektu, a z katalogu domowego czyta tylko skille i zapisy rozmów z ~/.claude, komendy działają w sandboksie (odgrodzonym środowisku, z którego nie sięgną do Twoich plików), a sieć bez pytania działa tylko do npm, PyPI, crates.io i GitHuba (serwisów z bibliotekami i kodem). Zasady o granicach pracy i skill /sprawdz-izolacje (procedura sprawdzająca te blokady, z raportem w pliku poza gitem) działają tylko na tym poziomie.",
     "skills": [
       "sprawdz-izolacje"
     ],
