@@ -29,6 +29,7 @@ Ten folder to centrala: wzór nowego projektu z wybieranym poziomem wpływu Clau
 - Worktree subagenta (`isolation: worktree`) potrafi wyjść ze starego commita, nie z czubka `main`: w zleceniu każ najpierw `git merge main` w jego gałęzi, a przed scaleniem sprawdź `git merge-base main <gałąź>`.
 - Gałęzie kilku subagentów dopisują wpisy na koniec `docs/decyzje.md`, więc przy scalaniu jest tam konflikt: zostaw oba wpisy po kolei. Subagent przerwany limitem API wznawiasz `SendMessage` po odnowieniu limitu, nie nowym zleceniem.
 - Zaślepki `wzor/zbuduj`, `wzor/narzedzia/` i `wzor/.githooks/` muszą istnieć, bo `denyWrite` pewnie działa tylko na istniejących ścieżkach. Wyjątek w `excludedCommands` łapie tylko komendę w dokładnej postaci (bez `cd`, `&&`, przekierowań).
+- Commit edytora „Edytor: zasada z …” zmienia `wzor/CLAUDE.md` bez wpisu w `formularz/katalog.js`: wtedy pada test katalogu, a za nim 8 testów `przejmij-ogolne` – dopisz zasadę do praktyki w katalogu, nie szukaj błędu w skrypcie.
 - `git grep -i starter` po zmianie nazwy pokazuje celowe miejsca zgodności ze starymi projektami (lista w `docs/decyzje.md`, 2026-12-13): nie usuwaj ich przy porządkach. Zamiana tekstu „ze startera” łapie też „edytorze startera” – po masowej zamianie szukaj `\wz centrali`.
 
 # Jak ze mną pracować (różnice w sesji centrali)
