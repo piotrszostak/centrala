@@ -26,7 +26,7 @@ import poziom as P
 import uprawnienia as U
 
 PLIK_PAMIECI = ".edytor-audyt.json"  # w centrali, poza gitem
-WERSJA_PAMIECI = 1  # zmiana sposobu liczenia podsumowań: wyższa wersja unieważnia pamięć
+WERSJA_PAMIECI = 2  # zmiana sposobu liczenia podsumowań: wyższa wersja unieważnia pamięć
 
 # Progi (założenia, docs/decyzje.md).
 OKNO_DNI = 30  # rozmowy zmienione w tylu ostatnich dniach
@@ -72,7 +72,7 @@ _BLAD_PLIKU = re.compile(r"""['"`‘]([^'"`’\n]+)['"`’]:? *(Read-only file s
                          r"""|(Read-only file system|Operation not permitted): *['"`‘]([^'"`’\n]+)""")
 
 RESTART = "Zmiana działa dopiero po ponownym uruchomieniu Claude Code w tym projekcie."
-NAPISY = {"za-ciasny": "za ciasny", "za-luzny": "za luźny", "w-porzadku": "w porządku", "za-malo-danych": "za mało danych"}
+NAPISY = {"za-ciasny": "za ciasny", "za-luzny": "za luźny", "w-porzadku": "w porządku", "do-przejrzenia": "do przejrzenia", "za-malo-danych": "za mało danych"}
 # Co otwiera i co zamyka przejście na izolację (jedyny poziom, który audyt proponuje).
 DO_IZOLACJI = {
     "pytania": {"otwiera": ["komendy w sandboksie idą bez pytania o zgodę"],
@@ -126,7 +126,7 @@ def pliki_rozmow(dom, tresc, teraz=None):
 # --- jeden plik rozmowy --------------------------------------------------------------------------------
 
 def _puste():
-    return {"narzedzia": 0, "pytania": 0, "przyklad_pytania": None, "domeny": {}, "programy": {}, "foldery": {},
+    return {"narzedzia": 0, "pytania": 0, "przyklad_pytania": None, "komendy_pytan": {}, "domeny": {}, "programy": {}, "foldery": {},
             "poza": {"ile": 0, "przyklad": None}, "siec": {}, "wymagajace": {}}
 
 
@@ -260,12 +260,20 @@ def _skrot(tekst, ile=80):
     return tekst if len(tekst) <= ile else tekst[:ile - 1] + "…"
 
 
+def _nazwa_pytania(nazwa, wejscie):
+    """Czego dotyczyło pytanie o zgodę: program komendy (Bash) albo nazwa narzędzia (Edit, Write…)."""
+    if nazwa == "Bash" and isinstance(wejscie.get("command"), str):
+        return next(iter(programy_komendy(wejscie["command"])), "Bash")
+    return nazwa or "?"
+
+
 def _wynik(s, granice, d, uzycia):
     id_, blad = _wynik_narzedzia(d)
     nazwa, wejscie = uzycia.get(id_, (None, {}))
     decyzja = d.get("permissionDecision")
     if isinstance(decyzja, dict) and str(decyzja.get("source", "")).startswith("user") and nazwa not in NIE_PYTANIA:
         s["pytania"] += 1
+        _dolicz(s["komendy_pytan"], _nazwa_pytania(nazwa, wejscie))
         if s["przyklad_pytania"] is None and nazwa:
             s["przyklad_pytania"] = _skrot(wejscie.get("command") or wejscie.get("file_path") or nazwa)
     for naruszenie in d.get("sandboxViolations") or []:
@@ -330,8 +338,8 @@ def _dodaj(wynik, s):
     wynik["przyklad_pytania"] = wynik["przyklad_pytania"] or s["przyklad_pytania"]
     wynik["poza"]["ile"] += s["poza"]["ile"]
     wynik["poza"]["przyklad"] = wynik["poza"]["przyklad"] or s["poza"]["przyklad"]
-    for klucz in ("domeny", "siec", "wymagajace"):
-        for k, v in s[klucz].items():
+    for klucz in ("domeny", "siec", "wymagajace", "komendy_pytan"):  # stare podsumowania nie mają „komendy_pytan”
+        for k, v in s.get(klucz, {}).items():
             wynik[klucz][k] = wynik[klucz].get(k, 0) + v
     for klucz in ("programy", "foldery"):
         for k, v in s[klucz].items():
@@ -501,9 +509,12 @@ def ocen(centrala, miejsce, s):
                      "poza swój folder. W izolacji komendy w sandboksie idą bez pytania.")
         elif poza:
             powod = "Poziom pasuje: rozmowy " + "; ".join(poza) + ", a izolacja by to zablokowała."
-            if poziom == "pytania" and dluga:
-                powod += (f" Pytań o zgodę było {s['pytania']}{przyklad}: zmniejszy je lista dozwolonych komend "
-                          "(/fewer-permission-prompts w projekcie), nie zmiana poziomu.")
+            if dluga:
+                top = sorted(s.get("komendy_pytan", {}).items(), key=lambda x: (-x[1], x[0]))[:3]
+                najczestsze = f" Najczęściej: {', '.join(f'{k} ({n})' for k, n in top)}." if top else ""
+                stan = "do-przejrzenia"
+                powod += (f" Pytań o zgodę było {s['pytania']}{przyklad}.{najczestsze} Zmniejszy je lista dozwolonych "
+                          "komend (/fewer-permission-prompts w projekcie), nie zmiana poziomu.")
         else:
             stan, naprawa = "za-luzny", _naprawa_poziomu(poziom)
             powod = (f"{zakres} Claude nie sięgał poza folder projektu, nie łączył się z domenami spoza listy "

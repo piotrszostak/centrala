@@ -275,7 +275,7 @@ class TestWerdykt(Srodowisko):
         self.assertIn("npm run build", w["powod"])
         self.assertTrue(w["naprawa"]["zamyka"] and w["naprawa"]["otwiera"])
 
-    def test_pytania_z_wieloma_pytaniami_ale_potrzebami_poza_w_porzadku(self):
+    def test_pytania_z_wieloma_pytaniami_ale_potrzebami_poza_do_przejrzenia(self):
         p = self.projekt(poziom="pytania")
         rozmowy = [duzo(Rozmowa()) for _ in range(A.MIN_ROZMOW)]
         for r in rozmowy:
@@ -283,9 +283,51 @@ class TestWerdykt(Srodowisko):
                 r.pytanie("podman build .")
         self.rozmowy(p, *rozmowy)
         w = self.ocen(p)
-        self.assertEqual(w["stan"], "w-porzadku")
+        self.assertEqual((w["stan"], w["napis"]), ("do-przejrzenia", "do przejrzenia"))
+        self.assertIsNone(w["naprawa"])
         self.assertIn("podman", w["powod"])
         self.assertIn("15", w["powod"])
+        self.assertIn("/fewer-permission-prompts", w["powod"])
+
+    def test_do_przejrzenia_podaje_trzy_najczestsze_komendy_z_pytaniem(self):
+        p = self.projekt(poziom="pytania")
+        rozmowy = [duzo(Rozmowa()) for _ in range(A.MIN_ROZMOW)]
+        for r in rozmowy:
+            for komenda in ("pytest -q", "pytest tests/", "git status", "podman ps", "ruff check ."):
+                r.pytanie(komenda)
+            r.pytanie("pytest -x")
+        rozmowy[0].narzedzie("Edit", {"file_path": "/x/a.txt"},
+                             decyzja={"decision": "accept", "source": "user_temporary"})
+        self.rozmowy(p, *rozmowy)
+        s = self.sygnaly(p)
+        self.assertEqual(s["komendy_pytan"]["pytest"], 9)
+        w = self.ocen(p)
+        self.assertEqual(w["stan"], "do-przejrzenia")
+        self.assertIn("pytest (9)", w["powod"])
+        self.assertIn("git (3)", w["powod"])
+        self.assertNotIn("Edit", w["powod"])  # tylko trzy najczęstsze; Edit ma 1, git/podman/ruff po 3
+        self.assertEqual(w["powod"].count(" (3)"), 2)
+
+    def test_pytania_z_potrzebami_poza_ale_malo_pytan_w_porzadku(self):
+        p = self.projekt(poziom="pytania")
+        rozmowy = [duzo(Rozmowa()) for _ in range(A.MIN_ROZMOW)]
+        rozmowy[0].pytanie("podman build .")
+        self.rozmowy(p, *rozmowy)
+        w = self.ocen(p)
+        self.assertEqual(w["stan"], "w-porzadku")
+        self.assertNotIn("fewer-permission-prompts", w["powod"])
+
+    def test_swobodnie_z_potrzebami_poza_i_wieloma_pytaniami_do_przejrzenia(self):
+        p = self.projekt(poziom="swobodnie")
+        rozmowy = [duzo(Rozmowa()) for _ in range(A.MIN_ROZMOW)]
+        for r in rozmowy:
+            r.bash("cat ~/Dokumenty/notatki.txt")
+            for _ in range(5):
+                r.pytanie("npm run build")
+        self.rozmowy(p, *rozmowy)
+        w = self.ocen(p)
+        self.assertEqual(w["stan"], "do-przejrzenia")
+        self.assertIn("npm (15)", w["powod"])
 
     def test_pytania_bez_siegania_poza_za_luzny(self):
         p = self.projekt(poziom="pytania")
@@ -380,6 +422,12 @@ class TestWerdykt(Srodowisko):
 
 
 class TestPamiec(Srodowisko):
+    def test_stare_podsumowanie_bez_komend_pytan_sie_wczytuje(self):
+        s = {k: v for k, v in A._puste().items() if k != "komendy_pytan"}
+        wynik = {**A._puste(), "rozmowy": 0}
+        A._dodaj(wynik, s)
+        self.assertEqual(wynik["komendy_pytan"], {})
+
     def test_tylko_zmienione_pliki_czytane_od_nowa(self):
         p = self.projekt(poziom="pytania")
         self.rozmowy(p, Rozmowa().zwykle(3), Rozmowa().zwykle(4))

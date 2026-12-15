@@ -792,3 +792,9 @@ Prośba użytkownika (brief z budżetu `~/sandbox/budzet/docs/zuzycie-kredytow.m
 Przyczyna: zasadę przyjętą do wzoru edytorem (commit „Edytor: zasada z …”, np. 35bfde2) trzeba mieć w `formularz/katalog.js`, a edytor milczał, więc padał test katalogu i za nim testy `przejmij-ogolne`.
 - `Z.uwaga_katalogu` (`skrypty/edytor/zasady.py`) porównuje id zasad wzoru przed i po zmianie (tak jak test katalogu: sekcja/klucz, bez sekcji `__nazwa__` i „Ten projekt”) i zwraca zdanie tylko wtedy, gdy nowej zasady brak w katalogu albo usuwana jest w nim wpisana. Używa go `Z.plan` (podgląd: `uwagi`, już pokazywane na stronie) i `propozycje.przejmij` (pole `uwaga` wyniku, pokazywane w kroku „Przejmij do centrali” jak przy skillach).
 - (założenie) Bez pliku `formularz/katalog.js` uwagi nie ma. Format danych i zapis bez zmian; edytor niczego nie dopisuje do katalogu sam (praktykę wybiera człowiek).
+
+## 2026-12-15: audyt – stan „do przejrzenia”
+
+- **Wybór:** nowy stan audytu „do przejrzenia” (żółty znacznik, bez naprawy i bez wiersza w „Do zrobienia”). Dostaje go projekt na „pytaniach” albo „swobodnie”, któremu poziom pasuje dzięki potrzebom spoza izolacji (ścieżki, domeny, programy), ale który ma dużo pytań o zgodę (ten sam próg: co najmniej 10 i co najmniej 1 na rozmowę). Powód na karcie: liczba pytań, 3 najczęstsze programy/narzędzia z pytaniem i podpowiedź `/fewer-permission-prompts`. Zmienia decyzję z linii ~754 („w porządku z podpowiedzią”). Pamięć audytu: wersja 2 (dochodzi `komendy_pytan`); stare podsumowania bez tego pola dalej się wczytują.
+- **Dlaczego:** dlad miał 44 pytania o zgodę (głównie `pytest`, `git`, `ruff`), a znacznik był zielony.
+- **Odrzucone:** zmiana progów (dlad już je przekraczał), sam dopisek w powodzie (znacznik dalej zielony).

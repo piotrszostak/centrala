@@ -10,7 +10,7 @@
   // Znacznik werdyktu: te same klasy stanów co w macierzy (app.js), z ikoną.
   const WYGLAD = {
     'za-ciasny': ['s-inny', 'uwaga'], 'za-luzny': ['s-inny', 'uwaga'],
-    'w-porzadku': ['s-jest', 'ptaszek'], 'za-malo-danych': ['s-brak', 'pytanie'],
+    'do-przejrzenia': ['s-inny', 'pytanie'], 'w-porzadku': ['s-jest', 'ptaszek'], 'za-malo-danych': ['s-brak', 'pytanie'],
   };
 
   Edytor.przyOdswiezaniu.push(async () => {
