@@ -851,3 +851,9 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - **Wybór (rekomendacja przyjęta):** `.githooks/pre-commit` centrali zatrzymuje tylko pliki z sekretami i prywatne klucze (jak dwie pierwsze części bramki wzoru), włączona w tym klonie `core.hooksPath`; test `testy/bramka-centrali.test.js`.
 - **Dlaczego:** repo jest publiczne, a centrala nie miała ani bramki, ani blokady gita (`.claude/` bez `settings.json`, puste `core.hooksPath`).
 - **Odrzucone:** pełna bramka wzoru z wyjątkami dla `testy/` (przykładowe tokeny w testach, więcej utrzymania). (założenie) Blokady gita w centrali nie dodano – nie było o nią pytania; klon nie włącza bramki sam (git nie pozwala), stąd linia w `KATALOG.md`.
+
+## 2026-12-15 – Bramka wzoru woła gitleaks, gdy jest w systemie
+- **Wybór (użytkownik: „b”):** `wzor/.githooks/pre-commit` po własnych wzorcach uruchamia `gitleaks git --pre-commit --staged --redact -v` (flagi sprawdzone w `--help` zainstalowanej wersji), gdy `gitleaks` jest w `PATH`. Znalezisko (kod 3) zatrzymuje commit z raportem bez wartości i podpowiedzią `gitleaks:allow` / `.gitleaksignore`; inny błąd też zatrzymuje („gitleaks nie zadziałał”). Bez gitleaksa bramka działa jak dotąd. README: wymaganie nieobowiązkowe; `docs/ograniczenia.md`.
+- **Dlaczego:** gitleaks (MIT, v8.30.1, aktywny) ma setki reguł, bramka 10 wzorców; bez obowiązkowej zależności.
+- **Odrzucone:** gitleaks obowiązkowy (nowa zależność dla każdego); zamiana własnych wzorców (działają bez niczego, też w kontenerze).
+- (założenie) Błąd gitleaksa blokuje commit zamiast cichego pominięcia – nie osłabiać sprawdzenia. Katalog formularza bez zmian (opis bramki „pilnuje sekretów” dalej prawdziwy). Do projektów trafia przez „Aktualizuj projekty”. Testy: zaślepka gitleaksa (kody 0, 3, 1) i prawdziwy gitleaks na tokenie Hugging Face (pomijany bez gitleaksa).

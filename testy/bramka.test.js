@@ -142,3 +142,46 @@ test('token tylko w usuniętej linii nie blokuje', (t) => {
   const r = commit(dir, { 'stary.txt': 'czysto\n' });
   assert.strictEqual(r.status, 0, r.out);
 });
+
+// gitleaks: bramka woła go, gdy jest w PATH. Zaślepka sprawdza obsługę kodów wyjścia na każdym komputerze.
+function commitZGitleaksem(t, dir, kodWyjscia) {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'gitleaks-zaslepka-'));
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+  const zaslepka = path.join(bin, 'gitleaks');
+  fs.writeFileSync(zaslepka, `#!/bin/sh\necho "RuleID: zaslepka"\nexit ${kodWyjscia}\n`);
+  fs.chmodSync(zaslepka, 0o755);
+  fs.writeFileSync(path.join(dir, 'kod.js'), 'console.log(1);\n');
+  git(dir, 'add', 'kod.js');
+  const r = spawnSync('git', ['commit', '-q', '-m', 'test'], {
+    cwd: dir, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+  });
+  return { status: r.status, out: (r.stdout || '') + (r.stderr || '') };
+}
+
+test('gitleaks bez znalezisk: commit przechodzi', (t) => {
+  const r = commitZGitleaksem(t, noweRepo(t), 0);
+  assert.strictEqual(r.status, 0, r.out);
+});
+
+test('gitleaks ze znaleziskiem: commit zatrzymany z jego raportem', (t) => {
+  const r = commitZGitleaksem(t, noweRepo(t), 3);
+  assert.notStrictEqual(r.status, 0);
+  assert.match(r.out, /gitleaks znalazł sekret/);
+  assert.match(r.out, /RuleID: zaslepka/);
+});
+
+test('gitleaks z błędem: commit zatrzymany z komunikatem', (t) => {
+  const r = commitZGitleaksem(t, noweRepo(t), 1);
+  assert.notStrictEqual(r.status, 0);
+  assert.match(r.out, /gitleaks nie zadziałał/);
+});
+
+const maGitleaks = spawnSync('sh', ['-c', 'command -v gitleaks']).status === 0;
+test('prawdziwy gitleaks łapie token spoza listy bramki (Hugging Face)', { skip: !maGitleaks && 'brak gitleaks' }, (t) => {
+  const dir = noweRepo(t);
+  const token = 'h' + 'f_' + 'qwhzkplmvbtrcxyuaioneswdfgjkhqpzlr';
+  const r = commit(dir, { 'kod.js': `const k = "${token}";\n` });
+  assert.notStrictEqual(r.status, 0);
+  assert.match(r.out, /huggingface-access-token/);
+  assert.doesNotMatch(r.out, new RegExp(token));
+});

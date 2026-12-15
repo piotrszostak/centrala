@@ -16,6 +16,7 @@ Wszystko (skrypty, zasady, skille, ekrany) jest po polsku.
   ```
 - Do poziomu 1 (izolacja): `bubblewrap` i `socat` (sandbox Claude Code).
 - Do poziomu 4 (kontener): Podman.
+- Nieobowiązkowo: [gitleaks](https://github.com/gitleaks/gitleaks) (MIT). Gdy jest w systemie, bramka przed commitem szuka nim setek rodzajów sekretów zamiast kilkunastu.
 - Do formularza startu: przeglądarka. Na komputerze bez okien dodaj `--bez-przegladarki`, a poziom podaj od razu, np. `--poziom izolacja`.
 
 Na macOS i w WSL centrali nie sprawdzano.
