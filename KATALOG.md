@@ -32,6 +32,7 @@ Ogólne (wszystkie poza trzema skillami obsługi centrali) leżą w `skrypty/glo
 | `engineering`           | Zasady pisania kodu  | nazwy, komentarze, podział na odpowiedzialności, ponowne użycie, testy; konwencje projektu wygrywają     | sam        | —                                                       |
 | `css-ui`                | Zasady pisania kodu  | układ w CSS, tokeny, stany, dostępność (nazwy, fokus, błędy formularzy); telefon i komputer (wskaźnik, animacje, „ogranicz ruch”)                                   | sam        | —                                                       |
 | `wypytaj`               | Przed budowaniem     | pytania z rekomendacjami przed zmianą wyglądu lub działania, w kartach do klikania                       | sam        | —                                                       |
+| `szkic`                 | Przed budowaniem     | 2–3 warianty układu jako rysunek ze znaków w rozmowie, bez kodu i podglądu; wybór kartą                  | sam        | —                                                       |
 | `prototyp`              | Przed budowaniem     | 2–3 warianty do przeklikania w `_prototyp/` (poza gitem), wybór kartą                                    | sam        | podgląd aplikacji w przeglądarce                        |
 | `drawing-board`         | Przed budowaniem     | brief do wklejenia agentowi od makiet (np. Claude Design); przy przeprojektowaniu spis wszystkich funkcji | sam        | agent od makiet                                         |
 | `user-roleplay`         | Badanie aplikacji    | symulowane persony przechodzą działającą aplikację po zrzutach ekranu, raport UX                         | sam        | subagenci + przeglądarka sterowana przez Claude'a       |
@@ -47,7 +48,7 @@ Ogólne (wszystkie poza trzema skillami obsługi centrali) leżą w `skrypty/glo
 | `sprawdz-izolacje` | Porządek | przechodzi testy izolacji: odczyt i zapis poza projektem blokowane, skille, narzędzia i commit działają; raport zapisuje do `.izolacja-wynik.md` (poza gitem), skąd czyta go sesja centrali | /nazwa | restart Claude Code po zmianie ustawień |
 | `post-mortem`           | Porządek             | analiza ostatnich sesji: powtarzane prośby i tarcie → propozycje skilli, zasad, automatów                | sam        | `python3`; tylko rozmowy tego projektu (skrypt w sandboxie z odczytem `~/.claude/projects`), wyniki w `.post-mortem/` |
 
-Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `ocena-projektu` → plan poprawek do „ok” (sąsiedzi: `/code-review`, `/przeglad-zasad`); `nowy-projekt` → wzór kontenera, bramka w `.githooks/`, `sprawdz-izolacje` (tylko na poziomie Izolacja).
+Powiązania między skillami: `naprawa` → `na-telefonie`; `wypytaj` → `szkic` → `prototyp`; `post-mortem` → `one-by-one`; `przeglad-zasad` → mapa konfiguracji; `ocena-projektu` → plan poprawek do „ok” (sąsiedzi: `/code-review`, `/przeglad-zasad`); `nowy-projekt` → wzór kontenera, bramka w `.githooks/`, `sprawdz-izolacje` (tylko na poziomie Izolacja).
 
 Skill samej centrali (nie trafia do projektów): `podglad-edytora` w `.claude/skills/` – uruchomienie edytora w panelu podglądu na kopiach w `/tmp`.
 

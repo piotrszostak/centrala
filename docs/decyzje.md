@@ -798,3 +798,10 @@ Przyczyna: zasadę przyjętą do wzoru edytorem (commit „Edytor: zasada z …�
 - **Wybór:** nowy stan audytu „do przejrzenia” (żółty znacznik, bez naprawy i bez wiersza w „Do zrobienia”). Dostaje go projekt na „pytaniach” albo „swobodnie”, któremu poziom pasuje dzięki potrzebom spoza izolacji (ścieżki, domeny, programy), ale który ma dużo pytań o zgodę (ten sam próg: co najmniej 10 i co najmniej 1 na rozmowę). Powód na karcie: liczba pytań, 3 najczęstsze programy/narzędzia z pytaniem i podpowiedź `/fewer-permission-prompts`. Zmienia decyzję z linii ~754 („w porządku z podpowiedzią”). Pamięć audytu: wersja 2 (dochodzi `komendy_pytan`); stare podsumowania bez tego pola dalej się wczytują.
 - **Dlaczego:** dlad miał 44 pytania o zgodę (głównie `pytest`, `git`, `ruff`), a znacznik był zielony.
 - **Odrzucone:** zmiana progów (dlad już je przekraczał), sam dopisek w powodzie (znacznik dalej zielony).
+
+## 2026-12-15: skill „szkic”
+
+- **Wybór:** nowy ogólny skill `szkic` (`skrypty/globalne/skills/szkic/`): 2–3 warianty układu dużego elementu albo całego ekranu jako rysunek ze znaków z 2–3 liniami opisu, w rozmowie, bez zrzutów, podglądu, plików i kodu. Zestaw elementów = cały ekran w każdym wariancie; telefon osobnym rysunkiem tylko, gdy układ się zmienia; wybór kartą, rysunek wybranego wariantu do `docs/decyzje.md` projektu. Kolejność kosztu: szkic < prototyp < drawing-board. „Zaproponuj w porę” (osobiste i wzór) oraz `wypytaj` proponują najpierw szkic, prototyp dopiero, gdy wariant trzeba przeklikać. W katalogu formularza praktyka `sketch` („Proponuj”).
+- **Dlaczego:** użytkownik chciał propozycji wyglądu przy możliwie małym zużyciu tokenów; drawing-board pisze brief dla Claude Design, a prototyp buduje HTML.
+- **Odrzucone:** tryb „szkic” w `prototyp` (wciąż podgląd i zrzuty), sam opis słowami (nie widać układu), jeden wariant (zwykle pierwszy pomysł).
+- (założenie) Z kodu szkic bierze tylko nazwy elementów (`grep`), bez stylów; szerokość rysunku do 60 znaków (telefon do 30).

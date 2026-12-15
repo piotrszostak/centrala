@@ -286,6 +286,22 @@ window.CENTRALA_CATALOG = {
           }
         },
         {
+          "id": "sketch",
+          "title": "Szkic ze znaków",
+          "layer": "skill",
+          "recommended": "propose",
+          "recommendedReason": "Najtańszy sposób, żeby zobaczyć pomysł na układ: sam tekst w rozmowie, bez kodu i podglądu.",
+          "summary": "Gdy nie wiesz, jak coś ma wyglądać, agent rysuje w rozmowie dwa lub trzy warianty z kresek i liter, z krótkim opisem. Wybierasz kartą, a rysunek wybranego trafia do decyzji.",
+          "benefit": "Widzisz kilka pomysłów na układ prawie bez kosztu, zanim powstanie prototyp albo kod.",
+          "cost": "Bez kolorów, ruchu i dotyku – to sprawdza dopiero prototyp.",
+          "centrala": {
+            "skills": [
+              "szkic"
+            ],
+            "rules": []
+          }
+        },
+        {
           "id": "prototype",
           "title": "Prototyp na próbę",
           "layer": "skill",
