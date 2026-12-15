@@ -1,6 +1,6 @@
 # Plan ramowy centrali
 
-Stan na 2026-12-13. Szczegóły i powody: `docs/decyzje.md`; bieżący krok: `HANDOVER.md`; spis plików: `KATALOG.md`.
+Stan na 2026-12-15. Szczegóły i powody: `docs/decyzje.md`; bieżący krok: `HANDOVER.md`; spis plików: `KATALOG.md`.
 
 ## Po co jest centrala
 
@@ -24,7 +24,7 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 | `./zaloz-projekt` + przewodnik poziomów | zakłada nowy albo dopasowuje istniejący projekt | działa |
 | Formularz startu | wybór praktyk i prompt dla agenta w projekcie | działa, uproszczony 2026-12-10 |
 | Wzór (`wzor/`) | zasady, 3 skille obsługi, hooki, bramka, zaślepki | działa |
-| Ogólne (`skrypty/globalne/`) | 16 skilli i zasady dla `~/.claude`, w dwóch wersjach | działa |
+| Ogólne (`skrypty/globalne/`) | skille ogólne (spis w `KATALOG.md`) i zasady dla `~/.claude`, w dwóch wersjach | działa |
 | `./zabezpiecz-projekt` | zmiana poziomu w obie strony | działa |
 | `./claude-w-kontenerze` | poziom 4 w Podmanie | działa; rozmowy z modelem nie sprawdzono (wymaga logowania) |
 | `./aktualizuj-projekt` + `/aktualizuj-projekt` | nanoszenie zmian wzoru na projekt | działa |
@@ -36,13 +36,13 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 1. **Fundament (zrobione, 29.11–01.12):** wzór zamiast paczki w `~/.claude`, izolacja w ustawieniach projektu, blokada gita, bramka, `/sprawdz-izolacje` (26 z 26), formularz startu.
 2. **Wiele projektów (zrobione, 05.12–10.12):** edytor z kolumnami projektów i ogólnych, poziomy wpływu zamiast „izolacja tak/nie”, kontener, aktualizacja projektów z edytora.
 3. **Obieg zwrotny (zrobione, 12.12–13.12):** nazwa „centrala”, propozycje z projektów, „Scal do wzoru”, „Wgraj do projektu”, audyt poziomu z rozmów, edytor na telefonie.
-4. **Domknięcie w prawdziwych projektach (teraz):** użytkownik klika zaległe przyciski w edytorze, agent sprawdza wynik w projektach; poprawki tego, co wyjdzie przy prawdziwym użyciu (np. werdykt audytu dla dlad).
-5. **Publikacja (następny; repozytorium już publiczne, decyzje w `docs/decyzje.md` 2026-12-13 „Etap 5”):** sprawdzenie na świeżym klonie według README → krótki `README.md` po polsku z resztą w `docs/` → poprawki → `/user-roleplay` → push.
+4. **Domknięcie w prawdziwych projektach (w tle):** użytkownik klika zaległe przyciski w edytorze, agent sprawdza wynik w projektach; poprawki tego, co wyjdzie przy prawdziwym użyciu (werdykt audytu dla dlad poprawiony 2026-12-15 stanem „do przejrzenia”).
+5. **Publikacja (teraz; repozytorium już publiczne, decyzje w `docs/decyzje.md` 2026-12-13 „Etap 5”):** krótki `README.md` po polsku z resztą w `docs/` (zrobione 2026-12-13) i poprawki z oceny projektu (2026-12-15). Zostaje: sprawdzenie na świeżym klonie według README (planowane jako pierwsze, nie zrobione) → poprawki → `/user-roleplay` → push.
 6. **Utrzymanie (stale):** przegląd zasad i skilli według użycia, `/post-mortem` co jakiś czas, sprzątanie starych worktree i nazw „starter” (poza miejscami zgodności).
 
 ## Otwarte sprawy
 
-- Progi audytu poziomu to założenia (`skrypty/edytor/audyt.py`); dlad wychodzi „w porządku” mimo 27 zgód.
+- Progi audytu poziomu to założenia (`skrypty/edytor/audyt.py`).
 - Przepisy i dlad czekają na `/aktualizuj-projekt` w swoich sesjach; przepisy nie ma zapisanego poziomu (`.claude/poziom`).
 - Niesprawdzone: prawdziwy schowek („Kopiuj zlecenie”), „ogranicz ruch” w szufladzie, audyt projektu z kontenerem, rozmowa w kontenerze.
 
