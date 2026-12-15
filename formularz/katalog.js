@@ -991,7 +991,7 @@ window.CENTRALA_CATALOG = {
           "layer": "skill",
           "recommended": "propose",
           "recommendedReason": "Ma sens, gdy projekt ma już trochę kodu, danych i planu, a Ty chcesz spojrzeć na całość.",
-          "summary": "Na „oceń projekt” agent czyta cały projekt bez zmieniania czegokolwiek i ocenia go zawsze w tych samych trzech częściach: treść (czy dane i teksty są prawdziwe i mają źródło), technika (kod, testy, przestrzeganie zasad) i plan. Każda uwaga ma dowód, a na koniec dostajesz najważniejsze sprawy i poprawki do przyjęcia. Uruchamiasz sam (/ocena-projektu); rażące błędy agent zgłasza i bez tego.",
+          "summary": "Na „oceń projekt” agent czyta cały projekt bez zmieniania czegokolwiek i ocenia go zawsze w tych samych czterech częściach: sens i podejście (czy problem jest prawdziwy i czy nie ma już gotowego rozwiązania), treść (czy dane i teksty są prawdziwe i mają źródło), technika (kod, testy, przestrzeganie zasad) i plan. Każda uwaga ma dowód, a na koniec dostajesz najważniejsze sprawy i poprawki do przyjęcia. Uruchamiasz sam (/ocena-projektu); rażące błędy agent zgłasza i bez tego.",
           "benefit": "Ocena za każdym razem w tym samym zakresie i formie, niezależnie od tego, jak o nią poprosisz.",
           "cost": "Sporo tokenów (z nich liczy się zużycie limitu Claude'a) na jedno czytanie całego projektu.",
           "centrala": {
