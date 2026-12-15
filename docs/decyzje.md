@@ -1,4 +1,4 @@
-# Decyzje o starterze
+# Decyzje o centrali
 
 Wpis: data, decyzja, powód, odrzucone opcje. Własne założenia agenta oznaczone „(założenie)”. Zamkniętych tematów nie otwieramy bez nowego powodu.
 
@@ -835,3 +835,14 @@ Użytkownik przyjął wszystkie rekomendacje („wszystko ok”).
 ## 2026-12-15 – Tryb auto domyślny od 2.1.284, nie 2.1.283
 - **Wybór:** opis poziomu 3 (`skrypty/poziomy-opisy.txt`) podaje 2.1.284. Dziennik zmian Claude Code: 2.1.283 – sesje u innych dostawców i z wyłączoną telemetrią startują w auto bez ustawionego trybu; 2.1.284 – „on every plan and provider” (terminal i VS Code), `permissions.defaultMode` dalej to nadpisuje (potwierdza wpis poziomu 2: `defaultMode: "default"`). Lista blokowanych akcji z opisu (curl | bash, force push, kasowanie plików sprzed sesji) zgodna z dokumentacją auto mode (sekcja o domyślnych blokadach czytana ze streszczenia, nie dosłownie).
 - **Dlaczego:** twierdzenie było otwarte w przekazaniu; 2.1.283 nie dotyczyło zwykłego konta Anthropic.
+
+## 2026-12-15 – Gotowe rozwiązania rozważone (ocena projektu, „Sens i podejście”)
+Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podagent, daty sprawdzone na GitHubie 2026-12-15); żadna wcześniejsza decyzja ich nie rozważała.
+- **Wtyczki Claude Code** (code.claude.com/docs/en/plugins): niosą skille, hooki i MCP z wersjami i aktualizacją z repozytorium, ale nie `CLAUDE.md` (dokumentacja wprost) ani ustawień uprawnień (brak pola w opisie wtyczki – wniosek). Mogą zastąpić kopiowanie skilli ogólnych i hooka długości sesji przez `./wgraj-ogolne`, nie wzór i poziomy. Wybór: próba po publikacji (plan ramowy, otwarte sprawy); do sprawdzenia, czy kopia wtyczki w pamięci podręcznej nie psuje „Przejmij do centrali”.
+- **copier** (MIT, v9.19.1, 2026-10-13): `copier update` scala zmiany szablonu z lokalnymi (trójstronnie) – odpowiednik kierunku wzór → projekt. Odrzucone: brak kierunku projekt → wzór i widoku wielu projektów, pierwsza zależność spoza bibliotek standardowych.
+- **git-guardrails** (Matt Pocock, MIT): hook blokujący groźne komendy gita. Blokada wzoru zostaje – ma testy i więcej przypadków.
+- **Devcontainer Anthropic:** dokumentacja nazywa go przykładem, nie utrzymywanym obrazem; pod Dockera. Poziom 4 (Podman) zostaje.
+- **ccusage** (MIT, 2026-12-09), **claude-code-log** (MIT, 2026-11-15): liczą koszty i pokazują rozmowy, nie szukają powtarzanych próśb. Post-mortem zostaje.
+- **gitleaks** w bramce wzoru – osobny wpis niżej.
+- Bez odpowiednika (jedno przeszukanie, nie dowód): cztery poziomy zapisywane w ustawieniach, edytor wielu projektów w obie strony, post-mortem powtarzanych próśb. Edytor to 7,1 tys. linii i 123 z 262 commitów od 1.12 – (założenie) nowe funkcje edytora tylko z prawdziwego użycia (etap 4).
+- Opis poziomu 3: modele trybu auto według code.claude.com/docs/en/permission-modes (Anthropic API: Opus i Sonnet od 4.6, Haiku 5.5, Fable; inny model – sesja startuje z pytaniami). U innych dostawców lista jest węższa (Sonnet od 5, Opus od 4.7) – w opisie pominięte, poziom jest dla konta Anthropic. Nagłówek tego pliku: „Decyzje o centrali”.
