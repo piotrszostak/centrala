@@ -6,7 +6,12 @@ Wszystko (skrypty, zasady, skille, ekrany) jest po polsku.
 
 ## Wymagania
 
-Linux, Claude Code 2.1.314 lub nowszy, `git`, Node.js, `python3`, do sandboxa `bubblewrap` i `socat`, do kontenera Podman.
+- Zawsze: Linux z `bash`, Claude Code 2.1.314 lub nowszy, `git`, Node.js (bez niego nie działa blokada gita), `python3`.
+- Do poziomu 1 (izolacja): `bubblewrap` i `socat` (sandbox Claude Code).
+- Do poziomu 4 (kontener): Podman.
+- Do formularza startu: przeglądarka. Na komputerze bez okien dodaj `--bez-przegladarki`, a poziom podaj od razu, np. `--poziom izolacja`.
+
+Na macOS i w WSL centrali nie sprawdzano.
 
 ## Pierwszy projekt
 
@@ -18,6 +23,7 @@ Linux, Claude Code 2.1.314 lub nowszy, `git`, Node.js, `python3`, do sandboxa `b
    ```bash
    ~/sandbox/centrala/wgraj-ogolne
    ```
+   Bez tego kroku projekty mają zasady, ale skille ogólne, do których zasady odsyłają (`/wypytaj`, `/naprawa`, `/przekazanie` i inne), nie działają. Co skrypt zmienia w `~/.claude`, opisuje sekcja [Co zmienia `wgraj-ogolne`](#co-zmienia-wgraj-ogolne).
 3. Załóż projekt. Sama nazwa zakłada folder w `~/sandbox/`; możesz też podać ścieżkę istniejącego folderu, także z kodem – nic nie zostanie nadpisane:
    ```bash
    ~/sandbox/centrala/zaloz-projekt moj-projekt
@@ -31,7 +37,26 @@ Linux, Claude Code 2.1.314 lub nowszy, `git`, Node.js, `python3`, do sandboxa `b
 
 - `./edytor` (w folderze centrali) – strona z listą spraw do zrobienia oraz skillami, zasadami i uprawnieniami wszystkich projektów; aktualizuje projekty, gdy centrala się zmieni. Opis: [docs/edytor.md](docs/edytor.md).
 - `./zabezpiecz-projekt <ścieżka>` (też w folderze centrali) – zmiana poziomu albo same uprawnienia dla projektu spoza centrali: [docs/poziomy.md](docs/poziomy.md).
-- `przejmij-ogolne` – skill ogólny poprawiony w sesji dowolnego projektu wraca do centrali.
+- `przejmij-ogolne` – skill ogólny poprawiony w sesji dowolnego projektu wraca do centrali. Komenda działa z dowolnego folderu, gdy `~/.local/bin` jest w `PATH` (skrypt `wgraj-ogolne` ostrzega, gdy nie jest).
+
+## Co zmienia `wgraj-ogolne`
+
+W `~/.claude`:
+- `skills/` – kopiuje skille ogólne. Zmieniony skill o tej samej nazwie najpierw odkłada do `skille-poprzednie/<data>/`, innych skilli nie rusza.
+- `CLAUDE.md` – zasady ogólne w wybranej wersji; poprzedni plik odkłada w to samo miejsce.
+- `hooks/dlugosc-sesji.js` – przypomnienie o nowej sesji, gdy rozmowa przekroczy 150 tys. tokenów.
+- `settings.json` – dopisuje: odczyt `~/.claude/skills` i `~/.claude/projects` dla sandboxa projektów, podagentów domyślnie na Sonnecie (`env.CLAUDE_CODE_SUBAGENT_MODEL`, gdy nie masz własnego wyboru) i hook Stop z przypomnieniem. Innych ustawień nie zmienia.
+
+Poza `~/.claude`: dowiązanie `~/.local/bin/przejmij-ogolne`.
+
+## Odinstalowanie
+
+1. Usuń z `~/.claude/skills/` skille, które są też w `skrypty/globalne/skills/` centrali. Poprzednie wersje leżą w `~/.claude/skille-poprzednie/`.
+2. Przywróć `~/.claude/CLAUDE.md` z `~/.claude/skille-poprzednie/` albo usuń go.
+3. W `~/.claude/settings.json` usuń hook Stop z `dlugosc-sesji.js`, `CLAUDE_CODE_SUBAGENT_MODEL` i dwie ścieżki w `sandbox.filesystem.allowRead`; potem usuń `~/.claude/hooks/dlugosc-sesji.js`.
+4. Usuń `~/.local/bin/przejmij-ogolne` i folder centrali.
+
+Projekty zostają samowystarczalne: zasady, skille obsługi, blokada gita i ustawienia leżą w każdym z nich.
 
 Spis wszystkich skryptów i skilli: [KATALOG.md](KATALOG.md). Czego centrala nie chroni: [docs/ograniczenia.md](docs/ograniczenia.md). Skille i zasady w `~/.claude` sprzed centrali: [SPRZATANIE-CLAUDE.md](SPRZATANIE-CLAUDE.md). Decyzje projektowe: [docs/decyzje.md](docs/decyzje.md), kierunek: [docs/plan-ramowy.md](docs/plan-ramowy.md).
 
@@ -41,6 +66,7 @@ Spis wszystkich skryptów i skilli: [KATALOG.md](KATALOG.md). Czego centrala nie
 node --test testy/
 python3 -I -m unittest discover -s testy/edytor
 python3 -I -m unittest discover -s testy/formularz
+python3 -I -B -m unittest discover -s testy/post-mortem
 ```
 
 ## Licencja
