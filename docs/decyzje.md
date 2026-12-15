@@ -776,3 +776,6 @@ Repozytorium `centrala` jest już publiczne na GitHubie (dawna nazwa `claude-exp
 ## 2026-12-15 – post-mortem: głowa błędu z przyczyną (propozycja z dlad)
 - Wybór: w `session_digest.py` (`error_head`) pierwsze zdanie kończące się na „failed”/„error” (np. „javascript_tool failed”) dostaje też następne zdanie z przyczyną; maskowanie i limit `ERROR_HEAD_LIMIT` bez zmian, więc powtórzenia dalej się grupują. Powód: tabela tarcia pokazywała tylko nazwę narzędzia. Kod przyszedł z `~/.claude` przez edytor (commit 97f09e9); ta zmiana dokłada testy na stałych przykładach w `testy/post-mortem/` (pierwsze testy tego skryptu w centrali). Miejsce: ogólne (`skrypty/globalne/skills/`), bo skill jest globalny, nie we wzorze.
 - (założenie) Katalog formularza bez zmian: opis i działanie skilla dla użytkownika są takie same.
+
+## 2026-12-15 – Katalog: zasada wzoru o telefonie w praktyce „Sprawdzenie na telefonie”
+- (założenie) Zasada „Przed prośbą o sprawdzenie na prawdziwym telefonie…” (dopisana edytorem w 35bfde2 bez wpisu w katalogu, przez co test katalogu i 8 testów `przejmij-ogolne` nie przechodziły) należy do praktyki `on-phone`, obok skilla `na-telefonie`: dotyczy tylko aplikacji używanych na telefonie. Odrzucone: „always” (projekt bez telefonu nie potrzebuje tej zasady).

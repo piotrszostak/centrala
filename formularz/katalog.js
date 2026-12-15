@@ -680,7 +680,9 @@ window.CENTRALA_CATALOG = {
             "skills": [
               "na-telefonie"
             ],
-            "rules": []
+            "rules": [
+              "praca z kodem/przed prośbą o sprawdzenie na prawdziwym telefonie sprawdzasz"
+            ]
           }
         }
       ]
