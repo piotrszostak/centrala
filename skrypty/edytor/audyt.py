@@ -26,7 +26,7 @@ import poziom as P
 import uprawnienia as U
 
 PLIK_PAMIECI = ".edytor-audyt.json"  # w centrali, poza gitem
-WERSJA_PAMIECI = 2  # zmiana sposobu liczenia podsumowań: wyższa wersja unieważnia pamięć
+WERSJA_PAMIECI = 3 # zmiana sposobu liczenia podsumowań: wyższa wersja unieważnia pamięć
 
 # Progi (założenia, docs/decyzje.md).
 OKNO_DNI = 30  # rozmowy zmienione w tylu ostatnich dniach
@@ -275,7 +275,9 @@ def _wynik(s, granice, d, uzycia):
         s["pytania"] += 1
         _dolicz(s["komendy_pytan"], _nazwa_pytania(nazwa, wejscie))
         if s["przyklad_pytania"] is None and nazwa:
-            s["przyklad_pytania"] = _skrot(wejscie.get("command") or wejscie.get("file_path") or nazwa)
+            plik = wejscie.get("file_path")
+            plik = granice.krotko(os.path.normpath(plik)) if isinstance(plik, str) and plik.startswith("/") else plik
+            s["przyklad_pytania"] = _skrot(wejscie.get("command") or plik or nazwa)
     for naruszenie in d.get("sandboxViolations") or []:
         if not isinstance(naruszenie, dict):
             continue

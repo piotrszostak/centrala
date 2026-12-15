@@ -158,6 +158,14 @@ class TestSygnaly(Srodowisko):
         self.assertEqual(s["pytania"], 2)
         self.assertEqual(s["przyklad_pytania"], "npm run build")
 
+    def test_przyklad_pytania_o_plik_ze_sciezka_od_domu(self):
+        p = self.projekt()
+        r = Rozmowa()
+        r.narzedzie("Edit", {"file_path": str(self.dom / ".claude/settings.json")},
+                    decyzja={"decision": "accept", "source": "user_temporary", "grantScope": "once"})
+        self.rozmowy(p, r)
+        self.assertEqual(self.sygnaly(p)["przyklad_pytania"], "~/.claude/settings.json")
+
     def test_domena_zablokowana_w_sandboksie(self):
         p = self.projekt()
         blok = [{"kind": "network", "host": "commons.wikimedia.org", "port": 443}]
