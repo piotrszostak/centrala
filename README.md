@@ -6,7 +6,14 @@ Wszystko (skrypty, zasady, skille, ekrany) jest po polsku.
 
 ## Wymagania
 
-- Zawsze: Linux z `bash`, Claude Code 2.1.314 lub nowszy, `git`, Node.js (bez niego nie działa blokada gita), `python3`.
+- Zawsze: Linux z `bash`, Claude Code 2.1.314 lub nowszy (od tej wersji działa blokada zapisu poza folderem projektu w ustawieniach poziomu 1; wersję pokaże `claude --version`), `git`, Node.js (bez niego nie działa blokada gita), `python3`.
+- Autor commitów w gicie. Bez niego projekt powstaje bez pierwszego commita. Ustawisz go raz na komputerze:
+  ```bash
+  git config --global user.name "Imię Nazwisko"
+  ```
+  ```bash
+  git config --global user.email "adres@example.com"
+  ```
 - Do poziomu 1 (izolacja): `bubblewrap` i `socat` (sandbox Claude Code).
 - Do poziomu 4 (kontener): Podman.
 - Do formularza startu: przeglądarka. Na komputerze bez okien dodaj `--bez-przegladarki`, a poziom podaj od razu, np. `--poziom izolacja`.
@@ -28,8 +35,8 @@ Na macOS i w WSL centrali nie sprawdzano.
    ```bash
    ~/sandbox/centrala/zaloz-projekt moj-projekt
    ```
-   Skrypt zada cztery pytania i poleci [poziom wpływu Claude'a na komputer](docs/poziomy.md): 1 izolacja, 2 pytania o zgodę, 3 swobodnie, 4 kontener. Wpisz numer.
-4. Skrypt otworzy w przeglądarce formularz startu. Polecane ustawienia są już wybrane: kliknij „Kopiuj prompt” („Dostosuj” prowadzi przez pytania, „Bez formularza” przenosi je na czat).
+   Skrypt zada cztery pytania i poleci [poziom wpływu Claude'a na komputer](docs/poziomy.md): 1 izolacja, 2 pytania o zgodę, 3 swobodnie, 4 kontener. Wpisz numer. Z `--poziom` (np. `--poziom pytania` albo `--poziom 2`) skrypt o nic nie pyta.
+4. Skrypt otworzy w przeglądarce formularz startu (z `--bez-przegladarki` poda ścieżkę pliku `.centrala/formularz/index.html` w projekcie: otwórz go dwuklikiem). Polecane ustawienia są już wybrane: kliknij „Kopiuj prompt” („Dostosuj” prowadzi przez pytania, „Bez formularza” przenosi je na czat).
 5. Otwórz folder projektu w Claude Code (w terminalu `cd ~/sandbox/moj-projekt` i `claude`; przy kontenerze `./claude-w-kontenerze`), potwierdź zaufanie do folderu i wklej prompt. Claude pokaże plan, a po Twoim „ok” ustawi projekt.
 6. Przy izolacji: uruchom Claude Code w projekcie od nowa i wpisz `/sprawdz-izolacje` – zobaczysz, że blokady działają.
 
@@ -37,7 +44,7 @@ Na macOS i w WSL centrali nie sprawdzano.
 
 - `./edytor` (w folderze centrali) – strona z listą spraw do zrobienia oraz skillami, zasadami i uprawnieniami wszystkich projektów; aktualizuje projekty, gdy centrala się zmieni. Opis: [docs/edytor.md](docs/edytor.md).
 - `./zabezpiecz-projekt <ścieżka>` (też w folderze centrali) – zmiana poziomu albo same uprawnienia dla projektu spoza centrali: [docs/poziomy.md](docs/poziomy.md).
-- `przejmij-ogolne` – skill ogólny poprawiony w sesji dowolnego projektu wraca do centrali. Komenda działa z dowolnego folderu, gdy `~/.local/bin` jest w `PATH` (skrypt `wgraj-ogolne` ostrzega, gdy nie jest).
+- `przejmij-ogolne` – skill ogólny poprawiony w sesji dowolnego projektu wraca do centrali. Komenda działa z dowolnego folderu, gdy `~/.local/bin` jest w `PATH` (skrypt `wgraj-ogolne` ostrzega, gdy nie jest). W `bash` dopiszesz go poleceniem `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc`, w `fish` poleceniem `fish_add_path ~/.local/bin`; działa w nowym oknie terminala.
 
 ## Co zmienia `wgraj-ogolne`
 
