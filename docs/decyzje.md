@@ -822,3 +822,4 @@ Użytkownik przyjął plan („ok”). Dowody i pełna lista uwag w rozmowie; te
 ## 2026-12-15 – Ocena projektu: punkty 1–5 przyjęte
 Użytkownik przyjął wszystkie rekomendacje („wszystko ok”).
 - **`SPRZATANIE-CLAUDE.md`** przeniesiony do `docs/archiwum/` z dopiskiem, że dotyczy tylko dawnej paczki `/instaluj`. Powód: na wierzchu repo mylił nowe osoby, które tego kroku nie potrzebują.
+- **Krótka wersja zasad** (`skrypty/globalne/CLAUDE.md`): bez linii o zmianie modelu narzędziem aplikacji (w terminalu go nie ma) i bez „dawnego `.claude/starter-wersja`” (nowych osób nie dotyczy). Pełne zasady osobiste bez zmian.
