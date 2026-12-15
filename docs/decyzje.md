@@ -772,3 +772,7 @@ Repozytorium `centrala` jest już publiczne na GitHubie (dawna nazwa `claude-exp
 - **`README.md`: krótki start** (co to jest, wymagania, kilka kroków do pierwszego projektu); edytor, poziomy i ograniczenia w osobnych plikach `docs/` z odnośnikami. Odrzucone: bez zmian; decyzja dopiero po sprawdzeniu.
 - **Sprawdzenie oczami obcego:** agent na świeżym klonie z pustym katalogiem domowym, tylko według README, spisuje każde miejsce, gdzie się zatrzymał; potem użytkownik uruchamia `/user-roleplay`. Odrzucone: bez sprawdzenia.
 - Kolejność: sprawdzenie na klonie → nowy README → poprawki → `/user-roleplay` → push użytkownika. Nie robimy: tłumaczenia, przepisywania historii (e-mail zostaje, decyzja z 2026-12-13), zmian w skryptach poza tym, co wyjdzie przy sprawdzeniu.
+
+## 2026-12-15 – post-mortem: głowa błędu z przyczyną (propozycja z dlad)
+- Wybór: w `session_digest.py` (`error_head`) pierwsze zdanie kończące się na „failed”/„error” (np. „javascript_tool failed”) dostaje też następne zdanie z przyczyną; maskowanie i limit `ERROR_HEAD_LIMIT` bez zmian, więc powtórzenia dalej się grupują. Powód: tabela tarcia pokazywała tylko nazwę narzędzia. Kod przyszedł z `~/.claude` przez edytor (commit 97f09e9); ta zmiana dokłada testy na stałych przykładach w `testy/post-mortem/` (pierwsze testy tego skryptu w centrali). Miejsce: ogólne (`skrypty/globalne/skills/`), bo skill jest globalny, nie we wzorze.
+- (założenie) Katalog formularza bez zmian: opis i działanie skilla dla użytkownika są takie same.
