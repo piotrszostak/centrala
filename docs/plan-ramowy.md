@@ -37,11 +37,13 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 2. **Wiele projektów (zrobione, 05.12–10.12):** edytor z kolumnami projektów i ogólnych, poziomy wpływu zamiast „izolacja tak/nie”, kontener, aktualizacja projektów z edytora.
 3. **Obieg zwrotny (zrobione, 12.12–13.12):** nazwa „centrala”, propozycje z projektów, „Scal do wzoru”, „Wgraj do projektu”, audyt poziomu z rozmów, edytor na telefonie.
 4. **Domknięcie w prawdziwych projektach (w tle):** użytkownik klika zaległe przyciski w edytorze, agent sprawdza wynik w projektach; poprawki tego, co wyjdzie przy prawdziwym użyciu (werdykt audytu dla dlad poprawiony 2026-12-15 stanem „do przejrzenia”).
-5. **Publikacja (teraz; repozytorium już publiczne, decyzje w `docs/decyzje.md` 2026-12-13 „Etap 5”):** krótki `README.md` po polsku z resztą w `docs/` (zrobione 2026-12-13) i poprawki z oceny projektu (2026-12-15). Zostaje: sprawdzenie na świeżym klonie według README (planowane jako pierwsze, nie zrobione) → poprawki → `/user-roleplay` → push.
+5. **Publikacja (teraz; repozytorium już publiczne, decyzje w `docs/decyzje.md` 2026-12-13 „Etap 5”):** krótki `README.md` po polsku z resztą w `docs/` (zrobione 2026-12-13) i poprawki z oceny projektu (2026-12-15). Sprawdzenie na świeżym klonie według README zrobione 2026-12-15 (kroki 1–4, poziomy 1 i 2) i poprawki README po nim. Zostaje: `/user-roleplay` → push.
 6. **Utrzymanie (stale):** przegląd zasad i skilli według użycia, `/post-mortem` co jakiś czas, sprzątanie starych worktree i nazw „starter” (poza miejscami zgodności).
 
 ## Otwarte sprawy
 
+- Około 2026-12-22: powtórzyć pomiar zużycia (`~/sandbox/budzet/narzedzia/zuzycie_tokenow.py`) i porównać z 2026-12-15 (udział kroków powyżej 150 tys. tokenów 55%, podagentów 25%, Opusa 99%).
+- Po publikacji: próba wtyczki Claude Code dla skilli ogólnych i hooka długości sesji zamiast kopiowania przez `./wgraj-ogolne` (decyzja 2026-12-15 „Gotowe rozwiązania rozważone”).
 - Progi audytu poziomu to założenia (`skrypty/edytor/audyt.py`).
 - Przepisy i dlad czekają na `/aktualizuj-projekt` w swoich sesjach; przepisy nie ma zapisanego poziomu (`.claude/poziom`).
 - Niesprawdzone: prawdziwy schowek („Kopiuj zlecenie”), „ogranicz ruch” w szufladzie, audyt projektu z kontenerem, rozmowa w kontenerze.
