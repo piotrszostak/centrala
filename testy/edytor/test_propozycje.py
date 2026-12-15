@@ -62,6 +62,22 @@ class Propozycje(Pomocnicze):
         self.assertIn("- Nowa zasada.", (self.centrala / "wzor/CLAUDE.md").read_text())
         self.assertNotIn("Nowa zasada", self.w_centrali("osobiste/CLAUDE.md").read_text())
 
+    def test_zasada_do_wzoru_uwaga_o_katalogu_tylko_gdy_brak_wpisu(self):
+        (self.centrala / "formularz").mkdir()
+        (self.centrala / "formularz/katalog.js").write_text('window.CENTRALA_CATALOG = {"rules": []};\n')
+        (self.centrala / "wzor/CLAUDE.md").write_text("# __NAZWA__\n\n# Praca\n\n- Pierwsza zasada: jest.\n")
+        git(self.centrala, "add", "-A")
+        git(self.centrala, "commit", "-qm", "katalog")
+        self.propozycja("testy", {"rodzaj": "zasada", "cel": "wzór", "dlaczego": "x", "sekcja": "Praca"}, "- Nowa zasada: sprawdzaj.\n")
+        w = self.przejmij("propozycja:alfa:testy")
+        self.assertIn("katalog", w["uwaga"])
+        self.assertIn("nowa zasada", w["uwaga"])
+        self.propozycja("drugi", {"rodzaj": "zasada", "cel": "wzór", "dlaczego": "x", "sekcja": "Praca"}, "- Druga zasada: też.\n")
+        (self.centrala / "formularz/katalog.js").write_text(
+            'window.CENTRALA_CATALOG = {"rules": ["praca/druga zasada"]};\n')
+        git(self.centrala, "commit", "-qam", "wpis w katalogu")
+        self.assertNotIn("uwaga", self.przejmij("propozycja:alfa:drugi"))
+
     def test_zasada_juz_jest_to_nie_pozycja(self):
         self.propozycja("testy", {"rodzaj": "zasada", "cel": "ogolne", "dlaczego": "x"}, "- Po polsku: krótko.\n")
         self.assertEqual(self.propozycje(), {})

@@ -1,4 +1,5 @@
 """Zasady w edytorze: rozbiór CLAUDE.md na sekcje i punkty, macierz, szczegóły i plany zmian."""
+import json
 import shutil
 import sys
 import tempfile
@@ -273,6 +274,34 @@ class TestPlany(Srodowisko):
                                      ("alfa", "usun", {})):
             with self.assertRaises(M.BladUzytkownika, msg=(miejsce, akcja)):
                 Z.plan(self.miejsca, miejsce, akcja, dane)
+
+    def katalog(self, *ids):
+        (self.centrala / "formularz").mkdir(exist_ok=True)
+        (self.centrala / "formularz/katalog.js").write_text("window.CENTRALA_CATALOG = " + json.dumps(
+            {"rules": list(ids)}, ensure_ascii=False) + ";\n")
+
+    def test_uwaga_o_katalogu_przy_nowej_zasadzie_wzoru(self):
+        self.katalog(POLSKU, KARTA, MALE, SEKRETY, OPISUJ)
+        p = self.wykonaj("wzor", "kopiuj", id=WLASNA, z="alfa")
+        self.assertEqual(len(p.uwagi), 1)
+        self.assertIn("formularz/katalog.js", p.uwagi[0])
+        self.assertIn(WLASNA, p.uwagi[0])
+
+    def test_uwaga_o_katalogu_przy_usunieciu_zasady_wzoru(self):
+        self.katalog(POLSKU, KARTA, MALE, SEKRETY, OPISUJ)
+        p = self.wykonaj("wzor", "usun", id=SEKRETY)
+        self.assertIn("usuń odwołanie", p.uwagi[0])
+        self.assertIn(SEKRETY, p.uwagi[0])
+
+    def test_bez_uwagi_gdy_katalog_zgodny_albo_miejsce_nie_jest_wzorem(self):
+        self.katalog(POLSKU, KARTA, MALE, SEKRETY, OPISUJ, WLASNA)
+        self.assertEqual(self.wykonaj("wzor", "kopiuj", id=WLASNA, z="alfa").uwagi, [])
+        self.assertEqual(self.wykonaj("wzor", "edytuj", id=MALE, tekst="- Małe kroki: inaczej.").uwagi, [])
+        self.assertEqual(self.wykonaj("alfa", "usun", id=WLASNA).uwagi, [])
+        self.assertEqual(self.wykonaj("beta", "kopiuj", id=SEKRETY, z="wzor").uwagi, [])
+
+    def test_bez_uwagi_gdy_brak_pliku_katalogu(self):
+        self.assertEqual(self.wykonaj("wzor", "usun", id=SEKRETY).uwagi, [])
 
     def test_podglad_przez_serwer(self):
         edytor = serwer.Edytor(self.centrala, self.baza, dom=self.tmp / "dom")

@@ -5,6 +5,7 @@ w zasady-wylaczone.md obok niej.
 Rozbiór zachowuje każdy znak pliku: złożenie niezmienionego rozbioru daje ten sam tekst, a zmiana dotyka tylko punktu.
 Tożsamość punktu (id wiersza) to klucz sekcji i klucz punktu w formie wzoru, np. „praca z kodem/małe kroki”.
 """
+import json
 import re
 from dataclasses import dataclass
 
@@ -21,6 +22,7 @@ NAGLOWEK_MARKDOWN = re.compile(r"[ ]{0,3}#{1,6}([ \t]|$)")
 ZNACZNIK = re.compile(r"__[A-Z_]+__")
 SLOWA_KLUCZA = 8
 DLUGOSC_NAZWY = 90
+KATALOG = "formularz/katalog.js"  # każda zasada wzoru ma tu wpis (testy/formularz/test_katalog.py)
 
 
 @dataclass
@@ -282,6 +284,47 @@ def _nazwa_miejsca(m, przyimek=""):
 
 
 def plan(miejsca, miejsce_id, akcja, dane):
+    cel = po_id(miejsca, miejsce_id)
+    wynik = _plan(miejsca, miejsce_id, akcja, dane)
+    zmiana = next((z for z in wynik.zmiany if z.sciezka == PLIK and z.nowa is not None), None)
+    if cel.wzor and zmiana:
+        uwaga = uwaga_katalogu(cel, cel.czytaj(PLIK), zmiana.nowa)
+        if uwaga:
+            wynik.uwagi.append(uwaga)
+    return wynik
+
+
+def _id_zasad(wzor, tekst):
+    """Id zasad (bez sekcji ze znacznikiem nazwy) z tekstu CLAUDE.md wzoru – tak, jak liczy je test katalogu."""
+    plik = Plik(wzor, PLIK, wzor)
+    plik.elementy = rozbierz(tekst or "")
+    plik._spisz()
+    return {i for i in plik.punkty if i.split("/")[0] != "__nazwa__"}
+
+
+def uwaga_katalogu(wzor, przed, po):
+    """Zdanie, gdy zmiana CLAUDE.md wzoru (tekst przed i po) rozjedzie zasady z formularz/katalog.js, inaczej None
+    (pilnuje tego testy/formularz/test_katalog.py). Bez pliku katalogu: None."""
+    try:
+        katalog = (wzor.repo / KATALOG).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    przed, po = _id_zasad(wzor, przed), _id_zasad(wzor, po)
+    w_katalogu = lambda id_: json.dumps(id_, ensure_ascii=False) in katalog  # noqa: E731
+    dopisac = [i for i in sorted(po - przed) if not w_katalogu(i)]
+    usunac = [i for i in sorted(przed - po) if w_katalogu(i)]
+    if not dopisac and not usunac:
+        return None
+    co = []
+    if dopisac:
+        co.append("dopisz do praktyki: " + ", ".join(f"„{i}”" for i in dopisac))
+    if usunac:
+        co.append("usuń odwołanie: " + ", ".join(f"„{i}”" for i in usunac))
+    return ("zasady wzoru rozjadą się z formularz/katalog.js (" + "; ".join(co)
+            + ") – zrób to np. w sesji centrali, bo pilnuje tego test katalogu.")
+
+
+def _plan(miejsca, miejsce_id, akcja, dane):
     cel = po_id(miejsca, miejsce_id)
     id_ = str(dane.get("id") or "")
     if not id_:

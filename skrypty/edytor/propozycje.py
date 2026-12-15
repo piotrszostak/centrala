@@ -27,6 +27,7 @@ import globalne as G
 import miejsca as M
 import skille as SK
 import uprawnienia as U
+import zasady as Z
 
 FOLDER = ".claude/do-centrali"
 DAWNY_FOLDER = ".claude/do-startera"  # projekty sprzed zmiany nazwy: czytany obok nowego, nowy ma pierwszeństwo
@@ -326,6 +327,10 @@ def przejmij(miejsca, og, pozycja, cel=None):
         raise M.BladUzytkownika("Cel ma już tę treść: nie ma czego przejmować.")
     if docel is m:
         return _wgraj_do_projektu(m, pl, plik)
+    uwaga_zasady = None
+    if naglowek["rodzaj"] == "zasada" and docel.wzor:  # przed zapisem: potrzebny stan sprzed zmiany
+        uwaga_zasady = Z.uwaga_katalogu(docel, docel.czytaj("CLAUDE.md"),
+                                        next(z.nowa for z in pl.zmiany if z.sciezka == "CLAUDE.md"))
     if docel.ogolne:
         _, skrot, wgrane = G.zapisz(docel, pl, M.znacznik(docel, pl))
         wynik = {"commit": skrot, "wgrane": wgrane, "opis": pl.opis}
@@ -336,6 +341,8 @@ def przejmij(miejsca, og, pozycja, cel=None):
     if naglowek["rodzaj"] == "skill" and not _w_katalogu(docel.repo, naglowek["skill"]):
         wynik["uwaga"] = (f"Nowy skill {naglowek['skill']}: dopisz go do formularz/katalog.js i KATALOG.md "
                           "(np. w sesji centrali) – pilnuje tego test katalogu.")
+    if uwaga_zasady:
+        wynik["uwaga"] = uwaga_zasady
     return wynik
 
 
