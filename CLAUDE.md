@@ -31,6 +31,7 @@ Ten folder to centrala: wzór nowego projektu z wybieranym poziomem wpływu Clau
 - Zaślepki `wzor/zbuduj`, `wzor/narzedzia/` i `wzor/.githooks/` muszą istnieć, bo `denyWrite` pewnie działa tylko na istniejących ścieżkach. Wyjątek w `excludedCommands` łapie tylko komendę w dokładnej postaci (bez `cd`, `&&`, przekierowań).
 - Commit edytora „Edytor: zasada z …” zmienia `wzor/CLAUDE.md` bez wpisu w `formularz/katalog.js`: wtedy pada test katalogu, a za nim 8 testów `przejmij-ogolne` – dopisz zasadę do praktyki w katalogu, nie szukaj błędu w skrypcie.
 - Prawdziwe `./wgraj-ogolne` (zmienia `~/.claude`) automat uprawnień agentowi odrzuca: sprawdzasz na kopii (`HOME` w scratchpadzie), a prawdziwe wgranie zostawiasz użytkownikowi. Hooki ogólne wgrywa tylko ten skrypt, nie edytor.
+- Aplikacja desktopowa uruchamia każdą sesję z `--model=<wybór z listy>`, więc klucz `model` w ustawieniach (np. `opusplan`) w niej nic nie zmienia; listę modeli i ich id daje `set_session_model` z nieznanym id.
 - `git grep -i starter` po zmianie nazwy pokazuje celowe miejsca zgodności ze starymi projektami (lista w `docs/decyzje.md`, 2026-12-13): nie usuwaj ich przy porządkach. Zamiana tekstu „ze startera” łapie też „edytorze startera” – po masowej zamianie szukaj `\wz centrali`.
 
 # Jak ze mną pracować (różnice w sesji centrali)
