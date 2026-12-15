@@ -51,20 +51,42 @@ if [ -n "$WERSJA" ]; then
   esac
 fi
 
-# Sandbox projektu czyta ~/.claude tylko z wyjątkiem w ustawieniach globalnych (allowRead projektu aplikacja
-# desktopowa pomija): skille z plikami i rozmowy dla /post-mortem. Reszta ustawień zostaje.
+# Hooki ogólne (przypomnienie o nowej sesji przy długiej rozmowie) do ~/.claude/hooks/.
+HOOKI="$HOME/.claude/hooks"
+mkdir -p -- "$HOOKI"
+for hook in "$CENTRALA"/skrypty/globalne/hooks/*.js; do
+  cmp -s -- "$hook" "$HOOKI/$(basename -- "$hook")" || cp -- "$hook" "$HOOKI/"
+done
+
+# Ustawienia globalne; reszta ustawień zostaje.
+# - Sandbox projektu czyta ~/.claude tylko z wyjątkiem w ustawieniach globalnych (allowRead projektu aplikacja
+#   desktopowa pomija): skille z plikami i rozmowy dla /post-mortem.
+# - Podagenci domyślnie na Sonnecie (agent może podać Opus dla trudnej części); własny wybór zostaje.
+# - Hook Stop z przypomnieniem o nowej sesji.
 USTAWIENIA="$HOME/.claude/settings.json"
 python3 -I - "$USTAWIENIA" <<'PY'
 import json, os, sys
 plik = sys.argv[1]
 s = json.load(open(plik, encoding="utf-8")) if os.path.exists(plik) else {}
+zmiany = []
 lista = s.setdefault("sandbox", {}).setdefault("filesystem", {}).setdefault("allowRead", [])
 nowe = [x for x in ("~/.claude/skills", "~/.claude/projects") if x not in lista]
-if nowe or not os.path.exists(plik):
+if nowe:
     lista += nowe
+    zmiany.append(f"odczyt {', '.join(nowe)} dla sandboxa projektów")
+env = s.setdefault("env", {})
+if "CLAUDE_CODE_SUBAGENT_MODEL" not in env:
+    env["CLAUDE_CODE_SUBAGENT_MODEL"] = "sonnet"
+    zmiany.append("podagenci domyślnie na Sonnecie")
+komenda = 'node "$HOME/.claude/hooks/dlugosc-sesji.js"'
+stop = s.setdefault("hooks", {}).setdefault("Stop", [])
+if komenda not in json.dumps(stop, ensure_ascii=False).replace('\\"', '"'):
+    stop.append({"hooks": [{"type": "command", "command": komenda}]})
+    zmiany.append("przypomnienie o nowej sesji przy długiej rozmowie (hook Stop)")
+if zmiany or not os.path.exists(plik):
     with open(plik, "w", encoding="utf-8") as f:
         f.write(json.dumps(s, ensure_ascii=False, indent=2) + "\n")
-    print(f"{plik}: odczyt {', '.join(nowe)} dla sandboxa projektów")
+    print(f"{plik}: " + "; ".join(zmiany))
 PY
 
 # Komenda zwrotna z dowolnego folderu: zmiany skilli z ~/.claude do centrali.

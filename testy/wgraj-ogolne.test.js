@@ -26,6 +26,7 @@ const KROTKA = path.join(CENTRALA, 'skrypty', 'globalne', 'CLAUDE.md');
 const PELNA = path.join(CENTRALA, 'skrypty', 'globalne', 'osobiste', 'CLAUDE.md');
 const czytaj = plik => fs.readFileSync(plik, 'utf8');
 
+const HOOK_DLUGOSCI = 'node "$HOME/.claude/hooks/dlugosc-sesji.js"';
 const skille = () => fs.readdirSync(ZRODLO).sort();
 
 test('pusty katalog domowy dostaje wszystkie skille globalne', () => {
@@ -84,7 +85,37 @@ test('brak ustawień globalnych: plik powstaje z samym odczytem', () => {
   const home = dom();
   assert.strictEqual(uruchom(home).status, 0);
   const s = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'settings.json'), 'utf8'));
-  assert.deepStrictEqual(s, { sandbox: { filesystem: { allowRead: ['~/.claude/skills', '~/.claude/projects'] } } });
+  assert.deepStrictEqual(s, {
+    sandbox: { filesystem: { allowRead: ['~/.claude/skills', '~/.claude/projects'] } },
+    env: { CLAUDE_CODE_SUBAGENT_MODEL: 'sonnet' },
+    hooks: { Stop: [{ hooks: [{ type: 'command', command: HOOK_DLUGOSCI }] }] },
+  });
+});
+
+test('przypomnienie o długiej sesji: hook skopiowany do ~/.claude/hooks i wpisany raz, cudze hooki zostają', () => {
+  const home = dom();
+  const plik = path.join(home, '.claude', 'settings.json');
+  fs.mkdirSync(path.dirname(plik), { recursive: true });
+  const cudzy = { hooks: [{ type: 'command', command: 'echo cudzy' }] };
+  fs.writeFileSync(plik, JSON.stringify({ hooks: { Stop: [cudzy] } }));
+  assert.strictEqual(uruchom(home).status, 0);
+  const r = uruchom(home);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  const s = JSON.parse(fs.readFileSync(plik, 'utf8'));
+  assert.deepStrictEqual(s.hooks.Stop, [cudzy, { hooks: [{ type: 'command', command: HOOK_DLUGOSCI }] }]);
+  assert.strictEqual(
+    czytaj(path.join(home, '.claude', 'hooks', 'dlugosc-sesji.js')),
+    czytaj(path.join(CENTRALA, 'skrypty', 'globalne', 'hooks', 'dlugosc-sesji.js'))
+  );
+});
+
+test('model podagentów: domyślnie Sonnet, własny wybór użytkownika zostaje', () => {
+  const home = dom();
+  const plik = path.join(home, '.claude', 'settings.json');
+  fs.mkdirSync(path.dirname(plik), { recursive: true });
+  fs.writeFileSync(plik, JSON.stringify({ env: { CLAUDE_CODE_SUBAGENT_MODEL: 'haiku', INNA: '1' } }));
+  assert.strictEqual(uruchom(home).status, 0);
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(plik, 'utf8')).env, { CLAUDE_CODE_SUBAGENT_MODEL: 'haiku', INNA: '1' });
 });
 
 test('dowiązanie komendy zwrotnej w ~/.local/bin, bez komunikatu przy drugim uruchomieniu', () => {

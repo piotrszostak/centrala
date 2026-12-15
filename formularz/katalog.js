@@ -842,9 +842,9 @@ window.CENTRALA_CATALOG = {
           "layer": "rule",
           "recommended": "always",
           "recommendedReason": "Niezależne części idą równolegle, a główna rozmowa zostaje krótka.",
-          "summary": "Podagent to osobny pomocnik, którego agent uruchamia do jednej części zadania, np. jeden poprawia ekran, a drugi zapis danych. Plan ma punkt „które kroki równolegle”. Twoje „ok” na plan oznacza zgodę, żeby te kroki zrobili osobni podagenci.",
+          "summary": "Podagent to osobny pomocnik, którego agent uruchamia do jednej dużej części zadania, np. jeden poprawia ekran, a drugi zapis danych. Drobiazgi agent robi sam po kolei, a podagenci pracują na tańszym modelu (Sonnet), chyba że część jest trudna. Plan ma punkt „które kroki równolegle”. Twoje „ok” na plan oznacza zgodę, żeby te kroki zrobili osobni podagenci.",
           "benefit": "Większe zadania kończą się szybciej.",
-          "cost": "Więcej zużytych tokenów (z nich liczy się zużycie limitu Claude'a) naraz.",
+          "cost": "Więcej zużytych tokenów (z nich liczy się zużycie limitu Claude'a) naraz: każdy podagent zaczyna od zera.",
           "centrala": {
             "skills": [],
             "rules": [
@@ -941,7 +941,7 @@ window.CENTRALA_CATALOG = {
           "layer": "skill",
           "recommended": "always",
           "recommendedReason": "Prawie każda sesja kończy się prośbą o notatkę, więc agent pisze ją sam po skończonym zadaniu.",
-          "summary": "Gdy zadanie jest skończone i zapisane w historii (commit), agent sam zapisuje, co ustalono i co zostało do zrobienia, żeby nowa sesja zaczęła tam, gdzie skończyła ta. W trakcie długiej rozmowy zaproponuje notatkę wcześniej.",
+          "summary": "Gdy zadanie jest skończone i zapisane w historii (commit), agent sam zapisuje, co ustalono i co zostało do zrobienia, żeby nowa sesja zaczęła tam, gdzie skończyła ta. W trakcie długiej rozmowy zaproponuje notatkę wcześniej. Po notatce zaleci nową sesję, bo każdy krok długiej rozmowy kosztuje kilka razy więcej.",
           "benefit": "Długa praca nie gubi wątku, a nowa sesja nie zaczyna od zera. Nie musisz pamiętać o `/przekazanie`.",
           "cost": "Minuta na przeczytanie notatki i trochę tokenów na koniec zadania.",
           "centrala": {
