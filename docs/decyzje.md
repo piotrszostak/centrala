@@ -790,6 +790,7 @@ Prośba użytkownika (brief z budżetu `~/sandbox/budzet/docs/zuzycie-kredytow.m
 
 - Uzupełnienie (prośba użytkownika): `autoCompactWindow` w `~/.claude/settings.json` = 400 000 dla wszystkich modeli (Opus 5.5 ustawił użytkownik w aplikacji, resztę agent). `./wgraj-ogolne` tego klucza nie rusza. Zasady bez powtórzeń dalej odrzucone: zasady leżą w pamięci podręcznej (odczyt za 10% ceny), zysk mały. Model i lista narzędzi to ustawienia aplikacji, nie zasady – `CLAUDE.md` ich nie zmieni.
 - Uzupełnienie (prośba użytkownika): `"model": "opusplan"` w `~/.claude/settings.json` (Opus w trybie planowania, reszta Sonnet). Tylko osobiste ustawienia, nie wzór ani krótka wersja zasad. Wybór modelu w aplikacji ma pierwszeństwo przed tym kluczem.
+- Sprawdzone (2026-12-15): aplikacja uruchamia każdą sesję z `--model=<wybór z listy>`, a lista nie ma „opusplan” ani „Default”, więc klucz w aplikacji nic nie zmienia (działa tylko w `claude` z terminala). Zamiast tego zasada ogólna (pełna i krótka wersja): agent na początku sesji przełącza łatwe zadanie na Sonneta narzędziem aplikacji (`set_session_model`; aplikacja pyta użytkownika o zgodę), trudne na Opusa; nie w długiej rozmowie, bo pamięć podręczna jest osobna dla każdego modelu. (założenie) Nie we wzorze – narzędzie jest tylko w aplikacji desktopowej.
 
 ## 2026-12-15 – Edytor: uwaga o katalogu przy zmianie zasad wzoru
 Przyczyna: zasadę przyjętą do wzoru edytorem (commit „Edytor: zasada z …”, np. 35bfde2) trzeba mieć w `formularz/katalog.js`, a edytor milczał, więc padał test katalogu i za nim testy `przejmij-ogolne`.
