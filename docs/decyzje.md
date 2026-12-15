@@ -818,3 +818,7 @@ Użytkownik przyjął plan („ok”). Dowody i pełna lista uwag w rozmowie; te
 - **Plan ramowy:** etap 5 „teraz”, z zaznaczeniem, że sprawdzenia na świeżym klonie nie zrobiono, choć było pierwsze w kolejności.
 - Czekają na odpowiedź użytkownika (punkty z oceny): wersja 2.1.314 w README, sprawdzenie na klonie przed `/user-roleplay`, `SPRZATANIE-CLAUDE.md` do archiwum, dwa zdania tylko z aplikacji w krótkiej wersji zasad, test `scal_ustawienia.py`.
 - Nie otwierane (tematy zamknięte): pełne zasady publiczne, „Źródła i licencje” we wzorze, tylko po polsku, stała ścieżka `~/sandbox/centrala`.
+
+## 2026-12-15 – Ocena projektu: punkty 1–5 przyjęte
+Użytkownik przyjął wszystkie rekomendacje („wszystko ok”).
+- **`SPRZATANIE-CLAUDE.md`** przeniesiony do `docs/archiwum/` z dopiskiem, że dotyczy tylko dawnej paczki `/instaluj`. Powód: na wierzchu repo mylił nowe osoby, które tego kroku nie potrzebują.

@@ -58,7 +58,7 @@ Poza `~/.claude`: dowiązanie `~/.local/bin/przejmij-ogolne`.
 
 Projekty zostają samowystarczalne: zasady, skille obsługi, blokada gita i ustawienia leżą w każdym z nich.
 
-Spis wszystkich skryptów i skilli: [KATALOG.md](KATALOG.md). Czego centrala nie chroni: [docs/ograniczenia.md](docs/ograniczenia.md). Skille i zasady w `~/.claude` sprzed centrali: [SPRZATANIE-CLAUDE.md](SPRZATANIE-CLAUDE.md). Decyzje projektowe: [docs/decyzje.md](docs/decyzje.md), kierunek: [docs/plan-ramowy.md](docs/plan-ramowy.md).
+Spis wszystkich skryptów i skilli: [KATALOG.md](KATALOG.md). Czego centrala nie chroni: [docs/ograniczenia.md](docs/ograniczenia.md). Tylko po dawnej paczce `/instaluj` (sprzed centrali): [docs/archiwum/SPRZATANIE-CLAUDE.md](docs/archiwum/SPRZATANIE-CLAUDE.md). Decyzje projektowe: [docs/decyzje.md](docs/decyzje.md), kierunek: [docs/plan-ramowy.md](docs/plan-ramowy.md).
 
 ## Testy
 

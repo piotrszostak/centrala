@@ -1,5 +1,7 @@
 # Sprzątanie `~/.claude` po dawnej paczce `/instaluj`
 
+> **Archiwum.** Dotyczy tylko osób, które przed centralą wgrały do `~/.claude` dawną paczkę `/instaluj`. Nowa instalacja według README tego nie potrzebuje.
+
 **Dlaczego:** dawna paczka kopiowała skille, hooki i zasady do `~/.claude`, czyli do wszystkich projektów naraz. Od 2026-11-30 ogólne skille centrali też są w `~/.claude/skills` (kopiuje je `./wgraj-ogolne`), ale hooki i zasady pracy są w projektach. Gdy zostawisz stare hooki, każdy (automat uruchamiany przy narzędziu, np. blokada gita) działa dwa razy, a stare zasady z `~/.claude/CLAUDE.md` mieszają się z zasadami projektu.
 
 Te kroki wykonujesz sam, w terminalu i w edytorze. Agent nie robi tego za Ciebie, bo zmienia to konfigurację wszystkich Twoich projektów.

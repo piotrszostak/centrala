@@ -17,7 +17,7 @@
 | `python3 -I -B -m unittest discover -s testy/post-mortem` | testy skryptu skilla `/post-mortem` (`session_digest.py`): głowa błędu na stałych przykładach |
 | `node --test testy/` | testy blokady gita, skryptu kontenera, bramki (także próby bramki z `/nowy-projekt`), `./zabezpiecz-projekt`, `./zaloz-projekt`, `./wgraj-ogolne`, `przejmij-ogolne` i promptu formularza (w folderze centrali); zmienne stylów edytora i formularza (kolory, odstępy i zaokrąglenia tylko z `:root`) i narzędzie stylów projektów (`wzor/narzedzia/style-zmienne.js`: bramka, lista starych miejsc `narzedzia/style-wyjatki.txt` przy zakładaniu i aktualizacji) |
 | `python3 -I -m unittest discover -s testy/formularz` | test katalogu formularza: każdy skill centrali (wzoru i globalny) i każda zasada wzoru ma dokładnie jedną praktykę |
-| `SPRZATANIE-CLAUDE.md` | instrukcja: co z `~/.claude` przenieść, a co usunąć po dawnej paczce |
+| `docs/archiwum/SPRZATANIE-CLAUDE.md` | archiwum, tylko dla użytkowników dawnej paczki `/instaluj`: co z `~/.claude` przenieść, a co usunąć po dawnej paczce |
 
 „Włącza się”: **sam** – Claude sięga po skill, gdy pasuje do zadania; **/nazwa** – tylko na wywołanie (`disable-model-invocation: true`).
 
