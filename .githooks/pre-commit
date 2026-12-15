@@ -1,0 +1,15 @@
+#!/bin/sh
+# Lekka bramka samej centrali (repo publiczne): pliki z sekretami i prywatne klucze.
+# Bez wzorców tokenów i gitleaksa: testy bramki wzoru zawierają przykładowe tokeny.
+# Bramka projektów to wzor/.githooks/pre-commit.
+staged=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
+bad=$(printf '%s\n' "$staged" | grep -E '(^|/)(\.env(\..+)?|key\.properties)$|\.(jks|keystore|p12|pem)$')
+if [ -n "$bad" ]; then
+  printf 'Bramka centrali: w commicie jest plik z sekretami:\n%s\n' "$bad" >&2
+  exit 1
+fi
+if git diff --cached -U0 | grep -qE '^\+.*-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
+  echo 'Bramka centrali: w zmianach jest prywatny klucz (nagłówek BEGIN ... PRIVATE KEY).' >&2
+  exit 1
+fi
+exit 0

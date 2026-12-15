@@ -846,3 +846,8 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - **gitleaks** w bramce wzoru – osobny wpis niżej.
 - Bez odpowiednika (jedno przeszukanie, nie dowód): cztery poziomy zapisywane w ustawieniach, edytor wielu projektów w obie strony, post-mortem powtarzanych próśb. Edytor to 7,1 tys. linii i 123 z 262 commitów od 1.12 – (założenie) nowe funkcje edytora tylko z prawdziwego użycia (etap 4).
 - Opis poziomu 3: modele trybu auto według code.claude.com/docs/en/permission-modes (Anthropic API: Opus i Sonnet od 4.6, Haiku 5.5, Fable; inny model – sesja startuje z pytaniami). U innych dostawców lista jest węższa (Sonnet od 5, Opus od 4.7) – w opisie pominięte, poziom jest dla konta Anthropic. Nagłówek tego pliku: „Decyzje o centrali”.
+
+## 2026-12-15 – Lekka bramka w samej centrali
+- **Wybór (rekomendacja przyjęta):** `.githooks/pre-commit` centrali zatrzymuje tylko pliki z sekretami i prywatne klucze (jak dwie pierwsze części bramki wzoru), włączona w tym klonie `core.hooksPath`; test `testy/bramka-centrali.test.js`.
+- **Dlaczego:** repo jest publiczne, a centrala nie miała ani bramki, ani blokady gita (`.claude/` bez `settings.json`, puste `core.hooksPath`).
+- **Odrzucone:** pełna bramka wzoru z wyjątkami dla `testy/` (przykładowe tokeny w testach, więcej utrzymania). (założenie) Blokady gita w centrali nie dodano – nie było o nią pytania; klon nie włącza bramki sam (git nie pozwala), stąd linia w `KATALOG.md`.
