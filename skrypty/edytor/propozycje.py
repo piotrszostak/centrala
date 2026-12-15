@@ -328,9 +328,9 @@ def przejmij(miejsca, og, pozycja, cel=None):
     if docel is m:
         return _wgraj_do_projektu(m, pl, plik)
     uwaga_zasady = None
-    if naglowek["rodzaj"] == "zasada" and docel.wzor:  # przed zapisem: potrzebny stan sprzed zmiany
-        uwaga_zasady = Z.uwaga_katalogu(docel, docel.czytaj("CLAUDE.md"),
-                                        next(z.nowa for z in pl.zmiany if z.sciezka == "CLAUDE.md"))
+    nowa_zasad = next((z.nowa for z in pl.zmiany if z.sciezka == "CLAUDE.md"), None)
+    if naglowek["rodzaj"] == "zasada" and docel.wzor and nowa_zasad is not None:  # przed zapisem: stan sprzed zmiany
+        uwaga_zasady = Z.uwaga_katalogu(docel, docel.czytaj("CLAUDE.md"), nowa_zasad)
     if docel.ogolne:
         _, skrot, wgrane = G.zapisz(docel, pl, M.znacznik(docel, pl))
         wynik = {"commit": skrot, "wgrane": wgrane, "opis": pl.opis}
