@@ -37,7 +37,7 @@ Wybór (1–4): 3. Swobodnie:
   − Claude może zmienić pliki poza projektem i korzystać z sieci; ocenia to automat, który może się pomylić.
   ! Tryb auto włącza Claude Code, nie plik projektu: w terminalu (od wersji 2.1.284) jest domyślny,
     poza tym Shift+Tab, claude --permission-mode auto albo przełącznik trybu w aplikacji.
-  ! Wymaga nowszego modelu (np. Opus 4.6 lub Sonnet 4.6 i nowsze); bez niego Claude Code pyta jak w 2.
+  ! Wymaga modelu Opus lub Sonnet od 4.6, Haiku 5.5 albo Fable; z innym Claude Code pyta jak w 2.
 Wybór (1–4): 4. Kontener:
   + Claude widzi tylko folder projektu i wybrane zasady i skille ogólne (do odczytu);
     klucze, reszta ~/.claude i inne projekty są poza zasięgiem.

@@ -38,7 +38,7 @@ zdanie: tryb auto: Claude działa bez pytania, Claude Code sam ocenia ryzyko kom
 − Claude może zmienić pliki poza projektem i korzystać z sieci; ocenia to automat, który może się pomylić.
 ! Tryb auto włącza Claude Code, nie plik projektu: w terminalu (od wersji 2.1.284) jest domyślny,
   poza tym Shift+Tab, claude --permission-mode auto albo przełącznik trybu w aplikacji.
-! Wymaga nowszego modelu (np. Opus 4.6 lub Sonnet 4.6 i nowsze); bez niego Claude Code pyta jak w 2.
+! Wymaga modelu Opus lub Sonnet od 4.6, Haiku 5.5 albo Fable; z innym Claude Code pyta jak w 2.
 
 [kontener]
 zdanie: Claude Code w kontenerze (podman), który widzi tylko folder projektu.
