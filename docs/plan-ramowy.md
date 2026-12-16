@@ -43,7 +43,7 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 ## Otwarte sprawy
 
 - Około 2026-12-22: powtórzyć pomiar zużycia (`~/sandbox/budzet/narzedzia/zuzycie_tokenow.py`) i porównać z 2026-12-15 (udział kroków powyżej 150 tys. tokenów 55%, podagentów 25%, Opusa 99%).
-- Po publikacji: próba wtyczki Claude Code dla skilli ogólnych i hooka długości sesji zamiast kopiowania przez `./wgraj-ogolne` (decyzja 2026-12-15 „Gotowe rozwiązania rozważone”).
+- Wtyczka Claude Code dla skilli ogólnych: próba zrobiona 2026-12-16, zostaje kopiowanie przez `./wgraj-ogolne` (decyzja „Wtyczka Claude Code dla skilli ogólnych”); wrócić tylko przy publikacji wtyczki dla innych.
 - Progi audytu poziomu to założenia (`skrypty/edytor/audyt.py`).
 - Przepisy i dlad czekają na `/aktualizuj-projekt` w swoich sesjach; przepisy nie ma zapisanego poziomu (`.claude/poziom`).
 - Audyt projektu z kontenerem sprawdzony 2026-12-16 na projekcie próbnym: werdykt i naprawa (`./zabezpiecz-projekt` na izolację) działają; świeży projekt (mniej niż 10 własnych commitów) dostaje teraz „za mało danych” zamiast „za ciasny”.
