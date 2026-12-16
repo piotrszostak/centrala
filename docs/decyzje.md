@@ -897,3 +897,8 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - **Wybór użytkownika:** po przeglądzie kosztu skilli (rozmiar treści, opis na liście przy każdej wiadomości, liczba użyć z zapisów rozmów) `drawing-board` dostaje `disable-model-invocation: true`: użyty 4 razy w 30 dni, a jego długi opis jechał z każdą wiadomością. Agent dalej go proponuje, bo wymieniają go zasady ogólne.
 - **Odłożone:** `szkic` ani razu nie użyty w zapisach rozmów (30 dni); sprawdzić przy najbliższym `/post-mortem`, czy wypiera go `wypytaj` albo `prototyp`.
 - Pozostałe skille (`engineering`, `css-ui`, `post-mortem`, `one-by-one`, `user-roleplay`) w omówieniu.
+
+## 2026-12-16 – engineering zastąpiony jedną zasadą
+- **Wybór użytkownika:** skill `engineering` (około 3000 tokenów, wczytywany przy prawie każdej zmianie kodu) usunięty. Zachowanie zmieniały w nim trzy rzeczy: oszczędne komentarze, brak funkcji na zapas i niezamienianie błędów w pusty wynik; trafiły jako jedna linia „Pisanie kodu” do „Praca z kodem” we wzorze i w pełnych zasadach ogólnych. Zasada o prawdziwych współpracownikach w testach przeszła do `testy-najpierw`; test regresji czerwony przed poprawką był już w `naprawa`. Reszta (upodobania co do JavaScriptu, nazwy, kolejność eksportów) to rzeczy, które model robi sam. Odrzucone: skrócić skill do 10 linii; dołączyć go do `css-ui` (wczytywałby się przy każdej zmianie kodu, także bez ekranu).
+- `sprawdz-izolacje` (testy 8 i 27) sprawdza skille globalne na `naprawa` zamiast `engineering`.
+- (założenie) Krótka wersja zasad ogólnych nie dostaje tej linii: ma tylko zasady rozmowy, a projekty z centrali mają ją we wzorze.

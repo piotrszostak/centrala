@@ -625,22 +625,22 @@ window.CENTRALA_CATALOG = {
       "id": "code-style",
       "title": "Zasady pisania kodu",
       "intro": "Kod, którego nie czytasz, też musi być porządny, bo agent wraca do niego w każdej sesji.",
-      "recommendedReason": "Skille (zapisane procedury agenta) włączają się same tylko przy pisaniu kodu i ustępują konwencjom projektu, czyli zwyczajom, które projekt już ma.",
+      "recommendedReason": "Zasada o kodzie to jedna linia, a skill interfejsu (zapisana procedura agenta) włącza się sam tylko przy ekranach; oba ustępują konwencjom projektu, czyli zwyczajom, które projekt już ma.",
       "practices": [
         {
           "id": "engineering",
           "title": "Porządny kod",
-          "layer": "skill",
+          "layer": "rule",
           "recommended": "always",
           "recommendedReason": "Czytelny kod to mniej błędów przy każdej kolejnej zmianie.",
-          "summary": "Opisowe nazwy, oszczędne komentarze, kod podzielony tak, żeby każda część robiła jedną rzecz, ponowne użycie zamiast kopiowania. Gdy projekt ma już własne zwyczaje (konwencje), wygrywają one.",
+          "summary": "Komentarze tylko tam, gdzie kod sam nie powie, bez funkcji na zapas, a błędy widoczne zamiast ukrytych za pustym wynikiem. Gdy projekt ma już własne zwyczaje (konwencje), wygrywają one.",
           "benefit": "Kod łatwiej zmienić za miesiąc.",
-          "cost": "Brak.",
+          "cost": "Jedna linia zasad.",
           "centrala": {
-            "skills": [
-              "engineering"
-            ],
-            "rules": []
+            "skills": [],
+            "rules": [
+              "praca z kodem/pisanie kodu"
+            ]
           }
         },
         {

@@ -30,12 +30,11 @@ Ogólne (wszystkie poza trzema skillami obsługi centrali) leżą w `skrypty/glo
 | ----------------------- | -------------------- | -------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------- |
 | `testy-najpierw`        | Metoda przy kodzie   | test logiki przed kodem, pętla czerwony → zielony                                                        | sam        | narzędzie testowe w projekcie                           |
 | `naprawa`               | Metoda przy kodzie   | błąd: odtworzenie jedną komendą, zawężenie, hipotezy, test regresji, sprzątanie                          | sam        | —                                                       |
-| `engineering`           | Zasady pisania kodu  | nazwy, komentarze, podział na odpowiedzialności, ponowne użycie, testy; konwencje projektu wygrywają     | sam        | —                                                       |
 | `css-ui`                | Zasady pisania kodu  | układ w CSS, tokeny, stany, dostępność (nazwy, fokus, błędy formularzy); telefon i komputer (wskaźnik, animacje, „ogranicz ruch”)                                   | sam        | —                                                       |
 | `wypytaj`               | Przed budowaniem     | pytania z rekomendacjami przed zmianą wyglądu lub działania, w kartach do klikania                       | sam        | —                                                       |
 | `szkic`                 | Przed budowaniem     | 2–3 warianty układu jako rysunek ze znaków w rozmowie, bez kodu i podglądu; wybór kartą                  | sam        | —                                                       |
 | `prototyp`              | Przed budowaniem     | 2–3 warianty do przeklikania w `_prototyp/` (poza gitem), wybór kartą                                    | sam        | podgląd aplikacji w przeglądarce                        |
-| `drawing-board`         | Przed budowaniem     | brief do wklejenia agentowi od makiet (np. Claude Design); przy przeprojektowaniu spis wszystkich funkcji | sam        | agent od makiet                                         |
+| `drawing-board`         | Przed budowaniem     | brief do wklejenia agentowi od makiet (np. Claude Design); przy przeprojektowaniu spis wszystkich funkcji | /nazwa     | agent od makiet                                         |
 | `user-roleplay`         | Badanie aplikacji    | symulowane persony przechodzą działającą aplikację po zrzutach ekranu, raport UX                         | sam        | subagenci + przeglądarka sterowana przez Claude'a       |
 | `na-telefonie`          | Badanie aplikacji    | prowadzi sprawdzenie dotyku i płynności na prawdziwym telefonie (przez USB z `adb` albo przez sieć lokalną) | sam        | aplikacja w przeglądarce, serwer podglądu w sieci albo `adb` |
 | `nie-rozumiem`          | Rozmowa              | ostatnia wiadomość jeszcze raz, prościej                                                                 | /nazwa     | —                                                       |
@@ -55,7 +54,7 @@ Skill samej centrali (nie trafia do projektów): `podglad-edytora` w `.claude/sk
 
 ## Zasady (`wzor/CLAUDE.md`)
 
-Wzór `CLAUDE.md` nowego projektu: „Jak ze mną pracować” (styl rozmowy, karty decyzji, plan przed zmianą, raport na koniec, podagenci), „Praca z kodem” (małe kroki z commitem, test przed kodem, oglądanie efektu, przegląd, sekrety, dziennik decyzji) i „Granice pracy” (tylko folder projektu). `/nowy-projekt` dopisuje do niego część o samej aplikacji.
+Wzór `CLAUDE.md` nowego projektu: „Jak ze mną pracować” (styl rozmowy, karty decyzji, plan przed zmianą, raport na koniec, podagenci), „Praca z kodem” (małe kroki z commitem, zasady pisania kodu, test przed kodem, oglądanie efektu, przegląd, sekrety, dziennik decyzji) i „Granice pracy” (tylko folder projektu). `/nowy-projekt` dopisuje do niego część o samej aplikacji.
 
 ## Automaty (`wzor/.claude/hooks/`)
 
