@@ -750,7 +750,7 @@ window.CENTRALA_CATALOG = {
           "layer": "rule",
           "recommended": "always",
           "recommendedReason": "Nic nie kosztuje, a od razu widać, czemu można ufać.",
-          "summary": "Każde zadanie kończy się trzema punktami: co zrobiłem, jak to sprawdziłem, czego nie sprawdziłem.",
+          "summary": "Każde zadanie kończy się trzema punktami: co zrobiłem, jak to sprawdziłem, czego nie sprawdziłem. Drobne poprawki i sprawdzenia, które agent może zrobić sam, robi przed raportem, zamiast oddawać je Tobie jako „następny krok”.",
           "benefit": "Wiesz, na ile możesz ufać słowu „gotowe”.",
           "cost": "Nic.",
           "centrala": {

@@ -945,3 +945,7 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 
 ## 2026-12-16 – Autor commitów: adres noreply GitHuba
 - **Wybór użytkownika:** repozytoria są publiczne, więc commity podpisuje `piotrszostak <70960533+piotrszostak@users.noreply.github.com>` – w `~/.gitconfig` (skąd skrypty centrali biorą autora dla nowych projektów) i w `.git/config` budzet, centrala, dlad, globtroter, mindme, przepisy. Stare commity (mindme z gmailem, reszta z adresem proton) zostają w historii; przepisanie historii i force-push odrzucone bez osobnej decyzji. Odrzucone: zostawić adres proton.
+
+## 2026-12-16 – Drobiazgi i sprawdzenia z zadania przed raportem
+- **Wybór użytkownika (post-mortem, `zadania-oddawane-mnie`):** punkt „Koniec zadania” rozszerzony w zasadach osobistych i we wzorze: drobiazg albo sprawdzenie, które należą do zadania i agent może je zrobić sam (także na kopii albo projekcie próbnym), robi przed raportem; w „czego nie sprawdzono” i w podpowiedziach zostaje tylko to, czego nie może, albo nowa praca. Powód: 7 razy w 6 sesjach agent oddawał taką pracę jako „następny krok”, bo punkty o raporcie i podpowiedziach ciągnęły w drugą stronę niż „Ręczne kroki… robisz sam”. Opis wpisu „Uczciwy raport po zadaniu” w katalogu formularza uzupełniony.
+- (założenie) Krótka wersja zasad ogólnych bez zmian – nie ma punktu „Koniec zadania”.
