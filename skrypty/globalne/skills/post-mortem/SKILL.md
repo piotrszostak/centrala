@@ -64,7 +64,7 @@ Czego wymaga powtórzenie:
 - **Automat**: coś deterministycznego (reguła uprawnień, hook, opcja powłoki, skrypt).
 - **Nic**: sprawa jednorazowa albo już załatwiona; pomijasz.
 
-Gdy pasują dwie, proponuj lżejszą: frazy przed nowym skillem, zasadę przed skillem.
+Gdy pasują dwie, proponuj lżejszą: frazy przed nowym skillem, zasadę przed skillem. Wyjątek: błąd mechaniczny (stały wzorzec, zakazana komenda, np. `sed -i` zamiast Edit) to automat, a nie zasada; zasada zostaje dla spraw wymagających oceny.
 
 ## 4. Powracające tarcie
 

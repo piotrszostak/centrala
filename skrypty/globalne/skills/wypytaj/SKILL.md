@@ -8,7 +8,7 @@ Cel: zanim powstanie kod, ustalić z użytkownikiem wszystko, co inaczej trzeba 
 1. Fakty z kodu, testów i dokumentacji sprawdzasz sam. Pytasz tylko o decyzje.
 2. Najpierw pytania, od których zależą inne. Zadajesz te, na które da się odpowiedzieć teraz, najwyżej trzy naraz, w karcie do klikania (`AskUserQuestion`):
 
-   - pytanie prostym językiem, z przykładem z tego projektu, zrozumiałe bez tekstu nad kartą (karta może go zasłaniać); w nagłówku krótki tytuł;
+   - pytanie prostym językiem, z przykładem z tego projektu, tak sformułowane, żeby polecana opcja była odpowiedzią „tak”, zrozumiałe bez tekstu nad kartą (karta może go zasłaniać); w nagłówku krótki tytuł;
    - 2–4 opcje, każda z jednym zdaniem skutku; rekomendacja pierwsza, z dopiskiem „(polecane)” i powodem w opisie;
    - opcji „Inne” nie dodajesz – karta ma ją sama, tam użytkownik dopisuje swoje.
 
