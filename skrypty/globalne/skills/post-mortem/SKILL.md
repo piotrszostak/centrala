@@ -24,7 +24,7 @@ Okno zawsze kończy się dzisiaj. Początek, który podam po `/post-mortem` („
 
 Uruchamiasz go z katalogu głównego projektu. Skrypt czyta wyłącznie rozmowy tego projektu. Skrypt wypisuje ścieżkę do `summary.md`. Obok leży `prompts.md`, oba w `.post-mortem/digest/` projektu. Raporty, rejestr i opisy kandydatów leżą w tym samym katalogu `.post-mortem/`.
 
-Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Błąd o braku katalogu z zapisami zwykle znaczy, że Claude Code działa w kontenerze, którego katalog domowy nie jest trwały. Wtedy nie ma czego analizować, dopóki `~/.claude/` nie będzie zachowywany między uruchomieniami. Błąd `no transcripts directory for this project` mimo rozmów w tym projekcie znaczy zwykle, że sandbox nie wpuszcza do rozmów: `~/.claude/settings.json` potrzebuje `~/.claude/projects` w `sandbox.filesystem.allowRead` (dopisuje go `./wgraj-ogolne` centrali; wpis w ustawieniach projektu aplikacja pomija).
+Jeśli skrypt kończy się błędem, pokaż mi jego komunikat i przerwij. Co znaczą typowe błędy, mówi `~/.claude/skills/post-mortem/references/bledy.md`.
 
 Przeczytaj najpierw cały `summary.md`. Zatrzymaj się i powiedz mi, gdy:
 
@@ -100,35 +100,7 @@ Ponowne podniesienie wcześniejszego wniosku dopisuje tylko linię do jego `Hist
 
 Zapisz `reports/<RRRR-MM-DD>.md`, zanim zaczniesz ze mną rozmawiać (dodaj `-2`, gdy ten dzień ma już raport). Najwyżej osiem wniosków, od najmocniejszego: jak często, w ilu sesjach, ile kosztuje mnie każde wystąpienie. Wnioski ponad osiem i wzory, którym brakuje jednego wystąpienia do progu, dostają po jednej linii w „Słabszych sygnałach”. Jednorazowe sprawy pomijasz.
 
-```markdown
-# Post-mortem: <od> do <do>
-
-- Zakres: <n> przeanalizowanych sesji (<n> z wpisanymi promptami), <n> wpisanych promptów
-- Wnioski: <n> nowych, <n> powracających
-
-## 1. <prosty tytuł>
-
-- Id: `<id>`
-- Rodzaj: powtarzana prośba | tarcie
-- Zmiana: nowy skill | frazy dla `<skill>` | zasada w `<plik>` | automat | mój nawyk
-- Dowody: <liczba> razy w <n> sesjach
-  - <data> · <sesja> · „<cytat, ucięty do sedna>”
-- Ogólny: tak | nie (tak, gdy zmiana przyda się też innym projektom)
-- Co się dla mnie zmienia: <jedno lub dwa zdania>
-- Nakład: <co trzeba zbudować>
-
-## Słabsze sygnały
-
-- <po jednej linii>
-
-## Wcześniejsze wnioski
-
-- `<id>`: <jedna z etykiet poniżej>
-```
-
-Cytuj najwyżej pięć wystąpień na wniosek, najwyraźniejsze, z różnych sesji. Liczba obejmuje wszystkie. Wniosek, który wymaga dwóch zmian, wymienia obie w linii `Zmiana`.
-
-„Wcześniejsze wnioski” wymieniają wpisy rejestru, o których to okno coś mówi, każdy z jedną etykietą: `zadziałało`, `nadal występuje` (jest też wnioskiem wyżej), `nadal otwarte` (przyjęte, niezbudowane), `zbudowane` (przyjęte, teraz ustawione na done), `odłożone, nic nowego`, `odrzucone, nadal występuje`. Wpisy, o których nie ma nic do powiedzenia, pomijasz.
+Przed zapisem przeczytaj wzór raportu i zasady cytowania: `~/.claude/skills/post-mortem/references/raport.md`.
 
 Po zapisaniu raportu dopisz do rejestru sekcję ze statusem `proposed` dla każdego nowego wniosku.
 
@@ -149,21 +121,7 @@ Werdykt dotyczy problemu w obecnym stanie. B znaczy: przestań to podnosić, nie
 
 ## 8. Rejestr
 
-`ledger.md` ma jedną sekcję na wniosek. Nowe wnioski dopisujesz na końcu. W istniejącej sekcji do `History` dopisujesz swobodnie, a `Status`, `Change` i `Note` zmieniasz tylko po moim werdykcie albo gdy stwierdzisz, że przyjęta zmiana została zbudowana. Późniejszy werdykt dopisuje datowaną notę i zachowuje wcześniejsze.
-
-```markdown
-## <id>
-
-- Title: <prosty tytuł>
-- Kind: powtarzana prośba | tarcie
-- Change: <jak w raporcie>
-- Status: proposed | accepted | rejected | deferred | done
-- History: <data> proposed in reports/<plik>; <data> accepted
-- Centrala: <tylko przy wniosku ogólnym: data i plik propozycji>
-- Note: <mój powód, jeśli go podam>
-```
-
-Identyfikator jest krótki i mówi, na czym polega problem, na przykład `commit-bez-pytania`.
+Format `ledger.md` i zasady jego zmian: `~/.claude/skills/post-mortem/references/rejestr.md`. Przeczytaj go, zanim pierwszy raz coś w rejestrze zapiszesz.
 
 ## 9. Przyjęte wnioski
 
@@ -185,12 +143,4 @@ Nie zaczynaj budowania w tej samej turze, chyba że o to poproszę.
 
 ## 10. Tryb zbiorczy w centrali
 
-Gdy pracujesz w samej centrali (w głównym folderze są `zaloz-projekt` i `wzor/`), oprócz kroków 1–9 dla jej własnych rozmów zbierasz wnioski z projektów.
-
-1. Projekty: ścieżki z `projekty.lista` centrali oraz foldery obok centrali z `.claude/centrala-wersja` albo dawnym `.claude/starter-wersja`. Z każdego czytasz tylko `.post-mortem/ledger.md`, raporty z `.post-mortem/reports/` z okna oraz propozycje w `.claude/do-centrali/` (i dawnym `.claude/do-startera/`). Projekt bez `.post-mortem/` wymieniasz w raporcie jako „bez post-mortemu” i proponujesz go tam uruchomić, gdy ma rozmowy z okna.
-2. Ten sam problem w różnych projektach ma różne identyfikatory: łącz po tym, na czym polega, nie po nazwie. Wniosek centrali powstaje, gdy problem wraca w co najmniej dwóch projektach (licz wystąpienia z ich raportów) albo gdy projekt przekazał go jako ogólny. Próg z punktów 3 i 4 dotyczy wtedy sumy, a w dowodach podajesz projekt przy każdym wystąpieniu.
-3. Werdykty projektów się liczą: `rejected` w jednym projekcie przy `accepted` w innym to sygnał, że zmiana pasuje tylko do części projektów. Wtedy proponujesz ją jako wybór w formularzu startu, a nie we wzorze dla wszystkich.
-4. Propozycje z projektów, które czekają w edytorze, wymieniasz z rekomendacją „Przejmij” albo „Pomiń”. Te już przejęte (treść jest we wzorze albo w zasadach ogólnych) sprawdzasz jak `done`: czy problem wrócił w projektach po tej dacie.
-5. Zmiana z wniosku centrali to zmiana we wzorze, w zasadach ogólnych (`skrypty/globalne/`), w skillach ogólnych albo w formularzu startu. Rejestr i raporty zostają w `.post-mortem/` centrali; identyfikator wniosku centrali może być taki jak w projekcie, a w `History` zapisujesz, z których projektów przyszły dowody.
-
-W raporcie centrali dodaj po „Zakresie” linię `- Projekty: <nazwa> (<n> wniosków), …, bez post-mortemu: <nazwy>`, a przy każdym wniosku linię `- Projekty: <nazwy>`.
+Gdy pracujesz w samej centrali (w głównym folderze są `zaloz-projekt` i `wzor/`), oprócz kroków 1–9 dla jej własnych rozmów zbierasz wnioski z projektów. Zanim zaczniesz krok 1, przeczytaj `~/.claude/skills/post-mortem/references/centrala.md`. W projekcie tego pliku nie czytasz.
