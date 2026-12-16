@@ -372,7 +372,7 @@ window.CENTRALA_CATALOG = {
           "title": "Brief dla agenta od makiet",
           "layer": "skill",
           "recommended": "propose",
-          "recommendedReason": "Agent proponuje go, gdy nie podoba Ci się wygląd ekranu albo chcesz czegoś świeżego; makiety powstają osobno, na przykład w Claude Design.",
+          "recommendedReason": "Uruchamiasz go sam (/drawing-board), a agent go proponuje, gdy nie podoba Ci się wygląd ekranu albo chcesz czegoś świeżego; makiety powstają osobno, na przykład w Claude Design.",
           "summary": "Makieta to rysunek ekranu przed zbudowaniem, a brief to krótki opis zamówienia. Agent pisze brief do wklejenia agentowi, który rysuje makiety. Przy przeprojektowaniu spisuje wszystkie funkcje, żeby żadna nie zginęła.",
           "benefit": "Makiety powstają z pełnej wiedzy o aplikacji, a nie z pamięci.",
           "cost": "Osobne narzędzie do makiet.",

@@ -1,6 +1,7 @@
 ---
 name: drawing-board
 description: Użyj, gdy użytkownik chce briefu projektowego albo promptu do wklejenia agentowi projektującemu makiety, dla interfejsu, którego jeszcze nie ma, albo dla zagraconego prototypu do przemyślenia - „prompt dla Claude Design”, „prompt pod mockupy”, „brief do makiet”, „makiety UI”, „design brief for mockups”. Pisze krótki, samodzielny brief, który mówi, co produkt robi, jakie ma widoki, funkcje i dane, jaki jest kierunek stylu i jakie są ograniczenia platformy, bez narzucania tokenów, czcionek, rozmiarów i układów. Przy przeprojektowaniu najpierw spisuje każdą istniejącą możliwość, żeby żadna funkcja nie zniknęła po cichu.
+disable-model-invocation: true
 ---
 
 # Drawing Board: brief projektowy do makiet

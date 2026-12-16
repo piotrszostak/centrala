@@ -892,3 +892,8 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - **Wybór użytkownika (karta):** kontener z samymi własnymi commitami, ale mniej niż 10 (`MIN_KOMMITOW` w `skrypty/edytor/audyt.py`), dostaje „za mało danych” zamiast „za ciasny”. Powód: świeży projekt z jednym commitem startowym od razu dostawał radę przejścia na izolację, wbrew świadomemu wyborowi kontenera. Commity innych autorów dalej dają „w porządku” od razu. Odrzucone: zostawić jak jest; pomijać tylko commit startowy (po pierwszym własnym commicie werdykt i tak wracał).
 - (założenie) Próg 10 commitów.
 - **Sprawdzone:** projekt próbny z `./zaloz-projekt --poziom kontener` (przed zmianą „za ciasny” z 1 commitem), naprawa przez `./zabezpiecz-projekt --poziom izolacja` działa; testy `testy/edytor/test_audyt.py` (nowy: świeży kontener → za mało danych).
+
+## 2026-12-16 – Koszt skilli: drawing-board ręczny, szkic do post-mortemu
+- **Wybór użytkownika:** po przeglądzie kosztu skilli (rozmiar treści, opis na liście przy każdej wiadomości, liczba użyć z zapisów rozmów) `drawing-board` dostaje `disable-model-invocation: true`: użyty 4 razy w 30 dni, a jego długi opis jechał z każdą wiadomością. Agent dalej go proponuje, bo wymieniają go zasady ogólne.
+- **Odłożone:** `szkic` ani razu nie użyty w zapisach rozmów (30 dni); sprawdzić przy najbliższym `/post-mortem`, czy wypiera go `wypytaj` albo `prototyp`.
+- Pozostałe skille (`engineering`, `css-ui`, `post-mortem`, `one-by-one`, `user-roleplay`) w omówieniu.
