@@ -5,7 +5,7 @@ Założony z centrali. Następny przegląd (`/przeglad-zasad`): do ustawienia pr
 | Co | Gdzie leży | Co robi | Jak wyłączyć |
 | -- | ---------- | ------- | ------------ |
 | Zasady pracy z agentem | `CLAUDE.md` | styl rozmowy, karty decyzji, małe kroki z commitem, granice pracy | usuń linię |
-| Notatka dla następnej sesji | `HANDOVER.md` (poza gitem), wczytywana przez `@HANDOVER.md` w `CLAUDE.md` | nowa sesja zaczyna tam, gdzie skończyła poprzednia | usuń linię `@HANDOVER.md` |
+| Notatka dla następnej sesji | `HANDOVER.md` (w gicie, osobny commit „Przekazanie”), wczytywana przez `@HANDOVER.md` w `CLAUDE.md` | nowa sesja zaczyna tam, gdzie skończyła poprzednia | usuń linię `@HANDOVER.md` |
 | Skille ogólne | `~/.claude/skills/` (wspólne dla projektów, kopiuje je `./wgraj-ogolne` centrali) | procedury na `/nazwa` albo same, gdy pasują; spis w centrali (`KATALOG.md`) | w tym projekcie: `"<nazwa>": "off"` w `skillOverrides` w `.claude/settings.json` |
 | Skille obsługi centrali | `.claude/skills/` | `/nowy-projekt`, `/aktualizuj-projekt`, `/sprawdz-izolacje` | usuń folder skilla |
 | Blokada odczytu i zapisu poza projektem | `.claude/settings.json`, `permissions.block…OutsideWorkingDirectories` | narzędzia plikowe nie wychodzą poza projekt | usuń klucz (osłabia izolację) |

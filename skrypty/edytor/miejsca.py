@@ -231,6 +231,32 @@ def czysty(repo):
     return r.returncode == 0 and r.stdout.strip() == ""
 
 
+def _lokalnie(repo, klucz):
+    return _git(repo, "config", "--local", "--get", klucz).stdout.strip()
+
+
+def podpiety(repo):
+    """Czy projekt z centrali ma w .git/config bramkę i autora commitów (klon ich nie ma: git nie przenosi
+    .git/config). None dla folderu spoza centrali. Bez .githooks/pre-commit bramki nie ma czego włączać –
+    ./podepnij-projekt jej nie dołoży, więc to nie sprawa dla przycisku."""
+    repo = Path(repo)
+    if not any((repo / ".claude" / p).exists() for p in ("MOJA-KONFIGURACJA.md", "centrala-wersja", "starter-wersja")):
+        return None
+    bramka = (_lokalnie(repo, "core.hooksPath") or os.access(repo / ".git/hooks/pre-commit", os.X_OK)
+              or not (repo / ".githooks/pre-commit").is_file())
+    return bool(bramka and _lokalnie(repo, "user.name") and _lokalnie(repo, "user.email"))
+
+
+def podepnij(centrala, miejsce, lista):
+    """Krok „Podepnij klony”: ./podepnij-projekt z listą projektów edytora."""
+    r = subprocess.run([str(Path(centrala) / "podepnij-projekt"), str(Path(miejsce.repo).resolve())],
+                       stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60,
+                       env={**os.environ, "PROJEKTY_LISTA": str(lista)})
+    if r.returncode != 0:
+        raise BladUzytkownika("Nie udało się podpiąć projektu:\n" + (r.stderr + r.stdout).strip())
+    return {"wyjscie": r.stdout.strip()}
+
+
 def znacznik(miejsce, plan):
     """Odcisk stanu plików i planu: zapis odmawia, gdy coś zmieniło się od podglądu."""
     h = hashlib.sha256()

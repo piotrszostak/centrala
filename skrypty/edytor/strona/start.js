@@ -124,6 +124,10 @@
       + 'z jego ustawień i z rozmów Claude Code z ostatnich 30 dni (czyta je tylko na tym komputerze, z ',
     el('code', {}, '~/.claude/projects'), '). „Za ciasny” – dużo pytań o zgodę albo powtarzające się blokady sandboksa; '
       + '„za luźny” – poziom daje więcej, niż projekt używa. Niezależne od kroków 1–3.'],
+    'krok-podepnij': () => ['Projekt sklonowany z gita (np. na drugim komputerze) nie ma ustawień z ',
+      el('code', {}, '.git/config'), ': bramka przed commitem jest wyłączona, a commit Claude\'a w sandboksie kończy się '
+      + 'brakiem autora. „Podepnij” uruchamia ', el('code', {}, './podepnij-projekt'),
+      ': włącza bramkę i wpisuje autora z Twojej konfiguracji gita. Przed krokami 1–3, bo to bezpieczeństwo projektu.'],
   };
   const rozwiniete = new Set();
   function objasnienie(id, tytul) {
@@ -186,6 +190,7 @@
     kontener.replaceChildren(
       el('p', { class: 'male wstep-krokow' }, 'Rób od góry: każdy krok korzysta z poprzedniego.',
         pominiete ? ` Pominięte do następnej zmiany: ${pominiete}.` : null),
+      ...krokPodpiecia(miejsca),
       krok(1, 'krok-przejmij', 'Przejmij do centrali', pozycje.filter(p => p.kierunek !== 'do-claude').map(wierszZmiany)),
       strzalka('↓ potem'),
       krok(2, 'krok-wgraj', 'Wgraj do ~/.claude', pozycje.filter(p => p.kierunek === 'do-claude').map(wierszZmiany)),
@@ -194,6 +199,29 @@
         doZrobienia.length > 1 ? el('button', { class: 'glowny', onclick: () => Edytor.aktualizacja.aktualizujWszystkie(doZrobienia) },
           `Aktualizuj wszystkie (${doZrobienia.length})`) : null),
       ...krokPoziomu(miejsca));
+  }
+
+  // Klony bez bramki i autora (podpiety === false): karta nad krokiem 1, tylko gdy jest co podpiąć.
+  const niepodpiete = miejsca => miejsca.filter(m => m.podpiety === false);
+  async function podepnij(m, przycisk) {
+    przycisk.disabled = true;
+    try {
+      const w = await api('podepnij', { miejsce: m.id });
+      komunikat(w.wyjscie || `${m.nazwa}: podpięty.`);
+    } catch (e) {
+      komunikat(e.message, true);
+    }
+    Edytor.odswiez();
+  }
+  function krokPodpiecia(miejsca) {
+    const klony = niepodpiete(miejsca);
+    if (!klony.length) return [];
+    return [krok(ikona('uwaga'), 'krok-podepnij', 'Podepnij sklonowane projekty', klony.map(m =>
+      el('li', { class: 'projekt-start w-tyle' },
+        el('div', {}, el('div', { class: 'nazwa' }, m.nazwa),
+          el('div', { class: 'male' }, 'bramka przed commitem wyłączona albo brak autora commitów')),
+        el('div', { class: 'rzad' }, el('button', { class: 'glowny', onclick: e => podepnij(m, e.currentTarget) }, 'Podepnij'))))),
+    strzalka('↓ potem')];
   }
 
   // Audyt poziomu (audyt.js): osobna karta pod krokami 1–3, z tarczą zamiast numeru, bo nie zależy od nich.
@@ -237,7 +265,7 @@
   }
 
   // Licznik „Do zrobienia” w pasku bocznym: tyle spraw, ile wierszy w krokach (z audytem poziomu).
-  Edytor.doZrobienia = miejsca => pozycje.length + sprawyProjektow(miejsca).length + (Edytor.audyt ? Edytor.audyt.ile(miejsca) : 0);
+  Edytor.doZrobienia = miejsca => pozycje.length + sprawyProjektow(miejsca).length + niepodpiete(miejsca).length + (Edytor.audyt ? Edytor.audyt.ile(miejsca) : 0);
   Edytor.widoki.start = { rysuj };
   Edytor.widoki.projekt = { rysuj: rysujProjekt, ustaw: ({ miejsce }) => { wybrany = miejsce; } };
 })();

@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Podpina do centrali projekt sklonowany z gita (np. na drugim komputerze): git nie przenosi
+# .git/config, więc klon nie ma włączonej bramki przed commitem (core.hooksPath) ani autora
+# commitów, którego sandbox projektu potrzebuje (nie widzi ~/.gitconfig). Dopisuje też projekt
+# do listy edytora. Ustawień, zasad i skilli nie rusza – są w gicie projektu.
+# Użycie: ./podepnij-projekt <ścieżka do projektu>
+set -euo pipefail
+
+blad() {
+  printf 'Błąd: %s\n' "$1" >&2
+  exit 1
+}
+
+CENTRALA="$(dirname "$(realpath "$0")")"
+LISTA="${PROJEKTY_LISTA:-$CENTRALA/projekty.lista}"
+# shellcheck source=skrypty/autor_gita.sh
+. "$CENTRALA/skrypty/autor_gita.sh"
+
+[ "$#" -eq 1 ] || blad "podaj dokładnie jedną ścieżkę projektu, np. ./podepnij-projekt ~/sandbox/przepisy"
+[ -d "$1" ] || blad "$1 nie jest folderem. Najpierw sklonuj projekt: git clone <adres> ~/sandbox/<nazwa>"
+PROJEKT="$(realpath "$1")"
+[ "$(git -C "$PROJEKT" rev-parse --show-toplevel 2>/dev/null)" = "$PROJEKT" ] \
+  || blad "$PROJEKT nie jest główną kopią repozytorium gita."
+
+# Projekt z centrali poznajemy jak w ./zaloz-projekt (starter-wersja: zapis sprzed zmiany nazwy, 2026-12-13).
+Z_CENTRALI=0
+for plik in MOJA-KONFIGURACJA.md centrala-wersja starter-wersja; do
+  [ ! -e "$PROJEKT/.claude/$plik" ] || Z_CENTRALI=1
+done
+[ "$Z_CENTRALI" -eq 1 ] || blad "$PROJEKT nie jest projektem z centrali (brak .claude/centrala-wersja). Taki folder przygotowuje $CENTRALA/zaloz-projekt."
+
+ZMIANY=()
+HOOKI_GITA="$(git -C "$PROJEKT" config --local --get core.hooksPath || true)"
+if [ -n "$HOOKI_GITA" ] && [ "$HOOKI_GITA" != .githooks ]; then
+  printf 'Projekt ma własne hooki gita w %s: zostają.\n' "$HOOKI_GITA"
+elif [ -z "$HOOKI_GITA" ] && [ -x "$PROJEKT/.git/hooks/pre-commit" ]; then
+  printf 'Projekt ma własną bramkę w .git/hooks/pre-commit: zostaje.\n'
+elif [ -z "$HOOKI_GITA" ] && [ ! -f "$PROJEKT/.githooks/pre-commit" ]; then
+  printf 'Projekt nie ma bramki .githooks/pre-commit. Dołożysz ją komendą: %s/zabezpiecz-projekt %s\n' "$CENTRALA" "$PROJEKT"
+elif [ -z "$HOOKI_GITA" ]; then
+  git -C "$PROJEKT" config core.hooksPath .githooks
+  ZMIANY+=("bramka przed commitem włączona (core.hooksPath .githooks)")
+fi
+
+AUTOR_OK=1
+if ! git -C "$PROJEKT" config --local --get user.name >/dev/null \
+  || ! git -C "$PROJEKT" config --local --get user.email >/dev/null; then
+  if KOMUNIKAT="$(zapisz_autora "$PROJEKT")"; then
+    ZMIANY+=("autor commitów w .git/config projektu (sandbox nie widzi ~/.gitconfig)")
+  else
+    printf '%s\n' "$KOMUNIKAT"
+    AUTOR_OK=0
+  fi
+fi
+
+if [ ! -e "$LISTA" ]; then
+  printf '# Projekty widoczne w edytorze (./edytor): jedna ścieżka na linię. Dopisuje ./zaloz-projekt.\n' > "$LISTA"
+fi
+if ! grep -Fxq -- "$PROJEKT" "$LISTA"; then
+  printf '%s\n' "$PROJEKT" >> "$LISTA"
+  ZMIANY+=("wpis na liście projektów edytora")
+fi
+
+if [ "${#ZMIANY[@]}" -eq 0 ]; then
+  [ "$AUTOR_OK" -eq 1 ] && printf '%s jest już podpięty: nic do zmiany.\n' "$PROJEKT"
+else
+  printf 'Podpięto %s:\n' "$PROJEKT"
+  printf -- '- %s\n' "${ZMIANY[@]}"
+fi
+[ "$AUTOR_OK" -eq 1 ] || exit 1

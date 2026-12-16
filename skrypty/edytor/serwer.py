@@ -84,7 +84,8 @@ class Edytor:
             return 200, {"miejsca": [{"id": m.id, "nazwa": m.nazwa, "wzor": m.wzor, "sciezka": str(m.repo),
                                       "niezacommitowane": self.dziennik.stan(m),
                                       "poziom": None if m.wzor else poziom.opis(m.tresc),
-                                      "czysty": None if m.wzor else M.czysty(m.repo)} for m in miejsca],
+                                      "czysty": None if m.wzor else M.czysty(m.repo),
+                                      "podpiety": None if m.wzor else M.podpiety(m.repo)} for m in miejsca],
                          "ogolne": {"id": og.id, "nazwa": og.nazwa, "wzor": False, "ogolne": True,
                                     "rodzaje": [r.NAZWA for r in Z_OGOLNYMI], "tylko_odczyt": [],
                                     "sciezki": {skille.NAZWA: str(og.plik(skille.WLACZONE)),
@@ -97,6 +98,9 @@ class Edytor:
             with self.blokada:
                 M.usun_z_listy(self.lista, dane.get("sciezka", ""))
             return 200, {"usunieta": str(dane.get("sciezka", "")).strip()}
+        if czesci == ["podepnij"] and metoda == "POST":  # klon bez bramki i autora: ./podepnij-projekt
+            with self.blokada:
+                return 200, M.podepnij(self.centrala, M.po_id(miejsca, dane.get("miejsce", "")), self.lista)
         if czesci == ["ogolne", "przywroc"] and metoda == "POST":
             with self.blokada:
                 return 200, {"wgrane": globalne.przywroc(self.ogolne(), dane.get("rodzaj"), dane.get("id"))}
