@@ -397,3 +397,40 @@ test('opisy poziomów z pliku danych: zdania, szczegóły i ekran przewodnika be
   assert.strictEqual(r.status, 0, r.stderr);
   assert.strictEqual(r.stdout, czytaj(dane, 'przewodnik-poziomow.txt') + 'POZIOM=izolacja\n');
 });
+
+// PATH z dowiązaniami do /usr/bin bez wybranych programów (do udawania braku bwrap i socat).
+function pathBez(tmp, ...bez) {
+  const bin = path.join(tmp, 'bin');
+  fs.mkdirSync(bin);
+  for (const n of fs.readdirSync('/usr/bin')) if (!bez.includes(n)) fs.symlinkSync(path.join('/usr/bin', n), path.join(bin, n));
+  return bin;
+}
+
+test('ostrzeżenie o sandboksie: tylko izolacja na Linuksie i tylko z brakującymi programami', { skip: process.platform !== 'linux' }, () => {
+  const { tmp } = srodowisko();
+  const bin = pathBez(tmp, 'bwrap', 'socat');
+  fs.writeFileSync(path.join(bin, 'bwrap'), '#!/bin/sh\n', { mode: 0o755 });
+  const r = spawnSync('bash', ['-c', `. "${POZIOMY}"; for p in izolacja pytania kontener; do echo "[$p]"; ostrzezenie_sandboksa $p; done`],
+    { encoding: 'utf8', env: { ...process.env, PATH: bin } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  const [, izolacja, pytania, kontener] = r.stdout.split(/\[\w+\]\n/);
+  assert.match(izolacja, /^Uwaga: .*socat/);
+  assert.doesNotMatch(izolacja, /brak: bwrap/);
+  assert.match(izolacja, /bubblewrap i socat/);
+  assert.strictEqual(pytania, '');
+  assert.strictEqual(kontener, '');
+  fs.writeFileSync(path.join(bin, 'socat'), '#!/bin/sh\n', { mode: 0o755 });
+  const pelne = spawnSync('bash', ['-c', `. "${POZIOMY}"; ostrzezenie_sandboksa izolacja`],
+    { encoding: 'utf8', env: { ...process.env, PATH: bin } });
+  assert.strictEqual(pelne.stdout, '', 'z obydwoma programami bez ostrzeżenia');
+});
+
+test('zakładanie projektu z izolacją bez bwrap i socat kończy się ostrzeżeniem, nie błędem', { skip: process.platform !== 'linux' }, () => {
+  const { tmp, env } = srodowisko();
+  const r = uruchom({ ...env, PATH: pathBez(tmp, 'bwrap', 'socat') }, 'bez-sandboksa', '--poziom', 'izolacja');
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stdout, /Uwaga: .*brak: bwrap socat/);
+  const zPytaniami = uruchom({ ...env, PATH: pathBez(fs.mkdtempSync(path.join(tmp, 'p-')), 'bwrap', 'socat') }, 'pytajacy', '--poziom', 'pytania');
+  assert.strictEqual(zPytaniami.status, 0, zPytaniami.stderr + zPytaniami.stdout);
+  assert.doesNotMatch(zPytaniami.stdout, /bubblewrap/);
+});

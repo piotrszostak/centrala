@@ -864,3 +864,8 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - **Wybór:** (założenie) linia `@HANDOVER.md` we wzorze bez zmian; bez pustej notatki zakładanej przez `./zaloz-projekt`.
 - **Odrzucone:** pusty `HANDOVER.md` w nowym projekcie (zbędny plik, a skill `przekazanie` i tak go nadpisze).
 - Niesprawdzone wprost (wymaga zalogowanej sesji): czy model dostaje wtedy jakąkolwiek wzmiankę o brakującym pliku.
+
+## 2026-12-16 – Ostrzeżenie o braku bubblewrap i socat
+- **Sprawdzone:** `./zaloz-projekt --poziom izolacja` na kopii centrali z `PATH` bez `bwrap` i `socat` zakładał projekt bez słowa, a wzór ma `failIfUnavailable: true`, więc Claude Code nie uruchomiłby tam żadnej komendy. Przewodnik i tak poleca izolację.
+- **Wybór:** (założenie) `ostrzezenie_sandboksa` w `skrypty/poziomy.sh`: na Linuksie przy poziomie izolacja wypisuje, którego programu brak, i komendę instalacji; wołają ją `./zaloz-projekt` i `./zabezpiecz-projekt`. Projekt powstaje dalej (kod 0). Testy w `testy/zaloz-projekt.test.js`.
+- **Odrzucone na razie:** zmiana polecanego poziomu w przewodniku, gdy programów brak (zmienia działanie – do karty, jeśli wróci); przerwanie zakładania projektu.

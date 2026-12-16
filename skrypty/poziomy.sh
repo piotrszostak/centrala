@@ -78,6 +78,17 @@ poziom_z_wartosci() {
   return 1
 }
 
+# Ostrzeżenie, gdy poziom izolacja trafia na Linuksa bez programów sandboksa Claude Code.
+# Bez nich Claude Code z failIfUnavailable nie uruchomi żadnej komendy; projekt i tak powstaje.
+ostrzezenie_sandboksa() {
+  local brak=() p
+  [ "$1" = izolacja ] && [ "$(uname -s)" = Linux ] || return 0
+  for p in bwrap socat; do command -v "$p" >/dev/null || brak+=("$p"); done
+  [ "${#brak[@]}" -gt 0 ] || return 0
+  printf 'Uwaga: poziom 1 wymaga programów bubblewrap i socat (brak: %s); bez nich Claude Code nie uruchomi w projekcie żadnej komendy.\n' "${brak[*]}"
+  printf '  Zainstaluj pakiety bubblewrap i socat (np. sudo apt install bubblewrap socat albo sudo pacman -S bubblewrap socat), zanim otworzysz projekt.\n'
+}
+
 # Rekomendacja z czterech odpowiedzi: KOD (wlasny|cudzy), POZA (t|n: rzeczy spoza folderu projektu),
 # SEKRETY (t|n), GDZIE (aplikacja|terminal). Swobodnie i pytania nigdy nie są polecane automatycznie
 # (pytania: za dużo zgód; rzeczy spoza folderu otwierają wyjątki izolacji wgrywane w edytorze).

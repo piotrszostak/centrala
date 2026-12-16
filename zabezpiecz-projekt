@@ -235,6 +235,7 @@ AUTOR="$(zapisz_autora "$PROJEKT" || true)"
 
 printf 'Projekt: %s\n' "$PROJEKT"
 printf 'Wpływ Claude'"'"'a na komputer: %s. %s.\n' "$(poziom_numer "$POZIOM")" "$POZIOM_NAZWA"
+ostrzezenie_sandboksa "$POZIOM"
 if [ "${#ZMIANY[@]}" -eq 0 ] && [ -z "$RAPORT" ]; then
   printf 'Ustawienia tego poziomu są już aktualne. Niczego nie zmieniono.\n'
 else
