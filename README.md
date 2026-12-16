@@ -1,6 +1,8 @@
 # Centrala projektów Claude Code
 
-Centrala zakłada projekty do pracy z [Claude Code](https://code.claude.com/docs) i potem trzyma je w porządku. Każdy projekt dostaje ten sam komplet: zasady pracy z agentem (`CLAUDE.md`), skille (gotowe procedury, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania), blokadę groźnych komend gita, bramkę przed commitem i ustawienia wybranego poziomu wpływu Claude'a na komputer. Komplet leży w samym projekcie; centrala go zakłada, porównuje i aktualizuje.
+**Dla kogo:** dla osoby, która pracuje z Claude Code w kilku projektach na jednym komputerze z Linuksem i chce, żeby w każdym obowiązywały te same zasady i to samo bezpieczeństwo, bez ustawiania wszystkiego od nowa. **Co daje:** Claude pracuje w każdym projekcie tak samo (plan przed większą zmianą, testy, małe commity), nie wykona groźnych komend gita, nie zacommituje sekretu, a Ty decydujesz, ile wolno mu na Twoim komputerze.
+
+Centrala zakłada projekty do pracy z [Claude Code](https://code.claude.com/docs) i potem trzyma je w porządku. Każdy projekt dostaje ten sam komplet: zasady pracy z agentem (`CLAUDE.md`), skille (gotowe procedury, które Claude wykonuje na `/nazwa` albo sam, gdy pasują do zadania), blokadę groźnych komend gita, bramkę przed commitem (zatrzymuje commit z sekretem, a po ustawieniu projektu także z nieprzechodzącym sprawdzeniem kodu) i ustawienia wybranego poziomu wpływu Claude'a na komputer. Komplet leży w samym projekcie; centrala go zakłada, porównuje i aktualizuje.
 
 Wszystko (skrypty, zasady, skille, ekrany) jest po polsku.
 
@@ -21,13 +23,24 @@ Wszystko (skrypty, zasady, skille, ekrany) jest po polsku.
 
 Na macOS i w WSL centrali nie sprawdzano.
 
+## Poziomy wpływu Claude'a na komputer
+
+Wybierasz go przy zakładaniu projektu; skrypt poleci jeden z powodem.
+
+1. **Izolacja** – Claude widzi tylko folder projektu, komendy działają w sandboxie (odgrodzonym środowisku).
+2. **Projekt i pytania** – cały komputer, ale o każdą komendę i zapis pyta.
+3. **Swobodnie** – cały komputer, bez pytań.
+4. **Kontener** – tylko folder projektu, w kontenerze Podmana, bez pytań, tylko w terminalu.
+
+Na każdym poziomie działa blokada gita i bramka przed commitem. Zalety, koszty i zmiana poziomu: [docs/poziomy.md](docs/poziomy.md).
+
 ## Pierwszy projekt
 
 1. Pobierz centralę do `~/sandbox/centrala` (tę ścieżkę podają zasady ogólne):
    ```bash
    git clone https://github.com/piotrszostak/centrala ~/sandbox/centrala
    ```
-2. Raz na komputerze wgraj skille i zasady ogólne do `~/.claude` (skrypt zapyta, którą wersję zasad: 1 – krótka, 2 – pełna, autora centrali):
+2. Raz na komputerze wgraj skille i zasady ogólne do `~/.claude` (skrypt zapyta, którą wersję zasad: 1 – krótka, 2 – pełna, autora centrali). Gdy nie wiesz, wybierz 1: to zasady pracy z agentem dla każdego. Pełna dokłada osobiste upodobania autora, np. tylko otwarte oprogramowanie i grafiki z domeny publicznej. Wersję zmienisz później, uruchamiając skrypt jeszcze raz.
    ```bash
    ~/sandbox/centrala/wgraj-ogolne
    ```
@@ -36,7 +49,7 @@ Na macOS i w WSL centrali nie sprawdzano.
    ```bash
    ~/sandbox/centrala/zaloz-projekt moj-projekt
    ```
-   Skrypt zada cztery pytania i poleci [poziom wpływu Claude'a na komputer](docs/poziomy.md): 1 izolacja, 2 pytania o zgodę, 3 swobodnie, 4 kontener. Wpisz numer. Z `--poziom` (np. `--poziom pytania` albo `--poziom 2`) skrypt o nic nie pyta.
+   Skrypt zada cztery pytania i poleci [poziom](#poziomy-wpływu-claudea-na-komputer). Wpisz numer. Z `--poziom` (np. `--poziom pytania` albo `--poziom 2`) skrypt o nic nie pyta.
 4. Skrypt otworzy w przeglądarce formularz startu (z `--bez-przegladarki` poda ścieżkę pliku `.centrala/formularz/index.html` w projekcie: otwórz go dwuklikiem). Polecane ustawienia są już wybrane: kliknij „Kopiuj prompt” („Dostosuj” prowadzi przez pytania, „Bez formularza” przenosi je na czat).
 5. Otwórz folder projektu w Claude Code (w terminalu `cd ~/sandbox/moj-projekt` i `claude`; przy kontenerze `./claude-w-kontenerze`), potwierdź zaufanie do folderu i wklej prompt. Claude pokaże plan, a po Twoim „ok” ustawi projekt.
 6. Przy izolacji: uruchom Claude Code w projekcie od nowa i wpisz `/sprawdz-izolacje` – zobaczysz, że blokady działają.

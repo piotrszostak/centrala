@@ -881,3 +881,8 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - (założenie) Komenda tylko dla brakujących pakietów, z menedżera rozpoznanego po `ID` i `ID_LIKE` w `/etc/os-release` (pacman, apt, dnf, zypper; plik czytany jako dane). Nieznany system: „menedżerem pakietów swojego systemu”. Ta sama komenda w końcowym ostrzeżeniu.
 - (założenie) Koniec wejścia w pauzie nie przerywa zakładania (projekt i tak powstaje, końcowe ostrzeżenie zostaje). Brak opcji „wróć do wyboru poziomu” – zostaje Ctrl+C.
 - **Sprawdzone:** testy w `testy/zaloz-projekt.test.js` (komenda dla 6 systemów, pauza, ponowne sprawdzenie); `./zaloz-projekt` w terminalu (sterownik `pty`) bez `socat` na tym komputerze: `sudo pacman -S --needed socat`, Enter → „Nadal brak”, `p` → projekt powstaje. Niesprawdzone: prawdziwa instalacja w trakcie pauzy (test podmienia sprawdzenie), komendy apt/dnf/zypper na tych systemach.
+
+## 2026-12-16 – README po badaniu person
+- **Wybór użytkownika:** po symulacji trzech person (`/user-roleplay`, wyniki w `.roleplay/`, poza gitem) README dostaje na górze „Dla kogo” i „Co daje”, krótkie wyjaśnienie bramki, podpowiedź wyboru wersji zasad (1, gdy nie wiesz) i sekcję z czterema poziomami w jednej linii każdy; pełny opis zostaje w `docs/poziomy.md`. Odrzucone: uwaga o macOS/WSL (zostaje jedno zdanie, bez wskazówek).
+- (założenie) Pole About na GitHubie uzupełnia użytkownik; tekst podany w rozmowie.
+- **Sprawdzone:** `node --test` 306/306; wygląd na GitHubie dopiero po pushu.
