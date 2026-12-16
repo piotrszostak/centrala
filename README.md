@@ -6,7 +6,7 @@ Wszystko (skrypty, zasady, skille, ekrany) jest po polsku.
 
 ## Wymagania
 
-- Zawsze: Linux z `bash`, Claude Code 2.1.314 lub nowszy (od tej wersji działa blokada zapisu poza folderem projektu w ustawieniach poziomu 1; wersję pokaże `claude --version`), `git`, Node.js (bez niego nie działa blokada gita), `python3`.
+- Zawsze: Linux z `bash`, Claude Code 2.1.314 lub nowszy (od tej wersji działa blokada zapisu poza folderem projektu w ustawieniach poziomu 1; wersję pokaże `claude --version`), `git`, Node.js 22 lub nowszy (bez niego nie działa blokada gita), `python3` 3.11 lub nowszy.
 - Autor commitów w gicie. Bez niego projekt powstaje bez pierwszego commita. Ustawisz go raz na komputerze:
   ```bash
   git config --global user.name "Imię Nazwisko"
@@ -71,7 +71,7 @@ Spis wszystkich skryptów i skilli: [KATALOG.md](KATALOG.md). Czego centrala nie
 ## Testy
 
 ```bash
-node --test testy/
+node --test 'testy/**/*.test.js'
 python3 -I -m unittest discover -s testy/edytor
 python3 -I -m unittest discover -s testy/formularz
 python3 -I -B -m unittest discover -s testy/post-mortem

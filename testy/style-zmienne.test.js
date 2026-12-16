@@ -1,6 +1,6 @@
 // Spójny wygląd edytora i formularza: kolory, odstępy i zaokrąglenia tylko ze zmiennych w :root.
 // Nowy element z własnym „#123456” albo „padding: 7px” rozjeżdża styl aplikacji.
-// Uruchom: node --test testy/
+// Uruchom: node --test 'testy/**/*.test.js'
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

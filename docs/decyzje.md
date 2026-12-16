@@ -869,3 +869,9 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - **Sprawdzone:** `./zaloz-projekt --poziom izolacja` na kopii centrali z `PATH` bez `bwrap` i `socat` zakładał projekt bez słowa, a wzór ma `failIfUnavailable: true`, więc Claude Code nie uruchomiłby tam żadnej komendy. Przewodnik i tak poleca izolację.
 - **Wybór:** (założenie) `ostrzezenie_sandboksa` w `skrypty/poziomy.sh`: na Linuksie przy poziomie izolacja wypisuje, którego programu brak, i komendę instalacji; wołają ją `./zaloz-projekt` i `./zabezpiecz-projekt`. Projekt powstaje dalej (kod 0). Testy w `testy/zaloz-projekt.test.js`.
 - **Odrzucone na razie:** zmiana polecanego poziomu w przewodniku, gdy programów brak (zmienia działanie – do karty, jeśli wróci); przerwanie zakładania projektu.
+
+## 2026-12-16 – Starsze Node i Python
+- **Sprawdzone:** kopia centrali (`git archive HEAD`) w kontenerze z obrazu `node:22-bookworm`, który był już na dysku: Node 22.23, Python 3.11.2, git 2.39. Testy Pythona przechodzą: edytor 388 (1 pominięty, bo root), formularz 4, post-mortem 5. `./zaloz-projekt` na poziomach izolacja, pytania i swobodnie kończy się kodem 0. `node --test testy/` na Node 22 nie uruchamia żadnego testu („Cannot find module …/testy”): folder jako argument przyjmuje dopiero nowszy Node. Ze wzorcem `'testy/**/*.test.js'` jest 302 z 303 (1 pominięty, bo brak gitleaksa); na Node 26 303 z 303.
+- **Wybór:** (założenie) wzorzec plików zamiast folderu w README, `CLAUDE.md`, `KATALOG.md` i komentarzach testów. Wymagania w README: Node.js 22 lub nowszy, Python 3.11 lub nowszy (najstarsze sprawdzone; Node 20 i Python 3.10 nie mają już wsparcia twórców).
+- **Odrzucone:** samo `node --test` bez argumentu (działa też na starszych, ale wciąga pliki testów z każdego folderu, także z kopii i worktree w centrali).
+- Niesprawdzone: Node 20 i Python 3.10; przewodnik w terminalu i edytor w przeglądarce na starszych wersjach.

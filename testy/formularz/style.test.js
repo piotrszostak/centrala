@@ -1,5 +1,5 @@
 // Reguły stylów formularza (formularz/styles.css), których złamanie psuje układ na telefonie.
-// Uruchom: node --test testy/
+// Uruchom: node --test 'testy/**/*.test.js'
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

@@ -1,5 +1,5 @@
 // Testy promptu startu projektu (formularz/prompt.js) na prawdziwym katalogu.
-// Uruchom: node --test testy/
+// Uruchom: node --test 'testy/**/*.test.js'
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');

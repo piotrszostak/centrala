@@ -1,5 +1,5 @@
 // Kopie ogólnych skilli nie trafiają do .claude/skille-wylaczone/ (edytor pokazałby je jako wyłączone).
-// Uruchom: node --test testy/
+// Uruchom: node --test 'testy/**/*.test.js'
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
