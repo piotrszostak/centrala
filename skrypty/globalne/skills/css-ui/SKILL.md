@@ -1,6 +1,6 @@
 ---
 name: css-ui
-description: Stosuj do układu w CSS, podziału odpowiedzialności za style i zachowania dostępnego interfejsu, z zachowaniem systemu projektowego projektu i obsługiwanych platform – także do ekranów, nawigacji i animacji, które mają działać spójnie na telefonie i komputerze (dotyk, klawiatura ekranowa, offline). Użyj też przy każdym nowym dymku, panelu, oknie, pasku czy menu i gdy coś ma „pasować stylem do aplikacji”, być „dostosowane designowo”, mieć spójny wygląd albo spójne animacje, odstępy od krawędzi ekranu i zaokrąglone rogi jak reszta.
+description: Użyj przy każdej zmianie wyglądu albo zachowania ekranu – nowy przycisk, dymek, panel, okno, pasek, menu, układ, animacja, formularz; także gdy coś ma „pasować stylem do aplikacji”, być „dostosowane designowo”, mieć spójne odstępy, zaokrąglenia i animacje jak reszta, albo działać na telefonie i komputerze (dotyk, klawiatura ekranowa, offline) i być dostępne.
 ---
 
 # Zasady CSS i interfejsu
@@ -9,21 +9,13 @@ Stosujesz je w zakresie zadania i lokalnych konwencji projektu. Te wskazówki ni
 
 ## Najpierw: wygląd jak reszta aplikacji
 
-Ten rozdział idzie przed wszystkimi innymi. Nowy albo zmieniany element ma wyglądać jak część aplikacji, a nie jak dobry CSS w próżni.
+Nowy albo zmieniany element ma wyglądać jak część aplikacji, a nie jak dobry CSS w próżni.
 
 1. **Wzór.** Przed pierwszą linią stylu wskaż najbliższy podobny istniejący element (nowy przycisk paska → istniejący przycisk tego paska; nowe okno → istniejące okno) i powiedz użytkownikowi jednym zdaniem, na którym się wzorujesz.
 2. **Bierzesz, nie piszesz.** Klasy, komponenty, zmienne z `:root` (kolory, odstępy, zaokrąglenia, cienie, czasy animacji) i ikony bierzesz ze wzoru. Nowa wartość tylko jako nowa zmienna w skali, gdy żadna istniejąca nie pasuje – i mówisz o tym w raporcie. Projekt bez skali zmiennych: najpierw zaproponuj skalę z wartości, które już są.
 3. **Ikona, której nie ma:** z tego samego zestawu co istniejące (ta sama grubość linii i styl), ze źródłem zapisanym w projekcie.
 4. **Porównanie.** Po zrobieniu: zrzut nowego elementu obok wzoru w panelu podglądu, na telefonie i na komputerze. Sprawdzasz wysokość, odstępy od sąsiadów i krawędzi, zaokrąglenia, rozmiar i grubość ikony, kolory i stany (najechanie, wciśnięcie, wyłączony, fokus). Różnice poprawiasz sam, potem kolejny zrzut.
 5. **Raport:** zrzut nowego elementu obok wzoru. Bramka commitu z testem stylów zatrzyma surowy kolor albo odstęp poza zmiennymi – poprawiasz styl, nie dopisujesz wyjątku.
-
-## Moduły CSS
-
-Tam, gdzie projekt zostawia sposób stylowania otwarty, wolisz pliki `.module.css` należące do komponentu. Zachowujesz istniejące systemy stylów, celowe style globalne i tokeny oraz uzasadnione mosty dla wartości ustalanych w trakcie działania. Nie instalujesz narzędzi i nie migrujesz projektu tylko z powodu tej preferencji.
-
-## Układ wynikający z treści
-
-Dla zwykłych układów wolisz rozmiary i zawijanie wynikające z treści i dostępnego miejsca. Zapytań media i container używasz przy faktycznych zmianach kompozycji. Uzasadnione lokalne przewijanie w dwóch wymiarach i stała geometria pozostają poprawne.
 
 ## Telefon i komputer
 
@@ -39,30 +31,16 @@ Dla zwykłych układów wolisz rozmiary i zawijanie wynikające z treści i dost
 - Wydajność: obrazy z `width`/`height` (bez skoku układu), `loading="lazy"` tylko poza pierwszym ekranem i w rozmiarze dla ekranu (`srcset`/`sizes`); nasłuchiwanie `touchstart`, `touchmove` i `wheel` jako `passive` (na oknie, dokumencie i `body` przeglądarka robi to sama, na innych elementach ustawiasz sam); poprawę wydajności mierzysz (np. spowolniony procesor w narzędziach przeglądarki), nie zgadujesz.
 - Offline i instalacja (tylko gdy aplikacja ma działać bez sieci albo dać się zainstalować): manifest (instalacja; sam service worker do instalacji nie jest wymagany) i service worker z jasną strategią pamięci podręcznej (np. najpierw pamięć, najpierw sieć) oraz sprzątaniem starych wersji pamięci; sprawdzasz tryb samolotowy i przejście na nową wersję.
 
-## Właściwości logiczne
+## Układ i style
 
-Dla znaczeń zależnych od kierunku czytania wolisz właściwości CSS względne wobec przepływu tekstu. Właściwości fizyczne zostawiasz dla prawdziwych współrzędnych fizycznych i zachowujesz ograniczenia obsługiwanych platform.
+- Rozmiary z treści i dostępnego miejsca; nowy próg szerokości tylko przy zmianie układu.
+- Odstępy zależne od kierunku tekstu właściwościami logicznymi (`margin-inline`, `inset-inline`).
+- Nowa zmienna tylko dla wartości naprawdę wspólnej albo zależnej od motywu; decyzja jednego komponentu zostaje w nim.
+- Stany (otwarty, wybrany, błąd) klasami albo atrybutami; styl wpisany w element tylko dla wartości mierzonych w trakcie działania.
 
-## Zakres tokenów znaczeniowych
+## Dostępność
 
-Tokenami robisz naprawdę wspólne albo zależne od motywu role wizualne, przez istniejący system, a nie każdą wartość. Decyzje dotyczące jednego komponentu zostają lokalne i nie wiążesz ról tylko dlatego, że ich obecne wartości się zgadzają.
-
-## Wyrażanie stanów w stylach
-
-Skończone stany wizualne wyrażasz selektorami, klasami albo atrybutami używanymi w projekcie. Wartości inline albo własności niestandardowe (custom properties) zostawiasz dla prawdziwych pomiarów konkretnej instancji w trakcie działania. Nie fałszujesz ARIA i nie powielasz natywnych stanów na potrzeby stylów.
-
-## Natywna semantyka
-
-Do nawigacji wybierasz linki, do działań przyciski, a poza tym odpowiednie natywne albo ustalone w projekcie dostępne kontrolki. Własne widżety i tak potrzebują pełnego kontraktu interakcji.
-
-## Dostępne nazwy
-
-Trafne dostępne nazwy trzymasz w zgodzie z widocznymi etykietami. Nazywasz kontrolki złożone z samej ikony i oddzielasz opisy od nazw. Teksty zastępcze w polach i podpowiedzi widoczne tylko po najechaniu to nie jest pełna strategia etykietowania.
-
-## Widoczny fokus
-
-Zachowujesz natywne oznaczenie fokusu albo dajesz odpowiednie zastępstwo, z uwzględnieniem nawigacji klawiaturą, przycinania, nakładających się treści i obsługiwanych trybów wysokiego kontrastu.
-
-## Informacja o błędach formularza
-
-Wykryte błędy wiążesz z ich polami i podajesz bezpieczną, znaną wskazówkę poprawy. Unikasz przedwczesnego stanu błędu, zachowujesz powiązania z tekstem pomocy i używasz ustalonej strategii komunikatów i fokusu.
+- Link do przejścia, przycisk do działania; gotowe kontrolki (`select`, `details`, `dialog`) przed własnymi – własna musi obsłużyć klawiaturę i czytnik ekranu.
+- Każda kontrolka ma nazwę zgodną z widocznym napisem; przycisk z samą ikoną dostaje `aria-label`; `placeholder` i podpowiedź po najechaniu to nie etykieta.
+- Fokus zawsze widoczny (`:focus-visible`), także na ciemnym tle i pod nakładkami.
+- Błąd formularza przy jego polu (`aria-describedby`), z podpowiedzią, jak poprawić, i dopiero po próbie wysłania albo opuszczeniu pola.
