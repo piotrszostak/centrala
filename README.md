@@ -70,7 +70,7 @@ Kroki 1–3 i 5 robisz w terminalu: komendę kopiujesz przyciskiem w prawym gór
 
 - `./edytor` (w folderze centrali) – strona z listą spraw do zrobienia oraz skillami, zasadami i uprawnieniami wszystkich projektów; aktualizuje projekty, gdy centrala się zmieni. Opis: [docs/edytor.md](docs/edytor.md).
 - `./zabezpiecz-projekt <ścieżka>` (też w folderze centrali) – zmiana poziomu albo same uprawnienia dla projektu spoza centrali: [docs/poziomy.md](docs/poziomy.md).
-- Drugi komputer: centrala i projekty z gita, `./podepnij-projekt <ścieżka>` w każdym sklonowanym projekcie (włącza bramkę i wpisuje autora commitów, których git nie przenosi) i stała kolejność przy zmianie komputera: [docs/drugi-komputer.md](docs/drugi-komputer.md).
+- Drugi komputer: centrala i projekty z gita, `./podepnij-projekt <ścieżka>` w każdym sklonowanym projekcie (włącza bramkę i wpisuje autora commitów, których git nie przenosi), `./przenies-notatki spakuj` i `rozpakuj` (notatki przekazania są poza gitem, przenosisz je jedną paczką) i stała kolejność przy zmianie komputera: [docs/drugi-komputer.md](docs/drugi-komputer.md).
 - `przejmij-ogolne` – skill ogólny poprawiony w sesji dowolnego projektu wraca do centrali. Komenda działa z dowolnego folderu, gdy `~/.local/bin` jest w `PATH` (skrypt `wgraj-ogolne` ostrzega, gdy nie jest). W `bash` dopiszesz go poleceniem `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc`, w `fish` poleceniem `fish_add_path ~/.local/bin`; działa w nowym oknie terminala.
 
 ## Co zmienia `wgraj-ogolne`

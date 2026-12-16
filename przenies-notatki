@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Notatki przekazania (HANDOVER.md) są poza gitem, więc na drugi komputer przenosi je ta paczka:
+#   ./przenies-notatki spakuj [plik.tar.gz]  – notatki centrali i projektów (folder ${PROJEKTY_DIR:-~/sandbox}
+#                                              i projekty.lista) do jednej paczki z instrukcją PRZECZYTAJ.txt;
+#                                              ostrzega o niezacommitowanych i niewysłanych zmianach
+#   ./przenies-notatki rozpakuj <plik.tar.gz> – notatki na miejsca; poprzednią notatkę odkłada
+#                                              do ~/notatki-poprzednie/<data>/
+# Ścieżki w paczce są względem katalogu domowego: na obu komputerach projekty leżą w tych samych miejscach.
+set -euo pipefail
+
+blad() {
+  printf 'Błąd: %s\n' "$1" >&2
+  exit 1
+}
+uzycie="Użycie: $(basename "$0") spakuj [plik.tar.gz] | rozpakuj <plik.tar.gz>"
+
+CENTRALA="$(dirname "$(realpath "$0")")"
+BAZA="${PROJEKTY_DIR:-$HOME/sandbox}"
+LISTA="${PROJEKTY_LISTA:-$CENTRALA/projekty.lista}"
+DOM="$(realpath "$HOME")"
+TERAZ="$(date +%Y-%m-%d-%H%M)"
+
+# Repozytoria jak w edytorze: foldery z gitem w bazie i ścieżki z listy (bez powtórzeń).
+repozytoria() {
+  {
+    if [ -d "$BAZA" ]; then
+      for d in "$BAZA"/*/; do
+        [ -e "$d.git" ] && realpath "$d"
+      done
+    fi
+    if [ -f "$LISTA" ]; then
+      while IFS= read -r linia; do
+        case "$linia" in /*) [ -e "$linia/.git" ] && realpath "$linia" ;; esac
+      done < "$LISTA"
+    fi
+  } | awk '!widziane[$0]++'
+}
+
+spakuj() {
+  local paczka=${1:-$DOM/notatki-centrali-$TERAZ.tar.gz} repo wzgl ile=0 uwagi=() lista_notatek=""
+  ROBOCZE="$(mktemp -d)"
+  trap 'rm -rf "$ROBOCZE"' EXIT  # zmienna globalna: pułapka działa po wyjściu z funkcji
+  while IFS= read -r repo; do
+    if [ -n "$(git -C "$repo" status --porcelain 2>/dev/null)" ]; then
+      uwagi+=("$repo: niezacommitowane zmiany – zacommituj je, inaczej nie dotrą na drugi komputer")
+    fi
+    if [ -n "$(git -C "$repo" rev-parse --abbrev-ref '@{u}' 2>/dev/null)" ] \
+      && [ "$(git -C "$repo" rev-list --count '@{u}..HEAD')" -gt 0 ]; then
+      uwagi+=("$repo: commity niewysłane – zrób git push")
+    fi
+    [ -f "$repo/HANDOVER.md" ] || continue
+    case "$repo" in
+      "$DOM"/*) wzgl="${repo#"$DOM"/}" ;;
+      *) uwagi+=("$repo: poza katalogiem domowym – notatki nie pakuję"); continue ;;
+    esac
+    mkdir -p "$ROBOCZE/notatki/$wzgl"
+    cp -p "$repo/HANDOVER.md" "$ROBOCZE/notatki/$wzgl/HANDOVER.md"
+    lista_notatek+="  ~/$wzgl/HANDOVER.md"$'\n'
+    ile=$((ile + 1))
+  done < <(repozytoria)
+  [ "$ile" -gt 0 ] || blad "nie znalazłem żadnego HANDOVER.md w $BAZA ani w projektach z listy. Paczki nie zrobiłem."
+
+  cat > "$ROBOCZE/PRZECZYTAJ.txt" <<EOF
+Notatki przekazania z centrali projektów Claude Code – spakowane $TERAZ.
+
+W środku (folder notatki/, ścieżki względem katalogu domowego):
+$lista_notatek
+To pliki HANDOVER.md: nowa sesja Claude Code w projekcie czyta z nich, na czym skończyła się praca.
+Są celowo poza gitem – nie wrzucaj tej paczki ani jej zawartości do gita ani na GitHuba.
+
+Na drugim komputerze:
+1. Pobierz centralę i projekty (git pull albo git clone; po klonie: ~/sandbox/centrala/podepnij-projekt <folder>).
+2. Rozłóż notatki na miejsca (zamiast <plik> podaj ścieżkę tej paczki):
+     ~/sandbox/centrala/przenies-notatki rozpakuj <plik>
+   Skrypt pokaże, które notatki trafiły na miejsce, a które projekty trzeba najpierw pobrać.
+   Notatkę, która już była w projekcie, odkłada do ~/notatki-poprzednie/.
+3. Otwórz projekt w Claude Code i napisz „dalej”.
+4. Usuń paczkę.
+
+Bez centrali na tym komputerze: tar -xzf <plik>, a potem każdy plik
+notatki/<ścieżka>/HANDOVER.md skopiuj do ~/<ścieżka>/.
+EOF
+  tar -czf "$paczka" -C "$ROBOCZE" PRZECZYTAJ.txt notatki
+  printf 'Spakowano %s notatek do %s:\n%s' "$ile" "$paczka" "$lista_notatek"
+  if [ "${#uwagi[@]}" -gt 0 ]; then
+    printf 'Uwaga:\n'
+    printf -- '- %s\n' "${uwagi[@]}"
+  fi
+  printf 'Przenieś paczkę na drugi komputer (pendrive, scp) i tam: %s/przenies-notatki rozpakuj <plik>. Instrukcja jest w paczce (PRZECZYTAJ.txt).\n' "$CENTRALA"
+}
+
+rozpakuj() {
+  local paczka=$1 wpis wzgl cel odlozone="$DOM/notatki-poprzednie/$TERAZ" wstawione=() pominiete=()
+  [ -f "$paczka" ] || blad "nie ma pliku $paczka."
+  # Najpierw spis: tylko notatki/<ścieżka>/HANDOVER.md, bez „..” i ścieżek bezwzględnych.
+  while IFS= read -r wpis; do
+    case "$wpis" in
+      /* | *..*) blad "paczka ma niedozwoloną ścieżkę: $wpis. Niczego nie rozpakowałem." ;;
+      PRZECZYTAJ.txt | notatki/ | notatki/*/ | notatki/*/HANDOVER.md) ;;
+      *) blad "w paczce jest nieoczekiwany plik: $wpis. Niczego nie rozpakowałem." ;;
+    esac
+  done < <(tar -tzf "$paczka") || blad "$paczka nie jest paczką notatek (tar.gz)."
+  ROBOCZE="$(mktemp -d)"
+  trap 'rm -rf "$ROBOCZE"' EXIT  # zmienna globalna: pułapka działa po wyjściu z funkcji
+  tar -xzf "$paczka" -C "$ROBOCZE" --no-same-owner
+  while IFS= read -r -d '' wpis; do
+    wzgl="${wpis#"$ROBOCZE/notatki/"}"
+    wzgl="${wzgl%/HANDOVER.md}"
+    cel="$DOM/$wzgl"
+    if [ ! -e "$cel/.git" ]; then
+      pominiete+=("~/$wzgl – nie ma tu tego projektu: pobierz go (git clone, podepnij-projekt) i rozpakuj jeszcze raz")
+      continue
+    fi
+    if [ -f "$cel/HANDOVER.md" ]; then
+      cmp -s "$wpis" "$cel/HANDOVER.md" && continue
+      mkdir -p "$odlozone/$wzgl"
+      cp -p "$cel/HANDOVER.md" "$odlozone/$wzgl/HANDOVER.md"
+    fi
+    cp "$wpis" "$cel/HANDOVER.md"
+    wstawione+=("~/$wzgl/HANDOVER.md")
+  done < <(find "$ROBOCZE/notatki" -name HANDOVER.md -type f -print0 | sort -z)
+  if [ "${#wstawione[@]}" -gt 0 ]; then
+    printf 'Notatki na miejscu:\n'
+    printf -- '- %s\n' "${wstawione[@]}"
+  else
+    printf 'Wszystkie notatki z paczki już tu są.\n'
+  fi
+  [ ! -d "$odlozone" ] || printf 'Poprzednie notatki odłożone do %s.\n' "$odlozone"
+  if [ "${#pominiete[@]}" -gt 0 ]; then
+    printf 'Pominięte:\n'
+    printf -- '- %s\n' "${pominiete[@]}"
+  fi
+}
+
+case "${1:-}" in
+  spakuj)
+    [ "$#" -le 2 ] || { printf '%s\n' "$uzycie" >&2; blad "za dużo argumentów."; }
+    spakuj "${2:-}" ;;
+  rozpakuj)
+    [ "$#" -eq 2 ] || { printf '%s\n' "$uzycie" >&2; blad "podaj plik paczki."; }
+    rozpakuj "$2" ;;
+  *)
+    printf '%s\n' "$uzycie" >&2
+    exit 1 ;;
+esac

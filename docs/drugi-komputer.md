@@ -6,8 +6,9 @@ Ta sama praca na dwóch komputerach z Linuksem: centrala i projekty leżą na ob
 
 | Przenosi git | Zostaje na każdym komputerze osobno |
 | ------------ | ----------------------------------- |
-| centrala: skrypty, wzór, zasady i skille ogólne, decyzje, `HANDOVER.md` | `~/.claude`: wgrane zasady i skille ogólne (wgrywa je `wgraj-ogolne` albo edytor), logowanie do Claude Code |
-| projekt: kod, `CLAUDE.md`, skille i ustawienia projektu, bramka `.githooks/`, `HANDOVER.md` | historia rozmów (`~/.claude/projects`): `/post-mortem` i audyt poziomu w edytorze widzą tylko rozmowy z tego komputera |
+| centrala: skrypty, wzór, zasady i skille ogólne, decyzje | **notatki przekazania `HANDOVER.md`** (centrali i projektów) – celowo poza gitem, bo repozytoria są publiczne; przenosi je paczka `przenies-notatki` |
+| | `~/.claude`: wgrane zasady i skille ogólne (wgrywa je `wgraj-ogolne` albo edytor), logowanie do Claude Code |
+| projekt: kod, `CLAUDE.md`, skille i ustawienia projektu, bramka `.githooks/` | historia rozmów (`~/.claude/projects`): `/post-mortem` i audyt poziomu w edytorze widzą tylko rozmowy z tego komputera |
 | | `.git/config` projektu: włączona bramka przed commitem i autor commitów – ustawia je `podepnij-projekt` |
 | | w centrali: `projekty.lista`, `zasady-globalne.wybor`, pominięcia i audyt edytora (`.edytor-*.json`) |
 | | w projekcie: zależności (`node_modules`, `.venv`), pliki z sekretami (`.env`), obraz i konto kontenera |
@@ -43,13 +44,14 @@ Ta sama praca na dwóch komputerach z Linuksem: centrala i projekty leżą na ob
    ~/sandbox/centrala/podepnij-projekt ~/sandbox/przepisy
    ```
    Zobaczysz „Podpięto … bramka przed commitem włączona … autor commitów …”. To samo robi przycisk „Podepnij” w edytorze (`~/sandbox/centrala/edytor`, karta „Podepnij sklonowane projekty” na górze „Do zrobienia”).
-7. Otwórz projekt w Claude Code i napisz „dalej”. Zależności (np. `npm install`) Claude doinstaluje według „Ten projekt” w `CLAUDE.md`. Przy izolacji wpisz najpierw `/sprawdz-izolacje`; przy kontenerze pierwsze `./claude-w-kontenerze` zbuduje obraz i poprosi o zalogowanie.
+7. Rozłóż notatki przekazania z pierwszego komputera (jak niżej, „Na drugim komputerze”, krok 2).
+8. Otwórz projekt w Claude Code i napisz „dalej”. Zależności (np. `npm install`) Claude doinstaluje według „Ten projekt” w `CLAUDE.md`. Przy izolacji wpisz najpierw `/sprawdz-izolacje`; przy kontenerze pierwsze `./claude-w-kontenerze` zbuduje obraz i poprosi o zalogowanie.
 
 ## Za każdym razem: zmiana komputera
 
 ### Zanim odejdziesz od komputera
 
-1. Zadanie w każdej sesji skończone i zacommitowane – Claude zapisał wtedy `HANDOVER.md` osobnym commitem „Przekazanie: …”. Przerywasz w połowie? Napisz Claude'owi „przekazanie i commit roboczy”.
+1. Zadanie w każdej sesji skończone i zacommitowane – Claude zapisał wtedy notatkę `HANDOVER.md`. Przerywasz w połowie? Napisz Claude'owi „przekazanie i commit roboczy”.
 2. W edytorze (`~/sandbox/centrala/edytor`), ekran „Do zrobienia”, krok **1 Przejmij do centrali**: kliknij „Przejmij” przy każdej zmianie z `~/.claude` (skille i zasady poprawione w sesjach). Bez tego drugi komputer ich nie dostanie, a krok 2 tam nadpisze je starą wersją.
 3. Wyślij centralę i projekty, nad którymi pracowałeś:
    ```bash
@@ -58,7 +60,11 @@ Ta sama praca na dwóch komputerach z Linuksem: centrala i projekty leżą na ob
    ```bash
    git -C ~/sandbox/przepisy push
    ```
-   Sprawdzenie: `git -C ~/sandbox/centrala status -sb` pokazuje w pierwszej linii samo `## main...origin/main`, bez `[ahead …]`.
+4. Spakuj notatki przekazania wszystkich projektów do jednego pliku:
+   ```bash
+   ~/sandbox/centrala/przenies-notatki spakuj
+   ```
+   Zobaczysz „Spakowano N notatek do ~/notatki-centrali-<data>.tar.gz” z listą. Pod nią „Uwaga” wymienia projekty z niezacommitowanymi albo niewysłanymi zmianami – wróć wtedy do kroku 1 albo 3 i spakuj jeszcze raz. Paczkę przenieś na drugi komputer (pendrive albo `scp`), nie przez gita ani GitHuba. W paczce jest instrukcja `PRZECZYTAJ.txt`.
 
 ### Na drugim komputerze
 
@@ -69,7 +75,12 @@ Ta sama praca na dwóch komputerach z Linuksem: centrala i projekty leżą na ob
    ```bash
    git -C ~/sandbox/przepisy pull
    ```
-2. W edytorze, „Do zrobienia”: krok **1** (gdy coś pokazuje – zmiany zrobione na tym komputerze przed pobraniem; przejmij je), potem krok **2 Wgraj do ~/.claude**. Nowo sklonowany projekt pokaże się na górze w „Podepnij sklonowane projekty”.
-3. Otwórz projekt w Claude Code i napisz „dalej” – sesja zaczyna od `HANDOVER.md` z pierwszego komputera.
+2. Rozłóż notatki z paczki (podaj jej ścieżkę, np. z pendrive'a):
+   ```bash
+   ~/sandbox/centrala/przenies-notatki rozpakuj ~/notatki-centrali-2026-12-20-1800.tar.gz
+   ```
+   Zobaczysz „Notatki na miejscu” z listą. „Pominięte” to projekty, których tu jeszcze nie ma – pobierz je i podepnij (część „Raz”, krok 6), potem rozpakuj jeszcze raz. Notatka, która już tu była, trafia do `~/notatki-poprzednie/<data>/`. Paczkę potem usuń.
+3. W edytorze, „Do zrobienia”: krok **1** (gdy coś pokazuje – zmiany zrobione na tym komputerze przed pobraniem; przejmij je), potem krok **2 Wgraj do ~/.claude**. Nowo sklonowany projekt pokaże się na górze w „Podepnij sklonowane projekty”.
+4. Otwórz projekt w Claude Code i napisz „dalej” – sesja zaczyna od `HANDOVER.md` z pierwszego komputera.
 
-`pull` zgłasza konflikt (ten sam plik zmieniony na obu komputerach)? Otwórz Claude Code w tym folderze i napisz „rozwiąż konflikt po pull”. W `HANDOVER.md` zostaje nowsza notatka.
+`pull` zgłasza konflikt (ten sam plik zmieniony na obu komputerach)? Otwórz Claude Code w tym folderze i napisz „rozwiąż konflikt po pull”.
