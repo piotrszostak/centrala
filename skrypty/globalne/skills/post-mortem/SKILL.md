@@ -37,7 +37,7 @@ Claude Code domyślnie usuwa zapisy starsze niż 30 dni, więc dalej wstecz zwyk
 
 - `ledger.md`: wcześniejsze wnioski i moje werdykty. Przy pierwszym uruchomieniu rejestru i `reports/` nie ma: utworzysz je przy zapisie raportu.
 - Istniejące skille: lista w Twoim kontekście oraz `name` i `description` z `.claude/skills/` projektu i `~/.claude/skills/`. Skill z podsumowania, którego tam nie ma, został usunięty.
-- `CLAUDE.md` projektu. Zasada zapisana, a nieprzestrzegana, to tarcie, a nie brakująca zasada.
+- `CLAUDE.md` projektu. Zasada zapisana, a nieprzestrzegana, to tarcie, a nie brakująca zasada. Zasad, które nic nie zmieniają, nie szukasz – to robi `/przeglad-zasad`; gdy termin przeglądu w mapie konfiguracji (`.claude/MOJA-KONFIGURACJA.md` albo `~/.claude/MOJA-KONFIGURACJA.md`) minął albo go nie ma, poleć go w raporcie jednym zdaniem.
 
 Zasadę albo skill dodane w trakcie okna oceniasz tylko po tym, co działo się od tej daty (data z historii gita).
 
