@@ -933,3 +933,7 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - (założenie) Projekt „z centrali” rozpoznany jak w `./zaloz-projekt` (`.claude/centrala-wersja`, `starter-wersja` albo `MOJA-KONFIGURACJA.md`); inny folder – błąd z podpowiedzią `zaloz-projekt`, a w edytorze bez sprawy.
 - **Odrzucone drogi pracy zdalnej:** Remote Control (wymaga włączonego pierwszego komputera); sesja w chmurze (bez `~/.claude`, poziomów i edytora); zgłoszenia na GitHubie jako notatka przekazania (decyzja 2026-12-16, wyżej).
 - Sprawdzone na czystej kopii (`HOME` w scratchpadzie, klon centrali i projektu z dysku): `wgraj-ogolne`, `podepnij-projekt` (drugi raz „nic do zmiany”), bramka projektu i centrali zatrzymują commit z `.env`. Niesprawdzone: prawdziwy drugi komputer, `git clone` z GitHuba przez SSH.
+
+## 2026-12-16 – Podagenci nie niżej niż Sonnet
+- **Wybór użytkownika:** podagenci nigdy na Haiku. Zapisy podagentów pokazały Haiku tylko we wbudowanych `web-fetch` (47 razy) i `claude-code-guide` (raz): ich definicja ma własny model, który wygrywa z `CLAUDE_CODE_SUBAGENT_MODEL=sonnet`. Zasada w `skrypty/globalne/osobiste/CLAUDE.md`: `model` podawany wprost każdemu podagentowi, także wbudowanym.
+- **Odrzucone:** własne definicje tych agentów w `~/.claude/agents/` (niepewne, czy zastępują wbudowane o tej samej nazwie). (założenie) Tylko zasady osobiste; wzór i krótka wersja ogólna bez zmian, bo to preferencja użytkownika.
