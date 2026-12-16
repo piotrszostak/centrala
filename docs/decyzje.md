@@ -875,3 +875,9 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - **Wybór:** (założenie) wzorzec plików zamiast folderu w README, `CLAUDE.md`, `KATALOG.md` i komentarzach testów. Wymagania w README: Node.js 22 lub nowszy, Python 3.11 lub nowszy (najstarsze sprawdzone; Node 20 i Python 3.10 nie mają już wsparcia twórców).
 - **Odrzucone:** samo `node --test` bez argumentu (działa też na starszych, ale wciąga pliki testów z każdego folderu, także z kopii i worktree w centrali).
 - Niesprawdzone: Node 20 i Python 3.10; przewodnik w terminalu i edytor w przeglądarce na starszych wersjach.
+
+## 2026-12-16 – Przewodnik czeka na instalację bubblewrap i socat
+- **Wybór użytkownika (karta):** po wyborze poziomu 1 bez `bwrap` albo `socat` przewodnik (`./zaloz-projekt` i `./zabezpiecz-projekt`) pisze, czego brak, podaje jedną komendę instalacji i czeka: Enter sprawdza jeszcze raz, `p` pomija. Poziom polecany bez zmian. Zastępuje „Odrzucone na razie: zmiana polecanego poziomu” z wpisu o ostrzeżeniu. Odrzucone: sama komenda przy liście poziomów, bez czekania (łatwo zapomnieć).
+- (założenie) Komenda tylko dla brakujących pakietów, z menedżera rozpoznanego po `ID` i `ID_LIKE` w `/etc/os-release` (pacman, apt, dnf, zypper; plik czytany jako dane). Nieznany system: „menedżerem pakietów swojego systemu”. Ta sama komenda w końcowym ostrzeżeniu.
+- (założenie) Koniec wejścia w pauzie nie przerywa zakładania (projekt i tak powstaje, końcowe ostrzeżenie zostaje). Brak opcji „wróć do wyboru poziomu” – zostaje Ctrl+C.
+- **Sprawdzone:** testy w `testy/zaloz-projekt.test.js` (komenda dla 6 systemów, pauza, ponowne sprawdzenie); `./zaloz-projekt` w terminalu (sterownik `pty`) bez `socat` na tym komputerze: `sudo pacman -S --needed socat`, Enter → „Nadal brak”, `p` → projekt powstaje. Niesprawdzone: prawdziwa instalacja w trakcie pauzy (test podmienia sprawdzenie), komendy apt/dnf/zypper na tych systemach.

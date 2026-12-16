@@ -78,15 +78,74 @@ poziom_z_wartosci() {
   return 1
 }
 
+# Programy sandboksa Claude Code, których brak na Linuksie (po jednym w linii; gdzie indziej nic).
+brak_sandboksa() {
+  local p
+  [ "$(uname -s)" = Linux ] || return 0
+  for p in bwrap socat; do command -v "$p" >/dev/null || echo "$p"; done
+}
+
+# Komenda instalacji brakujących programów dla menedżera pakietów z /etc/os-release
+# (czytany jako dane, nie wykonywany); pusto, gdy systemu nie rozpoznano.
+komenda_instalacji() {
+  local plik="${OS_RELEASE:-/etc/os-release}" id="" pakiety=() p
+  [ -r "$plik" ] || return 0
+  id=" $(sed -n 's/^\(ID\|ID_LIKE\)=//p' "$plik" | tr -d '"' | tr '\n' ' ') "
+  for p in "$@"; do [ "$p" = bwrap ] && pakiety+=(bubblewrap) || pakiety+=("$p"); done
+  case "$id" in
+    *" arch "*) echo "sudo pacman -S --needed ${pakiety[*]}" ;;
+    *" debian "* | *" ubuntu "*) echo "sudo apt install ${pakiety[*]}" ;;
+    *" fedora "* | *" rhel "*) echo "sudo dnf install ${pakiety[*]}" ;;
+    *" suse "* | *" opensuse "*) echo "sudo zypper install ${pakiety[*]}" ;;
+  esac
+}
+
+# Jedna linia „jak zainstalować” dla brakujących programów (z wcięciem).
+jak_zainstalowac() {
+  local komenda
+  komenda="$(komenda_instalacji "$@")"
+  if [ -n "$komenda" ]; then printf '  %s\n' "$komenda"
+  else printf '  pakiety bubblewrap i socat menedżerem pakietów swojego systemu\n'; fi
+}
+
 # Ostrzeżenie, gdy poziom izolacja trafia na Linuksa bez programów sandboksa Claude Code.
 # Bez nich Claude Code z failIfUnavailable nie uruchomi żadnej komendy; projekt i tak powstaje.
 ostrzezenie_sandboksa() {
-  local brak=() p
-  [ "$1" = izolacja ] && [ "$(uname -s)" = Linux ] || return 0
-  for p in bwrap socat; do command -v "$p" >/dev/null || brak+=("$p"); done
-  [ "${#brak[@]}" -gt 0 ] || return 0
-  printf 'Uwaga: poziom 1 wymaga programów bubblewrap i socat (brak: %s); bez nich Claude Code nie uruchomi w projekcie żadnej komendy.\n' "${brak[*]}"
-  printf '  Zainstaluj pakiety bubblewrap i socat (np. sudo apt install bubblewrap socat albo sudo pacman -S bubblewrap socat), zanim otworzysz projekt.\n'
+  local brak
+  [ "$1" = izolacja ] || return 0
+  brak="$(brak_sandboksa | tr '\n' ' ')"; brak="${brak% }"
+  [ -n "$brak" ] || return 0
+  printf 'Uwaga: poziom 1 wymaga programów bubblewrap i socat (brak: %s); bez nich Claude Code nie uruchomi w projekcie żadnej komendy.\n' "$brak"
+  printf 'Zainstaluj, zanim otworzysz projekt:\n'
+  # shellcheck disable=SC2086 # lista nazw bez spacji w środku
+  jak_zainstalowac $brak
+}
+
+# Pauza w przewodniku po wyborze izolacji bez programów sandboksa: komenda instalacji,
+# Enter sprawdza jeszcze raz, „p” pomija. Koniec wejścia też idzie dalej (projekt i tak powstaje).
+czekaj_na_sandboks() {
+  local brak odp
+  [ "$1" = izolacja ] || return 0
+  brak="$(brak_sandboksa | tr '\n' ' ')"; brak="${brak% }"
+  [ -n "$brak" ] || return 0
+  printf '\nPoziom 1 wymaga programów bubblewrap i socat (brak: %s); bez nich Claude Code nie uruchomi w projekcie żadnej komendy.\n' "$brak"
+  printf 'Zainstaluj je w drugim terminalu:\n'
+  # shellcheck disable=SC2086
+  jak_zainstalowac $brak
+  while :; do
+    printf 'Potem naciśnij Enter, żeby sprawdzić jeszcze raz (p – pomiń, zainstaluję później): '
+    IFS= read -r odp || { printf '\n'; return 0; }
+    odp="${odp//[[:space:]]/}"
+    case "$odp" in
+      "")
+        brak="$(brak_sandboksa | tr '\n' ' ')"; brak="${brak% }"
+        if [ -z "$brak" ]; then printf 'Są bubblewrap i socat.\n'; return 0; fi
+        printf 'Nadal brak: %s.\n' "$brak"
+        ;;
+      p | P) printf 'Pomijam: zainstaluj je, zanim otworzysz projekt.\n'; return 0 ;;
+      *) printf 'Naciśnij Enter albo wpisz p.\n' ;;
+    esac
+  done
 }
 
 # Rekomendacja z czterech odpowiedzi: KOD (wlasny|cudzy), POZA (t|n: rzeczy spoza folderu projektu),
@@ -183,6 +242,7 @@ przewodnik_poziomu() {
       [1-4])
         POZIOM="${POZIOMY[$((odp - 1))]}"
         printf 'Wybrano: %s. %s.\n' "$odp" "$(poziom_nazwa "$POZIOM")"
+        czekaj_na_sandboks "$POZIOM"
         return 0
         ;;
       *) printf 'Nie rozumiem „%s”. Wpisz 1–4 albo ?1–?4.\n' "$odp" ;;

@@ -208,10 +208,17 @@ test('plik ogólnych: centrala pod katalogiem domowym od ~, poza nim bezwzględn
 // Przewodnik czyta odpowiedzi ze standardowego wejścia; tu wywołany wprost z skrypty/poziomy.sh.
 // Odpowiedzi na cztery pytania o projekt: własny kod, bez rzeczy spoza folderu, bez sekretów, aplikacja.
 const PROJEKT_WLASNY = '1\nn\nn\n1\n';
-function przewodnik(wejscie, projekt = PROJEKT_WLASNY) {
+// Domyślnie z atrapami bwrap i socat na początku PATH, żeby ekran nie zależał od komputera, na którym idą testy.
+function przewodnik(wejscie, projekt = PROJEKT_WLASNY, sciezka = sciezkaZSandboksem()) {
   wejscie = projekt + wejscie;
   return spawnSync('bash', ['-c', `. "${POZIOMY}"; przewodnik_poziomu; kod=$?; echo "POZIOM=$POZIOM"; exit $kod`],
-    { encoding: 'utf8', input: wejscie });
+    { encoding: 'utf8', input: wejscie, env: { ...process.env, PATH: sciezka } });
+}
+
+function sciezkaZSandboksem() {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'sandboks-'));
+  for (const n of ['bwrap', 'socat']) fs.writeFileSync(path.join(bin, n), '#!/bin/sh\n', { mode: 0o755 });
+  return `${bin}:${process.env.PATH}`;
 }
 
 test('przewodnik: cztery poziomy, izolacja polecana, numer wybiera', () => {
@@ -423,6 +430,57 @@ test('ostrzeżenie o sandboksie: tylko izolacja na Linuksie i tylko z brakujący
   const pelne = spawnSync('bash', ['-c', `. "${POZIOMY}"; ostrzezenie_sandboksa izolacja`],
     { encoding: 'utf8', env: { ...process.env, PATH: bin } });
   assert.strictEqual(pelne.stdout, '', 'z obydwoma programami bez ostrzeżenia');
+});
+
+// Plik w formacie /etc/os-release z podanymi ID i ID_LIKE.
+function osRelease(tmp, id, idLike = '') {
+  const plik = path.join(tmp, `os-release-${id}`);
+  fs.writeFileSync(plik, `NAME="Atrapa"\nID=${id}\n${idLike ? `ID_LIKE="${idLike}"\n` : ''}`);
+  return plik;
+}
+
+test('komenda instalacji: menedżer pakietów z /etc/os-release, tylko brakujące pakiety', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'osrel-'));
+  const komenda = (plik, ...brak) => spawnSync('bash', ['-c', `. "${POZIOMY}"; komenda_instalacji "$@"`, 'x', ...brak],
+    { encoding: 'utf8', env: { ...process.env, OS_RELEASE: plik } }).stdout;
+  assert.strictEqual(komenda(osRelease(tmp, 'cachyos', 'arch'), 'bwrap', 'socat'), 'sudo pacman -S --needed bubblewrap socat\n');
+  assert.strictEqual(komenda(osRelease(tmp, 'arch'), 'socat'), 'sudo pacman -S --needed socat\n');
+  assert.strictEqual(komenda(osRelease(tmp, 'ubuntu', 'debian'), 'bwrap'), 'sudo apt install bubblewrap\n');
+  assert.strictEqual(komenda(osRelease(tmp, 'debian'), 'bwrap', 'socat'), 'sudo apt install bubblewrap socat\n');
+  assert.strictEqual(komenda(osRelease(tmp, 'fedora'), 'socat'), 'sudo dnf install socat\n');
+  assert.strictEqual(komenda(osRelease(tmp, 'opensuse-tumbleweed', 'opensuse suse'), 'socat'), 'sudo zypper install socat\n');
+  assert.strictEqual(komenda(osRelease(tmp, 'gentoo'), 'socat'), '', 'nieznany system: bez komendy');
+  assert.strictEqual(komenda(path.join(tmp, 'brak'), 'socat'), '', 'brak pliku: bez komendy');
+});
+
+test('przewodnik: izolacja bez socat czeka na instalację; Enter sprawdza znowu, p pomija, koniec wejścia idzie dalej', { skip: process.platform !== 'linux' }, () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pauza-'));
+  const bin = pathBez(tmp, 'bwrap', 'socat');
+  fs.writeFileSync(path.join(bin, 'bwrap'), '#!/bin/sh\n', { mode: 0o755 });
+  let r = przewodnik('1\n\np\n', PROJEKT_WLASNY, bin);
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.stdout, /brak: socat/);
+  assert.match(r.stdout, /drugim terminalu/);
+  assert.match(r.stdout, /Nadal brak: socat/);
+  assert.match(r.stdout, /POZIOM=izolacja\n$/);
+  r = przewodnik('1\n', PROJEKT_WLASNY, bin);
+  assert.strictEqual(r.status, 0, 'koniec wejścia w pauzie nie przerywa zakładania');
+  assert.match(r.stdout, /POZIOM=izolacja\n$/);
+  r = przewodnik('2\n', PROJEKT_WLASNY, bin);
+  assert.doesNotMatch(r.stdout, /drugim terminalu/, 'inny poziom: bez pauzy');
+  assert.doesNotMatch(przewodnik('1\n').stdout, /drugim terminalu/, 'z obydwoma programami: bez pauzy');
+});
+
+test('pauza na sandboks: po instalacji Enter potwierdza i kończy pauzę', () => {
+  // brak_sandboksa podmieniony: za pierwszym razem brak socat, potem nic.
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pauza-'));
+  const licznik = path.join(tmp, 'licznik');
+  const r = spawnSync('bash', ['-c', `. "${POZIOMY}"
+    brak_sandboksa() { if [ -e "${licznik}" ]; then return 0; fi; : > "${licznik}"; echo socat; }
+    czekaj_na_sandboks izolacja; echo "kod=$?"`], { encoding: 'utf8', input: '\n' });
+  assert.match(r.stdout, /brak: socat/);
+  assert.match(r.stdout, /Są bubblewrap i socat/);
+  assert.match(r.stdout, /kod=0\n$/);
 });
 
 test('zakładanie projektu z izolacją bez bwrap i socat kończy się ostrzeżeniem, nie błędem', { skip: process.platform !== 'linux' }, () => {
