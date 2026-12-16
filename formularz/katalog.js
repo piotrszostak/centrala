@@ -581,7 +581,8 @@ window.CENTRALA_CATALOG = {
           "centrala": {
             "skills": [],
             "rules": [
-              "praca z kodem/zmiana widoczna na ekranie nie jest skończona dopóki"
+              "praca z kodem/zmiana widoczna na ekranie nie jest skończona dopóki",
+              "praca z kodem/panel podglądu"
             ]
           }
         },
