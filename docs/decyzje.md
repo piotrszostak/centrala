@@ -885,4 +885,5 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 ## 2026-12-16 – README po badaniu person
 - **Wybór użytkownika:** po symulacji trzech person (`/user-roleplay`, wyniki w `.roleplay/`, poza gitem) README dostaje na górze „Dla kogo” i „Co daje”, krótkie wyjaśnienie bramki, podpowiedź wyboru wersji zasad (1, gdy nie wiesz) i sekcję z czterema poziomami w jednej linii każdy; pełny opis zostaje w `docs/poziomy.md`. Odrzucone: uwaga o macOS/WSL (zostaje jedno zdanie, bez wskazówek).
 - (założenie) Pole About na GitHubie uzupełnia użytkownik; tekst podany w rozmowie.
+- **Wybór użytkownika (punkt 4 badania):** wymagania podzielone na „Potrzebne zawsze” i „Tylko w niektórych przypadkach”; zdanie, że kroki robi się w terminalu przez kopiowanie i wklejanie; flagi `--poziom` i `--bez-przegladarki` przeniesione z kroków do sekcji „Skróty”. Odrzucone: połączenie kroków 1–3 w jeden blok (ginie wyjaśnienie przy każdej komendzie).
 - **Sprawdzone:** `node --test` 306/306; wygląd na GitHubie dopiero po pushu.

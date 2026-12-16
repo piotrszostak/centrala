@@ -8,7 +8,9 @@ Wszystko (skrypty, zasady, skille, ekrany) jest po polsku.
 
 ## Wymagania
 
-- Zawsze: Linux z `bash`, Claude Code 2.1.314 lub nowszy (od tej wersji działa blokada zapisu poza folderem projektu w ustawieniach poziomu 1; wersję pokaże `claude --version`), `git`, Node.js 22 lub nowszy (bez niego nie działa blokada gita), `python3` 3.11 lub nowszy.
+### Potrzebne zawsze
+
+- Linux z `bash`, Claude Code 2.1.314 lub nowszy (od tej wersji działa blokada zapisu poza folderem projektu w ustawieniach poziomu 1; wersję pokaże `claude --version`), `git`, Node.js 22 lub nowszy (bez niego nie działa blokada gita), `python3` 3.11 lub nowszy.
 - Autor commitów w gicie. Bez niego projekt powstaje bez pierwszego commita. Ustawisz go raz na komputerze:
   ```bash
   git config --global user.name "Imię Nazwisko"
@@ -16,10 +18,13 @@ Wszystko (skrypty, zasady, skille, ekrany) jest po polsku.
   ```bash
   git config --global user.email "adres@example.com"
   ```
-- Do poziomu 1 (izolacja): `bubblewrap` i `socat` (sandbox Claude Code). Gdy ich brak, przewodnik poda komendę instalacji i poczeka.
-- Do poziomu 4 (kontener): Podman.
+- Przeglądarka (do formularza startu); na komputerze bez okien zob. [skróty](#skróty).
+
+### Tylko w niektórych przypadkach
+
+- Poziom 1 (izolacja): `bubblewrap` i `socat` (sandbox Claude Code). Gdy ich brak, przewodnik poda komendę instalacji i poczeka.
+- Poziom 4 (kontener): Podman.
 - Nieobowiązkowo: [gitleaks](https://github.com/gitleaks/gitleaks) (MIT). Gdy jest w systemie, bramka przed commitem szuka nim setek rodzajów sekretów zamiast kilkunastu.
-- Do formularza startu: przeglądarka. Na komputerze bez okien dodaj `--bez-przegladarki`, a poziom podaj od razu, np. `--poziom izolacja`.
 
 Na macOS i w WSL centrali nie sprawdzano.
 
@@ -36,6 +41,8 @@ Na każdym poziomie działa blokada gita i bramka przed commitem. Zalety, koszty
 
 ## Pierwszy projekt
 
+Kroki 1–3 i 5 robisz w terminalu: komendę kopiujesz przyciskiem w prawym górnym rogu jej ramki, wklejasz do terminala (zwykle Ctrl+Shift+V) i naciskasz Enter.
+
 1. Pobierz centralę do `~/sandbox/centrala` (tę ścieżkę podają zasady ogólne):
    ```bash
    git clone https://github.com/piotrszostak/centrala ~/sandbox/centrala
@@ -49,10 +56,15 @@ Na każdym poziomie działa blokada gita i bramka przed commitem. Zalety, koszty
    ```bash
    ~/sandbox/centrala/zaloz-projekt moj-projekt
    ```
-   Skrypt zada cztery pytania i poleci [poziom](#poziomy-wpływu-claudea-na-komputer). Wpisz numer. Z `--poziom` (np. `--poziom pytania` albo `--poziom 2`) skrypt o nic nie pyta.
-4. Skrypt otworzy w przeglądarce formularz startu (z `--bez-przegladarki` poda ścieżkę pliku `.centrala/formularz/index.html` w projekcie: otwórz go dwuklikiem). Polecane ustawienia są już wybrane: kliknij „Kopiuj prompt” („Dostosuj” prowadzi przez pytania, „Bez formularza” przenosi je na czat).
+   Skrypt zada cztery pytania i poleci [poziom](#poziomy-wpływu-claudea-na-komputer). Wpisz numer.
+4. Skrypt otworzy w przeglądarce formularz startu. Polecane ustawienia są już wybrane: kliknij „Kopiuj prompt” („Dostosuj” prowadzi przez pytania, „Bez formularza” przenosi je na czat).
 5. Otwórz folder projektu w Claude Code (w terminalu `cd ~/sandbox/moj-projekt` i `claude`; przy kontenerze `./claude-w-kontenerze`), potwierdź zaufanie do folderu i wklej prompt. Claude pokaże plan, a po Twoim „ok” ustawi projekt.
 6. Przy izolacji: uruchom Claude Code w projekcie od nowa i wpisz `/sprawdz-izolacje` – zobaczysz, że blokady działają.
+
+### Skróty
+
+- `--poziom <nazwa albo numer>` przy `zaloz-projekt` (np. `--poziom pytania` albo `--poziom 2`) – skrypt o nic nie pyta.
+- `--bez-przegladarki` – na komputerze bez okien: skrypt nie otwiera formularza, tylko podaje ścieżkę pliku `.centrala/formularz/index.html` w projekcie (otwórz go dwuklikiem). Podaj wtedy od razu poziom, np. `--poziom izolacja`.
 
 ## Na co dzień
 
