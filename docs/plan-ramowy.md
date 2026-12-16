@@ -46,7 +46,7 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 - Po publikacji: próba wtyczki Claude Code dla skilli ogólnych i hooka długości sesji zamiast kopiowania przez `./wgraj-ogolne` (decyzja 2026-12-15 „Gotowe rozwiązania rozważone”).
 - Progi audytu poziomu to założenia (`skrypty/edytor/audyt.py`).
 - Przepisy i dlad czekają na `/aktualizuj-projekt` w swoich sesjach; przepisy nie ma zapisanego poziomu (`.claude/poziom`).
-- Audyt projektu z kontenerem sprawdzony 2026-12-16 na projekcie próbnym: werdykt i naprawa (`./zabezpiecz-projekt` na izolację) działają, ale świeży projekt z jednym commitem startowym od razu dostaje „za ciasny” – do decyzji.
+- Audyt projektu z kontenerem sprawdzony 2026-12-16 na projekcie próbnym: werdykt i naprawa (`./zabezpiecz-projekt` na izolację) działają; świeży projekt (mniej niż 10 własnych commitów) dostaje teraz „za mało danych” zamiast „za ciasny”.
 - Niesprawdzone: prawdziwy schowek („Kopiuj zlecenie”; panel podglądu nie daje schowka, zapasowe zaznaczenie z „Ctrl+C” działa), „ogranicz ruch” w szufladzie (reguła CSS jest, ustawienie systemu tylko na prawdziwym urządzeniu), rozmowa w kontenerze.
 
 ## Czego centrala nie robi

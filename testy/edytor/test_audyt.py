@@ -406,9 +406,18 @@ class TestWerdykt(Srodowisko):
 
     def test_kontener_z_wlasnym_kodem_za_ciasny_bez_rozmow(self):
         p = self.projekt(poziom="kontener")
+        for i in range(A.MIN_KOMMITOW - 1):
+            git(p, "commit", "-q", "--allow-empty", "-m", f"zmiana {i}")
         w = self.ocen(p)
         self.assertEqual(w["stan"], "za-ciasny")
         self.assertEqual(w["naprawa"]["poziom"], "izolacja")
+
+    def test_kontener_swiezy_z_wlasnym_kodem_za_malo_danych(self):
+        p = self.projekt(poziom="kontener")
+        w = self.ocen(p)
+        self.assertEqual(w["stan"], "za-malo-danych")
+        self.assertIsNone(w["naprawa"])
+        self.assertIn("1 commit", w["powod"])
 
     def test_kontener_z_cudzym_kodem_bez_zmian(self):
         p = self.projekt(poziom="kontener", email="obcy@example.org")

@@ -887,3 +887,8 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - (założenie) Pole About na GitHubie uzupełnia użytkownik; tekst podany w rozmowie.
 - **Wybór użytkownika (punkt 4 badania):** wymagania podzielone na „Potrzebne zawsze” i „Tylko w niektórych przypadkach”; zdanie, że kroki robi się w terminalu przez kopiowanie i wklejanie; flagi `--poziom` i `--bez-przegladarki` przeniesione z kroków do sekcji „Skróty”. Odrzucone: połączenie kroków 1–3 w jeden blok (ginie wyjaśnienie przy każdej komendzie).
 - **Sprawdzone:** `node --test` 306/306; wygląd na GitHubie dopiero po pushu.
+
+## 2026-12-16 – Audyt kontenera: próg commitów
+- **Wybór użytkownika (karta):** kontener z samymi własnymi commitami, ale mniej niż 10 (`MIN_KOMMITOW` w `skrypty/edytor/audyt.py`), dostaje „za mało danych” zamiast „za ciasny”. Powód: świeży projekt z jednym commitem startowym od razu dostawał radę przejścia na izolację, wbrew świadomemu wyborowi kontenera. Commity innych autorów dalej dają „w porządku” od razu. Odrzucone: zostawić jak jest; pomijać tylko commit startowy (po pierwszym własnym commicie werdykt i tak wracał).
+- (założenie) Próg 10 commitów.
+- **Sprawdzone:** projekt próbny z `./zaloz-projekt --poziom kontener` (przed zmianą „za ciasny” z 1 commitem), naprawa przez `./zabezpiecz-projekt --poziom izolacja` działa; testy `testy/edytor/test_audyt.py` (nowy: świeży kontener → za mało danych).

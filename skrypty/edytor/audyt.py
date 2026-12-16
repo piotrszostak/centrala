@@ -36,6 +36,7 @@ PROG_PYTAN = 10  # tyle pytań o zgodę w oknie to „dużo”…
 PROG_PYTAN_NA_ROZMOWE = 1.0  # …o ile wypada co najmniej tyle na rozmowę
 PROG_BLOKAD = 2  # tyle blokad tej samej domeny, programu albo folderu uzasadnia wyjątek
 PROBKA_KOMMITOW = 500  # kontener: tyle ostatnich commitów sprawdza „własny kod”
+MIN_KOMMITOW = 10  # kontener z własnym kodem i mniejszą liczbą commitów: za mało danych
 
 NIE_PYTANIA = {"AskUserQuestion", "ExitPlanMode", "EnterPlanMode"}  # pytania Claude'a do Ciebie, nie o zgodę
 NARZEDZIA_PLIKOW = {"Read": "file_path", "Edit": "file_path", "Write": "file_path", "MultiEdit": "file_path",
@@ -478,7 +479,12 @@ def ocen(centrala, miejsce, s):
     malo = s["rozmowy"] < MIN_ROZMOW or s["narzedzia"] < MIN_NARZEDZI
     if poziom == "kontener":
         wlasny, commity = _wlasny_kod(miejsce.repo)
-        if wlasny:
+        if wlasny and commity < MIN_KOMMITOW:
+            stan = "za-malo-danych"
+            powod = (f"Za mało historii do oceny: {_odmiana(commity, 'commit', 'commity', 'commitów')} "
+                     f"(potrzeba co najmniej {MIN_KOMMITOW}). Kontener ma sens przy cudzym kodzie, "
+                     "a w tym projekcie jeszcze go nie widać.")
+        elif wlasny:
             stan, naprawa = "za-ciasny", _naprawa_poziomu("kontener")
             powod = (f"Kod projektu jest Twój: {_odmiana(commity, 'commit', 'commity', 'commitów')} z autorem jak "
                      "w ustawieniach gita projektu. Kontener odcina od komputera obcy kod, a tu nie ma czego odcinać; "
