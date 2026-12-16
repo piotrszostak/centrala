@@ -858,3 +858,9 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - **Odrzucone:** gitleaks obowiązkowy (nowa zależność dla każdego); zamiana własnych wzorców (działają bez niczego, też w kontenerze).
 - (założenie) Błąd gitleaksa blokuje commit zamiast cichego pominięcia – nie osłabiać sprawdzenia. Katalog formularza bez zmian (opis bramki „pilnuje sekretów” dalej prawdziwy). Do projektów trafia przez „Aktualizuj projekty”. Testy: zaślepka gitleaksa (kody 0, 3, 1) i prawdziwy gitleaks na tokenie Hugging Face (pomijany bez gitleaksa).
 - Sprawdzone 2026-12-15 na projekcie próbnym z poziomem izolacja, w bubblewrap odtwarzającym jego sandbox (dom ukryty, bez sieci, `.githooks` tylko do odczytu): commit z tokenem zatrzymany z raportem gitleaksa, czysty przechodzi; `// gitleaks:allow` przepuszcza fałszywy alarm. Niesprawdzone w prawdziwym sandboksie Claude Code (wymaga sesji użytkownika) – różnice: filtr wywołań systemowych i pośrednik sieci, których gitleaks nie potrzebuje.
+
+## 2026-12-16 – `@HANDOVER.md` bez pliku: zostaje bez zmian
+- **Sprawdzone:** dziennik zmian Claude Code (cały, `grep` „import”, „@-mention”, „missing”) i strona dokumentacji „memory” nie opisują importu brakującego pliku. W programie 2.1.335 z aplikacji jedyny komunikat o imporcie to pominięcie pliku nietekstowego („Skipping non-text file in @include”); o braku pliku nie ma żadnego. Każdy nowy projekt z wzoru zaczyna bez `HANDOVER.md` (plik poza gitem) i pierwsze sesje działały – brak pliku jest pomijany po cichu.
+- **Wybór:** (założenie) linia `@HANDOVER.md` we wzorze bez zmian; bez pustej notatki zakładanej przez `./zaloz-projekt`.
+- **Odrzucone:** pusty `HANDOVER.md` w nowym projekcie (zbędny plik, a skill `przekazanie` i tak go nadpisze).
+- Niesprawdzone wprost (wymaga zalogowanej sesji): czy model dostaje wtedy jakąkolwiek wzmiankę o brakującym pliku.
