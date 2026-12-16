@@ -1,6 +1,6 @@
 ---
 name: css-ui
-description: Stosuj do układu w CSS, podziału odpowiedzialności za style i zachowania dostępnego interfejsu, z zachowaniem systemu projektowego projektu i obsługiwanych platform – także do ekranów, nawigacji i animacji, które mają działać spójnie na telefonie i komputerze. Użyj też przy każdym nowym dymku, panelu, oknie, pasku czy menu i gdy coś ma „pasować stylem do aplikacji”, być „dostosowane designowo”, mieć spójny wygląd albo spójne animacje, odstępy od krawędzi ekranu i zaokrąglone rogi jak reszta.
+description: Stosuj do układu w CSS, podziału odpowiedzialności za style i zachowania dostępnego interfejsu, z zachowaniem systemu projektowego projektu i obsługiwanych platform – także do ekranów, nawigacji i animacji, które mają działać spójnie na telefonie i komputerze (dotyk, klawiatura ekranowa, offline). Użyj też przy każdym nowym dymku, panelu, oknie, pasku czy menu i gdy coś ma „pasować stylem do aplikacji”, być „dostosowane designowo”, mieć spójny wygląd albo spójne animacje, odstępy od krawędzi ekranu i zaokrąglone rogi jak reszta.
 ---
 
 # Zasady CSS i interfejsu
@@ -34,6 +34,10 @@ Dla zwykłych układów wolisz rozmiary i zawijanie wynikające z treści i dost
 - Cele do kliknięcia i dotknięcia mają co najmniej 44 px.
 - Animujesz przesunięcie i przezroczystość, nie rozmiar ani położenie w układzie. Czasy i krzywe bierzesz z tokenów projektu; bez nich: na komputerze krócej niż na telefonie, podświetlenie po najechaniu krótsze niż przejścia.
 - Systemowe „ogranicz ruch” (`prefers-reduced-motion`) obsługujesz od początku, a kliknięcie w trakcie animacji ją płynnie zatrzymuje albo odwraca, bez przeskoku.
+- Dotyk i wskaźnik: mysz, palec i pióro jedną obsługą (Pointer Events, przechwycenie wskaźnika `setPointerCapture`) zamiast osobnych zdarzeń myszy i dotyku; przy przeciąganiu `touch-action: none` na elemencie, żeby strona się nie przewijała; efekty najechania tylko w `@media (hover: hover)`.
+- Ekran i klawiatura: wysokość ekranu w `dvh` (zmienia się z paskiem przeglądarki) albo `svh` (stała, zawsze się mieści) zamiast `100vh`, który na telefonie bywa wyższy niż widoczny ekran; odstępy od wycięcia ekranu z `env(safe-area-inset-*)` (zwykle wymaga `viewport-fit=cover` w meta viewport); pola z właściwym `type`, `inputmode` i `autocomplete`; tekst w polach co najmniej 16 px (iPhone zwykle powiększa stronę po wejściu w pole z mniejszym tekstem; to znane zachowanie, ale bez oficjalnego opisu w MDN i WebKit).
+- Wydajność: obrazy z `width`/`height` (bez skoku układu), `loading="lazy"` tylko poza pierwszym ekranem i w rozmiarze dla ekranu (`srcset`/`sizes`); nasłuchiwanie `touchstart`, `touchmove` i `wheel` jako `passive` (na oknie, dokumencie i `body` przeglądarka robi to sama, na innych elementach ustawiasz sam); poprawę wydajności mierzysz (np. spowolniony procesor w narzędziach przeglądarki), nie zgadujesz.
+- Offline i instalacja (tylko gdy aplikacja ma działać bez sieci albo dać się zainstalować): manifest (instalacja; sam service worker do instalacji nie jest wymagany) i service worker z jasną strategią pamięci podręcznej (np. najpierw pamięć, najpierw sieć) oraz sprzątaniem starych wersji pamięci; sprawdzasz tryb samolotowy i przejście na nową wersję.
 
 ## Właściwości logiczne
 
