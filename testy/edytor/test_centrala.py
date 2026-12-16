@@ -67,6 +67,17 @@ class Pozycje(Baza):
         self.assertEqual(self.w_domu("skills/budget/SKILL.md").read_text(), OGOLNY.format(n="budget") + "Nowsze w centrali.\n")
         self.assertEqual(self.pozycje(), {})
 
+    def test_skill_usuniety_z_centrali_wgraj_zdejmuje_z_claude(self):
+        shutil.rmtree(self.w_centrali("skills/budget"))
+        git(self.centrala, "add", "-A")
+        git(self.centrala, "commit", "-qm", "usunięcie skilla")
+        p = self.pozycje()["ogolne:skill:budget"]
+        self.assertEqual((p["kierunek"], p["opis"]), ("do-claude", "usunięty z centrali"))
+        w = self.akcja("wgraj", "ogolne:skill:budget")
+        self.assertIn("zdjęty", w["wgrane"][0])
+        self.assertFalse(self.w_domu("skills/budget").exists())
+        self.assertEqual(self.pozycje(), {})
+
     def test_nowe_linie_po_obu_stronach_to_obie(self):
         self.zmien_w_centrali("skills/budget/SKILL.md", OGOLNY.format(n="budget") + "Nowsze w centrali.\n")
         self.w_domu("skills/budget/SKILL.md").write_text(OGOLNY.format(n="budget") + "Własne w ~/.claude.\n")

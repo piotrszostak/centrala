@@ -283,6 +283,9 @@ def wgraj(og, miejsca, id_):
         raise M.BladUzytkownika("Propozycję z projektu przejmuje się do centrali, nie wgrywa.")
     if "miejsce" in p:
         raise M.BladUzytkownika("Do projektu zmiany z centrali nanosi „Aktualizuj” w kroku „3 Aktualizuj projekty”.")
+    if p["rodzaj"] == "skill" and p["kierunek"] == DO_CLAUDE:
+        # Też skill usunięty z centrali (historia to potwierdza): wgranie zdejmuje go z ~/.claude z odłożeniem.
+        return {"wgrane": [G.wgraj_skill(og, p["nazwa"])]}
     return {"wgrane": G.przywroc(og, *_rodzaj_i_id(p))}
 
 
