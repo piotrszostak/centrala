@@ -335,6 +335,25 @@ class UstawieniaProjektu(Pomocnicze):
         self.propozycja("npm", {"rodzaj": "ustawienie", "dlaczego": "x"}, '{"permissions": {"allow": ["Bash(npm test)"]}}\n')
         self.assertEqual(self.propozycje()["propozycja:alfa:npm"]["cel"], "wzor")
 
+    def test_opis_wokol_bloku_json(self):
+        """Agenci w projektach dopisują zdanie nad blokiem (dlad, 2026-12-17): edytor bierze sam blok,
+        a opis pokazuje jako notatkę."""
+        tresc = "Do `.claude/settings.json` projektu, `permissions.allow`:\n\n" + self.NPM + "\nPo wgraniu restart.\n"
+        self.propozycja("npm", {"rodzaj": "ustawienie", "cel": "projekt", "dlaczego": "x"}, tresc)
+        p = self.propozycje()["propozycja:alfa:npm"]
+        self.assertNotIn("blad", p)
+        self.assertIn("`Bash(npm test)` będzie działać bez pytania o zgodę", p["otwiera"])
+        self.assertIn("permissions.allow", p["notatka"])
+        self.assertIn("Po wgraniu restart.", p["notatka"])
+        self.assertNotIn("Bash(npm test)", p["notatka"])
+        self.przejmij("propozycja:alfa:npm")
+        self.assertEqual(self.ustawienia()["permissions"]["allow"], ["Bash(npm test)"])
+
+    def test_dwa_bloki_json_nieczytelne(self):
+        tresc = "Najpierw:\n\n" + self.NPM + "\nAlbo:\n\n" + self.NPM
+        self.propozycja("npm", {"rodzaj": "ustawienie", "cel": "projekt", "dlaczego": "x"}, tresc)
+        self.assertIn("JSON", self.propozycje()["propozycja:alfa:npm"]["blad"])
+
 
 class Nieczytelne(Pomocnicze):
     """Propozycja, której edytor nie naniesie sam: treść do podejrzenia, powód i zlecenie dla sesji centrali."""

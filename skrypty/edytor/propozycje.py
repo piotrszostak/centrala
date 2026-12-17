@@ -154,8 +154,20 @@ def _scal(cel, fragment):
             cel[k] = copy.deepcopy(v)
 
 
+BLOK_JSON = re.compile(r"^```(?:json)?[ \t]*\n(.*?)\n```[ \t]*$", re.M | re.S)
+
+
+def rozdziel_ustawienie(tresc):
+    """(fragment JSON, notatka albo ""): przy jednym bloku ```json wśród opisu – blok i opis osobno
+    (agenci w projektach dopisują zdanie nad blokiem); inaczej cała treść, a błąd pokaże _json."""
+    bloki = BLOK_JSON.findall(tresc)
+    if len(bloki) != 1 or not BLOK_JSON.sub("", tresc).strip():
+        return tresc, ""
+    return bloki[0], re.sub(r"\n{3,}", "\n\n", BLOK_JSON.sub("", tresc)).strip()
+
+
 def _json(tresc):
-    tekst = re.sub(r"^```\w*\n|\n?```\s*$", "", tresc.strip())
+    tekst = re.sub(r"^```\w*\n|\n?```\s*$", "", rozdziel_ustawienie(tresc)[0].strip())
     try:
         dane = json.loads(tekst)
     except ValueError as e:
@@ -299,7 +311,11 @@ def pozycje(miejsca, og):
                 continue
             if pl is None:
                 continue
-            notatka = rozdziel(tresc)[1] if naglowek["rodzaj"] == "zasada" else ""
+            notatka = ""
+            if naglowek["rodzaj"] == "zasada":
+                notatka = rozdziel(tresc)[1]
+            elif naglowek["rodzaj"] == "ustawienie":
+                notatka = rozdziel_ustawienie(tresc)[1]
             if notatka:
                 p["notatka"] = notatka
             p["opis"] = f"propozycja z {m.nazwa}"

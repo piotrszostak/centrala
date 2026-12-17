@@ -982,3 +982,9 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 
 - **Zgłoszenie użytkownika:** dwa projekty po aktualizacji odrzuciły `autoPort`, bo potrzebują stałego portu: przepisy (`adb reverse` na 8123 do przeglądu na telefonie), dlad (serwer odrzuca port spoza `DLAD_PORT`, błąd `bad_host`). Punkt „Panel podglądu” we wzorze dostał wyjątek: gdy na stałym porcie coś polega, wpis zostaje bez `autoPort`, krok z `preview_list` zostaje, powód trafia do `CLAUDE.md` projektu. Katalog bez zmian (ta sama praktyka `see-it-work`).
 - **Edytor (założenie agenta, zgłoszenie „nie widać, że kliknąłem”):** „Aktualizuj” i „Aktualizuj wszystkie” od razu zmieniają się w wyłączony przycisk z kółkiem i napisem „Aktualizuję…”, a komunikat na dole podaje projekt (przy wszystkich: „2 z 5”). Pomocnik `zajety` w `app.js` do użycia przy innych długich akcjach.
+
+## 2026-12-17 – Edytor: propozycja „ustawienie” z opisem wokół bloku json
+
+- **Wybór użytkownika:** gdy pod nagłówkiem propozycji „ustawienie” jest opis i dokładnie jeden blok ```json (albo ``` bez języka), edytor bierze sam blok, a opis pokazuje jako notatkę (jak przy zasadach). Powód: propozycja z dlad (`uprawnienia-odczyt-mcp.md`) z jednym zdaniem nad blokiem była „nieczytelna”, a agenci w projektach naturalnie dopisują taki opis.
+- **Założenie:** dwa bloki json albo blok innego języka dalej dają „to nie poprawny JSON” i zlecenie dla sesji centrali; zasada we wzorze („samym fragmentem JSON”) bez zmian. Sprawdzone testami i w podglądzie edytora na kopii dlad.
+- **Odrzucone:** tylko ostrzejsza zasada we wzorze (agenci i tak się mylą, a stare propozycje zostałyby nieczytelne); zostawienie jak jest.
