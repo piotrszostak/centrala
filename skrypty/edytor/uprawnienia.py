@@ -147,6 +147,12 @@ OPISY = {
     "mcp__ccd_session__move_to_cloud": "przeniesienie sesji do chmury",
     "mcp__ccd_session_mgmt__*": "zarządzanie sesjami",
     "mcp__scheduled-tasks__*": "zadania cykliczne",
+    "mcp__Claude_Browser__find": "szukanie na stronie w panelu podglądu",
+    "mcp__Claude_Browser__read_console_messages": "odczyt konsoli panelu podglądu",
+    "mcp__Claude_Browser__tabs_context": "lista kart panelu podglądu",
+    "mcp__Claude_Browser__preview_logs": "odczyt logów serwera podglądu",
+    "mcp__claude-artifacts__get_artifact": "odczyt danych artefaktu",
+    "mcp__claude-artifacts__read_artifact": "odczyt treści artefaktu",
     "*": "cały internet",
 }
 

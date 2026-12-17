@@ -271,7 +271,8 @@ class TestUstawieniaOgolne(ZOgolnymiUstawieniami):
         p = self.plan_og(M.OGOLNE, "kopiuj", z="wzor", id="permissions.deny|mcp__terminal__*")
         self.assertIn("mcp__terminal__*", json.loads(p.zmiany[0].nowa)["permissions"]["deny"])
         p = self.plan_og("alfa", "kopiuj", z=M.OGOLNE, id="permissions.allow|Bash(ls)")
-        self.assertEqual(json.loads(p.zmiany[0].nowa)["permissions"]["allow"], ["Bash(ls)"])
+        przed = WZOR_USTAWIEN["permissions"].get("allow", [])
+        self.assertEqual(json.loads(p.zmiany[0].nowa)["permissions"]["allow"], przed + ["Bash(ls)"])
         self.assertTrue(p.poluzowania)
 
     def test_znaczniki_wzoru_nie_trafiaja_do_ogolnych(self):

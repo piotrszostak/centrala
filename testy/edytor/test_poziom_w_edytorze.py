@@ -151,7 +151,7 @@ class TestUprawnieniaWzgledemPoziomu(Srodowisko):
 
     def test_zbiorczo_jak_w_poziomie(self):
         u = po_zmianie_poziomu("pytania")
-        u["permissions"]["allow"] = ["Bash(*)"]
+        u["permissions"].setdefault("allow", []).append("Bash(*)")
         u["enableAllProjectMcpServers"] = True
         self.projekt("alfa", u, poziom="pytania")
         plan = U.plan(self.miejsca(), "alfa", "poluzowania-jak-wzor", {})
