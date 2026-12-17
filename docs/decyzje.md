@@ -965,3 +965,8 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 
 - **Wybór użytkownika** (zmienia decyzję z tego samego dnia o autorze commitów): adres gmail zastąpiony adresem noreply GitHuba we wszystkich 522 commitach mindme (gałęzie i tag `v0.4.0`), narzędziem `git filter-branch --env-filter`. Wbudowane w gita, więc nic nie trzeba instalować. Przed zmianą pełna kopia repozytorium w `~/sandbox/mindme-kopia-przed-przepisaniem-2026-12-16`. Sprawdzone: brak gmaila w adresach i opisach commitów, pliki na czubku `main` identyczne (to samo drzewo), liczba commitów ta sama (293). Force-push zrobił użytkownik (main i tag). Pułapka: `filter-branch` nie zmienia podpisu twórcy tagu z adnotacją (`tagger`), więc GitHub odrzucił tag błędem GH007; tag odtworzony `git tag -f -a` z tą samą treścią i datą (`GIT_COMMITTER_DATE`). Stare commity z gmailem mogą jeszcze jakiś czas być dostępne na GitHubie po swoim identyfikatorze; ostateczne usunięcie przez GitHub Support.
 - **Odrzucone:** `git filter-repo` (nowe narzędzie do instalacji, przy samej zamianie adresu bez zysku); zostawienie historii.
+
+## 2026-12-17 – Edytor: objaśnienie kroku „Aktualizuj projekty” o kosztach
+
+- **Wybór użytkownika:** objaśnienie (i) przy kroku 3 mówi, kiedy aktualizacja kosztuje tokeny i kiedy warto ją odłożyć, w punktach zamiast jednego akapitu. Proste zmiany „Aktualizuj” nanosi bez Claude'a (bez tokenów); tokeny zużywa tylko `/aktualizuj-projekt` przy konfliktach i ustawieniach, więc drobne zmiany warto zbierać, chyba że dotyczą izolacji, ustawień albo hooków albo przeszkadzają w bieżącej pracy. Najlepiej na początku nowej sesji w projekcie.
+- **Założenie:** listy w objaśnieniu biorą istniejącą klasę `.kroki` (jak w panelu aktualizacji); inne objaśnienia bez zmian.

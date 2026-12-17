@@ -213,6 +213,9 @@ body:is([data-rodzaj="start"], [data-rodzaj="projekt"]) :is(#wstep, #polecane, #
 button.info { width: 22px; height: 22px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; font: italic 700 13px Georgia, serif; color: var(--szary); flex: none; }
 button.info[aria-expanded="true"] { color: var(--akcent); border-color: var(--akcent); }
 .objasnienie { margin-top: var(--odstep-4); padding: var(--odstep-4) var(--odstep-6); border-left: 3px solid var(--akcent); background: var(--tlo-akcentu); border-radius: var(--zaokraglenie); font-size: 14px; }
+.objasnienie p { margin: var(--odstep-3) 0 0; }
+.objasnienie p:first-child { margin-top: 0; }
+.objasnienie .kroki { margin-bottom: 0; }
 .nr { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--tlo-akcentu); color: var(--akcent); font-size: 13px; font-weight: 700; flex: none; }
 .wstep-krokow { margin: 0 0 var(--odstep-4); }
 .strzalka-kroku { margin: calc(-1 * var(--odstep-2)) 0 var(--odstep-2); padding-left: var(--odstep-6); }

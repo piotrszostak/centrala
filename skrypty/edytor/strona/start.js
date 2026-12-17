@@ -118,8 +118,20 @@
       el('code', {}, '.claude/do-centrali/'), ') trafiają do centrali i do jej gita. Najpierw to, bo inaczej krok 2 nadpisze je starą wersją z centrali.'],
     'krok-wgraj': () => ['Zasady i skille ogólne z centrali kopiowane do ', el('code', {}, '~/.claude'),
       ', czyli do wszystkich Twoich sesji Claude Code. Poprzednia wersja odkładana jest do ', el('code', {}, '~/.claude/skille-poprzednie/'), '.'],
-    'krok-projekty': () => ['Nowy wzór centrali (zasady, skille, ustawienia) trafia do projektu jako materiał do naniesienia. '
-      + 'Na koniec, bo wzór ma już zawierać to, co przejęte w kroku 1.'],
+    'krok-projekty': () => [
+      el('p', {}, 'Nowy wzór centrali (zasady, skille, ustawienia) trafia do projektu. '
+        + 'Na koniec, bo wzór ma już zawierać to, co przejęte w kroku 1.'),
+      el('p', {}, el('strong', {}, 'Ile to kosztuje')),
+      el('ul', { class: 'kroki' },
+        el('li', {}, 'Zmiany w plikach, których projekt nie ruszał: „Aktualizuj” nanosi je sam, z commitem – bez Claude\'a i bez tokenów.'),
+        el('li', {}, 'Konflikty i ustawienia czekają na ', el('code', {}, '/aktualizuj-projekt'),
+          ' w Claude Code – to już zużywa tokeny, za każdym razem podobnie dużo.')),
+      el('p', {}, el('strong', {}, 'Kiedy wpisać /aktualizuj-projekt')),
+      el('ul', { class: 'kroki' },
+        el('li', {}, 'Drobną zmianę możesz odłożyć: kilka naraz kosztuje niewiele więcej niż jedna.'),
+        el('li', {}, 'Od razu, gdy zmiana dotyczy izolacji, ustawień albo hooków (potem restart i ',
+          el('code', {}, '/sprawdz-izolacje'), ') albo przeszkadza w bieżącej pracy w projekcie.'),
+        el('li', {}, 'Na początku nowej sesji w projekcie, nie w środku długiej rozmowy.'))],
     'krok-poziom': () => ['Edytor porównuje poziom wpływu Claude\'a na komputer z tym, jak projekt naprawdę pracuje: '
       + 'z jego ustawień i z rozmów Claude Code z ostatnich 30 dni (czyta je tylko na tym komputerze, z ',
     el('code', {}, '~/.claude/projects'), '). „Za ciasny” – dużo pytań o zgodę albo powtarzające się blokady sandboksa; '
