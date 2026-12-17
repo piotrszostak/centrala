@@ -14,6 +14,8 @@ Niczego nie zmieniasz bez akceptacji. Zmiany projektu (opis aplikacji, kontener,
 
 Brak `.centrala-aktualizacja/` → powiedz, że najpierw trzeba w edytorze centrali, w „Do zrobienia” (krok 3), kliknąć „Aktualizuj” przy tym projekcie (zapasowo: w terminalu, w folderze centrali, `./aktualizuj-projekt <ścieżka do tego projektu>`), i przerwij.
 
+Ta rozmowa jest już długa → zanim cokolwiek przeczytasz, zaproponuj nową sesję i w niej `/aktualizuj-projekt`: w długiej rozmowie każdy krok kosztuje kilka razy więcej.
+
 ## 1. Porównanie (tylko odczyt)
 
 Dla każdego wiersza `zmiany.txt` porównaj plik projektu ze `stary/` i `nowy/`:
@@ -34,6 +36,8 @@ Pliki, których nie zmienisz sam:
 ## 2. Plan i akceptacja
 
 Krótki plan pogrupowany: podmiany w całości, naniesione fragmenty, dodane i usunięte pliki, propozycja ustawień do wgrania, zmiany wymagające zgody w oknie, pominięte (z powodem). Każdy fragment zmieniony po obu stronach i każda zmiana izolacji to osobna karta decyzji. Uprzedź, że pominięta zmiana nie wróci przy następnej aktualizacji, bo ta liczy od nowej wersji.
+
+Same drobne zmiany, żadna nie dotyczy izolacji, ustawień ani hooków i żadna nie jest potrzebna w bieżącej pracy → powiedz, że można je odłożyć: zostaw `.centrala-aktualizacja/` i niczego nie nanoś, a następne „Aktualizuj” w edytorze centrali zbierze je razem z kolejnymi. Każde uruchomienie tego skilla kosztuje podobnie dużo, więc kilka zmian naraz wychodzi taniej. Decyduje użytkownik.
 
 ## 3. Po akceptacji
 
