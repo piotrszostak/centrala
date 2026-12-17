@@ -187,7 +187,7 @@
         s && s.przygotowane ? el('div', { class: 'zdanie-panelu' }, 'Czeka na Ciebie: otwórz projekt w Claude Code i wpisz ',
           el('code', {}, '/aktualizuj-projekt'), '.') : null),
       el('div', { class: 'rzad' },
-        doNaniesienia(s) ? el('button', { class: 'glowny', onclick: () => A.aktualizuj(m) }, 'Aktualizuj') : null,
+        doNaniesienia(s) ? el('button', { class: 'glowny', onclick: e => A.aktualizuj(m, e.currentTarget) }, 'Aktualizuj') : null,
         s && s.stan !== 'aktualny' ? el('button', { class: 'maly', onclick: () => A.panel(m) }, 'Pokaż zmiany') : null));
   }
 
@@ -208,7 +208,7 @@
       krok(2, 'krok-wgraj', 'Wgraj do ~/.claude', pozycje.filter(p => p.kierunek === 'do-claude').map(wierszZmiany)),
       strzalka('↓ na koniec'),
       krok(3, 'krok-projekty', 'Aktualizuj projekty', kolejne.map(m => wierszProjektu(m, stany[m.id])),
-        doZrobienia.length > 1 ? el('button', { class: 'glowny', onclick: () => Edytor.aktualizacja.aktualizujWszystkie(doZrobienia) },
+        doZrobienia.length > 1 ? el('button', { class: 'glowny', onclick: e => Edytor.aktualizacja.aktualizujWszystkie(doZrobienia, e.currentTarget) },
           `Aktualizuj wszystkie (${doZrobienia.length})`) : null),
       ...krokPoziomu(miejsca));
   }

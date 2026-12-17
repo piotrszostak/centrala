@@ -3,7 +3,7 @@
 // przygotowuje dla agenta (./aktualizuj-projekt po stronie serwera), więc zostaje /aktualizuj-projekt.
 'use strict';
 (() => {
-  const { el, api, komunikat, kolorujRoznice } = Edytor;
+  const { el, api, komunikat, zajety, kolorujRoznice } = Edytor;
   let stany = {};
   const DLUGA_LISTA = 4; // tyle zmian (prostych i konfliktów) to już długa lista
   const RODZAJE = { dodany: 'nowy plik', zmieniony: 'zmieniony', usuniety: 'usunięty we wzorze' };
@@ -63,8 +63,10 @@
   }
 
   // Komunikat z poprzedniej próby znika na starcie: przy oknie z krokami dla agenta nic innego go nie zastąpi.
-  async function aktualizuj(m) {
-    komunikat('');
+  // Przycisk i komunikat od razu pokazują, że praca trwa: naniesienie z commitem zajmuje kilka sekund.
+  async function aktualizuj(m, przycisk) {
+    const przywroc = zajety(przycisk, 'Aktualizuję…');
+    komunikat(`Aktualizuję: ${m.nazwa}…`);
     try {
       const w = await nanies(m);
       if (w.przygotowane) oknoKonfliktow(w, m);
@@ -73,16 +75,18 @@
         komunikat(`Commit ${w.commit} w: ${m.nazwa}. Projekt ma nową wersję centrali.`);
       }
     } catch (e) {
+      przywroc();
       komunikat(e.message, true);
     }
     Edytor.odswiez();
   }
 
   // Wszystkie projekty w tyle po kolei; na koniec jedno okno z wynikiem każdego.
-  async function aktualizujWszystkie(projekty) {
+  async function aktualizujWszystkie(projekty, przycisk) {
     const wyniki = [];
-    komunikat('');
-    for (const m of projekty) {
+    zajety(przycisk, 'Aktualizuję…');
+    for (const [i, m] of projekty.entries()) {
+      komunikat(`Aktualizuję ${i + 1} z ${projekty.length}: ${m.nazwa}…`);
       try {
         const w = await nanies(m);
         wyniki.push(el('li', {}, el('b', {}, m.nazwa), w.przygotowane
@@ -91,6 +95,7 @@
         wyniki.push(el('li', {}, el('b', {}, m.nazwa), ` – nie zaktualizowano: ${e.message}`));
       }
     }
+    komunikat('');
     const d = $podglad();
     d.replaceChildren(el('div', { class: 'nazwa' }, 'Aktualizacja projektów'), el('ul', { class: 'lista-aktualizacji' }, wyniki),
       el('div', { class: 'rzad' }, el('button', { onclick: () => d.close() }, 'Zamknij')));
@@ -124,7 +129,7 @@
       const gotowe = s.przygotowane && !s.proste.length;
       // Drugi przycisk u góry tylko przy długiej liście: wtedy dolny jest daleko pod nią.
       const dluga = s.proste.length + s.konflikty.length >= DLUGA_LISTA;
-      const nanies = () => (gotowe ? null : el('button', { class: 'glowny', onclick: () => aktualizuj(m) }, 'Aktualizuj'));
+      const nanies = () => (gotowe ? null : el('button', { class: 'glowny', onclick: e => aktualizuj(m, e.currentTarget) }, 'Aktualizuj'));
       d.replaceChildren(...[ // replaceChildren wstawia null jako tekst „null”, więc puste elementy odpadają
         el('div', { class: 'nazwa' }, `Aktualizacja z centrali: ${m.nazwa}`),
         el('p', { class: 'male' }, `Wersja centrali w projekcie ${s.stara}, w centrali ${s.nowa}. Poziom projektu: ${s.poziom}.`),

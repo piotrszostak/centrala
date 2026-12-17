@@ -24,6 +24,11 @@ button.maly { padding: var(--odstep-2) var(--odstep-4); font-size: 13px; }
 .ic { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -0.2em; }
 button:has(> .ic) { display: inline-flex; align-items: center; gap: var(--odstep-3); }
 button:disabled { opacity: .5; cursor: default; }
+/* Akcja w toku (app.js: zajety): kółko przed napisem, przycisk nie blednie jak zwykły wyłączony. */
+button.trwa { opacity: 1; cursor: progress; display: inline-flex; align-items: center; gap: var(--odstep-3); }
+button.trwa::before { content: ''; width: .9em; height: .9em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: obrot .8s linear infinite; }
+@keyframes obrot { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { button.trwa::before { animation: none; border-right-color: currentColor; opacity: .6; } }
 main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 40%); gap: var(--odstep-6); padding: var(--odstep-6); align-items: start; }
 main:has(#panel[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .przewijanie { overflow-x: auto; border: 1px solid var(--linia); border-radius: var(--zaokraglenie-karty); }

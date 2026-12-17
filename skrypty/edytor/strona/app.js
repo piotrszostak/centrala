@@ -78,6 +78,23 @@ const Edytor = (() => {
     document.body.style.setProperty('--miejsce-na-komunikat', tekst ? `${window.innerHeight - k.getBoundingClientRect().top}px` : '0px');
   }
 
+  // Przycisk akcji, która trwa kilka sekund (np. „Aktualizuj”): od razu widać, że kliknięcie zadziałało.
+  // Zwraca funkcję przywracającą przycisk (potrzebna, gdy po błędzie strona go nie przerysuje).
+  function zajety(przycisk, napis) {
+    if (!przycisk) return () => {};
+    const dawny = [...przycisk.childNodes];
+    przycisk.disabled = true;
+    przycisk.classList.add('trwa');
+    przycisk.setAttribute('aria-busy', 'true');
+    przycisk.replaceChildren(napis);
+    return () => {
+      przycisk.disabled = false;
+      przycisk.classList.remove('trwa');
+      przycisk.removeAttribute('aria-busy');
+      przycisk.replaceChildren(...dawny);
+    };
+  }
+
   // Pasek boczny: „Do zrobienia” z licznikiem spraw (start.js), projekty z plakietką stanu aktualizacji
   // (aktualizacja.js; kliknięcie otwiera widok projektu) i widoki wzoru oraz ~/.claude.
   function plakietkaProjektu(s) {
@@ -713,7 +730,7 @@ const Edytor = (() => {
 
   const wiersze = () => stan.macierz.wiersze;
   // Dodatki (np. aktualizacja z centrali): elementy w nagłówkach kolumn i wczytanie danych przy odświeżeniu.
-  return { rodzaje: {}, widoki: {}, naglowki: [], przyOdswiezaniu: [], api, el, znak, zapisz, komunikat, odswiez, start, ustawNiezapisane,
+  return { rodzaje: {}, widoki: {}, naglowki: [], przyOdswiezaniu: [], api, el, znak, zapisz, komunikat, zajety, odswiez, start, ustawNiezapisane,
     pokazPanel, zamknijPanel, przejdz, rodzaj: () => stan.rodzaj,
     wiersze, ETYKIETY, akcjeRozjazdu, kolorujRoznice };
 })();
