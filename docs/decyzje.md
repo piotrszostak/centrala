@@ -1004,4 +1004,4 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 ## 2026-12-17 – Edytor: nagłówek „Edytor centrali”, bez strzałek między krokami
 
 - **Wybór użytkownika (zrzut z dopiskami):** nagłówek strony i tytuł karty przeglądarki „Edytor centrali” zamiast „Edytuj” i „Centrala – edytor”; napisy „↓ potem” i „↓ na koniec” między krokami „Do zrobienia” niepotrzebne (zmienia decyzję z makiet, wpis wyżej). Kolejność niosą numery kroków i zdanie „Rób od góry”.
-- (założenie) Usunięte też „↓ potem” nad kartą podpinania klonów i „↓ osobno” nad audytem poziomu – ten sam rodzaj napisu; osobność audytu pokazuje tarcza zamiast numeru.
+- (założenie) Usunięte też „↓ potem” nad kartą podpinania klonów i „↓ osobno” nad audytem poziomu – ten sam rodzaj napisu; osobność audytu pokazuje tarcza zamiast numeru.- **Wybór użytkownika:** w pasku bocznym projekt bez znanej wersji centrali ma plakietkę z napisem „bez wersji” (szare tło jak inne plakietki) zamiast samego pytajnika; ✓ przy aktualnych zostaje. Pełny opis w dymku.

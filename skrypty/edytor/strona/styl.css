@@ -71,6 +71,7 @@ td:first-child { min-width: 180px; }
 .s-jest, .s-jak-wzor, .s-jak-ogolny { color: var(--zielony); }
 .s-dziala-ogolny { color: var(--szary); opacity: .6; }
 .s-tylko-recznie { background: var(--tlo-neutralne); color: var(--zolty); }
+.s-bez-wersji { background: var(--tlo-neutralne); color: var(--szary); }
 .s-najnowsza { color: var(--akcent); }
 td.kom .data { font-size: 11px; color: var(--szary); margin-top: var(--odstep-2); }
 td.kom .data .znacznik { margin-top: 1px; padding: 0; font-size: 11px; }

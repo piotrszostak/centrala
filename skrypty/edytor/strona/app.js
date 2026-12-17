@@ -100,10 +100,9 @@ const Edytor = (() => {
   function plakietkaProjektu(s) {
     if (!s) return null;
     if (s.stan === 'zmiany') return el('span', { class: 'znacznik s-inny', title: 'Centrala ma nowszy wzór: projekt czeka na aktualizację' }, 'aktualizacja');
-    const aktualny = s.stan === 'aktualny';
-    const opis = aktualny ? 'aktualny: projekt ma obecny wzór centrali' : 'wersja centrali nieznana';
-    return el('span', { class: `znacznik sama-ikona ${aktualny ? 's-jest' : 's-brak'}`, title: opis, role: 'img', 'aria-label': opis },
-      ikona(aktualny ? 'ptaszek' : 'pytanie'));
+    if (s.stan !== 'aktualny') return el('span', { class: 'znacznik s-bez-wersji', title: 'Wersja centrali nieznana: projekt nie ma zapisanej wersji wzoru' }, 'bez wersji');
+    const opis = 'aktualny: projekt ma obecny wzór centrali';
+    return el('span', { class: 'znacznik sama-ikona s-jest', title: opis, role: 'img', 'aria-label': opis }, ikona('ptaszek'));
   }
 
   function rysujBok() {
