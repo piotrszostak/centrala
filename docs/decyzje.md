@@ -994,3 +994,9 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - **Wybór:** w „Granicach pracy” zdanie, że `zbuduj`, `narzedzia/` i `.githooks/` (np. `SPRAWDZANE` i `SPRAWDZENIE`) agent zmienia sam narzędziami Edit i Write po zgodzie w oknie, także bez kontenera, a nie propozycją do centrali. Dotąd zasada wspominała je tylko przy kontenerze. Powód: propozycja z migracji (`bramka-sprawdzenie.md`, `rodzaj: ustawienie` z blokiem sh) – agent bez kontenera uznał bramkę za ustawienie, a edytor nie mógł jej nanieść („nie poprawny JSON”).
 - **Założenie:** sama treść propozycji (ścieżki i `tests/sprawdz` migracji) dotyczy tylko tego projektu, więc nie trafia do centrali; użytkownik pomija ją w edytorze, a bramkę migracji ustawia tamtejsza sesja.
 - **Odrzucone:** edytor nanoszący zmiany w `.githooks/` (to plik projektu, który agent zmienia sam za zgodą).
+
+## 2026-12-17 – Edytor: zabezpieczenie to nie dołączenie do centrali
+
+- **Wybór użytkownika:** dwa zdania w edytorze. W oknie „wersja centrali nieznana” (aktualizacja): zabezpieczenie daje tylko blokady, bez zasad, skilli i wersji; dołącza `./zaloz-projekt`, które działa na istniejącym folderze i niczego nie kasuje. W oknie zmiany poziomu i w naprawie poziomu z audytu: zmiana daje tylko zabezpieczenia – tylko w projekcie bez zapisanej wersji centrali (`z_centrali` z `miejsca.z_centrali`). Powód: migracja zabezpieczona na polecenie audytu wyglądała na dołączoną, a odesłanie do „załóż” brzmiało jak nowy projekt.
+- (założenie) `z_centrali` poza `naprawa` w wyniku audytu, żeby nie zmieniać odcisku i nie przywracać pominiętych werdyktów.
+- **Odrzucone:** łączenie obu skryptów (zabezpieczenie działa też w cudzych projektach i przy zmianie poziomu, decyzja z 2026-11-29).

@@ -6,6 +6,9 @@
   const widok = { projekt: null, zostaw: false }; // projekt z otwartym panelem; zostaw: nie rysuj panelu przy odświeżeniu
   const RODZAJE = { '+': ['zaleta', 'zaleta'], '−': ['wada', 'wada'], '!': ['ograniczenie', 'ograniczenie albo wymaganie'] };
   const RESTART = 'Nowy poziom działa dopiero po ponownym uruchomieniu Claude Code w tym projekcie.';
+  // Zabezpieczenie myli się z dołączeniem do centrali: projekt bez zapisanej wersji dostaje to wprost.
+  const BEZ_CENTRALI = 'To zmienia tylko zabezpieczenia. Zasad, skilli i aktualizacji z centrali nie dokłada: '
+    + 'te daje dołączenie projektu do centrali przez ./zaloz-projekt (działa też na istniejącym folderze i niczego nie kasuje).';
 
   // Wzór i kolumna ogólnych nie mają poziomu: bez plakietki.
   function plakietka(m) {
@@ -110,6 +113,7 @@
       ...o.poziomy.map(p => opcjaPoziomu(p, o.obecny, wybrany, () => { wybrany = p.id; zmianaWyboru(); })),
       ogolne,
       el('div', { class: 'zdanie-panelu' }, `${RESTART} Edytor uruchomi ./zabezpiecz-projekt i zacommituje jego zmiany w projekcie.`),
+      o.z_centrali ? null : el('div', { class: 'male' }, BEZ_CENTRALI),
       blad,
       el('div', { class: 'rzad' }, przycisk, el('button', { onclick: () => Edytor.zamknijPanel() }, 'Anuluj')));
     aktualizuj();
@@ -190,5 +194,5 @@
     ustaw: ({ projekt = null }) => { widok.projekt = projekt; widok.zostaw = false; },
     przyZamknieciu: () => { widok.projekt = null; widok.zostaw = false; zaznaczWiersz(); },
   };
-  Edytor.poziom = { plakietka, wynik }; // wynik: też po naprawie z audytu poziomu (audyt.js)
+  Edytor.poziom = { plakietka, wynik, BEZ_CENTRALI }; // wynik: też po naprawie z audytu poziomu (audyt.js)
 })();

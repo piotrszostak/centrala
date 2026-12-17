@@ -203,6 +203,12 @@ class TestZmianaPoziomu(unittest.TestCase):
         dane = {"miejsce": "alfa", "poziom": poziom, "znacznik": self.opcje()["znacznik"], **dodatkowe}
         return self.wywolaj("POST", "/api/poziom/zmien", {}, dane)
 
+    def test_opcje_mowia_czy_projekt_dolaczony_do_centrali(self):
+        # Zabezpieczenie nie dołącza projektu: okno mówi to tylko projektowi bez zapisanej wersji centrali.
+        self.assertFalse(self.opcje()["z_centrali"])
+        (self.projekt / ".claude/starter-wersja").write_text("abc\n", encoding="utf-8")
+        self.assertTrue(self.opcje()["z_centrali"])
+
     def test_opcje_z_tekstow_skryptu(self):
         wynik = self.opcje()
         self.assertEqual([p["id"] for p in wynik["poziomy"]], list(P.POZIOMY))

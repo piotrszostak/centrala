@@ -235,6 +235,11 @@ def _lokalnie(repo, klucz):
     return _git(repo, "config", "--local", "--get", klucz).stdout.strip()
 
 
+def z_centrali(miejsce):
+    """Czy projekt ma zapisaną wersję centrali (dołączony przez ./zaloz-projekt). Sam ./zabezpiecz-projekt jej nie zapisuje."""
+    return any(miejsce.plik(p).is_file() for p in (".claude/centrala-wersja", ".claude/starter-wersja"))
+
+
 def podpiety(repo):
     """Czy projekt z centrali ma w .git/config bramkę i autora commitów (klon ich nie ma: git nie przenosi
     .git/config). None dla folderu spoza centrali. Bez .githooks/pre-commit bramki nie ma czego włączać –

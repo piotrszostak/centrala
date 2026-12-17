@@ -106,6 +106,10 @@
   // Projekt bez znanej wersji centrali: raz przez ./zaloz-projekt, który zapisze wersję i dołoży brakujące pliki wzoru.
   function krokiZapisuWersji(k) {
     return el('div', { class: 'zdanie-panelu' },
+      el('p', {}, 'Zabezpieczenie projektu (poziom w edytorze albo ./zabezpiecz-projekt) nie dołącza go do centrali: '
+        + 'daje tylko blokady, bez zasad, skilli i zapisanej wersji, od której liczą się aktualizacje. '
+        + 'Dołącza ./zaloz-projekt – działa też na istniejącym folderze: niczego nie kasuje, dokłada brakujące pliki, '
+        + 'a zasady scala agent po Twoim „ok”.'),
       el('div', { class: 'nazwa' }, 'Jak to naprawić (raz):'),
       el('ol', { class: 'kroki' },
         el('li', {}, 'W zwykłym terminalu, w folderze centrali (', el('code', {}, k.folder), '):', el('pre', {}, k.terminal)),

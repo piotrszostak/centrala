@@ -529,7 +529,7 @@ def ocen(centrala, miejsce, s):
                      "izolacji ani nie uruchamiał programów spoza sandboksa. Izolacja wystarczy i odetnie resztę "
                      "komputera.")
     return {"stan": stan, "napis": NAPISY[stan], "powod": powod, "naprawa": naprawa, "odcisk": _odcisk(stan, naprawa),
-            "rozmowy": s["rozmowy"], "narzedzia": s["narzedzia"]}
+            "rozmowy": s["rozmowy"], "narzedzia": s["narzedzia"], "z_centrali": M.z_centrali(miejsce)}
 
 
 # --- w edytorze: liczenie w tle, pamięć, API --------------------------------------------------------------

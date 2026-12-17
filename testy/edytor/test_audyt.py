@@ -282,6 +282,10 @@ class TestWerdykt(Srodowisko):
         self.assertIn("15", w["powod"])
         self.assertIn("npm run build", w["powod"])
         self.assertTrue(w["naprawa"]["zamyka"] and w["naprawa"]["otwiera"])
+        # Projekt bez zapisanej wersji centrali: okno naprawy mówi, że zmiana poziomu go nie dołączy.
+        self.assertFalse(w["z_centrali"])
+        (p / ".claude/centrala-wersja").write_text("abc\n", encoding="utf-8")
+        self.assertTrue(self.ocen(p)["z_centrali"])
 
     def test_pytania_z_wieloma_pytaniami_ale_potrzebami_poza_do_przejrzenia(self):
         p = self.projekt(poziom="pytania")

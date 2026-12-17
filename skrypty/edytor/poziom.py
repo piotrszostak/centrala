@@ -222,7 +222,7 @@ def opcje(centrala, miejsce):
     _projekt(miejsce)
     return {"poziomy": opisy_poziomow(centrala), "ogolne": _ogolne_opisy(centrala), "obecny": opis(miejsce.tresc),
             "obecne_ogolne": _obecne_ogolne(miejsce.tresc), "znacznik": _znacznik(miejsce),
-            "czysty": M.czysty(miejsce.repo)}
+            "czysty": M.czysty(miejsce.repo), "z_centrali": M.z_centrali(miejsce)}
 
 
 def _sledzony(repo, sciezka):

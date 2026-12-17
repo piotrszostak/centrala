@@ -55,12 +55,13 @@
   }
 
   // Co przycisk otworzy i co zamknie – widoczne przed kliknięciem.
-  function skutki(n) {
+  function skutki(n, w) {
     const lista = (napis, punkty) => (punkty.length
       ? el('div', {}, el('b', {}, napis), el('ul', { class: 'kroki' }, punkty.map(p => el('li', {}, p)))) : null);
     if (n.rodzaj === 'poziom') {
       return el('div', { class: 'zdanie-panelu' }, `Zmiana poziomu na ${n.nazwa} (./zabezpiecz-projekt i commit w projekcie).`,
-        lista('Otworzy:', n.otwiera), lista('Zamknie:', n.zamyka));
+        lista('Otworzy:', n.otwiera), lista('Zamknie:', n.zamyka),
+        w.z_centrali ? null : el('div', { class: 'male' }, Edytor.poziom.BEZ_CENTRALI));
     }
     return el('div', { class: 'zdanie-panelu' },
       `${n.wpisy.length === 1 ? 'Wyjątek' : 'Wyjątki'} w ustawieniach projektu (.claude/settings.json, commit w projekcie).`,
@@ -100,7 +101,7 @@
       el('div', { class: 'tresc-zmiany' }, el('div', { class: 'nazwa' }, m.nazwa),
         el('div', { class: 'male' }, `poziom ${m.poziom.numer}. ${m.poziom.nazwa} · ${w.napis}${w.pominiety ? ' (pominięte)' : ''}`),
         el('div', { class: 'male' }, w.powod),
-        n ? skutki(n) : null),
+        n ? skutki(n, w) : null),
       n ? el('div', { class: 'rzad' }, przycisk, pominB) : null);
   }
 
