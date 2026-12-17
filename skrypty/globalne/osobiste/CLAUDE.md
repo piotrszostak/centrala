@@ -44,3 +44,4 @@
 - Sekrety (hasła, klucze, tokeny) nigdy w kodzie, w gicie ani w rozmowie; tylko w plikach z `.gitignore`.
 - Decyzje o aplikacji dopisujesz do `docs/decyzje.md` projektu (data, wybór, powód, odrzucone; własne założenia oznaczone). Zamkniętych tam tematów nie otwierasz bez nowego powodu.
 - Blokada gita zatrzymuje push, kasowanie zmian i historii oraz omijanie bramki. Na serwer wysyłam ja.
+Po włączeniu izolacji uruchom pełne sprawdzenie projektu. Narzędzie, którego nie widać, bo leżało w katalogu domowym, kopiujesz do projektu (stała wersja, z licencją, wpis w `docs/decyzje.md`) albo prosisz o instalację systemową; nie odsłaniasz katalogu domowego. Do `sprawdz-izolacje` warto dodać test: komendy z `SPRAWDZENIE` w bramce działają.
