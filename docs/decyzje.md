@@ -1000,3 +1000,8 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - **Wybór użytkownika:** dwa zdania w edytorze. W oknie „wersja centrali nieznana” (aktualizacja): zabezpieczenie daje tylko blokady, bez zasad, skilli i wersji; dołącza `./zaloz-projekt`, które działa na istniejącym folderze i niczego nie kasuje. W oknie zmiany poziomu i w naprawie poziomu z audytu: zmiana daje tylko zabezpieczenia – tylko w projekcie bez zapisanej wersji centrali (`z_centrali` z `miejsca.z_centrali`). Powód: migracja zabezpieczona na polecenie audytu wyglądała na dołączoną, a odesłanie do „załóż” brzmiało jak nowy projekt.
 - (założenie) `z_centrali` poza `naprawa` w wyniku audytu, żeby nie zmieniać odcisku i nie przywracać pominiętych werdyktów.
 - **Odrzucone:** łączenie obu skryptów (zabezpieczenie działa też w cudzych projektach i przy zmianie poziomu, decyzja z 2026-11-29).
+
+## 2026-12-17 – Edytor: nagłówek „Edytor centrali”, bez strzałek między krokami
+
+- **Wybór użytkownika (zrzut z dopiskami):** nagłówek strony i tytuł karty przeglądarki „Edytor centrali” zamiast „Edytuj” i „Centrala – edytor”; napisy „↓ potem” i „↓ na koniec” między krokami „Do zrobienia” niepotrzebne (zmienia decyzję z makiet, wpis wyżej). Kolejność niosą numery kroków i zdanie „Rób od góry”.
+- (założenie) Usunięte też „↓ potem” nad kartą podpinania klonów i „↓ osobno” nad audytem poziomu – ten sam rodzaj napisu; osobność audytu pokazuje tarcza zamiast numeru.

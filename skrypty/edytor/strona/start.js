@@ -165,7 +165,6 @@
       tresc,
       sprawy.length ? el('ul', { class: 'lista-projektow' }, sprawy) : el('p', { class: 'male' }, pusto));
   }
-  const strzalka = tekst => el('div', { class: 'strzalka-kroku male', 'aria-hidden': 'true' }, tekst);
   const zmian = n => (n === 1 ? 'zmianę'
     : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'zmiany' : 'zmian');
 
@@ -204,9 +203,7 @@
         pominiete ? ` Pominięte do następnej zmiany: ${pominiete}.` : null),
       ...krokPodpiecia(miejsca),
       krok(1, 'krok-przejmij', 'Przejmij do centrali', pozycje.filter(p => p.kierunek !== 'do-claude').map(wierszZmiany)),
-      strzalka('↓ potem'),
       krok(2, 'krok-wgraj', 'Wgraj do ~/.claude', pozycje.filter(p => p.kierunek === 'do-claude').map(wierszZmiany)),
-      strzalka('↓ na koniec'),
       krok(3, 'krok-projekty', 'Aktualizuj projekty', kolejne.map(m => wierszProjektu(m, stany[m.id])),
         doZrobienia.length > 1 ? el('button', { class: 'glowny', onclick: e => Edytor.aktualizacja.aktualizujWszystkie(doZrobienia, e.currentTarget) },
           `Aktualizuj wszystkie (${doZrobienia.length})`) : null),
@@ -232,8 +229,7 @@
       el('li', { class: 'projekt-start w-tyle' },
         el('div', {}, el('div', { class: 'nazwa' }, m.nazwa),
           el('div', { class: 'male' }, 'bramka przed commitem wyłączona albo brak autora commitów')),
-        el('div', { class: 'rzad' }, el('button', { class: 'glowny', onclick: e => podepnij(m, e.currentTarget) }, 'Podepnij'))))),
-    strzalka('↓ potem')];
+        el('div', { class: 'rzad' }, el('button', { class: 'glowny', onclick: e => podepnij(m, e.currentTarget) }, 'Podepnij')))))];
   }
 
   // Audyt poziomu (audyt.js): osobna karta pod krokami 1–3, z tarczą zamiast numeru, bo nie zależy od nich.
@@ -241,8 +237,7 @@
     const A = Edytor.audyt;
     if (!A) return [];
     const s = A.stan();
-    return [strzalka('↓ osobno'),
-      krok(ikona('tarcza'), 'krok-poziom', 'Dopasuj poziom projektów', A.wiersze(miejsca), null,
+    return [krok(ikona('tarcza'), 'krok-poziom', 'Dopasuj poziom projektów', A.wiersze(miejsca), null,
         s.gotowe ? 'Nic do zrobienia: poziomy pasują albo za mało rozmów do oceny.' : 'Audyt liczy się w tle…')];
   }
 
