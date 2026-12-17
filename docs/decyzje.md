@@ -988,3 +988,9 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 - **Wybór użytkownika:** gdy pod nagłówkiem propozycji „ustawienie” jest opis i dokładnie jeden blok ```json (albo ``` bez języka), edytor bierze sam blok, a opis pokazuje jako notatkę (jak przy zasadach). Powód: propozycja z dlad (`uprawnienia-odczyt-mcp.md`) z jednym zdaniem nad blokiem była „nieczytelna”, a agenci w projektach naturalnie dopisują taki opis.
 - **Założenie:** dwa bloki json albo blok innego języka dalej dają „to nie poprawny JSON” i zlecenie dla sesji centrali; zasada we wzorze („samym fragmentem JSON”) bez zmian. Sprawdzone testami i w podglądzie edytora na kopii dlad.
 - **Odrzucone:** tylko ostrzejsza zasada we wzorze (agenci i tak się mylą, a stare propozycje zostałyby nieczytelne); zostawienie jak jest.
+
+## 2026-12-17 – Wzór: bramka i narzędzia projektu to nie „ustawienie” dla centrali
+
+- **Wybór:** w „Granicach pracy” zdanie, że `zbuduj`, `narzedzia/` i `.githooks/` (np. `SPRAWDZANE` i `SPRAWDZENIE`) agent zmienia sam narzędziami Edit i Write po zgodzie w oknie, także bez kontenera, a nie propozycją do centrali. Dotąd zasada wspominała je tylko przy kontenerze. Powód: propozycja z migracji (`bramka-sprawdzenie.md`, `rodzaj: ustawienie` z blokiem sh) – agent bez kontenera uznał bramkę za ustawienie, a edytor nie mógł jej nanieść („nie poprawny JSON”).
+- **Założenie:** sama treść propozycji (ścieżki i `tests/sprawdz` migracji) dotyczy tylko tego projektu, więc nie trafia do centrali; użytkownik pomija ją w edytorze, a bramkę migracji ustawia tamtejsza sesja.
+- **Odrzucone:** edytor nanoszący zmiany w `.githooks/` (to plik projektu, który agent zmienia sam za zgodą).
