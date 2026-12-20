@@ -9,7 +9,7 @@ Cel: zanim powstanie kod, ustalić z użytkownikiem wszystko, co inaczej trzeba 
 2. Najpierw pytania, od których zależą inne. Zadajesz te, na które da się odpowiedzieć teraz, najwyżej trzy naraz, w karcie do klikania (`AskUserQuestion`):
 
    - pytanie prostym językiem, z przykładem z tego projektu, tak sformułowane, żeby polecana opcja była odpowiedzią „tak”, zrozumiałe bez tekstu nad kartą (karta może go zasłaniać); w nagłówku krótki tytuł;
-   - 2–4 opcje, każda z jednym zdaniem skutku; rekomendacja pierwsza, z dopiskiem „(polecane)” i powodem w opisie;
+   - 2–3 opcje, każda z jednym zdaniem skutku; rekomendacja pierwsza, z dopiskiem „(polecane)” i powodem w opisie;
    - opcji „Inne” nie dodajesz – karta ma ją sama, tam użytkownik dopisuje swoje.
 
    Pytanie o miejsce albo wygląd czegoś na ekranie ma szkic przy każdej opcji (pole podglądu), z tymi samymi nazwami co w pytaniu. Kilka wariantów układu – od razu `/szkic` zamiast opisu słowami; `/prototyp` dopiero, gdy wariant trzeba przeklikać.

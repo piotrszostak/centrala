@@ -17,16 +17,16 @@ Co już jest: kod, język, testy, `package.json` albo odpowiednik, sekcja „Ten
 Karta do klikania (`AskUserQuestion`), najwyżej trzy pytania naraz. Pierwsza opcja to ustawienie autora centrali, z dopiskiem „(jak autor centrali)”. Skutek każdej opcji w jednym zdaniu. Gdzie karty nie ma: pytania numerowane, a „tak” przyjmuje pierwsze opcje. Gdy osoba napisze „jak autor”, pomiń wypytanie i weź wszystkie pierwsze opcje.
 
 **Runda 1:**
-- **Język** rozmowy, zasad i skilli: polski bez zmian · tłumaczenie (na jaki; czy nazwy skilli też, np. `/wypytaj` → `/interview`).
+- **Język** rozmowy, zasad i skilli projektu: polski bez zmian · tłumaczenie (na jaki; czy nazwy skilli projektu też). Skille ogólne z `~/.claude/skills/` zostają po polsku: są wspólne dla wszystkich projektów.
 - **Kto pracuje**: buduje z agentem bez czytania kodu (język bez żargonu, kod tylko na prośbę, drobiazgi techniczne agent rozstrzyga sam) · programuje.
 - **Commity**: agent commituje sam po przejściu bramki · pyta przed każdym commitem · nie commituje.
 
 **Runda 2:**
 - **Decyzje**: karta do klikania · ponumerowane pytania w tekście.
 - **Dziennik decyzji**: `docs/decyzje.md` · inne miejsce · bez dziennika.
-- **Skille**: wszystkie · bez niektórych (lista z `name` i jednym zdaniem; usuwasz foldery niewybranych i odwołania do nich zmieniasz na warunkowe albo usuwasz).
+- **Skille**: wszystkie · bez niektórych (lista skilli ogólnych z `name` i jednym zdaniem). Skille ogólne leżą w `~/.claude/skills/` i służą wszystkim projektom: ich folderów nie usuwasz ani nie zmieniasz. Niewybrane wyłączasz w projekcie wpisem `"<nazwa>": "off"` w `skillOverrides` (albo `"user-invocable-only"`: tylko na `/nazwa`) – jako propozycję ustawień w planie (punkt 5).
 
-Dopasowanie: zmieniasz tylko linie, których dotyczy odpowiedź, reszta zostaje słowo w słowo. Tłumaczysz całość razem z `description` i frazami wywołującymi. Przy „pyta przed commitem” albo „nie commituje” zmień linię o commitach w `CLAUDE.md` i w skillach `naprawa`, `przekazanie`, `terminal-walkthrough`.
+Dopasowanie: zmieniasz tylko linie `CLAUDE.md` i skilli projektu, których dotyczy odpowiedź; reszta zostaje słowo w słowo. Tłumaczysz je razem z `description` i frazami wywołującymi. Przy „pyta przed commitem” albo „nie commituje” zmieniasz tylko linię o commitach w `CLAUDE.md`: zasady projektu wygrywają z tym, co o commitach mówią skille ogólne.
 
 ## 3. Aplikacja
 
@@ -51,6 +51,7 @@ Pomiń to, co projekt już ma. Istniejących plików nie nadpisujesz, tylko poka
 - Bramka przed commitem: `.githooks/pre-commit` już działa (od założenia pilnuje sekretów). Ustaw w nim narzędziem Edit `SPRAWDZANE` i `SPRAWDZENIE` (z kontenerem narzędzi `./zbuduj sprawdz`; na poziomie `kontener` zwykłe komendy, bo `./zbuduj` jest tam zaślepką). `SPRAWDZANE` to konkretne foldery i pliki kodu, nigdy `.`: w sandboxie `git status` widzi zaślepki w katalogu głównym i bramka by je zgłaszała. Na poziomie `kontener` `.githooks/` jest tylko do odczytu: nową wersję `pre-commit` zapisz w `.claude/kontener/do-naniesienia/.githooks/pre-commit` i poproś o zamknięcie sesji i ponowne `./claude-w-kontenerze` (pokaże różnicę i zapyta, czy nanieść); sprawdzenie bramki i commit robisz w następnej sesji.
 - Aplikacja z ekranem: `.claude/launch.json` dla panelu podglądu, z `"autoVerify": false`.
 - Dane zapisywane przez użytkowników: test ze stałym przykładem pliku albo zapisu.
+- Wyłączone skille ogólne: fragment `skillOverrides` jako propozycja `.claude/do-centrali/skille-projektu.md` (`rodzaj: ustawienie`, `cel: projekt`, `dlaczego:`); użytkownik wgrywa ją w edytorze centrali („Wgraj do projektu”) i restartuje sesję.
 - `.claude/MOJA-KONFIGURACJA.md`: data dziś, przegląd za miesiąc, wiersze dla tego, co doszło.
 - Odpowiedzi z wypytania jako wpis w dzienniku decyzji (data, wybór, odrzucone).
 
