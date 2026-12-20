@@ -26,7 +26,7 @@ import poziom as P
 import uprawnienia as U
 
 PLIK_PAMIECI = ".edytor-audyt.json"  # w centrali, poza gitem
-WERSJA_PAMIECI = 3 # zmiana sposobu liczenia podsumowań: wyższa wersja unieważnia pamięć
+WERSJA_PAMIECI = 4  # zmiana sposobu liczenia podsumowań: wyższa wersja unieważnia pamięć
 
 # Progi (założenia, docs/decyzje.md).
 OKNO_DNI = 30  # rozmowy zmienione w tylu ostatnich dniach
@@ -35,6 +35,9 @@ MIN_NARZEDZI = 50  # mniej użyć narzędzi łącznie: za mało danych
 PROG_PYTAN = 10  # tyle pytań o zgodę w oknie to „dużo”…
 PROG_PYTAN_NA_ROZMOWE = 1.0  # …o ile wypada co najmniej tyle na rozmowę
 PROG_BLOKAD = 2  # tyle blokad tej samej domeny, programu albo folderu uzasadnia wyjątek
+# Tyle domen zablokowanych w jednej komendzie to obchodzenie listy serwerów (np. lustra pakietów): przy następnej
+# próbie będą inne, więc audyt nie proponuje ich jako wyjątków.
+PROG_ROZPROSZENIA = 5
 PROBKA_KOMMITOW = 500  # kontener: tyle ostatnich commitów sprawdza „własny kod”
 MIN_KOMMITOW = 10  # kontener z własnym kodem i mniejszą liczbą commitów: za mało danych
 
@@ -44,6 +47,9 @@ NARZEDZIA_PLIKOW = {"Read": "file_path", "Edit": "file_path", "Write": "file_pat
 # Programy, które w sandboksie nie działają (kontenery, urządzenia, usługi systemu): w izolacji potrzebują wyjątku.
 PROGRAMY_POZA = {"podman", "docker", "adb", "fastboot", "systemctl", "busctl", "systemd-run", "journalctl",
                  "flatpak", "sudo", "pkexec", "xdg-open", "notify-send", "gdbus", "dbus-send"}
+# Programy z podkomendą (systemctl list-unit-files, sudo pacman): wyjątek obejmuje tylko zablokowaną podkomendę,
+# bo cały program poza sandboksem (np. systemctl stop) to znacznie więcej, niż projekt potrzebował.
+Z_PODKOMENDA = {"podman", "docker", "adb", "fastboot", "systemctl", "busctl", "flatpak", "gdbus", "sudo", "pkexec"}
 # Komendy plikowe: ich „Operation not permitted” to zablokowany plik, nie program do wyjątku.
 PLIKOWE = {"rm", "cp", "mv", "touch", "mkdir", "rmdir", "ln", "chmod", "chown", "sed", "cat", "tee", "git", "echo",
            "printf", "install", "truncate", "unlink", "python3", "python", "node", "bash", "sh"}
@@ -128,7 +134,8 @@ def pliki_rozmow(dom, tresc, teraz=None):
 
 def _puste():
     return {"narzedzia": 0, "pytania": 0, "przyklad_pytania": None, "komendy_pytan": {}, "domeny": {}, "programy": {}, "foldery": {},
-            "poza": {"ile": 0, "przyklad": None}, "siec": {}, "wymagajace": {}}
+            "poza": {"ile": 0, "przyklad": None}, "siec": {}, "wymagajace": {},
+            "rozproszone": {"ile": 0, "domeny": 0, "przyklad": None}}
 
 
 def _dolicz(slownik, klucz, przyklad=None, **inne):
@@ -155,8 +162,24 @@ def programy_komendy(komenda):
 
 
 def _program_do_wyjatku(komenda):
+    """Program (albo program z podkomendą, np. „systemctl list-unit-files”), dla którego wyjątek otworzy komendę."""
     programy = programy_komendy(komenda)
-    return next((p for p in programy if p in PROGRAMY_POZA), programy[0] if programy else None)
+    program = next((p for p in programy if p in PROGRAMY_POZA), programy[0] if programy else None)
+    if program not in Z_PODKOMENDA:
+        return program
+    for czlon in _SEGMENT.split(komenda):
+        try:
+            slowa = shlex.split(czlon, comments=True)
+        except ValueError:
+            slowa = czlon.split()
+        nazwy = [os.path.basename(s) for s in slowa]
+        if program in nazwy:  # słowa jak w komendzie (z opcjami przed podkomendą), bo wyjątek to jej początek
+            dalej = slowa[nazwy.index(program):]
+            i = next((i for i, s in enumerate(dalej) if i and not s.startswith("-")), None)
+            if i is None or not all(re.fullmatch(r"[\w./=:@+-]+", s) for s in dalej[:i + 1]):
+                return program
+            return " ".join([program] + dalej[1:i + 1])
+    return program
 
 
 class _Granice:
@@ -279,13 +302,21 @@ def _wynik(s, granice, d, uzycia):
             plik = wejscie.get("file_path")
             plik = granice.krotko(os.path.normpath(plik)) if isinstance(plik, str) and plik.startswith("/") else plik
             s["przyklad_pytania"] = _skrot(wejscie.get("command") or plik or nazwa)
-    for naruszenie in d.get("sandboxViolations") or []:
-        if not isinstance(naruszenie, dict):
-            continue
+    naruszenia = [n for n in d.get("sandboxViolations") or [] if isinstance(n, dict)]
+    hosty = {str(n.get("host", "")).lower() for n in naruszenia if n.get("kind") == "network"}
+    hosty = sorted(h for h in hosty if _domena(h))
+    if len(hosty) >= PROG_ROZPROSZENIA:
+        r = s["rozproszone"]
+        r["ile"] += 1
+        r["domeny"] = max(r["domeny"], len(hosty))
+        r["przyklad"] = r["przyklad"] or _skrot(wejscie.get("command") or nazwa or "?")
+    else:
+        for host in hosty:
+            _dolicz(s["domeny"], host)
+    for naruszenie in naruszenia:
         if naruszenie.get("kind") == "network":
-            if _domena(str(naruszenie.get("host", "")).lower()):
-                _dolicz(s["domeny"], str(naruszenie["host"]).lower())
-        elif isinstance(naruszenie.get("path"), str):
+            continue
+        if isinstance(naruszenie.get("path"), str):
             folder = granice.folder_wyjatku(naruszenie["path"])
             if folder:
                 lista = "sandbox.filesystem.allowRead" if "read" in str(naruszenie.get("kind")) else "sandbox.filesystem.allowWrite"
@@ -331,7 +362,7 @@ def przejrzyj_plik(sciezka, tresc, dom):
             elif d.get("type") == "user":
                 _wynik(s, granice, d, uzycia)
     if test_izolacji:  # celowe próby blokad (example.com, busctl…) to nie potrzeby projektu
-        s["domeny"], s["programy"], s["foldery"] = {}, {}, {}
+        s["domeny"], s["programy"], s["foldery"], s["rozproszone"] = {}, {}, {}, _puste()["rozproszone"]
     return s
 
 
@@ -341,6 +372,11 @@ def _dodaj(wynik, s):
     wynik["przyklad_pytania"] = wynik["przyklad_pytania"] or s["przyklad_pytania"]
     wynik["poza"]["ile"] += s["poza"]["ile"]
     wynik["poza"]["przyklad"] = wynik["poza"]["przyklad"] or s["poza"]["przyklad"]
+    if "rozproszone" in s:
+        r, z = wynik["rozproszone"], s["rozproszone"]
+        r["ile"] += z["ile"]
+        r["domeny"] = max(r["domeny"], z["domeny"])
+        r["przyklad"] = r["przyklad"] or z["przyklad"]
     for klucz in ("domeny", "siec", "wymagajace", "komendy_pytan"):  # stare podsumowania nie mają „komendy_pytan”
         for k, v in s.get(klucz, {}).items():
             wynik[klucz][k] = wynik[klucz].get(k, 0) + v
@@ -403,7 +439,10 @@ def _domena_na_liscie(host, wzorce):
 
 
 def _program_na_liscie(program, wpisy):
-    return any(w == program or w.startswith(program + " ") for w in wpisy)
+    """Czy wyjątek już obejmuje program (np. „systemctl list-unit-files”): ten sam wpis, wpis z „ *” dla niego
+    albo dla samego programu, albo węższy wpis zaczynający się od niego."""
+    sam = program.split()[0]
+    return any(w in (program, f"{program} *", f"{sam} *") or w.startswith(program + " ") for w in wpisy)
 
 
 def _folder_na_liscie(folder, wpisy):
@@ -500,10 +539,17 @@ def ocen(centrala, miejsce, s):
                  f"najmniej {MIN_ROZMOW} rozmów i {MIN_NARZEDZI} użyć).")
     elif poziom == "izolacja":
         wpisy, dowody = _wyjatki(s, projekt)
+        r = s["rozproszone"]
+        rozproszone = (f" Osobno: komenda łączyła się naraz z wieloma serwerami (do {r['domeny']} domen) "
+                       f"{_razy(r['ile'])} (np. „{r['przyklad']}”). Za następnym razem trafi na inne serwery, więc "
+                       "wyjątki dla domen tego nie naprawią: sprawdź w projekcie, czy ta komenda musi sięgać do sieci."
+                       ) if r["ile"] >= PROG_BLOKAD else ""
         if wpisy:
             stan, naprawa = "za-ciasny", {"rodzaj": "wyjatki", "wpisy": wpisy}
             powod = (f"{zakres} sandbox powtarzalnie blokował pracę: " + "; ".join(dowody)
-                     + f". Wyjątek otworzy tylko to (próg: {_razy(PROG_BLOKAD)}).")
+                     + f". Wyjątek otworzy tylko to (próg: {_razy(PROG_BLOKAD)})." + rozproszone)
+        elif rozproszone:
+            stan, powod = "do-przejrzenia", zakres + rozproszone.replace(" Osobno: k", " k", 1)
         else:
             powod = (f"Poziom pasuje. {zakres} sandbox nie blokował powtarzalnie tej samej domeny, programu ani "
                      f"folderu (próg: {_razy(PROG_BLOKAD)}).")

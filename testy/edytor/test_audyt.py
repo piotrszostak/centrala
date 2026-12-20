@@ -198,15 +198,15 @@ class TestSygnaly(Srodowisko):
         self.rozmowy(p, Rozmowa().narzedzie("Bash", {"command": "cd /tmp/x && podman volume rm konto",
                                                      "dangerouslyDisableSandbox": True}))
         programy = self.sygnaly(p)["programy"]
-        self.assertEqual(list(programy), ["podman"])
-        self.assertEqual(programy["podman"]["ile"], 1)
-        self.assertIn("podman volume rm", programy["podman"]["przyklad"])
+        self.assertEqual(list(programy), ["podman volume"])
+        self.assertEqual(programy["podman volume"]["ile"], 1)
+        self.assertIn("podman volume rm", programy["podman volume"]["przyklad"])
 
     def test_operacja_niedozwolona_w_sandboksie_to_program(self):
         p = self.projekt()
         self.rozmowy(p, Rozmowa().bash("busctl --user list", blad=True, sandboxed=True,
                                        wynik="Failed to connect to user scope bus: Operation not permitted"))
-        self.assertEqual(list(self.sygnaly(p)["programy"]), ["busctl"])
+        self.assertEqual(list(self.sygnaly(p)["programy"]), ["busctl --user list"])
 
     def test_zapis_poza_projektem_zablokowany_to_folder(self):
         p = self.projekt()
@@ -401,7 +401,54 @@ class TestWerdykt(Srodowisko):
         self.assertEqual(w["stan"], "za-ciasny")
         # „adb *” jest już w excludedCommands wzoru: zostaje tylko podman
         self.assertEqual([(x["lista"], x["wpis"]) for x in w["naprawa"]["wpisy"]],
-                         [("sandbox.excludedCommands", "podman *")])
+                         [("sandbox.excludedCommands", "podman ps *")])
+
+    def test_izolacja_wyjatek_programu_tylko_dla_zablokowanej_podkomendy(self):
+        p = self.projekt(poziom="izolacja")
+        rozmowy = [duzo(Rozmowa()) for _ in range(A.MIN_ROZMOW)]
+        for r in rozmowy[:A.PROG_BLOKAD]:
+            r.bash("systemctl list-unit-files --state=enabled --no-pager", blad=True, sandboxed=True,
+                   wynik="Failed to connect to bus: Operation not permitted")
+            r.narzedzie("Bash", {"command": "sudo pacman -Qi git", "dangerouslyDisableSandbox": True})
+            r.narzedzie("Bash", {"command": "notify-send Gotowe", "dangerouslyDisableSandbox": True})
+        self.rozmowy(p, *rozmowy)
+        wpisy = sorted(x["wpis"] for x in self.ocen(p)["naprawa"]["wpisy"])
+        self.assertEqual(wpisy, ["notify-send *", "sudo pacman *", "systemctl list-unit-files *"])
+
+    def test_izolacja_wyjatek_calego_programu_obejmuje_podkomende(self):
+        ustawienia = json.loads((CENTRALA / "wzor" / PLIK).read_text(encoding="utf-8"))
+        ustawienia["sandbox"]["excludedCommands"] = ["systemctl *"]
+        p = self.projekt(poziom="izolacja", ustawienia=ustawienia)
+        rozmowy = [duzo(Rozmowa()) for _ in range(A.MIN_ROZMOW)]
+        for r in rozmowy[:A.PROG_BLOKAD]:
+            r.narzedzie("Bash", {"command": "systemctl status x", "dangerouslyDisableSandbox": True})
+        self.rozmowy(p, *rozmowy)
+        self.assertEqual(self.ocen(p)["stan"], "w-porzadku")
+
+    def test_izolacja_wiele_domen_z_jednej_komendy_do_przejrzenia_bez_wyjatkow(self):
+        p = self.projekt(poziom="izolacja")
+        rozmowy = [duzo(Rozmowa()) for _ in range(A.MIN_ROZMOW)]
+        blok = [{"kind": "network", "host": f"mirror{i}.archlinux.org", "port": 443}
+                for i in range(A.PROG_ROZPROSZENIA)]
+        for r in rozmowy[:A.PROG_BLOKAD]:
+            r.bash("fakeroot -- pacman -Sy", blad=True, sandboxed=True, naruszenia=blok)
+        self.rozmowy(p, *rozmowy)
+        s = self.sygnaly(p)
+        self.assertEqual(s["domeny"], {})
+        w = self.ocen(p)
+        self.assertEqual((w["stan"], w["naprawa"]), ("do-przejrzenia", None))
+        self.assertIn("pacman -Sy", w["powod"])
+        self.assertIn(f"{A.PROG_ROZPROSZENIA} domen", w["powod"])
+
+    def test_izolacja_kilka_domen_z_jednej_komendy_to_zwykle_blokady(self):
+        p = self.projekt(poziom="izolacja")
+        rozmowy = [duzo(Rozmowa()) for _ in range(A.MIN_ROZMOW)]
+        blok = [{"kind": "network", "host": h, "port": 443} for h in ("api.openverse.org", "codeberg.org")]
+        for r in rozmowy[:A.PROG_BLOKAD]:
+            r.bash("npm install", blad=True, sandboxed=True, naruszenia=blok)
+        self.rozmowy(p, *rozmowy)
+        w = self.ocen(p)
+        self.assertEqual(sorted(x["wpis"] for x in w["naprawa"]["wpisy"]), ["api.openverse.org", "codeberg.org"])
 
     def test_izolacja_bez_blokad_w_porzadku(self):
         p = self.projekt(poziom="izolacja")
@@ -540,7 +587,7 @@ class TestApi(Srodowisko):
         self.assertEqual(kod, 200, wynik)
         self.assertTrue(wynik["commit"])
         ustawienia = json.loads((p / PLIK).read_text(encoding="utf-8"))
-        self.assertIn("podman *", ustawienia["sandbox"]["excludedCommands"])
+        self.assertIn("podman ps *", ustawienia["sandbox"]["excludedCommands"])
         self.assertEqual(git(p, "status", "--porcelain"), "")
         self.assertIn("podman", git(p, "log", "-1", "--format=%s"))
         self.assertIn("ponownym uruchomieniu", wynik["restart"])
