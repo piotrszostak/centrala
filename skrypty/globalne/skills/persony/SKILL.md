@@ -1,6 +1,6 @@
 ---
-name: user-roleplay
-description: Przechodzi działającą aplikację oczami kontrastowych person (osobny agent i osobna przeglądarka na każdą), na podstawie zrzutów ekranu, i składa raport UX z dowodami. Użyj, gdy użytkownik prosi o przejście aplikacji oczami person albo o sprawdzenie, czy da się w niej coś znaleźć. To symulacja, nie test z prawdziwymi ludźmi.
+name: persony
+description: Przechodzi działającą aplikację oczami kontrastowych person (osobny agent i osobna przeglądarka na każdą), na podstawie zrzutów ekranu, i składa raport UX z dowodami. Użyj, gdy użytkownik prosi o przejście aplikacji oczami person albo o sprawdzenie, czy da się w niej coś znaleźć. To symulacja, nie test z prawdziwymi ludźmi. Dawniej user-roleplay.
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,7 @@ Sprawdzasz, co użytkownicy zauważają, rozumieją, próbują i porzucają. Ogl
 
 ## Przygotowanie
 
-Wejście: `/user-roleplay <url | config.yaml> [flagi]`, adres z opisem własnymi słowami albo zapisana konfiguracja. Przeczytaj [kontrakty przebiegu](references/kontrakty-przebiegu.md) (domyślne wartości, flagi, wyniki, bramka). Z gotowych [person](personas/) czytasz tylko wybrane, a dla wykonawców masz [instrukcję](agents/wykonawca-persony.md).
+Wejście: `/persony <url | config.yaml> [flagi]`, adres z opisem własnymi słowami albo zapisana konfiguracja. Przeczytaj [kontrakty przebiegu](references/kontrakty-przebiegu.md) (domyślne wartości, flagi, wyniki, bramka). Z gotowych [person](personas/) czytasz tylko wybrane, a dla wykonawców masz [instrukcję](agents/wykonawca-persony.md).
 
 Wybory wyczytaj z prośby. Pytaj tylko o to, bez czego nie ruszysz: adres URL, opis aplikacji dla osoby z zewnątrz (wystarczy tytuł strony; nie czytaj źródła ani metadanych), niejasny scenariusz, konto albo środowisko testowe. Nie wymyślaj danych logowania.
 

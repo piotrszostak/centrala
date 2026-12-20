@@ -14,7 +14,7 @@
 - Dowody: <liczba> razy w <n> sesjach
   - <data> · <sesja> · „<cytat, ucięty do sedna>”
 - Ogólny: tak | nie (tak, gdy zmiana przyda się też innym projektom)
-- Co się dla mnie zmienia: <jedno lub dwa zdania>
+- Co się zmienia dla użytkownika: <jedno lub dwa zdania>
 - Nakład: <co trzeba zbudować>
 
 ## Słabsze sygnały

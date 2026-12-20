@@ -1,18 +1,18 @@
 ---
 name: post-mortem
-description: Analizuje wcześniejsze sesje i szuka próśb, które użytkownik wpisuje w kółko (kandydaci na skill, frazę albo zasadę), oraz powracającego tarcia; przeprowadza przez wnioski po jednym i zapisuje werdykty w rejestrze. Wnioski ogólne przekazuje do centrali, a w centrali zbiera wnioski z projektów. Użyj, gdy użytkownik wpisze /post-mortem albo powie „post-mortem”, „przeanalizuj moje sesje”, „co powtarzam w promptach”, „co warto zamienić w skill”, „retro z ostatnich sesji”, „zbierz wnioski z projektów”. O bieżącą rozmowę wystarczy zapytać wprost.
+description: Analizuje wcześniejsze sesje i szuka próśb, które użytkownik wpisuje w kółko (kandydaci na skill, frazę albo zasadę), oraz powracającego tarcia; przeprowadza przez wnioski po jednym i zapisuje werdykty w rejestrze. Wnioski ogólne przekazuje do centrali, a w centrali zbiera wnioski z projektów. Użyj, gdy użytkownik wpisze /post-mortem albo powie „post-mortem”, „przegląd sesji”, „przeanalizuj moje sesje”, „co powtarzam w promptach”, „co warto zamienić w skill”, „retro z ostatnich sesji”, „zbierz wnioski z projektów”. O bieżącą rozmowę wystarczy zapytać wprost.
 ---
 
 # Post-mortem
 
-Spójrz na moje ostatnie sesje i powiedz, co zmienić w mojej pracy z agentami: prośby, które wciąż wpisuję ręcznie, i problemy, które wracają. Każdy wniosek kończy się konkretną zmianą do przyjęcia albo odrzucenia. Nie chcę raportu z użycia.
+Patrzysz na ostatnie sesje użytkownika i mówisz, co zmienić w jego pracy z agentami: prośby, które wciąż wpisuje ręcznie, i problemy, które wracają. Każdy wniosek kończy się konkretną zmianą do przyjęcia albo odrzucenia. To nie raport z użycia.
 
 ## Ograniczenia
 
 - Pracujesz na skrócie. Zapisów sesji nie otwierasz: jedna linia potrafi mieć megabajty. Gdy wniosek wymaga kontekstu spoza skrótu, mówisz, czego brakuje.
 - Prompty i cytaty zostają w `.post-mortem/` projektu (jest w `.gitignore`) i w Twoich wiadomościach. Nie trafiają do commitów, `/tmp` ani plików pamięci.
 - Analizujesz tylko rozmowy tego projektu. Wyjątek: centrala (punkt 10) czyta wyniki post-mortemów projektów, ale nie ich rozmowy.
-- Skill proponuje i zapisuje. Nie tworzy skilli, nie zmienia zasad, ustawień ani hooków; każda przyjęta zmiana to osobna praca za osobną zgodą. Wyjątek: propozycja do centrali (punkt 7), którą i tak przejmuję sam w edytorze.
+- Skill proponuje i zapisuje. Nie tworzy skilli, nie zmienia zasad, ustawień ani hooków; każda przyjęta zmiana to osobna praca za osobną zgodą. Wyjątek: propozycja do centrali (punkt 7), którą użytkownik i tak przejmuje sam w edytorze.
 
 ## 1. Zbuduj skrót
 
@@ -20,13 +20,13 @@ Spójrz na moje ostatnie sesje i powiedz, co zmienić w mojej pracy z agentami: 
 python3 -I ~/.claude/skills/post-mortem/scripts/session_digest.py --since <RRRR-MM-DD>
 ```
 
-Uruchamiasz z katalogu głównego projektu. Okno kończy się dzisiaj. Początek: ten, który podam po `/post-mortem` („od października”); inaczej data najnowszego pliku w `reports/`; bez raportów pomijasz `--since` (30 dni).
+Uruchamiasz z katalogu głównego projektu. Okno kończy się dzisiaj. Początek: ten, który użytkownik poda po `/post-mortem` („od października”); inaczej data najnowszego pliku w `reports/`; bez raportów pomijasz `--since` (30 dni).
 
 Skrypt wypisuje ścieżkę do `summary.md`; obok leży `prompts.md` (oba w `.post-mortem/digest/`). Raporty, rejestr i opisy kandydatów leżą w `.post-mortem/`.
 
 Błąd skryptu: pokaż komunikat i przerwij. Typowe błędy wyjaśnia `~/.claude/skills/post-mortem/references/bledy.md`.
 
-Przeczytaj cały `summary.md`. Zatrzymaj się i powiedz mi, gdy:
+Przeczytaj cały `summary.md`. Zatrzymaj się i powiedz użytkownikowi, gdy:
 
 - linia `Not read` pokazuje rekordy podobne do promptów bez znacznika pochodzenia albo więcej niż kilka nieczytelnych linii (format zapisów pewnie się zmienił);
 - w oknie jest mniej niż około pięciu sesji z promptami: zaproponuj szersze okno.
@@ -35,7 +35,7 @@ Claude Code domyślnie usuwa zapisy starsze niż 30 dni, więc dalej wstecz zwyk
 
 ## 2. Przeczytaj to, co już wiadomo
 
-- `ledger.md`: wcześniejsze wnioski i moje werdykty. Przy pierwszym uruchomieniu rejestru i `reports/` nie ma: utworzysz je przy zapisie raportu.
+- `ledger.md`: wcześniejsze wnioski i werdykty użytkownika. Przy pierwszym uruchomieniu rejestru i `reports/` nie ma: utworzysz je przy zapisie raportu.
 - Istniejące skille: lista w Twoim kontekście oraz `name` i `description` z `.claude/skills/` projektu i `~/.claude/skills/`. Skill z podsumowania, którego tam nie ma, został usunięty.
 - `CLAUDE.md` projektu. Zasada zapisana, a nieprzestrzegana, to tarcie, a nie brakująca zasada. Zasad, które nic nie zmieniają, nie szukasz – to robi `/przeglad-zasad`; gdy termin przeglądu w mapie konfiguracji (`.claude/MOJA-KONFIGURACJA.md` albo `~/.claude/MOJA-KONFIGURACJA.md`) minął albo go nie ma, poleć go w raporcie jednym zdaniem.
 
@@ -58,8 +58,8 @@ Znaczniki: `[pasted N chars: "…"]` to wklejka pokazana przez pierwsze słowa; 
 
 Czego wymaga powtórzenie:
 
-- **Nowy skill**: procedura albo format wyniku, o który proszę w konkretnym momencie, rozpoznawalnymi frazami.
-- **Niezaładowany skill**: skill to obsługuje, ale się nie włączył. Zwykle proszę słowami spoza jego opisu: zaproponuj frazy w moim brzmieniu. Gdy słowa w opisie są, a skill i tak się nie włączył, opis potrzebuje wyraźniejszego sygnału.
+- **Nowy skill**: procedura albo format wyniku, o który użytkownik prosi w konkretnym momencie, rozpoznawalnymi frazami.
+- **Niezaładowany skill**: skill to obsługuje, ale się nie włączył. Zwykle użytkownik prosi słowami spoza jego opisu: zaproponuj frazy w jego brzmieniu. Gdy słowa w opisie są, a skill i tak się nie włączył, opis potrzebuje wyraźniejszego sygnału.
 - **Zasada**: ma obowiązywać zawsze, bez proszenia; jedno zdanie do `CLAUDE.md` projektu. Dotyczy wszystkich projektów: linia `Ogólny: tak`, a po przyjęciu przekazanie do centrali (punkt 7).
 - **Automat**: coś deterministycznego (reguła uprawnień, hook, opcja powłoki, skrypt).
 - **Nic**: sprawa jednorazowa albo już załatwiona; pomijasz.
@@ -73,40 +73,40 @@ Gdy pasują dwie, proponuj lżejszą: frazy przed nowym skillem, zasadę przed s
 - Krótkie „kontynuuj”, „dalej”, „continue”: tury zatrzymane przed końcem pracy. Większość wierszy to odpowiedzi na opcje („a”, „ok”) i nic nie znaczy; czytaj prompty wokół wznowień, żeby zobaczyć, jaka praca się zacina.
 - `[after interrupt]`: co poprawiam po zatrzymaniu agenta. `[mid-turn]`: wszystko wpisane w trakcie jego pracy, z czego tylko część przekierowuje. Przekierowania grupuj według przyczyny: zły zakres, działanie bez pytania, za dużo wyniku, złe narzędzie.
 - Powtarzające się błędy narzędzi. Oddziel te do uniknięcia (cytowanie w powłoce, edycja przed odczytem, zablokowane oczekiwanie, brak narzędzia) od zwykłej pracy. Nieprzechodzący test to nie tarcie.
-- Odmowy narzędzi. Kolumna `Kind`: `automode-blocked`, `automode-unavailable` i `permission-rule` to konfiguracja; `user-rejected`, `interrupted` i `cancelled` to ja. Powtarzane odmowy konfiguracji wskazują na reguły uprawnień; przy zwykłym dopisywaniu do listy dozwolonych zaproponuj `/fewer-permission-prompts`.
-- Wywołania czekające na mnie: zgody i okna z pytaniami razem (`AskUserQuestion` liczy pytania, nie zgody).
+- Odmowy narzędzi. Kolumna `Kind`: `automode-blocked`, `automode-unavailable` i `permission-rule` to konfiguracja; `user-rejected`, `interrupted` i `cancelled` to użytkownik. Powtarzane odmowy konfiguracji wskazują na reguły uprawnień; przy zwykłym dopisywaniu do listy dozwolonych zaproponuj `/fewer-permission-prompts`.
+- Wywołania czekające na użytkownika: zgody i okna z pytaniami razem (`AskUserQuestion` liczy pytania, nie zgody).
 - Sesje z wieloma kompakcjami: praca do podziału na kilka sesji.
-- Skille, które się nie włączyły, choć ich prośba padła. `Skill tool` to włączenie przez agenta, `typed` to moje `/nazwa`; `First` i `Last` podają dni.
+- Skille, które się nie włączyły, choć ich prośba padła. `Skill tool` to włączenie przez agenta, `typed` to `/nazwa` wpisane przez użytkownika; `First` i `Last` podają dni.
 
 Tabele podają początek błędu, liczby i daty, nie komendę. Gdy przyczyna nie wynika z brzmienia, powiedz, że jest domniemana.
 
-Próg jak w punkcie 3, liczby z podsumowania, a zmiana usuwa przyczynę. „Bardziej uważaj” to nie zmiana. Przyczyna po mojej stronie (np. za długie sesje): zmianą jest mój nawyk, powiedz, co robić inaczej.
+Próg jak w punkcie 3, liczby z podsumowania, a zmiana usuwa przyczynę. „Bardziej uważaj” to nie zmiana. Przyczyna po stronie użytkownika (np. za długie sesje): zmianą jest jego nawyk, powiedz, co robić inaczej.
 
 ## 5. Zestaw wnioski z rejestrem
 
 Identyfikator nazywa problem, nie rozwiązanie; powracający problem zachowuje swój identyfikator.
 
-- `proposed`: bez mojego werdyktu; podnieś jak zwykle.
+- `proposed`: bez werdyktu użytkownika; podnieś jak zwykle.
 - `rejected`: nie podnoś ponownie, z żadnym rozwiązaniem.
 - `deferred`: podnieś tylko przy nowych dowodach z tego okna i powiedz, co nowego.
 - `accepted`: sprawdź, czy zbudowano (skill istnieje, zdanie jest w zasadach). Tak: ustaw `done` z dzisiejszą datą, a skuteczność oceni następne uruchomienie. Nie: sprawa otwarta, nie omawiasz jej ponownie.
 - `done`: sprawdź, czy zadziałało (skill się włącza? prośba albo błąd wróciły po tej dacie?). Jeśli wraca, podnieś z rozwiązaniem dopasowanym do tego, co tym razem zawiodło.
 
-Ponowne podniesienie dopisuje tylko linię do `History`. Status zmienia się po moim werdykcie.
+Ponowne podniesienie dopisuje tylko linię do `History`. Status zmienia się po werdykcie użytkownika.
 
 ## 6. Napisz raport
 
-Zapisz `reports/<RRRR-MM-DD>.md` (dzień z raportem: dopisek `-2`), zanim zaczniesz rozmowę ze mną. Najwyżej osiem wniosków, od najmocniejszego: jak często, w ilu sesjach, ile kosztuje mnie każde wystąpienie. Nadmiarowe wnioski i wzory, którym brakuje jednego wystąpienia do progu, dostają po linii w „Słabszych sygnałach”. Sprawy jednorazowe pomijasz.
+Zapisz `reports/<RRRR-MM-DD>.md` (dzień z raportem: dopisek `-2`), zanim zaczniesz rozmowę z użytkownikiem. Najwyżej osiem wniosków, od najmocniejszego: jak często, w ilu sesjach, ile kosztuje użytkownika każde wystąpienie. Nadmiarowe wnioski i wzory, którym brakuje jednego wystąpienia do progu, dostają po linii w „Słabszych sygnałach”. Sprawy jednorazowe pomijasz.
 
 Przed zapisem przeczytaj wzór raportu i zasady cytowania: `~/.claude/skills/post-mortem/references/raport.md`.
 
 Po zapisie dopisz do rejestru sekcję `proposed` dla każdego nowego wniosku. Raport, rejestr i opisy kandydatów piszesz w języku rozmowy; cytaty zostają w oryginale.
 
-## 7. Przeprowadź mnie przez wnioski
+## 7. Przeprowadź użytkownika przez wnioski
 
-Jeden wniosek na wiadomość, na poziomie tego, co się dla mnie zmienia; jeśli jest skill `one-by-one`, użyj go. Każdy kończysz decyzją A przyjmuję, B odrzucam, C odkładam, z rekomendacją. Werdykt zapisujesz w rejestrze od razu, z moim powodem moimi słowami, jeśli go podam.
+Jeden wniosek na wiadomość, na poziomie tego, co się dla użytkownika zmienia; jeśli jest skill `po-kolei`, użyj go. Każdy kończysz decyzją A przyjmuję, B odrzucam, C odkładam, z rekomendacją. Werdykt zapisujesz w rejestrze od razu, z powodem słowami użytkownika, jeśli go poda.
 
-Werdykt dotyczy problemu w obecnym stanie: B znaczy „przestań to podnosić”, niezależnie od tego, co wcześniej zbudowano. Gdy nie podoba mi się tylko rozwiązanie, powiem to: zaproponuj inne i zostaw wniosek otwarty.
+Werdykt dotyczy problemu w obecnym stanie: B znaczy „przestań to podnosić”, niezależnie od tego, co wcześniej zbudowano. Gdy użytkownikowi nie podoba się tylko rozwiązanie, powie to: zaproponuj inne i zostaw wniosek otwarty.
 
 Przyjęty wniosek ogólny w projekcie z centrali (ma `.claude/centrala-wersja` albo dawny `.claude/starter-wersja`) od razu przekazujesz do centrali:
 
@@ -123,8 +123,8 @@ Format `ledger.md` i zasady jego zmian: `~/.claude/skills/post-mortem/references
 
 Dla każdego przyjętego wniosku, który wymaga pracy, napisz `candidates/<id>.md` dla sesji, która go zbuduje:
 
-- o co proszę albo na co trafiam, z cytatami;
-- proponowana forma, a dla skilla nazwa i frazy wywołujące w moim brzmieniu;
+- o co użytkownik prosi albo na co trafia, z cytatami;
+- proponowana forma, a dla skilla nazwa i frazy wywołujące w brzmieniu użytkownika;
 - sąsiednie skille albo zasady i czym ten się różni;
 - jak wygląda „gotowe” i jakich zgód wymaga;
 - ostatni krok: wpis w rejestrze na `done` z datą i miejscem zmiany; przy wniosku ogólnym najpierw propozycja do centrali (punkt 7) i linia `Centrala`.

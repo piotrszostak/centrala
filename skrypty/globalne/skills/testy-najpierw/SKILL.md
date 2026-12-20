@@ -11,5 +11,4 @@ Pętla: jeden test → uruchom i zobacz, że nie przechodzi z właściwego powod
 - Narzędzie, miejsce testów i komendę dla jednego pliku bierzesz z `CLAUDE.md` projektu. Projekt bez testów: najpierw karta decyzji z narzędziem.
 - Kod bez testów: najpierw test, który zapisuje obecne zachowanie zmienianego fragmentu, dopiero potem zmiana.
 - Granice testów wybierasz sam. Użytkownikowi mówisz jednym zdaniem, co test łapie, na przykładzie z projektu.
-- W trakcie pracy uruchamiasz testy jednego obszaru; całość przed commitem (robi to bramka, jeśli projekt ją ma).
 - Nie osłabiasz ani nie usuwasz testu po to, żeby przeszedł. Jeśli test jest zły, mówisz to wprost i pytasz.

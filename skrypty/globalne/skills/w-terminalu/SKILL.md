@@ -1,6 +1,6 @@
 ---
-name: terminal-walkthrough
-description: Prowadzi użytkownika przez operacje na systemie, które sam uruchamia w terminalu, po jednej sprawdzonej komendzie naraz. Użyj, gdy użytkownik chce mieć kontrolę nad sprzątaniem, migracją, instalacją albo usuwaniem pakietów, zmianami usług i podobnymi zmianami na komputerze („ja odpalam”, „daj mi komendy”, „krok po kroku”, „chcę widzieć, co robię”), zamiast żeby agent sam wykonywał zmiany.
+name: w-terminalu
+description: Prowadzi użytkownika przez operacje na systemie, które sam uruchamia w terminalu, po jednej sprawdzonej komendzie naraz. Użyj, gdy użytkownik chce mieć kontrolę nad sprzątaniem, migracją, instalacją albo usuwaniem pakietów, zmianami usług i podobnymi zmianami na komputerze („ja odpalam”, „daj mi komendy”, „krok po kroku”, „chcę widzieć, co robię”), zamiast żeby agent sam wykonywał zmiany. Dawniej terminal-walkthrough.
 ---
 
 # Prowadzenie przez terminal

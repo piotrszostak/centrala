@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Cel: uczciwa ocena tego, co już jest w projekcie, zawsze w tym samym zakresie i formie, zakończona poprawkami do przyjęcia.
 
-1. Tylko odczyt. Szukasz `grep -n`, czytasz fragmenty plików; niczego nie zmieniasz przed „ok”. Zaczynasz od `CLAUDE.md`, `HANDOVER.md`, `docs/decyzje.md` i planu rozwoju, potem kod i dane.
+1. Tylko odczyt: niczego nie zmieniasz przed „ok”. Zaczynasz od `CLAUDE.md`, `HANDOVER.md`, `docs/decyzje.md` i planu rozwoju, potem kod i dane.
 2. Zakres zawsze ten sam, w czterech częściach:
    - **Sens i podejście** (najpierw, zanim przejmiesz punkt widzenia dokumentów projektu): czy problem jest prawdziwy i wart kosztu; jakie gotowe rozwiązania już istnieją – dla całości i dla każdej większej części (szukasz w sieci; każde z nazwą, odnośnikiem, licencją i datą ostatniego wydania, otwarte, przy podobnych europejskie); czy wybrane podejście jest od nich lepsze i dlaczego, a jeśli nie – co przejąć albo z czego zrezygnować. Gotowe rozwiązanie, którego decyzja nie rozważyła, to nowy powód do jej otwarcia.
    - **Merytoryka**: czy dane, rady i teksty w aplikacji są prawdziwe, mają źródło i datę; czy aplikacja robi to, czego użytkownik potrzebuje; czego brakuje albo co jest zbędne.

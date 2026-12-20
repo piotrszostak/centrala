@@ -12,4 +12,4 @@ Kolejność jest obowiązkowa. Fazę pomijasz tylko z podanym powodem.
 5. **Test i poprawka.** Zawężony przykład staje się testem regresji: najpierw czerwony, potem poprawka, potem zielony. Test idzie prawdziwą drogą błędu; jeśli takiego miejsca na test nie ma, nie piszesz płytkiego (daje fałszywy spokój), tylko zapisujesz ten brak w raporcie. Na koniec jeszcze raz komenda z kroku 1.
 6. **Sprzątanie.** Usuń logi `[DEBUG-…]` i pliki tymczasowe. W raporcie i w opisie commita: przyczyna, poprawka i test, który pilnuje, żeby błąd nie wrócił.
 
-Po drugiej nieudanej próbie tej samej poprawki zatrzymaj się: podsumuj próby i zaproponuj kartą powrót do ostatniego commita albo inne podejście.
+Po drugiej nieudanej próbie tej samej poprawki zatrzymaj się: podsumuj próby i zaproponuj kartą powrót do ostatniego commita albo 1–2 inne podejścia.

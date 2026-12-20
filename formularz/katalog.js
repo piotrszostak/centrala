@@ -374,13 +374,13 @@ window.CENTRALA_CATALOG = {
           "title": "Brief dla agenta od makiet",
           "layer": "skill",
           "recommended": "propose",
-          "recommendedReason": "Uruchamiasz go sam (/drawing-board), a agent go proponuje, gdy nie podoba Ci się wygląd ekranu albo chcesz czegoś świeżego; makiety powstają osobno, na przykład w Claude Design.",
+          "recommendedReason": "Uruchamiasz go sam (/brief-makiet), a agent go proponuje, gdy nie podoba Ci się wygląd ekranu albo chcesz czegoś świeżego; makiety powstają osobno, na przykład w Claude Design.",
           "summary": "Makieta to rysunek ekranu przed zbudowaniem, a brief to krótki opis zamówienia. Agent pisze brief do wklejenia agentowi, który rysuje makiety. Przy przeprojektowaniu spisuje wszystkie funkcje, żeby żadna nie zginęła.",
           "benefit": "Makiety powstają z pełnej wiedzy o aplikacji, a nie z pamięci.",
           "cost": "Osobne narzędzie do makiet.",
           "centrala": {
             "skills": [
-              "drawing-board"
+              "brief-makiet"
             ],
             "rules": []
           }
@@ -676,12 +676,12 @@ window.CENTRALA_CATALOG = {
           "layer": "skill",
           "recommended": "propose",
           "recommendedReason": "Przydaje się, gdy aplikacja ma działającą ścieżkę od początku do końca.",
-          "summary": "Persona to wymyślony typ użytkownika, np. ktoś, kto pierwszy raz widzi aplikację. Agent wciela się w kilka różnych person, a każda osobno przechodzi aplikację po zrzutach ekranu. Na koniec raport: gdzie się gubią. Uruchamiasz sam (/user-roleplay); rażące błędy agent zgłasza i bez tego.",
+          "summary": "Persona to wymyślony typ użytkownika, np. ktoś, kto pierwszy raz widzi aplikację. Agent wciela się w kilka różnych person, a każda osobno przechodzi aplikację po zrzutach ekranu. Na koniec raport: gdzie się gubią. Uruchamiasz sam (/persony); rażące błędy agent zgłasza i bez tego.",
           "benefit": "Widzisz aplikację oczami kogoś, kto jej nie zna.",
           "cost": "Dużo tokenów (z nich liczy się zużycie limitu Claude'a) na jeden przebieg.",
           "centrala": {
             "skills": [
-              "user-roleplay"
+              "persony"
             ],
             "rules": []
           }
@@ -826,7 +826,7 @@ window.CENTRALA_CATALOG = {
           "cost": "Więcej wiadomości.",
           "centrala": {
             "skills": [
-              "one-by-one"
+              "po-kolei"
             ],
             "rules": []
           }
@@ -842,7 +842,7 @@ window.CENTRALA_CATALOG = {
           "cost": "Wolniej niż jeden długi skrypt.",
           "centrala": {
             "skills": [
-              "terminal-walkthrough"
+              "w-terminalu"
             ],
             "rules": []
           }

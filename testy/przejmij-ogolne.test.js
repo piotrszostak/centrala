@@ -92,10 +92,10 @@ test('usunięty plik w skillu znika też w centrali', () => {
 
 test('skill usunięty z ~/.claude zostaje w centrali', () => {
   const s = srodowisko();
-  fs.rmSync(path.join(s.skille, 'one-by-one'), { recursive: true });
+  fs.rmSync(path.join(s.skille, 'po-kolei'), { recursive: true });
   const r = uruchom(s);
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
-  assert.ok(fs.existsSync(path.join(s.zrodlo, 'one-by-one', 'SKILL.md')));
+  assert.ok(fs.existsSync(path.join(s.zrodlo, 'po-kolei', 'SKILL.md')));
   assert.match(r.stdout, /Już zgodne/);
 });
 

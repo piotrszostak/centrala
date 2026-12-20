@@ -1044,3 +1044,10 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - Niespójności: oczywiste (plan lub notatka wobec gita) poprawia sam; sprzeczne decyzje lub zasady tylko zgłasza i blokują jedynie zależne kroki – gdy dotyczą kierunku całego etapu, nie rusza żadnego. Odrzucone: zatrzymanie na każdej sprzeczności.
 - „dalej” bez zmian (bez przeglądu). Odrzucone: „dalej” uruchamia skill (droższy każdy start).
 - (założenie) Praktyka w formularzu „Szybki start sesji” z wyborem „Proponuj”.
+
+## 2026-12-20 – Polskie nazwy skilli; mniej powtórzeń ze skilli (przegląd skilli, pkt 5–7)
+- Wybór użytkownika: skille z nazwą tylko angielską dostają polską: `one-by-one` → `po-kolei`, `terminal-walkthrough` → `w-terminalu`, `user-roleplay` → `persony`, `drawing-board` → `brief-makiet`. `post-mortem` zostaje (słowo używane też po polsku; zmiana na `przeglad-sesji` cofnięta na prośbę użytkownika). Opis każdego skilla podaje dawną nazwę, żeby stare słowa dalej go włączały.
+- `po-kolei` i `post-mortem` mówią do agenta („użytkownik”), nie w pierwszej osobie, jak reszta skilli. Folder wyników `.post-mortem/` bez zmian.
+- (założenie) Identyfikatory praktyk w `formularz/katalog.js` (`one-by-one`, `terminal-walkthrough`, `user-roleplay`, `drawing-board`) zostają – formularz zapisuje wybory pod nimi w pamięci przeglądarki; zmieniają się tylko nazwy skilli w praktykach i teksty. Wpisy wyżej w tym pliku zostają ze starymi nazwami (historia).
+- `/w-terminalu` w „Zaproponuj w porę” (pełne zasady i wzór): gdy zmianę w systemie poza projektem (pakiety, usługi, sprzątanie dysku) użytkownik musi uruchomić sam, np. przez `sudo`. Pytanie literami zamiast karty zostaje (celowe w terminalu).
+- Powtórzenia: ze skilli usunięte zdania, które powtarzają zasadę „Tokeny” (`testy-najpierw`: testy jednego obszaru, całość przed commitem; `ocena-projektu`: `grep -n` i fragmenty); w `naprawa` zdanie o drugiej nieudanej próbie zostaje (skill działa też w projektach spoza wzoru), ale z treścią jak w zasadzie („1–2 inne podejścia”). (założenie) Powtórzeń między pełnymi zasadami a wzorem nie ruszam – temat zamknięty 2026-11-29 i 2026-12-15.

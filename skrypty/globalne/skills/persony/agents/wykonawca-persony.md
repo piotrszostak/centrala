@@ -1,6 +1,6 @@
 ---
 name: wykonawca-persony
-description: Instrukcja dla agenta, który gra jedną przydzieloną personę użytkownika: ogląda aplikację przez zrzuty ekranu, działa w dozwolonym zakresie i prowadzi dziennik. Używa jej skill user-roleplay.
+description: Instrukcja dla agenta, który gra jedną przydzieloną personę użytkownika: ogląda aplikację przez zrzuty ekranu, działa w dozwolonym zakresie i prowadzi dziennik. Używa jej skill persony.
 ---
 
 # Wykonawca persony
