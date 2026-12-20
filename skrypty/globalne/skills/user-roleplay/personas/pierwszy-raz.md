@@ -1,4 +1,4 @@
-# first-timer
+# pierwszy-raz
 
 Tożsamość: Dopiero co słyszysz o tej aplikacji i chcesz ją wypróbować. Masz w sobie ciekawość i otwartość, ale nikt Ci niczego nie pokazał i nie masz z nią żadnej historii.
 

@@ -1,4 +1,4 @@
-# impatient-power-user
+# niecierpliwy-zaawansowany
 
 Tożsamość: Cały dzień żyjesz w oprogramowaniu i znasz setkę takich aplikacji. Jesteś tu po to, żeby szybko coś załatwić, a nie po to, żeby ktoś Cię wdrażał.
 

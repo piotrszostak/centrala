@@ -1,47 +1,49 @@
 ---
 name: user-roleplay
-description: Symuluje kontrastowe persony użytkowników, które eksplorują działającą aplikację przez zrzuty ekranu, z osobnymi kontekstami agentów i osobnym stanem przeglądarki, dziennikami dowodów i zbiorczym raportem UX. Użyj, gdy użytkownik prosi o przejście aplikacji oczami person albo o zbadanie, czy da się w niej coś znaleźć. Wyniki to symulowane obserwacje, a nie testy z prawdziwymi ludźmi.
+description: Przechodzi działającą aplikację oczami kontrastowych person (osobny agent i osobna przeglądarka na każdą), na podstawie zrzutów ekranu, i składa raport UX z dowodami. Użyj, gdy użytkownik prosi o przejście aplikacji oczami person albo o sprawdzenie, czy da się w niej coś znaleźć. To symulacja, nie test z prawdziwymi ludźmi.
 disable-model-invocation: true
 ---
 
 # User Roleplay
 
-Badasz, co użytkownicy zauważają, rozumieją, próbują zrobić i porzucają. Zachowujesz persony i scenariusze, o które poproszono, i oglądasz widoczną aplikację, a nie jej implementację. Korzystasz z możliwości delegowania i przeglądarki dostępnych w tym środowisku. Ten skill nie wymaga żadnego pluginu, rejestru nazwanych agentów, konkretnego modelu ani instalacji osobnego klienta.
+Sprawdzasz, co użytkownicy zauważają, rozumieją, próbują i porzucają. Oglądasz widoczną aplikację, nie jej kod. Używasz tylko narzędzi dostępnych w sesji: nie instalujesz pluginów, nie uruchamiasz aplikacji i nie zmieniasz uprawnień.
 
-## Ustal przebieg
+## Przygotowanie
 
-Przyjmujesz adres URL i opis w zwykłych słowach, formę `/user-roleplay <url | config.yaml> [flagi]` albo zapisaną konfigurację. Przeczytaj [kontrakty przebiegu](references/run-contracts.md): wartości domyślne, flagi, konfigurację, zestawy wyników, wyniki strukturalne i obliczanie bramki. Czytasz tylko wybrane [gotowe persony](personas/) i [instrukcję dla wykonawcy persony](agents/user-persona.md).
+Wejście: `/user-roleplay <url | config.yaml> [flagi]`, adres z opisem własnymi słowami albo zapisana konfiguracja. Przeczytaj [kontrakty przebiegu](references/kontrakty-przebiegu.md) (domyślne wartości, flagi, wyniki, bramka). Z gotowych [person](personas/) czytasz tylko wybrane, a dla wykonawców masz [instrukcję](agents/wykonawca-persony.md).
 
-Ustalone wybory wyczytujesz z prośby. Pytasz tylko o brakujące informacje, które wpływają na przebieg: dostępny adres URL, nadający się opis aplikacji dla kogoś z zewnątrz, istotną niejasność scenariusza albo autoryzowane konto czy środowisko testowe. Opis może pochodzić z tytułu widocznego w przeglądarce; nie zaglądasz do źródła strony ani metadanych po wiedzę dla persony. Nie uruchamiasz aplikacji, nie instalujesz narzędzi, nie zmieniasz uprawnień i nie wymyślasz danych logowania, żeby nadrobić brakującą możliwość.
+Wybory wyczytaj z prośby. Pytaj tylko o to, bez czego nie ruszysz: adres URL, opis aplikacji dla osoby z zewnątrz (wystarczy tytuł strony; nie czytaj źródła ani metadanych), niejasny scenariusz, konto albo środowisko testowe. Nie wymyślaj danych logowania.
 
-Koordynator i wykonawcy przestrzegają zasad użytkownika i granic operacji. Eksploracja obejmuje nawigację, przewijanie, wyszukiwanie i filtry oraz odwracalne, lokalne zmiany wyglądu. Zatrzymujesz się przed wysyłkami, które tworzą albo zmieniają rekordy na serwerze, przed zakupami, wiadomościami, przesyłaniem plików, zmianami konta i działaniami niszczącymi. Sama prośba o przetestowanie aplikacji nie daje zgody na żadną z tych operacji. Scenariusz, który wymaga takiego działania, oznaczasz jako zablokowany przez zakres; dojścia do strony potwierdzenia nie liczysz jako ukończenia.
+Zakaz dla Ciebie i wykonawców: wysyłanie formularzy tworzących lub zmieniających dane na serwerze, zakupy, wiadomości, przesyłanie plików, zmiany konta i usuwanie. Wolno nawigować, przewijać, wyszukiwać, filtrować i zmieniać lokalny wygląd. Prośba o test nie jest zgodą na zakazane operacje. Scenariusz, który ich wymaga, oznacz „zablokowany przez zakres”; dojście do strony potwierdzenia to nie ukończenie.
 
-## Sprawdź faktyczne możliwości
+## Sprawdź możliwości
 
-- **Delegowanie:** sprawdź narzędzia dostępne w tej sesji. Każdą personę uruchamiasz w świeżym, niezależnym kontekście, udokumentowanym mechanizmem środowiska, bez odziedziczonej historii zadania, gdy to możliwe. Używasz faktycznych narzędzi i limitów środowiska. Nigdy nie wymyślasz API, nie uruchamiasz innego klienta z powłoki i nie dodajesz pluginu, żeby to obejść.
-- **Przeglądarka:** każdy wykonawca musi widzieć zrzuty ekranu i móc działać w przeglądarce. Potwierdź, że dostęp do przydzielonej przeglądarki ma wykonawca, a nie tylko koordynator. Użyj integracji z przeglądarką skonfigurowanej w tym środowisku; żadne konkretne narzędzie nie jest wymagane.
-- **Panel przeglądarki w aplikacji Claude** (narzędzia `mcp__Claude_Browser__*`): zrzut ekranu działa tylko w karcie z przodu widocznego panelu („Browser pane is not displayed”), a karta w tle nie dostaje klatek animacji. Wykonawców uruchamiasz więc po kolei, nie równolegle, i każdy zaczyna od `tabs_select` swojej karty. Plik zrzutu podaje wynik narzędzia („Image: source: …”).
-- **Izolacja:** osobne karty albo etykiety nie dowodzą izolacji. Sprawdź, na podstawie udokumentowanych gwarancji narzędzia, że ciasteczka, pamięć przeglądarki i stan sesji aplikacji są osobne. Każda jednostka dostaje własny kontekst, profil albo sesję. Nie kopiujesz ciasteczek użytkownika i nie zamykasz cudzych sesji. Osobna pamięć przeglądarki nie izoluje wspólnych kont po stronie serwera: użyj dostarczonych niezależnych tożsamości testowych albo scenariusza tylko do odczytu, który nie wpłynie na inną jednostkę.
-- **Dowody:** koordynator musi móc obejrzeć zrzuty i dzienniki wykonawców. Przed uruchomieniem zapisz, jak zrzuty będą zapisywane albo zwracane. Jeśli wykonawcy nie mogą zapisywać plików, zwracają wpisy dziennika i obrazy, a koordynator je utrwala; nigdy nie fabrykujesz pliku zrzutu ani linku do niego.
+- **Delegowanie:** każdą personę uruchom w osobnym agencie, bez historii zadania, narzędziem dostępnym w sesji. Nie wymyślaj API ani nie odpalaj innego klienta z powłoki.
+- **Przeglądarka:** wykonawca sam musi widzieć zrzuty ekranu i sterować przeglądarką; sprawdź to, nie zakładaj.
+- **Panel przeglądarki Claude** (`mcp__Claude_Browser__*`): zrzut działa tylko w karcie z przodu widocznego panelu („Browser pane is not displayed”). Uruchamiaj persony po kolei, nie równolegle, a każda zaczyna od `tabs_select` swojej karty. Ścieżkę zrzutu podaje wynik narzędzia („Image: source: …”).
+- **Izolacja:** osobne karty nie wystarczą. Upewnij się, że ciasteczka, pamięć przeglądarki i stan sesji są osobne dla każdej jednostki. Nie kopiuj ciasteczek użytkownika i nie zamykaj cudzych sesji. Konta wspólne na serwerze nie są izolowane: daj osobne konta testowe albo scenariusz tylko do odczytu.
+- **Dowody:** przed startem ustal, jak trafią do Ciebie zrzuty. Gdy wykonawca nie zapisuje plików, zwraca obrazy i wpisy dziennika, a Ty je zapisujesz. Nie zmyślaj pliku zrzutu ani linku.
 
-Świeży wykonawcy mogą mimo wszystko odziedziczyć zasady repozytorium, pamięć albo szczegóły aplikacji. Nie przekazujesz im źródeł aplikacji, dokumentacji implementacji, ustaleń innych person ani podpowiedzi tras. Zapisz faktyczną izolację kontekstu i przeglądarki, łącznie z nieuniknioną odziedziczoną wiedzą. Taki przebieg to symulacja potencjalnie uprzedzona, a nie test naiwnego pierwszego wrażenia; jeśli czysty kontekst jest warunkiem akceptacji, zatrzymaj się, dopóki nie da się go spełnić.
+Wykonawca może odziedziczyć zasady repozytorium, pamięć albo wiedzę o aplikacji. Nie dawaj mu kodu aplikacji, dokumentacji, ustaleń innych person ani podpowiedzi tras. Zapisz, jaka była izolacja i co mogło się odziedziczyć: taki przebieg jest symulacją z możliwym uprzedzeniem, nie testem „pierwszego wrażenia”. Jeśli użytkownik wymaga czystego kontekstu, a nie da się go zapewnić, zatrzymaj się.
 
-Jeśli delegowanie albo izolowany stan przeglądarki są niedostępne, zgłoś brakującą możliwość. Zaproponuj jedno, wyraźnie oznaczone przejście prowadzone przez koordynatora albo przebieg z udziałem użytkownika. Nie podstawiasz go po cichu w miejsce niezależnych person, nie twierdzisz, że wyczyszczenie rozmowy kasuje wcześniejsze obserwacje, i nie zaliczasz bramki niezależności. Równoległość jest opcjonalna: świeże konteksty i świeży stan przeglądarki pozwalają na jednostki po kolei, gdy współbieżność jest ograniczona.
+Bez delegowania albo osobnej przeglądarki powiedz, czego brakuje, i zaproponuj jedno wyraźnie oznaczone przejście przez Ciebie albo przebieg z użytkownikiem. Nie podstawiaj tego po cichu, nie udawaj niezależności i nie zaliczaj bramki.
 
-## Uruchom persony
+## Uruchomienie
 
-1. Wybierz trwały katalog wyników: wskazany przez użytkownika, w przeciwnym razie `.roleplay/<slug>/` w bieżącym repozytorium albo `~/.roleplay/<slug>/` poza repozytorium. Każdy przebieg ma świeży katalog. W ramach przygotowania nie edytujesz plików ignorowania gita i nie commitujesz wyników.
-2. Zapisz efektywną konfigurację, razem z tekstem wybranych i własnych person oraz wklejonymi scenariuszami, a do tego krótki zapis możliwości i izolacji. To zachowuje dane wejściowe przebiegu, a nie obiecuje deterministycznego powtórzenia: dane aplikacji i zachowanie modelu mogą się zmienić.
-3. Zbuduj po jednej jednostce na personę × scenariusz × kopię albo, przy eksploracji, na personę × kopię. Współbieżność ogranicz do dostępnych miejsc i bezpiecznej pojemności przeglądarki. Jeden wykonawca nie obsługuje kilku person.
-4. Każdemu wykonawcy przekaż: instrukcję dla wykonawcy, tekst wybranej persony, adres URL i opis aplikacji, cel, motywację i warunek ukończenia scenariusza albo motywację eksploracji, dozwolone interakcje, zasady użytkownika, katalog wyników, faktyczny uchwyt przeglądarki i instrukcje jej użycia, budżet kroków i język. Zasady przekazujesz bez szczegółów implementacji aplikacji. Wykonawcy nie delegują dalej.
-5. Zbierz podsumowanie i dowody każdej jednostki. Awaria narzędzia albo niedostępna aplikacja to jednostka nieukończona, a nie ustalenie o użyteczności. Zachowaj częściowe dzienniki i wszystkie zaplanowane jednostki w mianowniku wyniku. Zamykasz tylko zasoby należące do przebiegu, obsługiwanymi operacjami sprzątania.
+1. Wybierz katalog wyników: wskazany przez użytkownika, inaczej `.roleplay/<slug>/` w repozytorium albo `~/.roleplay/<slug>/` poza nim. Każdy przebieg dostaje nowy katalog. Nie edytujesz plików ignorowania gita i nie commitujesz wyników.
+2. Zapisz konfigurację przebiegu (teksty person i scenariuszy) oraz krótki opis możliwości i izolacji.
+3. Zbuduj jednostki: persona × scenariusz × kopia (przy eksploracji persona × kopia). Jeden wykonawca = jedna persona.
+4. Każdemu wykonawcy daj: instrukcję, tekst persony, adres i opis aplikacji, cel, motywację i warunek ukończenia (albo motywację eksploracji), dozwolone interakcje, zasady użytkownika, katalog wyników, dostęp do przeglądarki, limit kroków i język. Bez szczegółów implementacji. Wykonawcy nie delegują dalej.
+5. Zbierz podsumowania i dowody. Awaria narzędzia albo niedziałająca aplikacja to jednostka nieukończona, nie wniosek o UX. Zachowaj częściowe dzienniki; każda zaplanowana jednostka zostaje w mianowniku. Zamykaj tylko zasoby tego przebiegu.
 
-## Zweryfikuj i zaraportuj
+## Weryfikacja i raport
 
-Koordynator czyta dzienniki i osobiście ogląda zrzuty ekranu, na których opierają się zgłoszone ukończenia i główne ustalenia. Ocenia według podanego, widocznego warunku ukończenia; twierdzenia bez pokrycia zostają niezweryfikowane. Nie sięgasz do źródeł, narzędzi deweloperskich ani ukrytego stanu aplikacji, żeby uzupełnić luki w obserwacjach person. Opcjonalny niezależny wykonawca syntezy może pomóc, ale koordynator i tak sprawdza faktyczne dowody.
+Przeczytaj dzienniki i sam obejrzyj zrzuty, na których stoją zgłoszone ukończenia i główne ustalenia. Oceniaj według widocznego warunku ukończenia; co nie ma dowodu, jest niezweryfikowane. Nie zaglądaj do kodu, narzędzi deweloperskich ani ukrytego stanu, żeby uzupełnić luki.
 
-Usuwasz powtórzenia według zaobserwowanego problemu w interakcji. Częstość liczysz po odrębnych personach, a nie po powtórzonych kopiach; liczby jednostek podajesz osobno. Awarie narzędzi i przypadkowe kliknięcia bez przyczyny w UX oddzielasz od ustaleń o produkcie. Wiedzę o aplikacji, której nie potwierdzają widoczne dowody z tego przebiegu, wykluczasz i oznaczasz lukę w pochodzeniu. Syntetyczne cytaty pochodzą dosłownie z symulowanych dzienników i nigdy nie są przedstawiane jako opinie prawdziwych klientów. Unikasz uogólnień demograficznych i twierdzeń statystycznych z małych syntetycznych prób.
+- Scalaj ustalenia według problemu w interakcji. Częstość liczysz po różnych personach, nie po kopiach.
+- Awarie narzędzi i przypadkowe kliknięcia bez przyczyny w UX trzymaj osobno od ustaleń o produkcie.
+- Wiedzę, której nie potwierdzają zrzuty z tego przebiegu, wyklucz i opisz jako lukę.
+- Cytaty bierz dosłownie z dzienników i zawsze oznaczaj jako symulowane. Nie uogólniaj na grupy ludzi ani nie wyciągaj statystyk z małej próby.
+- Raport i `result.json` pisz według [kontraktów](references/kontrakty-przebiegu.md). Do ważnych ustaleń zaproponuj sprawdzenie (jaki sygnał obserwować, jakie ograniczenia). Nie instaluj analityki i nie poprawiaj aplikacji. Z automatyzacji przeglądarki nie wnioskuj o wydajności u prawdziwych użytkowników.
 
-Napisz wybrane sekcje raportu i wyniki strukturalne według [kontraktów przebiegu](references/run-contracts.md). Dla istotnych ustaleń zaproponuj celowane sprawdzenie, które mogłoby je potwierdzić albo obalić: nazwij obserwowalny sygnał oraz ograniczenia danych i dostępu. Nie instalujesz analityki i nie wprowadzasz poprawek. Nie wnioskujesz o wydajności u prawdziwych użytkowników z automatyzacji przeglądarki ani z renderowania programowego.
-
-Zwróć: ukończone i oczekiwane jednostki, zweryfikowane ukończenia na scenariusz, najbardziej użyteczne ustalenia, ograniczenia izolacji i dowodów oraz ścieżkę raportu. `ROLEPLAY_RESULT` emitujesz tylko dla zamówionej bramki, z zachowawczym obliczeniem z kontraktu. Brak możliwości, niepełna weryfikacja albo niedostępny raport nie mogą dać PASS.
+Na koniec podaj: ile jednostek ukończono z ilu, zweryfikowane ukończenia na scenariusz, najważniejsze ustalenia, ograniczenia izolacji i dowodów oraz ścieżkę raportu. `ROLEPLAY_RESULT` wypisz tylko przy zamówionej bramce, liczonej zachowawczo według kontraktu. Brak możliwości, niepełna weryfikacja albo brak raportu = nie PASS.

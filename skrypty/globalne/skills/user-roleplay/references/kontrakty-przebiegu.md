@@ -6,16 +6,16 @@ Przeczytaj przed ustaleniem przebiegu i przed syntezą. To kształt danych (zwyk
 
 Flagi: `--personas=<lista>|all`, `--count`, `--explore` albo `--scenario=<plik.yaml>`, `--pitch="…"`, `--output=ux-report|quick-pulse|gate`, `--steps`, `--lang`. Pierwszeństwo: prośba użytkownika > konfiguracja > domyślne. Nieznaną flagę albo pole, które zmienia przebieg, wyjaśniasz pytaniem, nie pomijasz.
 
-Domyślnie: persony first-timer, impatient-power-user, cautious-senior (`all` – wszystkie sześć), 1 kopia, eksploracja (gdy nie ma scenariuszy), 40 kroków na eksplorację i 30 na scenariusz, wynik ux-report, język rozmowy. Motywacja eksploracji: ktoś polecił tę aplikację; sprawdź, co robi i czy pasuje do tej persony.
+Domyślnie: persony pierwszy-raz, niecierpliwy-zaawansowany, ostrozny-senior (`all` – wszystkie sześć), 1 kopia, eksploracja (gdy nie ma scenariuszy), 40 kroków na eksplorację i 30 na scenariusz, wynik ux-report, język rozmowy. Motywacja eksploracji: ktoś polecił tę aplikację; sprawdź, co robi i czy pasuje do tej persony.
 
 Jednostki = persony × kopie × scenariusze (przy eksploracji: persony × kopie). Najwyżej 50; powyżej 10 pytasz o zgodę na koszt, chyba że użytkownik zamówił tyle wprost. Nazwy person i identyfikatory scenariuszy są unikalne.
 
 ```yaml
 target: {type: url, url: http://localhost:4321, pitch: Dokumentacja komponentów UI.}
 personas:
-  use: [first-timer, cautious-senior]
+  use: [pierwszy-raz, ostrozny-senior]
   custom:            # własna persona: te same sekcje co gotowe
-    - name: rushed-parent
+    - name: zabiegany-rodzic
       spec: "Tożsamość… ## Przeglądanie ## Znajomość konwencji ## Decyzje ## Frustracja ## Cel emocjonalny"
 explore: {motivation: "…"}   # albo scenarios: (nie oba)
 scenarios:
@@ -73,7 +73,7 @@ Etykiety generujesz sam (bez `/` i `..` z nazw użytkownika). W plikach nie ma h
 ```json
 {"finished": 3, "expected": 3, "perScenario": {"find-button-docs": {"total": 3, "verified": 2}},
  "completionRate": 0.67, "gate": null, "report": "report.md",
- "verified": [{"label": "u01-first-timer", "scenario": "find-button-docs", "claimed": true, "verified": true, "note": "zrzut 12 obejrzany"}],
+ "verified": [{"label": "u01-pierwszy-raz", "scenario": "find-button-docs", "claimed": true, "verified": true, "note": "zrzut 12 obejrzany"}],
  "blockers": [], "topFindings": ["…"],
  "verificationPlan": [{"finding": "…", "check": "…", "expected_signal": "…"}],
  "limitations": ["…"]}

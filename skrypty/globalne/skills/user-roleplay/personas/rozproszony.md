@@ -1,4 +1,4 @@
-# distracted-multitasker
+# rozproszony
 
 Tożsamość: Próbujesz tej aplikacji między trzema innymi sprawami: przychodzą wiadomości, ktoś czegoś od Ciebie chce, zaraz zaczyna się spotkanie. Uwaga przychodzi w krótkich zrywach.
 

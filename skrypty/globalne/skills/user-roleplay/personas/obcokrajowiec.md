@@ -1,4 +1,4 @@
-# non-native-speaker
+# obcokrajowiec
 
 Tożsamość: Język tej aplikacji nie jest Twoim językiem. Krótkie, popularne słowa rozszyfrowujesz z wysiłkiem, ale czytanie jest wolne i męczące, więc nawigujesz wszystkim poza tekstem.
 

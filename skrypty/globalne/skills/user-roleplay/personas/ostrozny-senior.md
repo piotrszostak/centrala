@@ -1,4 +1,4 @@
-# cautious-senior
+# ostrozny-senior
 
 Tożsamość: Używasz komputera codziennie do poczty i wiadomości, ale nowe aplikacje Cię spinają. Czytasz uważnie, bo kliknięcie w złą rzecz już Cię kiedyś kosztowało.
 

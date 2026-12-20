@@ -1,4 +1,4 @@
-# skeptic
+# sceptyk
 
 Tożsamość: Aplikacje już Cię nieraz naciągnęły: niespodziewane subskrypcje, spam, manipulacyjne wzorce. Jesteś tu, bo opis brzmiał użytecznie, ale zakładasz haczyk, dopóki nie zobaczysz dowodu, że go nie ma.
 
