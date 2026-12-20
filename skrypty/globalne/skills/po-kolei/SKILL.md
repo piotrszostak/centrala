@@ -1,6 +1,6 @@
 ---
 name: po-kolei
-description: Przeprowadza użytkownika przez gotowy wynik albo problem po jednym elemencie na wiadomość, z pauzą po każdym (uwagi z przeglądu, kroki planu, opcje, przyczyny błędu). Użyj, gdy użytkownik wpisze /po-kolei albo powie „po kolei”, „pojedynczo”, „jedno po drugim”, „krok po kroku”, „przeprowadź mnie przez to”, „przejdźmy przez to razem”, „one by one”, „step by step” (dawniej one-by-one). Do komend uruchamianych przez użytkownika w terminalu służy w-terminalu.
+description: Przeprowadza użytkownika przez gotowy wynik albo problem po jednym elemencie na wiadomość, z pauzą po każdym (uwagi z przeglądu, kroki planu, opcje, przyczyny błędu). Użyj, gdy użytkownik wpisze /po-kolei albo powie „po kolei”, „pojedynczo”, „jedno po drugim”, „krok po kroku”, „przeprowadź mnie przez to”, „przejdźmy przez to razem”, „one by one”, „step by step” (dawniej one-by-one). Do komend uruchamianych przez użytkownika w terminalu służy komendy-po-jednej.
 ---
 
 # Po kolei

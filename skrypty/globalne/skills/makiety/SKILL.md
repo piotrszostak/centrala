@@ -1,6 +1,6 @@
 ---
-name: brief-makiet
-description: Pisze brief do wklejenia agentowi projektującemu makiety (np. Claude Design) – dla interfejsu, którego jeszcze nie ma, albo dla zagraconego prototypu. Użyj przy „prompt dla Claude Design”, „brief do makiet”, „makiety UI”. Przy przeprojektowaniu najpierw spisuje wszystkie funkcje, żeby żadna nie zniknęła po cichu. Dawniej drawing-board.
+name: makiety
+description: Pisze brief do wklejenia agentowi projektującemu makiety (np. Claude Design) – dla interfejsu, którego jeszcze nie ma, albo dla zagraconego prototypu. Użyj przy „prompt dla Claude Design”, „brief do makiet”, „makiety UI”. Przy przeprojektowaniu najpierw spisuje wszystkie funkcje, żeby żadna nie zniknęła po cichu. Sam nie rysuje: makiety powstają w tamtym narzędziu. Dawniej drawing-board (i brief-makiet).
 disable-model-invocation: true
 ---
 
