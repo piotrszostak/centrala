@@ -1021,3 +1021,8 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - (założenie) Koniec wejścia (bez terminala) = „później”: nic nie naniesione, propozycja zostaje.
 - Narzędzia języka na poziomie 4 idą do `.claude/kontener/Containerfile` (zapisywalny, obraz przebudowuje się po zmianie sumy); krok „kontener narzędzi” w `/nowy-projekt` bez karty, `./zbuduj` zostaje zaślepką.
 - Nowa zasada wzoru jest w grupie „Zawsze” katalogu formularza, nie w „Izolacji”: formularz na poziomach innych niż izolacja przenosi zasady o granicach pracy do wyłączonych, a ta dotyczy właśnie poziomu 4.
+
+## 2026-12-20 – Zdanie o plikach bramki na wszystkich poziomach
+
+- Zdanie o `zbuduj`, `narzedzia/`, `.githooks/` („pliki projektu, zmieniasz Edit/Write po zgodzie”) wydzielone z linii o blokadach w osobny punkt wzoru w grupie „Zawsze” katalogu formularza. Powód: linia o blokadach jest w grupie „Izolacja”, więc na poziomach 2–4 formularz ją wyłączał, a decyzja z 2026-12-17 chciała tego zdania wszędzie.
+- (założenie) „Bash ich nie zmieni” zastąpione poleceniem „nie Bashem”: na poziomach 2–3 nie ma sandboxa, więc to nie byłaby prawda. Dopisek „wyjątek: poziom kontenera, niżej” wiąże zdanie z następnym punktem.

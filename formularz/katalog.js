@@ -230,6 +230,7 @@ window.CENTRALA_CATALOG = {
     "rules": [
       "praca z kodem/dopóki ten projekt wyżej nie jest uzupełniony",
       "praca z kodem/blokada gita zatrzymuje push kasowanie zmian i historii",
+      "granice pracy/zbuduj narzedzia i githooks np sprawdzane i sprawdzenie",
       "granice pracy/na poziomie kontenera claude poziom to kontener sesja"
     ]
   },
