@@ -1026,3 +1026,13 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 
 - Zdanie o `zbuduj`, `narzedzia/`, `.githooks/` („pliki projektu, zmieniasz Edit/Write po zgodzie”) wydzielone z linii o blokadach w osobny punkt wzoru w grupie „Zawsze” katalogu formularza. Powód: linia o blokadach jest w grupie „Izolacja”, więc na poziomach 2–4 formularz ją wyłączał, a decyzja z 2026-12-17 chciała tego zdania wszędzie.
 - (założenie) „Bash ich nie zmieni” zastąpione poleceniem „nie Bashem”: na poziomach 2–3 nie ma sandboxa, więc to nie byłaby prawda. Dopisek „wyjątek: poziom kontenera, niżej” wiąże zdanie z następnym punktem.
+
+## 2026-12-20 – Nanoszenie propozycji z kontenera: poprawki z przeglądu ultra
+
+- Skrypt `claude-w-kontenerze` pokazuje różnicę i nanosi z prywatnej kopii propozycji (`mktemp -d`, `cp -RP`). Powód: kontener tego samego projektu mógł w czasie pytania podmienić plik już po pokazaniu różnicy.
+- Cel w projekcie bez dowiązań po drodze (`zbuduj`, `narzedzia/…`), sprawdzany przy liczeniu i jeszcze raz tuż przed zapisem; `cp --remove-destination`. Powód: brakujące `zbuduj` albo `narzedzia/` kontener mógł utworzyć jako dowiązanie poza projekt, a `cp` i `chmod` poszłyby za nim.
+- Przyjmowane tylko pliki tekstowe: poprawne UTF-8, bez znaków sterujących poza tabulatorem i końcem linii (także C1), nazwy z `[A-Za-z0-9._+/-]`; pominięte nazwy wypisane przez `%q`. Powód: powrót karetki i sekwencje ESC mogły ukryć w różnicy linie, które użytkownik zatwierdza.
+- Pytanie tylko w terminalu (`-t 0` i `-t 2`); bez terminala jedna linia „zapytam przy uruchomieniu w terminalu”, propozycja zostaje, wejście idzie nietknięte do kontenera. Zastępuje założenie „koniec wejścia = później” w zakresie wejścia z potoku. Odrzucone: czytanie odpowiedzi z `/dev/tty` – skrypt uruchomiony w tle z terminalem i tak by zawisł.
+- (założenie) Testy podają odpowiedź przez `script` (util-linux), który daje skryptowi terminal.
+- Instrukcje: `/nowy-projekt` – `SPRAWDZENIE` na poziomie `kontener` to zwykłe komendy, nie `./zbuduj sprawdz`; `/aktualizuj-projekt` i `formularz/START.md` – zmiany `zbuduj`, `narzedzia/`, `.githooks/` na poziomie `kontener` przez `.claude/kontener/do-naniesienia/`; START nie dopisuje już własnej linii o kontenerze, bo mówi to zasada wzoru.
+- Zostawione: brakujące `zbuduj` kontener może utworzyć jako własny plik, który bramka uruchomi potem na komputerze (to było przed tą zmianą; projekty z centrali mają zaślepkę, więc dotyczy tylko projektów zabezpieczonych bez niej).

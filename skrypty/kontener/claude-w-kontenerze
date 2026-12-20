@@ -52,38 +52,69 @@ fi
 # ich nowe wersje w .claude/kontener/do-naniesienia/ (ścieżki jak w projekcie). Tu, na komputerze,
 # pokazujemy różnicę i pytamy. Przyjmujemy tylko zwykłe pliki z listy poniżej: resztę (ustawienia,
 # hooki Claude Code, ten skrypt, dowiązania) pomijamy, bo propozycję pisał Claude bez pytań o zgodę.
+# Pokazujemy i nanosimy prywatną kopię: kontener tego projektu może w tym czasie działać i zmieniać folder.
+
+# Cel w projekcie bez dowiązań po drodze: brakujące zbuduj albo narzedzia/ kontener mógł utworzyć jako
+# dowiązanie poza projekt, a cp i chmod poszłyby za nim.
+cel_bez_dowiazan() {
+  local czesc="$PROJEKT" s
+  local IFS=/
+  for s in $1; do
+    czesc="$czesc/$s"
+    [ ! -L "$czesc" ] || return 1
+  done
+  [ ! -e "$czesc" ] || [ -f "$czesc" ]
+}
+
+# Tylko tekst, który terminal pokaże tak, jak jest: poprawne UTF-8 bez znaków sterujących poza tabulatorem
+# i końcem linii. Powrót karetki albo sekwencja ESC mogłyby ukryć linie zatwierdzane w różnicy.
+czysty_tekst() {
+  [ "$(LC_ALL=C tr -d '\011\012\040-\176\200-\377' < "$1" | wc -c)" -eq 0 ] &&
+    iconv -f UTF-8 -t UTF-8 "$1" > /dev/null 2>&1 &&
+    ! LC_ALL=C grep -qa $'\xc2[\x80-\x9f]' "$1"
+}
+
 nanies_propozycje() {
-  local prop="$PROJEKT/.claude/kontener/do-naniesienia" p odp
-  local -a dobre=() zle=()
+  local prop="$PROJEKT/.claude/kontener/do-naniesienia" p odp kopia
+  local -a dobre=() zle=() naniesione=()
   [ -e "$prop" ] || [ -L "$prop" ] || return 0
   if [ -L "$prop" ] || [ -L "$PROJEKT/.claude/kontener" ] || [ -L "$PROJEKT/.claude" ] || [ ! -d "$prop" ]; then
     echo "Uwaga: .claude/kontener/do-naniesienia (albo folder nad nim) to dowiązanie albo nie folder – niczego z niego nie nanoszę. Usuń go i poproś Claude'a o propozycję od nowa." >&2
     return 0
   fi
+  [ -n "$(find "$prop" -mindepth 1 ! -type d -print -quit)" ] || return 0
+  if [ ! -t 0 ] || [ ! -t 2 ]; then
+    echo "Czeka propozycja zmian bramki i narzędzi (.claude/kontener/do-naniesienia); bez terminala nie pytam – zapytam przy uruchomieniu w terminalu." >&2
+    return 0
+  fi
+  kopia=$(mktemp -d)
+  # -P: dowiązania kopiujemy jako dowiązania (odrzucane niżej), nie treść, na którą wskazują.
+  cp -RP "$prop/." "$kopia/"
   while IFS= read -r -d '' p; do
-    p="${p#"$prop"/}"
-    if [ -f "$prop/$p" ] && [ ! -L "$prop/$p" ] && case "$p" in zbuduj | narzedzia/* | .githooks/*) true ;; *) false ;; esac; then
+    p="${p#"$kopia"/}"
+    if [ -f "$kopia/$p" ] && [ ! -L "$kopia/$p" ] &&
+      case "$p" in zbuduj | narzedzia/* | .githooks/*) true ;; *) false ;; esac &&
+      [[ $p =~ ^[A-Za-z0-9._+/-]+$ ]] && czysty_tekst "$kopia/$p" && cel_bez_dowiazan "$p"; then
       dobre+=("$p")
     else
       zle+=("$p")
     fi
-  done < <(find "$prop" -mindepth 1 ! -type d -print0 | sort -z)
-  [ ${#dobre[@]} -gt 0 ] || [ ${#zle[@]} -gt 0 ] || return 0
+  done < <(find "$kopia" -mindepth 1 ! -type d -print0 | sort -z)
 
   echo "Claude zaproponował w kontenerze zmiany plików, których tam nie może zmienić (.claude/kontener/do-naniesienia):" >&2
   if [ ${#zle[@]} -gt 0 ]; then
-    echo "Pomijam (tylko zbuduj, narzedzia/ i .githooks/, zwykłe pliki):" >&2
-    printf '  %s\n' "${zle[@]}" >&2
+    echo "Pomijam (tylko zbuduj, narzedzia/ i .githooks/; zwykłe pliki tekstowe bez znaków sterujących, bez dowiązań w projekcie):" >&2
+    printf '  %q\n' "${zle[@]}" >&2
   fi
   for p in "${dobre[@]}"; do
     if [ -e "$PROJEKT/$p" ]; then
-      diff -u --color=auto --label "obecny $p" --label "nowy $p" "$PROJEKT/$p" "$prop/$p" >&2 || true
+      diff -u --color=auto --label "obecny $p" --label "nowy $p" "$PROJEKT/$p" "$kopia/$p" >&2 || true
     else
-      diff -u --color=auto --label "(nie ma)" --label "nowy plik $p" /dev/null "$prop/$p" >&2 || true
+      diff -u --color=auto --label "(nie ma)" --label "nowy plik $p" /dev/null "$kopia/$p" >&2 || true
     fi
   done
   if [ ${#dobre[@]} -eq 0 ]; then
-    rm -rf "$prop"
+    rm -rf "$prop" "$kopia"
     echo "Nie ma nic do naniesienia; propozycję usunąłem." >&2
     return 0
   fi
@@ -93,18 +124,25 @@ nanies_propozycje() {
     case "${odp//[[:space:]]/}" in
       t | T)
         for p in "${dobre[@]}"; do
+          # Jeszcze raz tuż przed zapisem: kontener mógł w czasie pytania podłożyć dowiązanie.
+          if ! cel_bez_dowiazan "$p"; then
+            echo "Pomijam $p: w projekcie pojawiło się dowiązanie na jego drodze." >&2
+            continue
+          fi
           mkdir -p "$(dirname "$PROJEKT/$p")"
-          cp "$prop/$p" "$PROJEKT/$p"
+          cp --remove-destination "$kopia/$p" "$PROJEKT/$p"
           case "$p" in zbuduj | .githooks/*) chmod +x "$PROJEKT/$p" ;; esac
+          naniesione+=("$p")
         done
-        rm -rf "$prop"
-        echo "Naniesione: ${dobre[*]}. Commit zrobi Claude w sesji (przez bramkę)." >&2
+        rm -rf "$prop" "$kopia"
+        echo "Naniesione: ${naniesione[*]:-nic}. Commit zrobi Claude w sesji (przez bramkę)." >&2
         return 0 ;;
       n | N)
-        rm -rf "$prop"
+        rm -rf "$prop" "$kopia"
         echo "Odrzucone; propozycję usunąłem." >&2
         return 0 ;;
       p | P)
+        rm -rf "$kopia"
         echo "Zostawiam propozycję; zapytam przy następnym uruchomieniu." >&2
         return 0 ;;
       *) echo "Wpisz t, n albo p." >&2 ;;
