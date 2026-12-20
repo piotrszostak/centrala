@@ -1036,3 +1036,11 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - (założenie) Testy podają odpowiedź przez `script` (util-linux), który daje skryptowi terminal.
 - Instrukcje: `/nowy-projekt` – `SPRAWDZENIE` na poziomie `kontener` to zwykłe komendy, nie `./zbuduj sprawdz`; `/aktualizuj-projekt` i `formularz/START.md` – zmiany `zbuduj`, `narzedzia/`, `.githooks/` na poziomie `kontener` przez `.claude/kontener/do-naniesienia/`; START nie dopisuje już własnej linii o kontenerze, bo mówi to zasada wzoru.
 - Zostawione: brakujące `zbuduj` kontener może utworzyć jako własny plik, który bramka uruchomi potem na komputerze (to było przed tą zmianą; projekty z centrali mają zaślepkę, więc dotyczy tylko projektów zabezpieczonych bez niej).
+
+## 2026-12-20 – Skill /szybki-start
+
+- Nowy skill ogólny `szybki-start` (`skrypty/globalne/skills/`, do wszystkich projektów przez `./wgraj-ogolne`), uruchamiany tylko ręcznie. Wypisuje etapy i kroki bieżącego etapu, poprawia niespójności, robi wolne kroki po kolei do wyczerpania, a sprawy dla użytkownika zadaje naraz na końcu, numerowane z rekomendacjami. Powód: start sesji po wcześniejszym wypytaniu, gdy użytkownik ma mało limitu i chce odpowiedzieć raz. Odrzucone: skill tylko we wzorze (nie dotarłby do starych projektów i centrali).
+- Plan w pliku: istniejący plik planu projektu (np. `docs/plan-ramowy.md`), inaczej `docs/plan.md` zakładany z notatki, decyzji i gita. Odrzucone: plan tylko w rozmowie (za każdym razem od zera, niestabilny).
+- Niespójności: oczywiste (plan lub notatka wobec gita) poprawia sam; sprzeczne decyzje lub zasady tylko zgłasza i blokują jedynie zależne kroki – gdy dotyczą kierunku całego etapu, nie rusza żadnego. Odrzucone: zatrzymanie na każdej sprzeczności.
+- „dalej” bez zmian (bez przeglądu). Odrzucone: „dalej” uruchamia skill (droższy każdy start).
+- (założenie) Praktyka w formularzu „Szybki start sesji” z wyborem „Proponuj”.

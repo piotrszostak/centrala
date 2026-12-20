@@ -1,7 +1,7 @@
 // Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
 // Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
 window.CENTRALA_CATALOG = {
-  "version": "2026-12-15.1",
+  "version": "2026-12-20.1",
   "modes": [
     {
       "id": "always",
@@ -970,6 +970,22 @@ window.CENTRALA_CATALOG = {
             "rules": [
               "jak ze mną pracować/zadanie skończone i zacommitowane"
             ]
+          }
+        },
+        {
+          "id": "quick-start",
+          "title": "Szybki start sesji",
+          "layer": "skill",
+          "recommended": "propose",
+          "recommendedReason": "Przydaje się po przerwie albo gdy wypytanie było wcześniej, a teraz chcesz tylko puścić pracę.",
+          "summary": "Na `/szybki-start` agent wypisuje ramowy plan projektu i bieżącego etapu (trzyma go w pliku planu), sam poprawia oczywiste niespójności między planem, notatką przekazania i historią, a potem robi po kolei kroki, które nie wymagają Ciebie. Sprawy dla Ciebie zbiera i zadaje wszystkie naraz na końcu, ponumerowane z rekomendacjami. Samo „dalej” zostaje bez przeglądu: bierze następny krok z notatki przekazania.",
+          "benefit": "Jeden wpis daje aktualny plan i zrobioną pracę, a Ty odpowiadasz raz, numerami.",
+          "cost": "Więcej tokenów na starcie sesji niż samo „dalej” (czytanie planu, decyzji i historii).",
+          "centrala": {
+            "skills": [
+              "szybki-start"
+            ],
+            "rules": []
           }
         },
         {
