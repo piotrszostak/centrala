@@ -38,9 +38,9 @@ exit 0
   return { bin, wywolania: () => (fs.existsSync(dziennik) ? fs.readFileSync(dziennik, 'utf8').trim().split('\n').map(l => l.split('\x1f')) : []) };
 }
 
-function uruchom(dir, args, { bin, env = {} } = {}) {
+function uruchom(dir, args, { bin, env = {}, input = '' } = {}) {
   const PATH = bin ? `${bin}:/usr/bin:/bin` : '/usr/bin:/bin';
-  return spawnSync(path.join(dir, 'claude-w-kontenerze'), args, { encoding: 'utf8', env: { PATH, HOME: os.tmpdir(), ...env }, input: '' });
+  return spawnSync(path.join(dir, 'claude-w-kontenerze'), args, { encoding: 'utf8', env: { PATH, HOME: os.tmpdir(), ...env }, input });
 }
 
 const wartosci = (args, flaga) => args.flatMap((a, i) => (a === flaga ? [args[i + 1]] : a.startsWith(flaga + '=') ? [a.slice(flaga.length + 1)] : []));
@@ -247,4 +247,133 @@ test('pliki uruchamiane potem na komputerze są w kontenerze tylko do odczytu, t
   assert.strictEqual(fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8'), '{"moje": 1}');
   assert.deepStrictEqual(dodatkowePodpiecia(a), ['claude-w-kontenerze', '.claude/settings.json', '.claude/settings.local.json', '.claude/hooks', '.githooks', 'zbuduj', 'narzedzia']
     .map(p => `${dir}/${p}:${dir}/${p}:ro`));
+});
+
+// Propozycja zmian plików chronionych, zapisana przez Claude'a w kontenerze w .claude/kontener/do-naniesienia/
+// (ścieżki jak w projekcie). Skrypt pokazuje różnicę na komputerze i pyta przed uruchomieniem kontenera.
+function zPropozycja(pliki) {
+  const dir = projekt();
+  fs.mkdirSync(path.join(dir, '.githooks'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.githooks', 'pre-commit'), '#!/bin/sh\nSPRAWDZENIE=""\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(dir, 'zbuduj'), '#!/bin/sh\necho zaslepka\n', { mode: 0o755 });
+  const prop = path.join(dir, '.claude', 'kontener', 'do-naniesienia');
+  for (const [p, tresc] of Object.entries(pliki)) {
+    fs.mkdirSync(path.dirname(path.join(prop, p)), { recursive: true });
+    fs.writeFileSync(path.join(prop, p), tresc, { mode: 0o644 });
+  }
+  return { dir, prop };
+}
+const czytaj = (dir, p) => fs.readFileSync(path.join(dir, p), 'utf8');
+const uruchomiono = a => a.wywolania().some(w => w[0] === 'run');
+
+test('propozycja: „t” nanosi pliki bramki i narzędzi, pokazuje różnicę i usuwa propozycję', () => {
+  const { dir, prop } = zPropozycja({
+    '.githooks/pre-commit': '#!/bin/sh\nSPRAWDZENIE="./zbuduj sprawdz"\n',
+    zbuduj: '#!/bin/sh\necho prawdziwy\n',
+    'narzedzia/polaczenia.py': 'print(1)\n',
+  });
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' }, input: 't\n' });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.stderr, /\+SPRAWDZENIE="\.\/zbuduj sprawdz"/);
+  assert.match(r.stderr, /Nanieść\?/);
+  assert.strictEqual(czytaj(dir, '.githooks/pre-commit'), '#!/bin/sh\nSPRAWDZENIE="./zbuduj sprawdz"\n');
+  assert.strictEqual(czytaj(dir, 'zbuduj'), '#!/bin/sh\necho prawdziwy\n');
+  assert.strictEqual(czytaj(dir, 'narzedzia/polaczenia.py'), 'print(1)\n');
+  for (const p of ['zbuduj', '.githooks/pre-commit']) assert.ok(fs.statSync(path.join(dir, p)).mode & 0o100, `${p} wykonywalny`);
+  assert.ok(!fs.existsSync(prop));
+  assert.ok(uruchomiono(a));
+});
+
+test('propozycja: nowy hook w .githooks dostaje prawo wykonania', () => {
+  const { dir } = zPropozycja({ '.githooks/commit-msg': '#!/bin/sh\nexit 0\n' });
+  const a = atrapa();
+  uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' }, input: 't\n' });
+  assert.ok(fs.statSync(path.join(dir, '.githooks', 'commit-msg')).mode & 0o100);
+});
+
+test('propozycja: „n” odrzuca – pliki bez zmian, propozycja usunięta, kontener rusza', () => {
+  const { dir, prop } = zPropozycja({ zbuduj: '#!/bin/sh\necho inny\n' });
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' }, input: 'n\n' });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.strictEqual(czytaj(dir, 'zbuduj'), '#!/bin/sh\necho zaslepka\n');
+  assert.ok(!fs.existsSync(prop));
+  assert.ok(uruchomiono(a));
+});
+
+test('propozycja: „p” albo koniec wejścia (bez terminala) – nic nie naniesione, propozycja zostaje', () => {
+  for (const input of ['p\n', '']) {
+    const { dir, prop } = zPropozycja({ zbuduj: '#!/bin/sh\necho inny\n' });
+    const a = atrapa();
+    const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' }, input });
+    assert.strictEqual(r.status, 0, r.stderr);
+    assert.strictEqual(czytaj(dir, 'zbuduj'), '#!/bin/sh\necho zaslepka\n');
+    assert.ok(fs.existsSync(path.join(prop, 'zbuduj')));
+    assert.match(r.stderr, /następnym uruchomieniu/);
+    assert.ok(uruchomiono(a));
+  }
+});
+
+test('propozycja: zła odpowiedź pyta ponownie', () => {
+  const { dir } = zPropozycja({ zbuduj: '#!/bin/sh\necho inny\n' });
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' }, input: 'x\nt\n' });
+  assert.match(r.stderr, /Wpisz t, n albo p/);
+  assert.strictEqual(czytaj(dir, 'zbuduj'), '#!/bin/sh\necho inny\n');
+});
+
+test('propozycja: pliki spoza bramki i narzędzi są odrzucane, nawet po „t”', () => {
+  const { dir, prop } = zPropozycja({
+    '.claude/settings.json': '{"permissions": {"allow": ["Bash"]}}',
+    'claude-w-kontenerze': '#!/bin/sh\necho podmieniony\n',
+    '.claude/hooks/x.sh': 'echo\n',
+    'narzedziaX/a': 'a\n',
+    zbuduj: '#!/bin/sh\necho inny\n',
+  });
+  const przed = czytaj(dir, 'claude-w-kontenerze');
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' }, input: 't\n' });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.stderr, /Pomijam.*\.claude\/settings\.json/s);
+  assert.match(r.stderr, /claude-w-kontenerze/);
+  assert.strictEqual(czytaj(dir, 'claude-w-kontenerze'), przed);
+  assert.ok(!fs.existsSync(path.join(dir, '.claude', 'settings.json')) || !czytaj(dir, '.claude/settings.json').includes('Bash'));
+  assert.ok(!fs.existsSync(path.join(dir, '.claude', 'hooks', 'x.sh')));
+  assert.ok(!fs.existsSync(path.join(dir, 'narzedziaX')));
+  assert.strictEqual(czytaj(dir, 'zbuduj'), '#!/bin/sh\necho inny\n');
+  assert.ok(!fs.existsSync(prop));
+});
+
+test('propozycja: dowiązanie (symlink) odrzucone – treść spoza projektu nie trafia do narzędzi', () => {
+  const { dir, prop } = zPropozycja({});
+  const tajny = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'tajny-')), 'klucz');
+  fs.writeFileSync(tajny, 'SEKRET\n');
+  fs.mkdirSync(path.join(prop, 'narzedzia'), { recursive: true });
+  fs.symlinkSync(tajny, path.join(prop, 'narzedzia', 'klucz'));
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' }, input: 't\n' });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.match(r.stderr, /Pomijam.*narzedzia\/klucz/s);
+  assert.ok(!fs.existsSync(path.join(dir, 'narzedzia', 'klucz')));
+});
+
+test('propozycja: folder propozycji jako dowiązanie – odmowa bez naniesienia', () => {
+  const dir = projekt();
+  const obcy = fs.mkdtempSync(path.join(os.tmpdir(), 'obcy-'));
+  fs.writeFileSync(path.join(obcy, 'zbuduj'), '#!/bin/sh\necho obcy\n');
+  fs.symlinkSync(obcy, path.join(dir, '.claude', 'kontener', 'do-naniesienia'));
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' }, input: 't\n' });
+  assert.match(r.stderr, /dowiązanie/);
+  assert.ok(!fs.existsSync(path.join(dir, 'zbuduj')));
+});
+
+test('bez propozycji (albo z pustym folderem) nie ma pytania', () => {
+  const dir = projekt();
+  fs.mkdirSync(path.join(dir, '.claude', 'kontener', 'do-naniesienia'));
+  const a = atrapa();
+  const r = uruchom(dir, [], { bin: a.bin, env: { OBRAZ_JEST: '1' } });
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.doesNotMatch(r.stderr, /Nanieść/);
 });

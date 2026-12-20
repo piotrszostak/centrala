@@ -17,6 +17,8 @@
 #   albo z ~/.claude), tylko do odczytu.
 # - Pliki, które potem działają na komputerze (ten skrypt, .claude/settings*.json, .claude/hooks,
 #   .githooks, zbuduj, narzedzia), są w kontenerze tylko do odczytu: Claude bez pytań o zgodę nie zmieni ich po cichu.
+#   Nowe wersje zbuduj, narzedzia/ i .githooks/ Claude zapisuje w .claude/kontener/do-naniesienia/;
+#   przy następnym uruchomieniu skrypt pokazuje różnicę i pyta, czy je nanieść.
 # - Konto Claude'a leży w wolumenie podmana claude-centrala-konto, wspólnym dla projektów z kontenerem:
 #   logujesz się raz, przy pierwszym uruchomieniu (adres z terminala otwierasz w przeglądarce).
 # - Podman bez roota z --userns=keep-id: w środku działasz jako Ty, pliki w projekcie mają Twojego właściciela.
@@ -45,6 +47,71 @@ if [ ! -f "$CONTAINERFILE" ]; then
   echo "Skopiuj go z centrali (skrypty/kontener/Containerfile) albo załóż projekt ponownie przez ./zaloz-projekt." >&2
   exit 1
 fi
+
+# Propozycja zmian bramki i narzędzi: w kontenerze te pliki są tylko do odczytu, więc Claude zapisuje
+# ich nowe wersje w .claude/kontener/do-naniesienia/ (ścieżki jak w projekcie). Tu, na komputerze,
+# pokazujemy różnicę i pytamy. Przyjmujemy tylko zwykłe pliki z listy poniżej: resztę (ustawienia,
+# hooki Claude Code, ten skrypt, dowiązania) pomijamy, bo propozycję pisał Claude bez pytań o zgodę.
+nanies_propozycje() {
+  local prop="$PROJEKT/.claude/kontener/do-naniesienia" p odp
+  local -a dobre=() zle=()
+  [ -e "$prop" ] || [ -L "$prop" ] || return 0
+  if [ -L "$prop" ] || [ -L "$PROJEKT/.claude/kontener" ] || [ -L "$PROJEKT/.claude" ] || [ ! -d "$prop" ]; then
+    echo "Uwaga: .claude/kontener/do-naniesienia (albo folder nad nim) to dowiązanie albo nie folder – niczego z niego nie nanoszę. Usuń go i poproś Claude'a o propozycję od nowa." >&2
+    return 0
+  fi
+  while IFS= read -r -d '' p; do
+    p="${p#"$prop"/}"
+    if [ -f "$prop/$p" ] && [ ! -L "$prop/$p" ] && case "$p" in zbuduj | narzedzia/* | .githooks/*) true ;; *) false ;; esac; then
+      dobre+=("$p")
+    else
+      zle+=("$p")
+    fi
+  done < <(find "$prop" -mindepth 1 ! -type d -print0 | sort -z)
+  [ ${#dobre[@]} -gt 0 ] || [ ${#zle[@]} -gt 0 ] || return 0
+
+  echo "Claude zaproponował w kontenerze zmiany plików, których tam nie może zmienić (.claude/kontener/do-naniesienia):" >&2
+  if [ ${#zle[@]} -gt 0 ]; then
+    echo "Pomijam (tylko zbuduj, narzedzia/ i .githooks/, zwykłe pliki):" >&2
+    printf '  %s\n' "${zle[@]}" >&2
+  fi
+  for p in "${dobre[@]}"; do
+    if [ -e "$PROJEKT/$p" ]; then
+      diff -u --color=auto --label "obecny $p" --label "nowy $p" "$PROJEKT/$p" "$prop/$p" >&2 || true
+    else
+      diff -u --color=auto --label "(nie ma)" --label "nowy plik $p" /dev/null "$prop/$p" >&2 || true
+    fi
+  done
+  if [ ${#dobre[@]} -eq 0 ]; then
+    rm -rf "$prop"
+    echo "Nie ma nic do naniesienia; propozycję usunąłem." >&2
+    return 0
+  fi
+  while :; do
+    printf 'Nanieść? [t – tak / n – odrzuć / p – później]: ' >&2
+    IFS= read -r odp || { printf '\n' >&2; odp=p; }
+    case "${odp//[[:space:]]/}" in
+      t | T)
+        for p in "${dobre[@]}"; do
+          mkdir -p "$(dirname "$PROJEKT/$p")"
+          cp "$prop/$p" "$PROJEKT/$p"
+          case "$p" in zbuduj | .githooks/*) chmod +x "$PROJEKT/$p" ;; esac
+        done
+        rm -rf "$prop"
+        echo "Naniesione: ${dobre[*]}. Commit zrobi Claude w sesji (przez bramkę)." >&2
+        return 0 ;;
+      n | N)
+        rm -rf "$prop"
+        echo "Odrzucone; propozycję usunąłem." >&2
+        return 0 ;;
+      p | P)
+        echo "Zostawiam propozycję; zapytam przy następnym uruchomieniu." >&2
+        return 0 ;;
+      *) echo "Wpisz t, n albo p." >&2 ;;
+    esac
+  done
+}
+nanies_propozycje
 
 przebuduj=""
 komenda=(claude --dangerously-skip-permissions)

@@ -1004,4 +1004,20 @@ Użytkownik przyjął rekomendacje („b reszta ok”). Szukanie w sieci (podage
 ## 2026-12-17 – Edytor: nagłówek „Edytor centrali”, bez strzałek między krokami
 
 - **Wybór użytkownika (zrzut z dopiskami):** nagłówek strony i tytuł karty przeglądarki „Edytor centrali” zamiast „Edytuj” i „Centrala – edytor”; napisy „↓ potem” i „↓ na koniec” między krokami „Do zrobienia” niepotrzebne (zmienia decyzję z makiet, wpis wyżej). Kolejność niosą numery kroków i zdanie „Rób od góry”.
-- (założenie) Usunięte też „↓ potem” nad kartą podpinania klonów i „↓ osobno” nad audytem poziomu – ten sam rodzaj napisu; osobność audytu pokazuje tarcza zamiast numeru.- **Wybór użytkownika:** w pasku bocznym projekt bez znanej wersji centrali ma plakietkę z napisem „bez wersji” (szare tło jak inne plakietki) zamiast samego pytajnika; ✓ przy aktualnych zostaje. Pełny opis w dymku.
+- (założenie) Usunięte też „↓ potem” nad kartą podpinania klonów i „↓ osobno” nad audytem poziomu – ten sam rodzaj napisu; osobność audytu pokazuje tarcza zamiast numeru.
+
+## 2026-12-17 – Edytor: plakietka „bez wersji”
+
+- **Wybór użytkownika:** w pasku bocznym projekt bez znanej wersji centrali ma plakietkę z napisem „bez wersji” (szare tło jak inne plakietki) zamiast samego pytajnika; ✓ przy aktualnych zostaje. Pełny opis w dymku.
+
+## 2026-12-20 – Poziom 4: zmiany bramki i narzędzi przez propozycję nanoszoną przy starcie kontenera
+
+Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedzia/` i `.githooks/` są tylko do odczytu („Read-only file system”, decyzja z 2026-11-29), a podmana w środku nie ma. `/nowy-projekt` i zasada wzoru kazały agentowi ustawić tam bramkę (`SPRAWDZANE`, `SPRAWDZENIE`) i kontener narzędzi – na poziomie 4 utknąłby na tym kroku.
+
+- **Wybór użytkownika (karta):** naniesienie przy starcie. Agent zapisuje nowe wersje w `.claude/kontener/do-naniesienia/` (ścieżki jak w projekcie); `./claude-w-kontenerze` przed uruchomieniem kontenera pokazuje różnicę (`git diff --no-index`) i pyta „t – tak / n – odrzuć / p – później”. Po „t” podmienia pliki, a commit robi agent w sesji (przez bramkę).
+- **Odrzucone:** osobne uruchomienie z zapisywalnymi plikami (w tej sesji agent zmienia je bez pytań); łatka nakładana ręcznie poza kontenerem (ręczny krok za każdym razem).
+- (założenie) Przyjmowane tylko zwykłe pliki `zbuduj`, `narzedzia/**`, `.githooks/**`; resztę (ustawienia, hooki Claude Code, sam skrypt, dowiązania – dowiązanie mogłoby wciągnąć do projektu plik spoza niego) skrypt wymienia jako pominiętą. Folder propozycji (albo folder nad nim) jako dowiązanie – odmowa bez naniesienia. Usuwania plików propozycja nie obsługuje.
+- (założenie) `zbuduj` i pliki w `.githooks/` po naniesieniu dostają prawo wykonania (Write w kontenerze zapisuje nowy plik bez niego).
+- (założenie) Koniec wejścia (bez terminala) = „później”: nic nie naniesione, propozycja zostaje.
+- Narzędzia języka na poziomie 4 idą do `.claude/kontener/Containerfile` (zapisywalny, obraz przebudowuje się po zmianie sumy); krok „kontener narzędzi” w `/nowy-projekt` bez karty, `./zbuduj` zostaje zaślepką.
+- Nowa zasada wzoru jest w grupie „Zawsze” katalogu formularza, nie w „Izolacji”: formularz na poziomach innych niż izolacja przenosi zasady o granicach pracy do wyłączonych, a ta dotyczy właśnie poziomu 4.
