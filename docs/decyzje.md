@@ -1060,3 +1060,8 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - (założenie) Wersja pamięci audytu 4 – stare podsumowania liczone od nowa. Zmieniona naprawa zmienia odcisk, więc wcześniej pominięte karty audytu mogą wrócić raz.
 - Odrzucone: wspólna domena nadrzędna jako wyjątek (lustra mają różne domeny); cały program poza sandboxem jak dotąd.
 - Niesprawdzone: wyjątek z podkomendą w prawdziwej sesji Claude Code (wymaga logowania); format `program podkomenda *` taki sam jak istniejące `git merge *` we wzorze.
+
+## 2026-12-25 – Wzór bez wklejonych propozycji, katalog zgodny z zasadami z edytora
+- Z końca `wzor/CLAUDE.md` usunięte linie z commitów `0fe5b89` i `233e339`: treść propozycji `nazwa-propozycji-projektu` (przepisy) i `wzor-usun-notatke-o-propozycjach` (dlad), czyli opisy zadań dla centrali, przejęte w edytorze jako zasady. Część trafiła do `portfolio` – usuwa ją aktualizacja projektu.
+- `formularz/katalog.js`: praktyka `handoff` wskazuje nowe brzmienie zasady o przekazaniu (zmiana z edytora). Przez stare odwołanie nie przechodził test katalogu, a z nim `przejmij-ogolne` nie robiło commita.
+- Otwarte (pomysł z przepisów): rozdzielić w edytorze propozycje `cel: projekt` od tych dla centrali – osobny folder `.claude/do-projektu/` albo osobna sekcja „Zmiany tylko w tym projekcie”.

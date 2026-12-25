@@ -960,7 +960,7 @@ window.CENTRALA_CATALOG = {
           "layer": "skill",
           "recommended": "always",
           "recommendedReason": "Prawie każda sesja kończy się prośbą o notatkę, więc agent pisze ją sam po skończonym zadaniu.",
-          "summary": "Gdy zadanie jest skończone i zapisane w historii (commit), agent sam zapisuje, co ustalono i co zostało do zrobienia, żeby nowa sesja zaczęła tam, gdzie skończyła ta. W trakcie długiej rozmowy zaproponuje notatkę wcześniej. Po notatce zaleci nową sesję, bo każdy krok długiej rozmowy kosztuje kilka razy więcej.",
+          "summary": "Gdy zadanie jest skończone i zapisane w historii (commit) albo sesja kończy się decyzjami, planem lub wynikami testów, agent sam zapisuje, co ustalono i co zostało do zrobienia, żeby nowa sesja zaczęła tam, gdzie skończyła ta. W trakcie długiej rozmowy zaproponuje notatkę wcześniej. Po notatce zaleci nową sesję, bo każdy krok długiej rozmowy kosztuje kilka razy więcej.",
           "benefit": "Długa praca nie gubi wątku, a nowa sesja nie zaczyna od zera. Nie musisz pamiętać o `/przekazanie`.",
           "cost": "Minuta na przeczytanie notatki i trochę tokenów na koniec zadania.",
           "centrala": {
@@ -968,7 +968,7 @@ window.CENTRALA_CATALOG = {
               "przekazanie"
             ],
             "rules": [
-              "jak ze mną pracować/zadanie skończone i zacommitowane"
+              "jak ze mną pracować/zadanie skończone i zacommitowane albo sesja zakończona decyzjami"
             ]
           }
         },
