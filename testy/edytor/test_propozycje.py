@@ -78,6 +78,38 @@ class Propozycje(Pomocnicze):
         git(self.centrala, "commit", "-qam", "wpis w katalogu")
         self.assertNotIn("uwaga", self.przejmij("propozycja:alfa:drugi"))
 
+    def test_zasada_do_wzoru_zmienia_poczatek_i_katalog_w_jednym_commicie(self):
+        (self.centrala / "formularz").mkdir()
+        (self.centrala / "formularz/katalog.js").write_text(
+            'window.CENTRALA_CATALOG = {"rules": ["praca/zadanie skończone"]};\n')
+        reszta = "sam piszesz notatkę przekazania i mówisz o tym w raporcie jednym zdaniem, bez czekania na prośbę."
+        (self.centrala / "wzor/CLAUDE.md").write_text(f"# __NAZWA__\n\n# Praca\n\n- Zadanie skończone: {reszta}\n")
+        git(self.centrala, "add", "-A")
+        git(self.centrala, "commit", "-qm", "katalog")
+        self.propozycja("koniec", {"rodzaj": "zasada", "cel": "wzór", "dlaczego": "x", "sekcja": "Praca"},
+                        f"- Zadanie skończone albo przerwane: {reszta}\n")
+        self.assertIn("formularz/katalog.js", self.propozycje()["propozycja:alfa:koniec"]["roznica"])
+        self.assertNotIn("uwaga", self.przejmij("propozycja:alfa:koniec"))
+        self.assertEqual((self.centrala / "formularz/katalog.js").read_text(),
+                         'window.CENTRALA_CATALOG = {"rules": ["praca/zadanie skończone albo przerwane"]};\n')
+        self.assertTrue(self.czysta_centrala())
+        self.assertFalse((self.centrala / "wzor/formularz").exists())
+
+    def test_opis_zadania_to_nie_zasada(self):
+        przed = (self.centrala / "wzor/CLAUDE.md").read_text()
+        for nazwa, tresc in (("akapit", "Rozdzielić propozycje w edytorze. Możliwości:\n\n1. Osobny folder.\n2. Sekcja.\n"),
+                             ("numery", "1. Osobny folder.\n2. Sekcja.\n"),
+                             ("mieszane", "- Zasada: jest.\nLuźny wiersz bez wcięcia.\n")):
+            for cel in ("wzór", "ogólne"):
+                with self.subTest(nazwa=nazwa, cel=cel):
+                    self.propozycja("zadanie", {"rodzaj": "zasada", "cel": cel, "dlaczego": "x"}, tresc)
+                    p = self.propozycje()["propozycja:alfa:zadanie"]
+                    self.assertIn("a nie zasadę", p["blad"])
+                    self.assertIn(tresc.splitlines()[0], p["zlecenie"])
+                    with self.assertRaises(M.BladUzytkownika):
+                        self.przejmij("propozycja:alfa:zadanie")
+        self.assertEqual((self.centrala / "wzor/CLAUDE.md").read_text(), przed)
+
     def test_zasada_juz_jest_to_nie_pozycja(self):
         self.propozycja("testy", {"rodzaj": "zasada", "cel": "ogolne", "dlaczego": "x"}, "- Po polsku: krótko.\n")
         self.assertEqual(self.propozycje(), {})

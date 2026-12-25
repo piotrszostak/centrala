@@ -6,6 +6,7 @@
 # Enter albo brak odpowiedzi zostawia obecne, poprzednie zasady odkłada obok skilli. Wybór zapamiętuje
 # w zasady-globalne.wybor (poza gitem): edytor wgrywa potem tę wersję po każdej zmianie zasad.
 # Kopiowanie i odkładanie robi skrypty/wgraj_globalne.sh, z którego korzysta też edytor.
+# Gdy brak klucza attribution w ~/.claude/settings.json, wyłącza podpis Claude w commitach i opisach PR.
 # Dopisuje w ~/.claude/settings.json odczyt ~/.claude/skills i ~/.claude/projects dla sandboxa projektów.
 # Użycie: ./wgraj-ogolne
 set -euo pipefail
@@ -62,6 +63,7 @@ done
 # - Sandbox projektu czyta ~/.claude tylko z wyjątkiem w ustawieniach globalnych (allowRead projektu aplikacja
 #   desktopowa pomija): skille z plikami i rozmowy dla /post-mortem.
 # - Podagenci domyślnie na Sonnecie (agent może podać Opus dla trudnej części); własny wybór zostaje.
+# - Commity i opisy PR bez podpisu Claude, także poza projektami z centrali; własny wybór zostaje.
 # - Hook Stop z przypomnieniem o nowej sesji.
 USTAWIENIA="$HOME/.claude/settings.json"
 python3 -I - "$USTAWIENIA" <<'PY'
@@ -74,6 +76,9 @@ nowe = [x for x in ("~/.claude/skills", "~/.claude/projects") if x not in lista]
 if nowe:
     lista += nowe
     zmiany.append(f"odczyt {', '.join(nowe)} dla sandboxa projektów")
+if "attribution" not in s:
+    s["attribution"] = {"commit": "", "pr": "", "sessionUrl": False}
+    zmiany.append("commity i opisy PR bez podpisu Claude")
 env = s.setdefault("env", {})
 if "CLAUDE_CODE_SUBAGENT_MODEL" not in env:
     env["CLAUDE_CODE_SUBAGENT_MODEL"] = "sonnet"

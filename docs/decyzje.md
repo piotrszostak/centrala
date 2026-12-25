@@ -1065,3 +1065,12 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - Z końca `wzor/CLAUDE.md` usunięte linie z commitów `0fe5b89` i `233e339`: treść propozycji `nazwa-propozycji-projektu` (przepisy) i `wzor-usun-notatke-o-propozycjach` (dlad), czyli opisy zadań dla centrali, przejęte w edytorze jako zasady. Część trafiła do `portfolio` – usuwa ją aktualizacja projektu.
 - `formularz/katalog.js`: praktyka `handoff` wskazuje nowe brzmienie zasady o przekazaniu (zmiana z edytora). Przez stare odwołanie nie przechodził test katalogu, a z nim `przejmij-ogolne` nie robiło commita.
 - Otwarte (pomysł z przepisów): rozdzielić w edytorze propozycje `cel: projekt` od tych dla centrali – osobny folder `.claude/do-projektu/` albo osobna sekcja „Zmiany tylko w tym projekcie”.
+
+## 2026-12-25 – Przegląd zasad: edytor odróżnia zadanie od zasady i pilnuje katalogu
+- Wybór użytkownika (wszystkie 5 propozycji przeglądu). Następny przegląd 2027-01-25.
+- **Propozycja `rodzaj: zasada` to same punkty „- ”** (z wciętymi wierszami). Akapit, lista numerowana albo luźny wiersz: pozycja ze zleceniem dla sesji centrali i „Pomiń”, bez „Przejmij”. Powód: trzy razy opis zadania trafił do zasad (przepisy, dlad, migracja).
+- **Nowy początek zasady wzoru** (edycja w tabeli albo przejęta propozycja) poprawia odwołanie w `formularz/katalog.js` w tym samym commicie. Nowa albo usunięta zasada: zostaje uwaga, bo praktykę wybiera człowiek. Odrzucone: blokada takiej zmiany (zatrzymałaby zwykłą pracę w edytorze); samo ostrzeżenie jak dotąd (przeoczone, `przejmij-ogolne` przestało robić commity).
+- Edytor zapisuje we wzorze jeden plik spoza `wzor/`: dokładnie `formularz/katalog.js`.
+- **Pełne zasady:** akapit o narzędziach po włączeniu izolacji skrócony do jednego punktu. Otwarte (z migracji): test w `sprawdz-izolacje`, że komendy ze `SPRAWDZENIE` w bramce działają.
+- **`./wgraj-ogolne` dopisuje `attribution`** (bez podpisu Claude), gdy użytkownik nie ma własnego wyboru. Powód: na nowym komputerze ustawienia nie było, choć mapa je opisywała.
+- **Mapa `~/.claude/MOJA-KONFIGURACJA.md`** napisana od nowa z `skrypty/globalne/MOJA-KONFIGURACJA.md` (doszły podagenci i przypomnienie), poprzednia w `~/.claude/skille-poprzednie/`.

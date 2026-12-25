@@ -81,12 +81,26 @@ test('ustawienia globalne: odczyt skilli i rozmów dla sandboxa, reszta ustawie�
   assert.deepStrictEqual(s.sandbox.filesystem.allowRead, ['~/inne', '~/.claude/skills', '~/.claude/projects']);
 });
 
-test('brak ustawień globalnych: plik powstaje z samym odczytem', () => {
+test('brak podpisu Claude: dopisany, a własny wybór użytkownika zostaje', () => {
+  const home = dom();
+  const plik = path.join(home, '.claude', 'settings.json');
+  const r = uruchom(home);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.match(r.stdout, /bez podpisu Claude/);
+  const s = JSON.parse(fs.readFileSync(plik, 'utf8'));
+  assert.deepStrictEqual(s.attribution, JSON.parse(czytaj(path.join(CENTRALA, 'wzor', '.claude', 'settings.json'))).attribution);
+  fs.writeFileSync(plik, JSON.stringify({ ...s, attribution: { commit: 'Mój podpis' } }));
+  assert.strictEqual(uruchom(home).status, 0);
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(plik, 'utf8')).attribution, { commit: 'Mój podpis' });
+});
+
+test('brak ustawień globalnych: plik powstaje tylko z ustawieniami centrali', () => {
   const home = dom();
   assert.strictEqual(uruchom(home).status, 0);
   const s = JSON.parse(fs.readFileSync(path.join(home, '.claude', 'settings.json'), 'utf8'));
   assert.deepStrictEqual(s, {
     sandbox: { filesystem: { allowRead: ['~/.claude/skills', '~/.claude/projects'] } },
+    attribution: { commit: '', pr: '', sessionUrl: false },
     env: { CLAUDE_CODE_SUBAGENT_MODEL: 'sonnet' },
     hooks: { Stop: [{ hooks: [{ type: 'command', command: HOOK_DLUGOSCI }] }] },
   });

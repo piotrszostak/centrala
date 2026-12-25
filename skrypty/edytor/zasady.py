@@ -5,12 +5,13 @@ w zasady-wylaczone.md obok niej.
 Rozbiór zachowuje każdy znak pliku: złożenie niezmienionego rozbioru daje ten sam tekst, a zmiana dotyka tylko punktu.
 Tożsamość punktu (id wiersza) to klucz sekcji i klucz punktu w formie wzoru, np. „praca z kodem/małe kroki”.
 """
+import difflib
 import json
 import re
 from dataclasses import dataclass
 
 import historia
-from miejsca import BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, pokaz, przenies_tekst, roznica_wzgledem
+from miejsca import KATALOG, BladUzytkownika, Plan, Zmiana, bez_znacznikow, po_id, pokaz, przenies_tekst, roznica_wzgledem
 
 NAZWA = "zasady"
 PLIK = "CLAUDE.md"
@@ -22,7 +23,6 @@ NAGLOWEK_MARKDOWN = re.compile(r"[ ]{0,3}#{1,6}([ \t]|$)")
 ZNACZNIK = re.compile(r"__[A-Z_]+__")
 SLOWA_KLUCZA = 8
 DLUGOSC_NAZWY = 90
-KATALOG = "formularz/katalog.js"  # każda zasada wzoru ma tu wpis (testy/formularz/test_katalog.py)
 
 
 @dataclass
@@ -284,44 +284,62 @@ def _nazwa_miejsca(m, przyimek=""):
 
 
 def plan(miejsca, miejsce_id, akcja, dane):
-    cel = po_id(miejsca, miejsce_id)
     wynik = _plan(miejsca, miejsce_id, akcja, dane)
-    zmiana = next((z for z in wynik.zmiany if z.sciezka == PLIK and z.nowa is not None), None)
-    if cel.wzor and zmiana:
-        uwaga = uwaga_katalogu(cel, cel.czytaj(PLIK), zmiana.nowa)
-        if uwaga:
-            wynik.uwagi.append(uwaga)
+    dolacz_katalog(po_id(miejsca, miejsce_id), wynik)
     return wynik
 
 
+def dolacz_katalog(cel, plan_):
+    """Przy zmianie CLAUDE.md wzoru: zmiana formularz/katalog.js w tym samym planie albo uwaga, gdy wpis trzeba zrobić ręcznie."""
+    zmiana = next((z for z in plan_.zmiany if z.sciezka == PLIK and z.nowa is not None), None)
+    if not cel.wzor or not zmiana:
+        return
+    katalog, uwaga = _katalog_po_zmianie(cel, cel.czytaj(PLIK), zmiana.nowa)
+    if katalog:
+        plan_.zmiany.append(katalog)
+    if uwaga:
+        plan_.uwagi.append(uwaga)
+
+
 def _id_zasad(wzor, tekst):
-    """Id zasad (bez sekcji ze znacznikiem nazwy) z tekstu CLAUDE.md wzoru – tak, jak liczy je test katalogu."""
+    """Id zasad po kolei (bez sekcji ze znacznikiem nazwy) z tekstu CLAUDE.md wzoru – tak, jak liczy je test katalogu."""
     plik = Plik(wzor, PLIK, wzor)
     plik.elementy = rozbierz(tekst or "")
     plik._spisz()
-    return {i for i in plik.punkty if i.split("/")[0] != "__nazwa__"}
+    return [i for i in plik.punkty if i.split("/")[0] != "__nazwa__"]
 
 
-def uwaga_katalogu(wzor, przed, po):
-    """Zdanie, gdy zmiana CLAUDE.md wzoru (tekst przed i po) rozjedzie zasady z formularz/katalog.js, inaczej None
-    (pilnuje tego testy/formularz/test_katalog.py). Bez pliku katalogu: None."""
-    try:
-        katalog = (wzor.repo / KATALOG).read_text(encoding="utf-8")
-    except OSError:
-        return None
-    przed, po = _id_zasad(wzor, przed), _id_zasad(wzor, po)
-    w_katalogu = lambda id_: json.dumps(id_, ensure_ascii=False) in katalog  # noqa: E731
-    dopisac = [i for i in sorted(po - przed) if not w_katalogu(i)]
-    usunac = [i for i in sorted(przed - po) if w_katalogu(i)]
-    if not dopisac and not usunac:
-        return None
+def _zmienione_poczatki(przed, po):
+    """[(stare id, nowe id)]: zasady z nowym początkiem w tym samym miejscu pliku i w tej samej sekcji."""
+    pary = []
+    for co, a1, a2, b1, b2 in difflib.SequenceMatcher(None, przed, po, autojunk=False).get_opcodes():
+        if co == "replace" and a2 - a1 == b2 - b1:
+            pary += [(s, n) for s, n in zip(przed[a1:a2], po[b1:b2]) if s.rsplit("/", 1)[0] == n.rsplit("/", 1)[0]]
+    return pary
+
+
+def _katalog_po_zmianie(wzor, przed, po):
+    """(Zmiana katalogu albo None, uwaga albo None) dla zmiany CLAUDE.md wzoru (tekst przed i po). Zasada z nowym
+    początkiem: odwołanie w formularz/katalog.js poprawione. Nowa albo usunięta: uwaga, bo praktykę wybiera człowiek
+    (pilnuje tego testy/formularz/test_katalog.py). Bez pliku katalogu: (None, None)."""
+    katalog = wzor.czytaj(KATALOG)
+    if katalog is None:
+        return None, None
+    przed, po, nowy = _id_zasad(wzor, przed), _id_zasad(wzor, po), katalog
+    wpis = lambda id_: json.dumps(id_, ensure_ascii=False)  # noqa: E731
+    for stare, nowe in _zmienione_poczatki(przed, po):
+        if wpis(stare) in nowy and wpis(nowe) not in nowy and stare not in po:
+            nowy = nowy.replace(wpis(stare), wpis(nowe))
+    dopisac = [i for i in sorted(set(po) - set(przed)) if wpis(i) not in nowy]
+    usunac = [i for i in sorted(set(przed) - set(po)) if wpis(i) in nowy]
     co = []
     if dopisac:
         co.append("dopisz do praktyki: " + ", ".join(f"„{i}”" for i in dopisac))
     if usunac:
         co.append("usuń odwołanie: " + ", ".join(f"„{i}”" for i in usunac))
-    return ("zasady wzoru rozjadą się z formularz/katalog.js (" + "; ".join(co)
-            + ") – zrób to np. w sesji centrali, bo pilnuje tego test katalogu.")
+    uwaga = ("zasady wzoru rozjadą się z formularz/katalog.js (" + "; ".join(co)
+             + ") – zrób to np. w sesji centrali; do tego czasu przejmij-ogolne nie zrobi commita.") if co else None
+    return (Zmiana(KATALOG, nowy) if nowy != katalog else None), uwaga
 
 
 def _plan(miejsca, miejsce_id, akcja, dane):

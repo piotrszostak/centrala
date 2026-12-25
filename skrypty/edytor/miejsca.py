@@ -13,6 +13,7 @@ from pathlib import Path
 ZNACZNIKI = ("__FOLDER_PROJEKTU__", "__KATALOG_ROZMOW__", "__NAZWA__")
 MAPA = ".claude/MOJA-KONFIGURACJA.md"
 SEKCJA_MAPY = "## Zmiany z edytora"
+KATALOG = "formularz/katalog.js"  # w centrali, poza wzor/: każda zasada i skill wzoru ma tu wpis (test katalogu)
 LISTA = "projekty.lista"  # w folderze centrali: projekty spoza folderu bazowego, jedna ścieżka na linię
 OGOLNE = "ogolne"  # id kolumny ogólnych: skille i zasady z centrali (skrypty/globalne/), ustawienia z ~/.claude
 BEZ_GITA = ("Kolumna ogólnych nie ma zbiorczego commita: skille i zasady commitowane są w centrali od razu przy zapisie, "
@@ -46,6 +47,8 @@ class Miejsce:
         }
 
     def plik(self, sciezka):
+        if self.wzor and sciezka == KATALOG:  # jedyny plik wzoru poza jego folderem: zmienia się razem z zasadą
+            return self.repo / KATALOG
         for w_miejscu, prawdziwa in self.przekierowania:
             if sciezka == w_miejscu or sciezka.startswith(w_miejscu + "/"):
                 return Path(prawdziwa) / sciezka[len(w_miejscu):].lstrip("/")
@@ -291,6 +294,8 @@ def _bezpieczna(miejsce, sciezka):
     p = miejsce.plik(sciezka).resolve()
     if miejsce.przekierowania:  # ogólne z centrali: tylko przekierowane pliki i foldery
         dobra = any(_w_srodku(p, cel, albo_rowna=True) for _, cel in miejsce.przekierowania)
+    elif miejsce.wzor and sciezka == KATALOG:
+        dobra = p == miejsce.repo.resolve() / KATALOG  # dowiązanie prowadzące gdzie indziej: odmowa
     else:
         dobra = _w_srodku(p, miejsce.tresc / ".claude" if miejsce.ogolne else miejsce.tresc)  # ogólne: tylko w ~/.claude
     if not dobra:

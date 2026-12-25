@@ -300,6 +300,26 @@ class TestPlany(Srodowisko):
         self.assertEqual(self.wykonaj("alfa", "usun", id=WLASNA).uwagi, [])
         self.assertEqual(self.wykonaj("beta", "kopiuj", id=SEKRETY, z="wzor").uwagi, [])
 
+    def test_nowy_poczatek_zasady_wzoru_poprawia_katalog(self):
+        self.katalog(POLSKU, KARTA, MALE, SEKRETY, OPISUJ)
+        plik = self.centrala / "formularz/katalog.js"
+        przed = plik.read_text()
+        p = self.wykonaj("wzor", "edytuj", id=MALE, tekst="- Małe kroki i commity: inaczej.")
+        self.assertEqual(p.uwagi, [])
+        nowy = "praca z kodem/małe kroki i commity"
+        self.assertEqual(plik.read_text(), przed.replace(json.dumps(MALE, ensure_ascii=False), json.dumps(nowy, ensure_ascii=False)))
+
+    def test_nowy_poczatek_bez_wpisu_w_katalogu_zostaje_uwaga(self):
+        self.katalog(POLSKU, KARTA, SEKRETY, OPISUJ)
+        p = self.wykonaj("wzor", "edytuj", id=MALE, tekst="- Małe kroki i commity: inaczej.")
+        self.assertIn("dopisz do praktyki", p.uwagi[0])
+
+    def test_projekt_z_plikiem_katalogu_go_nie_zmienia(self):
+        self.katalog(POLSKU, KARTA, MALE, SEKRETY, OPISUJ)
+        przed = (self.centrala / "formularz/katalog.js").read_text()
+        self.wykonaj("alfa", "edytuj", id=MALE, tekst="- Małe kroki i commity: inaczej.")
+        self.assertEqual((self.centrala / "formularz/katalog.js").read_text(), przed)
+
     def test_bez_uwagi_gdy_brak_pliku_katalogu(self):
         self.assertEqual(self.wykonaj("wzor", "usun", id=SEKRETY).uwagi, [])
 

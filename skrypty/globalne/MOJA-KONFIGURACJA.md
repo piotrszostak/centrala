@@ -4,7 +4,9 @@ Zasady i automaty są w projektach (z centrali: `~/sandbox/centrala`), ogólne s
 
 | Co | Gdzie leży | Co robi | Jak wyłączyć |
 | --- | --- | --- | --- |
-| Zasady ogólne | `~/.claude/CLAUDE.md` | po polsku, krótko; w folderze bez zasad projektu propozycja `./zaloz-projekt` | usuń linię |
-| Bez podpisu Claude | `attribution` w `~/.claude/settings.json` | commity i opisy PR bez `Co-Authored-By` i „Generated with Claude Code” | usuń klucz |
+| Zasady ogólne | `~/.claude/CLAUDE.md` (źródło: `skrypty/globalne/` centrali) | wersja krótka albo pełna, wybierana w `./wgraj-ogolne`: po polsku, krótko; w folderze bez zasad projektu propozycja `./zaloz-projekt` | usuń linię |
+| Bez podpisu Claude | `attribution` w `~/.claude/settings.json` | commity i opisy PR bez `Co-Authored-By` i „Generated with Claude Code”; dopisuje `./wgraj-ogolne`, własnego wyboru nie zmienia | usuń klucz |
 | Ogólne skille | `~/.claude/skills/` (źródło: `skrypty/globalne/skills/` centrali) | procedury wspólne dla projektów; aktualizuje je `./wgraj-ogolne` albo zapis w edytorze centrali; zmianę zrobioną w `~/.claude/skills` (np. w sesji projektu) przejmuje do centrali `przejmij-ogolne` w terminalu albo „Przejmij do centrali” w edytorze – agent podaje ją użytkownikowi zamiast prosić o dostęp do centrali | w projekcie: `skillOverrides` (`off`); wszędzie: usuń folder |
 | Odczyt dla sandboxa | `sandbox.filesystem.allowRead` w `~/.claude/settings.json` | projekty z izolacją czytają w Bashu `~/.claude/skills` i `~/.claude/projects` (`/post-mortem`); dopisuje `./wgraj-ogolne` | usuń wpisy (`/post-mortem` przestanie działać w projektach) |
+| Podagenci na Sonnecie | `env.CLAUDE_CODE_SUBAGENT_MODEL` w `~/.claude/settings.json` | podagenci bez podanego modelu pracują na Sonnecie; dopisuje `./wgraj-ogolne`, własnego wyboru nie zmienia | usuń klucz |
+| Przypomnienie o nowej sesji | `~/.claude/hooks/dlugosc-sesji.js` i hook `Stop` w `~/.claude/settings.json` | komunikat, gdy rozmowa przekroczy 150 tys. tokenów, potem co 50 tys.; wgrywa `./wgraj-ogolne` | usuń wpis hooka `Stop` |

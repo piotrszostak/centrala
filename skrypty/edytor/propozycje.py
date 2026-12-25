@@ -7,6 +7,8 @@ propozycji znika; agent w projekcie nie może sam zmienić swoich ustawień). Us
 Pozycja znika, gdy cel już ma tę treść, a po przejęciu albo „Pomiń” – do kolejnej zmiany pliku propozycji.
 
 Zasada:
+- Same punkty „- ” (z wciętymi wierszami). Akapit albo lista numerowana to opis zadania dla centrali, a nie zasada:
+  pozycja ze zleceniem dla sesji centrali i samym „Pomiń”. Nowy początek zasady wzoru zmienia też formularz/katalog.js.
 - „sekcja” to nazwa nagłówka markdown, z krzyżykami albo bez („Praca” = „# Praca” = „## Praca”); nagłówek tego samego
   poziomu ma pierwszeństwo. Brak takiego nagłówka – na koniec pliku.
 - Notatka dla edytora (pokazana przy propozycji, nie trafia do zasad): od pierwszego akapitu zaczynającego się od
@@ -31,7 +33,6 @@ import zasady as Z
 
 FOLDER = ".claude/do-centrali"
 DAWNY_FOLDER = ".claude/do-startera"  # projekty sprzed zmiany nazwy: czytany obok nowego, nowy ma pierwszeństwo
-KATALOG = "formularz/katalog.js"  # każdy skill centrali musi mieć tu wpis (testy/formularz/test_katalog.py)
 WZOR, OGOLNE, PROJEKT = "wzor", "ogolne", "projekt"
 CELE = {"wzor": WZOR, "wzór": WZOR, "ogolne": OGOLNE, "ogólne": OGOLNE}
 RODZAJE = ("zasada", "skill", "ustawienie")
@@ -81,6 +82,10 @@ def rozdziel(tresc):
         if znacznik or poza_lista:
             return "\n\n".join(akapity[:i]) + "\n", "\n\n".join(akapity[i:]).strip()
     return tresc, ""
+
+
+def _same_punkty(tekst):
+    return all(e.rodzaj == "punkt" or not e.tekst.strip() for e in Z.rozbierz(tekst))
 
 
 def _sekcja(wiersze, sekcja):
@@ -193,8 +198,12 @@ def plan(miejsca, og, m, naglowek, tresc, cel):
         obecny = docel.czytaj(sciezka) or ""
         if set(linie) <= set(obecny.splitlines()):
             return docel, None
-        return docel, M.Plan(f"zasada z {m.nazwa} ({NAZWY_CELU[cel]})",
-                             [M.Zmiana(sciezka, _dopisz(obecny, linie, naglowek.get("sekcja")))])
+        if not _same_punkty(tekst):
+            raise M.BladUzytkownika("treść to nie lista punktów „- ”, więc wygląda na opis zadania dla centrali, a nie zasadę")
+        pl = M.Plan(f"zasada z {m.nazwa} ({NAZWY_CELU[cel]})",
+                    [M.Zmiana(sciezka, _dopisz(obecny, linie, naglowek.get("sekcja")))])
+        Z.dolacz_katalog(docel, pl)
+        return docel, pl
     if rodzaj == "skill":
         nazwa = naglowek["skill"]
         if _opis_skilla(m, naglowek):
@@ -343,10 +352,6 @@ def przejmij(miejsca, og, pozycja, cel=None):
         raise M.BladUzytkownika("Cel ma już tę treść: nie ma czego przejmować.")
     if docel is m:
         return _wgraj_do_projektu(m, pl, plik)
-    uwaga_zasady = None
-    nowa_zasad = next((z.nowa for z in pl.zmiany if z.sciezka == "CLAUDE.md"), None)
-    if naglowek["rodzaj"] == "zasada" and docel.wzor and nowa_zasad is not None:  # przed zapisem: stan sprzed zmiany
-        uwaga_zasady = Z.uwaga_katalogu(docel, docel.czytaj("CLAUDE.md"), nowa_zasad)
     if docel.ogolne:
         _, skrot, wgrane = G.zapisz(docel, pl, M.znacznik(docel, pl))
         wynik = {"commit": skrot, "wgrane": wgrane, "opis": pl.opis}
@@ -357,8 +362,8 @@ def przejmij(miejsca, og, pozycja, cel=None):
     if naglowek["rodzaj"] == "skill" and not _w_katalogu(docel.repo, naglowek["skill"]):
         wynik["uwaga"] = (f"Nowy skill {naglowek['skill']}: dopisz go do formularz/katalog.js i KATALOG.md "
                           "(np. w sesji centrali) – pilnuje tego test katalogu.")
-    if uwaga_zasady:
-        wynik["uwaga"] = uwaga_zasady
+    elif naglowek["rodzaj"] == "zasada" and pl.uwagi:
+        wynik["uwaga"] = " ".join(pl.uwagi)
     return wynik
 
 
@@ -379,6 +384,6 @@ def _wgraj_do_projektu(m, pl, plik):
 
 def _w_katalogu(centrala, nazwa):
     try:
-        return f'"{nazwa}"' in (centrala / KATALOG).read_text(encoding="utf-8")
+        return f'"{nazwa}"' in (centrala / M.KATALOG).read_text(encoding="utf-8")
     except OSError:
         return True  # bez katalogu (np. w testach) nie ma czego pilnować
