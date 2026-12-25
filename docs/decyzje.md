@@ -1078,3 +1078,7 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 ## 2026-12-25 – Zasada o narzędziach z katalogu domowego w katalogu formularza
 
 - Zasada przejęta z launchera („Narzędzia z katalogu domowego…”) trafiła do grupy `isolation` w `formularz/katalog.js`, obok zasady o odmowie sandboksa. Powód: dotyczy tylko sandboksa, więc na innych poziomach formularz ją wyłącza. Bez wpisu padał test katalogu i 8 testów `przejmij-ogolne`. (Założenie: wybór grupy mój.)
+
+## 2026-12-25 – Skrypt wołający adb też potrzebuje wyjątku spod sandboksa
+
+- Propozycja z launchera (`adb-skrypty-poza-sandboksem.md`, `cel: projekt`): trzy wyjątki `sh scripts/… *` dotyczą tylko launchera, więc nie trafiły do wzoru (wzór ma już `adb *`). Ogólna lekcja – skrypt z adb idzie do sandboksa, który nie widzi USB, i potrzebuje własnego wyjątku w dokładnej postaci komendy – dopisana do punktu „Sandbox” skilla ogólnego `na-telefonie`. Katalog bez zmian (ta sama praktyka `on-phone`). Odrzucone: wyjątek dla wszystkich skryptów (`sh *` otworzyłby każdą komendę). (Założenie: miejsce w skillu moje.)
