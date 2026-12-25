@@ -245,7 +245,8 @@ window.CENTRALA_CATALOG = {
       "granice pracy/gdy zadanie wymaga pliku spoza projektu zatrzymaj się",
       "granice pracy/blokady w claude settings json odczyt i zapis",
       "granice pracy/gdy kontener jest dobrany zbuduj nie jest już",
-      "granice pracy/odmowa z sandboxa albo blokady to informacja a"
+      "granice pracy/odmowa z sandboxa albo blokady to informacja a",
+      "granice pracy/narzędzia z katalogu domowego sdk pamięć menedżera pakietów"
     ]
   },
   "practiceGroups": [

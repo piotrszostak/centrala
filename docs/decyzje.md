@@ -1074,3 +1074,7 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Pełne zasady:** akapit o narzędziach po włączeniu izolacji skrócony do jednego punktu. Otwarte (z migracji): test w `sprawdz-izolacje`, że komendy ze `SPRAWDZENIE` w bramce działają.
 - **`./wgraj-ogolne` dopisuje `attribution`** (bez podpisu Claude), gdy użytkownik nie ma własnego wyboru. Powód: na nowym komputerze ustawienia nie było, choć mapa je opisywała.
 - **Mapa `~/.claude/MOJA-KONFIGURACJA.md`** napisana od nowa z `skrypty/globalne/MOJA-KONFIGURACJA.md` (doszły podagenci i przypomnienie), poprzednia w `~/.claude/skille-poprzednie/`.
+
+## 2026-12-25 – Zasada o narzędziach z katalogu domowego w katalogu formularza
+
+- Zasada przejęta z launchera („Narzędzia z katalogu domowego…”) trafiła do grupy `isolation` w `formularz/katalog.js`, obok zasady o odmowie sandboksa. Powód: dotyczy tylko sandboksa, więc na innych poziomach formularz ją wyłącza. Bez wpisu padał test katalogu i 8 testów `przejmij-ogolne`. (Założenie: wybór grupy mój.)
