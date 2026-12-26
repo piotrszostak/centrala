@@ -37,6 +37,8 @@ Ten folder to centrala: wzór nowego projektu z wybieranym poziomem wpływu Clau
 - Nowa albo usunięta zasada wzoru z edytora („Edytor: zasada z …”) nie ma wpisu w `formularz/katalog.js` (edytor tylko ostrzega; zmieniony początek zasady poprawia sam): wtedy pada test katalogu, a za nim 8 testów `przejmij-ogolne` – dopisz zasadę do praktyki w katalogu, nie szukaj błędu w skrypcie.
 - Prawdziwe `./wgraj-ogolne` (zmienia `~/.claude`) automat uprawnień agentowi odrzuca: sprawdzasz na kopii (`HOME` w scratchpadzie), a prawdziwe wgranie zostawiasz użytkownikowi. Hooki ogólne wgrywa tylko ten skrypt, nie edytor.
 - Aplikacja desktopowa uruchamia każdą sesję z `--model=<wybór z listy>`, więc klucz `model` w ustawieniach (np. `opusplan`) w niej nic nie zmienia; listę modeli i ich id daje `set_session_model` z nieznanym id.
+- Wgranie z tej sesji propozycji ustawień, która luzuje sandbox projektu (komenda spoza sandboksa, nowa domena), automat uprawnień odrzuca; same narzędzia odczytu i `skillOverrides` przechodzą. Luzujące zostawiasz na zgodę użytkownika (ostatnie wywołanie tury) albo na „Wgraj do projektu” w edytorze.
+- Commit w projekcie z cudzą niezacommitowaną pracą pada na bramce, bo ta sprawdza całe drzewo, a `git rm` zostawia usunięcia w indeksie – trafiłyby do cudzego commita. Taki projekt pomijasz; po nieudanym commicie przywróć indeks (`git reset -q HEAD -- <pliki>` i `git checkout -- <pliki>`).
 - `git grep -i starter` po zmianie nazwy pokazuje celowe miejsca zgodności ze starymi projektami (lista w `docs/decyzje.md`, 2026-12-13): nie usuwaj ich przy porządkach. Zamiana tekstu „ze startera” łapie też „edytorze startera” – po masowej zamianie szukaj `\wz centrali`.
 
 # Jak ze mną pracować (różnice w sesji centrali)
