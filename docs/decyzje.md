@@ -1158,3 +1158,10 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - Zmiany w `CLAUDE.md` centrali: nowy punkt, punkt o „W edytorze” i pułapka o `./wgraj-ogolne`; przyciski edytora bez zmian.
 - Sprawdzone przy pierwszym użyciu (2026-12-27): po „tak” na karcie automat uprawnień przepuścił `./wgraj-ogolne`; `~/.claude` zgodne z centralą.
 - **Rozesłane do 72aa629:** przepisy, dlad, portfolio, launcher (zasada w `CLAUDE.md`), mindme i migracja (tylko wersja, zasadę mają z ogólnych); z mindme usunięta przejęta propozycja `dalej-czeka-na-ok`. Pominięte: budżet („nie ruszaj”), wycisk (plik propozycji poza commitem), globtroter (konflikty do decyzji użytkownika, świeże commity z innej sesji).
+
+## 2026-12-27 – Pomiar zużycia powtórzony po zmianach zasad
+
+- To samo narzędzie (`~/sandbox/budzet/narzedzia/zuzycie_tokenow.py`), wszystkie projekty z `~/sandbox`, sesje podzielone według dnia rozpoczęcia: do 15.12 (222 sesje) i od 16.12 (152 sesje).
+- Udział w koszcie: kroki powyżej 150 tys. tokenów 52% → 39%, powyżej 200 tys. 34% → 17%, podagenci 26% → 9%, Opus 99% → 89%. Średni koszt sesji 2,53 → 0,98 mln jednostek względnych. Mediana kontekstu na starcie wzrosła z 70 do 75 tys.
+- Wniosek (założenie): zasady o nowej sesji, podagentach i Sonnecie zostają bez zmian. Inny był też rodzaj pracy w obu okresach, więc spadku nie da się przypisać samym zasadom. Następny kandydat do cięcia to stały start sesji.
+- Liczby z 15.12 (55%, 25%, 99%) wyszły z innego zestawu sesji, dlatego porównanie liczy oba okresy od nowa.

@@ -1,6 +1,6 @@
 # Plan ramowy centrali
 
-Stan na 2026-12-15. Szczegóły i powody: `docs/decyzje.md`; bieżący krok: `HANDOVER.md`; spis plików: `KATALOG.md`.
+Stan na 2026-12-27. Szczegóły i powody: `docs/decyzje.md`; bieżący krok: `HANDOVER.md`; spis plików: `KATALOG.md`.
 
 ## Po co jest centrala
 
@@ -30,22 +30,28 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 | `./aktualizuj-projekt` + `/aktualizuj-projekt` | nanoszenie zmian wzoru na projekt | działa |
 | Edytor (`./edytor`) | „Do zrobienia” w trzech krokach, macierze skilli, zasad, uprawnień, poziomy, audyt poziomu | działa; najwięcej bieżącej pracy |
 | `/post-mortem` | wnioski z sesji projektów zbierane w centrali | działa |
+| `./przenies` | wysyła projekty i zasady na drugi komputer przez SSH | zbudowane; na prawdziwym laptopie niesprawdzone |
 
 ## Etapy
 
 1. **Fundament (zrobione, 29.11–01.12):** wzór zamiast paczki w `~/.claude`, izolacja w ustawieniach projektu, blokada gita, bramka, `/sprawdz-izolacje` (26 z 26), formularz startu.
 2. **Wiele projektów (zrobione, 05.12–10.12):** edytor z kolumnami projektów i ogólnych, poziomy wpływu zamiast „izolacja tak/nie”, kontener, aktualizacja projektów z edytora.
 3. **Obieg zwrotny (zrobione, 12.12–13.12):** nazwa „centrala”, propozycje z projektów, „Scal do wzoru”, „Wgraj do projektu”, audyt poziomu z rozmów, edytor na telefonie.
-4. **Domknięcie w prawdziwych projektach (w tle):** użytkownik klika zaległe przyciski w edytorze, agent sprawdza wynik w projektach; poprawki tego, co wyjdzie przy prawdziwym użyciu (werdykt audytu dla dlad poprawiony 2026-12-15 stanem „do przejrzenia”).
-5. **Publikacja (teraz; repozytorium już publiczne, decyzje w `docs/decyzje.md` 2026-12-13 „Etap 5”):** krótki `README.md` po polsku z resztą w `docs/` (zrobione 2026-12-13) i poprawki z oceny projektu (2026-12-15). Sprawdzenie na świeżym klonie według README zrobione 2026-12-15 (kroki 1–4, poziomy 1 i 2) i poprawki README po nim. `/symulacja-uzytkownikow` na README zrobione 2026-12-16 (3 persony, poprawki README w commitach `5394f4c` i `f9fe019`). Zostaje: push (użytkownik) i obejrzenie README na GitHubie.
+4. **Domknięcie w prawdziwych projektach (teraz):** poprawki tego, co wychodzi przy prawdziwym użyciu, i projekty na obecnej wersji centrali. Kroki:
+   - zrobiony: przepisy, portfolio, launcher, mindme, dlad i migracja na `72aa629`, budzet na `50b1b26`;
+   - zrobiony: pomiar zużycia po zmianach zasad (`docs/decyzje.md`, 2026-12-27);
+   - czeka na użytkownika: globtroter (aktualizacja z `5f42e77` zmienia ustawienia i bramkę, a te wymagają zgody);
+   - czeka na użytkownika: wycisk (aktualizacja z `7ce09b9`; najpierw zgoda na usunięcie wgranej propozycji ustawień);
+   - czeka na użytkownika: pierwsze użycie `./przenies` na laptopie (konfiguracja SSH według `docs/drugi-komputer.md`);
+   - czeka na użytkownika: gdzie w projekcie leżą propozycje ustawień tylko dla niego (dziś razem z propozycjami dla centrali).
+5. **Publikacja (zrobione, 13.12–27.12):** `README.md` z resztą w `docs/`, próba na świeżym klonie, `/symulacja-uzytkownikow`, push i sprawdzenie README na GitHubie.
 6. **Utrzymanie (stale):** przegląd zasad i skilli według użycia, `/post-mortem` co jakiś czas, sprzątanie starych worktree i nazw „starter” (poza miejscami zgodności).
 
 ## Otwarte sprawy
 
-- Około 2026-12-22: powtórzyć pomiar zużycia (`~/sandbox/budzet/narzedzia/zuzycie_tokenow.py`) i porównać z 2026-12-15 (udział kroków powyżej 150 tys. tokenów 55%, podagentów 25%, Opusa 99%).
 - Wtyczka Claude Code dla skilli ogólnych: próba zrobiona 2026-12-16, zostaje kopiowanie przez `./wgraj-ogolne` (decyzja „Wtyczka Claude Code dla skilli ogólnych”); wrócić tylko przy publikacji wtyczki dla innych.
 - Progi audytu poziomu to założenia (`skrypty/edytor/audyt.py`).
-- Przepisy i dlad czekają na `/aktualizuj-projekt` w swoich sesjach; przepisy nie ma zapisanego poziomu (`.claude/poziom`).
+- Przepisy i budzet nie mają zapisanego poziomu (`.claude/poziom`).
 - Audyt projektu z kontenerem sprawdzony 2026-12-16 na projekcie próbnym: werdykt i naprawa (`./zabezpiecz-projekt` na izolację) działają; świeży projekt (mniej niż 10 własnych commitów) dostaje teraz „za mało danych” zamiast „za ciasny”.
 - Niesprawdzone: prawdziwy schowek („Kopiuj zlecenie”; panel podglądu nie daje schowka, zapasowe zaznaczenie z „Ctrl+C” działa), „ogranicz ruch” w szufladzie (reguła CSS jest, ustawienie systemu tylko na prawdziwym urządzeniu), rozmowa w kontenerze.
 
