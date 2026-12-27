@@ -1123,3 +1123,9 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - Python zamiast basha (założenie): porównanie historii i odcisków; na drugim komputerze wystarcza `python3`, nic się tam nie instaluje.
 - Sprawdzone na dwóch folderach udających komputery, próbą bez wysyłania na prawdziwych projektach i wysłaniem dwóch projektów przez prawdziwe SSH na tymczasowy serwer na tym samym komputerze (powłoka fish, ścieżka ze spacją). Niesprawdzone: laptop i kroki konfiguracji SSH.
 - Stan `pc` 2026-12-27: `sshd` i `ufw` wyłączone (wcześniejsza notatka mówiła, że SSH działa); SSH konfiguruje użytkownik według `docs/drugi-komputer.md`.
+
+## 2026-12-27 – `/post-mortem` sam zleca budowę przyjętych wniosków
+
+- **Wybór użytkownika** (wniosek `prompt-budowania-do-wklejenia` z mindme): na końcu jedna karta „Zbudować przyjęte teraz?”; po „tak” każdy wniosek buduje osobny podagent z czystym kontekstem, domyślnie na Sonnecie. Powód: użytkownik sam przenosił prompty budowania między sesjami, a długa rozmowa z post-mortemu podnosi koszt każdego kroku. Odrzucone: budowanie w tej samej rozmowie bez podagentów, karta po każdym wniosku.
+- Podagent nie commituje i nie rusza rejestru ani propozycji do centrali; robi to główna rozmowa po przejrzeniu różnic (założenie: dwóch podagentów pisałoby do jednego pliku rejestru).
+- Wnioski, których nie da się zbudować z projektu (źródło w centrali, ustawienia), dalej dostają prompt do wklejenia.

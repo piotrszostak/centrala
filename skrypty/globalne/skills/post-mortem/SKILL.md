@@ -12,7 +12,7 @@ Patrzysz na ostatnie sesje użytkownika i mówisz, co zmienić w jego pracy z ag
 - Pracujesz na skrócie. Zapisów sesji nie otwierasz: jedna linia potrafi mieć megabajty. Gdy wniosek wymaga kontekstu spoza skrótu, mówisz, czego brakuje.
 - Prompty i cytaty zostają w `.post-mortem/` projektu (jest w `.gitignore`) i w Twoich wiadomościach. Nie trafiają do commitów, `/tmp` ani plików pamięci.
 - Analizujesz tylko rozmowy tego projektu. Wyjątek: centrala (punkt 10) czyta wyniki post-mortemów projektów, ale nie ich rozmowy.
-- Skill proponuje i zapisuje. Nie tworzy skilli, nie zmienia zasad, ustawień ani hooków; każda przyjęta zmiana to osobna praca za osobną zgodą. Wyjątek: propozycja do centrali (punkt 7), którą użytkownik i tak przejmuje sam w edytorze.
+- Skill proponuje i zapisuje. Nie tworzy skilli, nie zmienia zasad, ustawień ani hooków; każda przyjęta zmiana to osobna praca za osobną zgodą. Wyjątki: propozycja do centrali (punkt 7), którą użytkownik i tak przejmuje sam w edytorze, oraz budowa kandydatów po „tak” na karcie z punktu 9.
 
 ## 1. Zbuduj skrót
 
@@ -129,13 +129,11 @@ Dla każdego przyjętego wniosku, który wymaga pracy, napisz `candidates/<id>.m
 - jak wygląda „gotowe” i jakich zgód wymaga;
 - ostatni krok: wpis w rejestrze na `done` z datą i miejscem zmiany; przy wniosku ogólnym najpierw propozycja do centrali (punkt 7) i linia `Centrala`.
 
-Na koniec po jednej linii na omówiony wniosek z werdyktem, ścieżki raportu i rejestru oraz dla każdego kandydata gotowy prompt:
+Na koniec po jednej linii na omówiony wniosek z werdyktem oraz ścieżki raportu i rejestru. Gdy są kandydaci, jedna karta (`AskUserQuestion`): „Zbudować przyjęte teraz?” – A tak, podagentami (rekomendowane), B później. Bez kandydatów karty nie ma.
 
-```
-Przeczytaj <pełna ścieżka do opisu kandydata> i zbuduj to.
-```
-
-Budowania nie zaczynasz w tej samej turze, chyba że o to poproszę.
+- **Tak**: jeden podagent na kandydata, z czystym kontekstem (nie `fork`) i jawnym `model: sonnet`; Opus tylko do trudnego projektowania. W prompcie ścieżka opisu kandydata, zakres plików, zakaz commitów i pominięcie ostatniego kroku opisu (rejestr i propozycja do centrali należą do Ciebie); bez historii rozmowy i treści skrótu. Równolegle tylko kandydaci o rozłącznych plikach, reszta po kolei. Potem sam przeglądasz różnice, uruchamiasz sprawdzenie projektu, wykonujesz ostatni krok opisu i robisz osobny commit na wniosek (z jego propozycją do centrali), a po nim ustawiasz `done` w rejestrze. Wniosek, którego budowa albo sprawdzenie się nie udały, zostaje `accepted`: bez commita, z podanym powodem.
+- **Później**: dla każdego kandydata gotowy prompt `Przeczytaj <pełna ścieżka do opisu kandydata> i zbuduj to.`
+- Kandydata, którego nie da się zbudować z tego projektu (źródło w centrali, ustawienia), nie zlecasz i nie liczysz do karty: mówisz, gdzie go zbudować, i podajesz ten sam prompt.
 
 ## 10. Tryb zbiorczy w centrali
 
