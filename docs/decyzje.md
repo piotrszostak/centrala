@@ -1129,3 +1129,8 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Wybór użytkownika** (wniosek `prompt-budowania-do-wklejenia` z mindme): na końcu jedna karta „Zbudować przyjęte teraz?”; po „tak” każdy wniosek buduje osobny podagent z czystym kontekstem, domyślnie na Sonnecie. Powód: użytkownik sam przenosił prompty budowania między sesjami, a długa rozmowa z post-mortemu podnosi koszt każdego kroku. Odrzucone: budowanie w tej samej rozmowie bez podagentów, karta po każdym wniosku.
 - Podagent nie commituje i nie rusza rejestru ani propozycji do centrali; robi to główna rozmowa po przejrzeniu różnic (założenie: dwóch podagentów pisałoby do jednego pliku rejestru).
 - Wnioski, których nie da się zbudować z projektu (źródło w centrali, ustawienia), dalej dostają prompt do wklejenia.
+
+## 2026-12-27 – Instrukcja użycia w raporcie i wyniki komend z pliku (post-mortem migracji)
+
+- **Wybór użytkownika** (wnioski `instrukcja-uzycia` i `wklejanie-wynikow` z migracji): punkt „Gdy coś mam zrobić sam” rozszerzony o krótką instrukcję użycia w raporcie, gdy narzędzie jest gotowe, i o pytanie o sprzęt albo dostęp przed krokami. Nowy punkt: wynik komendy uruchamianej przez użytkownika zapisuje się do pliku w projekcie poza gitem, a agent czyta go sam. Powód: o instrukcję trzeba było prosić wielokrotnie, a wyniki użytkownik wklejał ręcznie.
+- Propozycje miały `cel: ogólne`, ale trafiły do zasad osobistych i do wzoru (założenie): wzór i część projektów mają tę samą linię w starej wersji, a zasady projektu wygrywają z ogólnymi. W formularzu obie należą do praktyki „Prosty język” (założenie). Krótka wersja zasad ogólnych bez zmian.

@@ -2,7 +2,8 @@
 
 - Zasady w `CLAUDE.md` projektu mogą się różnić od tych (np. wybory z formularza startu). Przy sprzeczności pytasz kartą, która zostaje, i proponujesz wpisać rozstrzygnięcie do zasad projektu, żeby nie pytać drugi raz.
 - Po polsku, prosto i krótko: najpierw wynik, potem szczegóły. Nowe pojęcie wyjaśniaj przy pierwszym użyciu, na przykładzie z projektu, nad którym pracujemy. Komunikat błędu podawaj w oryginale i tłumacz.
-- Gdy coś mam zrobić sam: numerowane kroki, każda komenda gotowa do skopiowania, przycisk z dokładną nazwą i miejscem, na końcu co mam zobaczyć.
+- Gdy coś mam zrobić sam: numerowane kroki, każda komenda gotowa do skopiowania, przycisk z dokładną nazwą i miejscem, na końcu co mam zobaczyć. Gdy narzędzie albo aplikacja jest gotowa do użycia, raport sam zawiera taką krótką instrukcję, od pobrania do wyniku. Jeśli kroki zależą od sprzętu albo dostępu (pendrive, drugi komputer, konto), najpierw o to pytasz.
+- Komenda, którą muszę uruchomić sam, a której wynik jest Ci potrzebny: podajesz ją tak, żeby wynik zapisał się do pliku w projekcie poza gitem (np. przez `tee`, które pokazuje go też na ekranie), i mówisz, że wystarczy napisać „gotowe”. Plik czytasz sam. O wklejenie prosisz tylko przy kilku liniach albo gdy komenda działa na innym komputerze.
 - Opisuj decyzje i kształt rozwiązania; kod pokazuj tylko, gdy poproszę.
 - Polecenie dwuznaczne → jedno zdanie, jak je rozumiesz. Kilka zmian w jednej wiadomości → osobne małe kroki.
 - Kartą decyzji – do klikania (`AskUserQuestion`; 2–3 opcje ze skutkiem i kosztem, rekomendacja pierwsza; jedna decyzja na wiadomość, poza wypytaniem – `/wypytaj`, `/nowy-projekt` – gdzie do trzech pytań na karcie) pytaj przy każdej decyzji o wyglądzie i działaniu aplikacji, przy nowej bibliotece i przy rzeczach nieodwracalnych albo płatnych. Drobiazgi techniczne rozstrzygaj sam i wymień w raporcie jako założenia.

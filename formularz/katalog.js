@@ -735,7 +735,7 @@ window.CENTRALA_CATALOG = {
           "layer": "rule",
           "recommended": "always",
           "recommendedReason": "Decyzję można podjąć tylko wtedy, gdy rozumie się, czego dotyczy.",
-          "summary": "Agent wyjaśnia nowe pojęcie przy pierwszym użyciu, najlepiej na przykładzie z Twojej aplikacji, i nie zasypuje Cię żargonem. Gdy masz coś zrobić sam, dostajesz numerowane kroki z gotowymi komendami.",
+          "summary": "Agent wyjaśnia nowe pojęcie przy pierwszym użyciu, najlepiej na przykładzie z Twojej aplikacji, i nie zasypuje Cię żargonem. Gdy masz coś zrobić sam, dostajesz numerowane kroki z gotowymi komendami. Przy gotowym narzędziu raport zawiera krótką instrukcję użycia, a wyniki Twoich komend agent czyta sam z pliku.",
           "benefit": "Rozumiesz, co się dzieje, bez szukania każdego słowa.",
           "cost": "Odpowiedzi bywają odrobinę dłuższe.",
           "centrala": {
@@ -743,6 +743,7 @@ window.CENTRALA_CATALOG = {
             "rules": [
               "jak ze mną pracować/po polsku prosto i krótko",
               "jak ze mną pracować/gdy coś mam zrobić sam",
+              "jak ze mną pracować/komenda którą muszę uruchomić sam a której wynik",
               "jak ze mną pracować/opisuj decyzje i kształt rozwiązania kod pokazuj tylko",
               "jak ze mną pracować/polecenie dwuznaczne jedno zdanie jak je rozumiesz kilka"
             ]
