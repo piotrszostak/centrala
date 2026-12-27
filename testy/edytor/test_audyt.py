@@ -592,6 +592,25 @@ class TestApi(Srodowisko):
         self.assertIn("podman", git(p, "log", "-1", "--format=%s"))
         self.assertIn("ponownym uruchomieniu", wynik["restart"])
 
+    def test_napraw_przy_odmowie_bramki_zostaje_na_dysku_poza_indeksem(self):
+        p = self.projekt(poziom="izolacja", pliki={".claude/MOJA-KONFIGURACJA.md": "# Mapa\n"})
+        rozmowy = [duzo(Rozmowa()) for _ in range(A.MIN_ROZMOW)]
+        for r in rozmowy:
+            r.narzedzie("Bash", {"command": "podman ps", "dangerouslyDisableSandbox": True})
+        self.rozmowy(p, *rozmowy)
+        (p / ".claude/MOJA-KONFIGURACJA.md").write_text("# Mapa\nwiersz agenta\n")
+        hook = p / ".git/hooks/pre-commit"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text("#!/bin/sh\necho 'Bramka: nie.' >&2\nexit 1\n")
+        hook.chmod(0o755)
+        w = self.stan()["projekty"][p.name]
+        kod, wynik = self.wywolaj("POST", "/api/audyt/napraw", {"miejsce": p.name, "odcisk": w["odcisk"]})
+        self.assertEqual(kod, 200, wynik)
+        self.assertIsNone(wynik["commit"])
+        self.assertIn("Bramka: nie.", wynik["powod"])
+        self.assertIn("podman ps *", (p / PLIK).read_text(encoding="utf-8"))
+        self.assertEqual(git(p, "diff", "--cached", "--name-only"), "")
+
     def test_napraw_zmiana_poziomu_przez_zabezpiecz_projekt(self):
         p = self.projekt(poziom="pytania", pliki={".claude/MOJA-KONFIGURACJA.md": "# Mapa\n"})
         self.rozmowy(p, *[duzo(Rozmowa()) for _ in range(A.MIN_ROZMOW)])

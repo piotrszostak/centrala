@@ -378,14 +378,8 @@ def _wgraj_do_projektu(m, pl, plik):
         pl.zmiany.append(M.Zmiana(str(plik.resolve().relative_to(m.tresc.resolve())), None))
     dziennik = M.Dziennik()
     M.zapisz(m, pl, M.znacznik(m, pl), dziennik)
-    uwaga = RESTART.format(m.nazwa)
-    try:
-        skrot = M.zacommituj(m, dziennik)
-    except M.BladUzytkownika as blad:
-        skrot = None
-        uwaga += f" Zmiany zacommituje potem agent razem ze swoją pracą. {blad}"
-        # Poza indeks: inaczej trafiłyby po cichu do następnego commita w projekcie.
-        M._git(m.repo, "reset", "-q", "--", *sorted(dziennik.sciezki(m)))
+    skrot, powod = M.zacommituj_albo_zostaw(m, dziennik)
+    uwaga = f"{RESTART.format(m.nazwa)} {powod}".strip()
     if not sledzony:
         plik.unlink(missing_ok=True)
     return {"commit": skrot, "gdzie": m.nazwa, "wgrane": [], "opis": pl.opis, "uwaga": uwaga}

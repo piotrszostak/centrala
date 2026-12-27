@@ -445,3 +445,14 @@ def zacommituj(miejsce, dziennik):
         raise BladUzytkownika(f"Commit się nie udał (pliki są zapisane, sprawdź git status):\n{(r.stderr or r.stdout).strip()}")
     del dziennik.wpisy[miejsce.id]
     return _git(miejsce.repo, "rev-parse", "--short", "HEAD").stdout.strip()
+
+
+def zacommituj_albo_zostaw(miejsce, dziennik):
+    """(skrót commita, "") albo (None, powód), gdy commit się nie udał (np. bramka widzi niedokończoną pracę agenta):
+    zmiany zostają na dysku, ale poza indeksem – inaczej trafiłyby po cichu do następnego commita w projekcie."""
+    sciezki = sorted(dziennik.sciezki(miejsce))
+    try:
+        return zacommituj(miejsce, dziennik), ""
+    except BladUzytkownika as blad:
+        _git(miejsce.repo, "reset", "-q", "--", *sciezki)
+        return None, f"Zmiany zacommituje potem agent razem ze swoją pracą. {blad}"

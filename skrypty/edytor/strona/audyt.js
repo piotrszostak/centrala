@@ -73,7 +73,7 @@
     try {
       const wynik = await api('audyt/napraw', { miejsce: m.id, odcisk: w.odcisk });
       if (w.naprawa.rodzaj === 'poziom') Edytor.poziom.wynik(m, wynik);
-      else komunikat(`Commit ${wynik.commit} w ${m.nazwa}: ${wynik.wpisy.map(x => x.wpis).join(', ')} dodane do wyjątków. ${wynik.restart}`);
+      else komunikat(`${wynik.commit ? `Commit ${wynik.commit}` : 'Bez commita'} w ${m.nazwa}: ${wynik.wpisy.map(x => x.wpis).join(', ')} dodane do wyjątków. ${wynik.restart}${wynik.powod ? ' ' + wynik.powod : ''}`);
     } catch (e) {
       komunikat(e.message, true);
     }

@@ -717,7 +717,8 @@ def napraw(edytor, miejsca, dane):
     for wpis in n["wpisy"]:
         plan = U.plan(miejsca, m.id, "dodaj", {"lista": wpis["lista"], "wpis": wpis["wpis"]})
         M.zapisz(m, plan, M.znacznik(m, plan), dziennik)
-    return {"commit": M.zacommituj(m, dziennik), "wpisy": n["wpisy"], "restart": RESTART}
+    skrot, powod = M.zacommituj_albo_zostaw(m, dziennik)
+    return {"commit": skrot, "powod": powod, "wpisy": n["wpisy"], "restart": RESTART}
 
 
 def pomin(edytor, miejsca, dane):
