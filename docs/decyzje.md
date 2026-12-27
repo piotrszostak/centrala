@@ -1090,3 +1090,9 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Ustawienia projektów:** dlad – 6 narzędzi tylko do odczytu; migracja – `skillOverrides` z poprawionymi nazwami skilli (`makiety`, `symulacja-uzytkownikow`). Propozycje launchera (`adb-skrypty-poza-sandboksem`) i migracji (`siec-aur`) przepisane na obiekt od korzenia, wgranie czeka na zgodę użytkownika.
 - **`sprawdz-izolacje`, test 30:** komenda `SPRAWDZENIE` z bramki działa w izolacji (propozycja z migracji `izolacja-narzedzia-w-domu`; zamyka otwartą sprawę z 2026-12-25). Powód: narzędzie z `~/.local/bin` znika po włączeniu izolacji i sprawdzenie po cichu przestaje działać.
 - **Propozycje już przejęte wcześniej** usunięte z dlad, migracji i przepisów. W globtroterze zostały (bramka sprawdza tam niedokończoną pracę). Otwarta: `nazwa-propozycji-projektu` z przepisów (osobny folder albo osobna sekcja w edytorze) – decyzja użytkownika.
+
+## 2026-12-27 – Ustawienia wycisku wgrane bez commita
+
+- **Wybór użytkownika:** propozycja `kontener-i-skille` wpisana w całości do `.claude/settings.json` wycisku z sesji centrali: `./zbuduj *` i `git commit *` poza sandboxem, 8 skilli tylko na `/nazwa`. Bez commita, bo bramka wycisku nie przejdzie, dopóki nie ma kontenera i bibliotek; ustawienia zacommituje agent wycisku z resztą startu. Odrzucone: same skille, zostawienie propozycji w edytorze.
+- **Znaleziona blokada (otwarta):** „Wgraj do projektu” odmawia, gdy `.claude/MOJA-KONFIGURACJA.md` ma niezacommitowane zmiany, bo edytor dopisuje tam swój wpis. W nowym projekcie z kontenerem to zakleszczenie: agent nie zacommituje bez tych ustawień, a edytor nie wgra ich bez commita.
+- Pozostałe projekty (dlad, launcher, migracja, mindme, portfolio, przepisy) i `~/.claude` były aktualne; budżet i globtroter pominięte na prośbę użytkownika.
