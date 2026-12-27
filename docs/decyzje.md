@@ -1140,3 +1140,8 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 
 - **Prośba użytkownika:** „zaktualizuj wszystko bez mojego udziału w edytorze”. `./wgraj-ogolne` (wersja pełna) uruchomił agent po próbie na kopii katalogu domowego: doszły dwie zasady z post-mortem migracji i nowy skill `post-mortem`; ustawienia i hooki bez zmian. Automat uprawnień przy wyraźnej prośbie to przepuszcza (pułapka w `CLAUDE.md` poprawiona).
 - Projekty dlad, launcher, migracja, mindme, portfolio, przepisy były już na `1f46bdb`. Pominięte (założenie: „wszystko” nie cofa wcześniejszych ustaleń): budżet („nie ruszaj”), globtroter i wycisk (niezacommitowana praca).
+
+## 2026-12-27 – Po „dalej” agent zaczyna bez osobnego „ok” (post-mortem)
+
+- **Wybór użytkownika** (wniosek `dalej-czeka-na-ok`): zasada o planie przed zmianą dostała wyjątek. Gdy po „dalej” albo „działaj” wygląd i działanie kroku są już ustalone, agent pokazuje plan i od razu zaczyna; na „ok” czeka tylko przy nowej decyzji. Powód: agent po planie stawał jeszcze na potwierdzenie, mimo że zgoda na krok już padła (domniemana przyczyna: zasada o planie wygrywała z zasadą o „dalej”).
+- Zmienione: zasady osobiste i wzór (wstawka wzoru o podagentach zostaje). Zasada o „dalej” i krótka wersja zasad ogólnych bez zmian (założenie).
