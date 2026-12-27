@@ -38,10 +38,8 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 2. **Wiele projektów (zrobione, 05.12–10.12):** edytor z kolumnami projektów i ogólnych, poziomy wpływu zamiast „izolacja tak/nie”, kontener, aktualizacja projektów z edytora.
 3. **Obieg zwrotny (zrobione, 12.12–13.12):** nazwa „centrala”, propozycje z projektów, „Scal do wzoru”, „Wgraj do projektu”, audyt poziomu z rozmów, edytor na telefonie.
 4. **Domknięcie w prawdziwych projektach (teraz):** poprawki tego, co wychodzi przy prawdziwym użyciu, i projekty na obecnej wersji centrali. Kroki:
-   - zrobiony: przepisy, portfolio, launcher, mindme, dlad i migracja na `72aa629`, budzet na `50b1b26`;
+   - zrobiony: wszystkie projekty (przepisy, portfolio, launcher, mindme, dlad, migracja, budzet, globtroter, wycisk) na `a2b7100`;
    - zrobiony: pomiar zużycia po zmianach zasad (`docs/decyzje.md`, 2026-12-27);
-   - czeka na użytkownika: globtroter (aktualizacja z `5f42e77` zmienia ustawienia i bramkę, a te wymagają zgody);
-   - czeka na użytkownika: wycisk (aktualizacja z `7ce09b9`; najpierw zgoda na usunięcie wgranej propozycji ustawień);
    - odłożony przez użytkownika: pierwsze użycie `./przenies` na laptopie, na razie niepotrzebne (konfiguracja SSH według `docs/drugi-komputer.md`);
    - zrobiony: propozycje ustawień tylko dla projektu w osobnym folderze `.claude/do-projektu/`.
 5. **Publikacja (zrobione, 13.12–27.12):** `README.md` z resztą w `docs/`, próba na świeżym klonie, `/symulacja-uzytkownikow`, push i sprawdzenie README na GitHubie.
