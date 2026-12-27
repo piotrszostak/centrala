@@ -41,6 +41,7 @@ Ten folder to centrala: wzór nowego projektu z wybieranym poziomem wpływu Clau
 - Commit w projekcie z cudzą niezacommitowaną pracą pada na bramce, bo ta sprawdza całe drzewo, a `git rm` zostawia usunięcia w indeksie – trafiłyby do cudzego commita. Taki projekt pomijasz; po nieudanym commicie przywróć indeks (`git reset -q HEAD -- <pliki>` i `git checkout -- <pliki>`).
 - `git grep -i starter` po zmianie nazwy pokazuje celowe miejsca zgodności ze starymi projektami (lista w `docs/decyzje.md`, 2026-12-13): nie usuwaj ich przy porządkach. Zamiana tekstu „ze startera” łapie też „edytorze startera” – po masowej zamianie szukaj `\wz centrali`.
 - Użytkownik kopiuje cały `~/sandbox` między komputerami przez `rsync --delete`, a to podmienia też `.git`: commit zrobiony tylko na komputerze docelowym znika z projektu bez ostrzeżenia. Po takich przenosinach porównaj historię z folderem kopii i z GitHubem (`git fetch`), zanim uznasz, że wszystko jest.
+- `./przenies` próbujesz bez laptopa: podstawione `ssh` w `PATH` i drugi `HOME` (wzór w `testy/przenies.test.js`), a prawdziwe SSH – tymczasowym `sshd` bez roota na 127.0.0.1 z własnym plikiem ustawień i `ForceCommand`, który podmienia `HOME`.
 
 # Jak ze mną pracować (różnice w sesji centrali)
 
