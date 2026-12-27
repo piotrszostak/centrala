@@ -6,7 +6,7 @@
 
 Ekran startowy w trzech krokach, od góry (przycisk (i) przy kroku objaśnia, po co jest):
 
-1. **Przejmij do centrali** – skille i zasady ogólne, którymi `~/.claude` różni się od centrali, skille wzoru poprawione w projektach (tylko te z nowymi liniami) i propozycje, które Claude zapisał w projekcie w `.claude/do-centrali/`. Akcje: „Przejmij” (zmiana do centrali, commit), „Wgraj do ~/.claude” (nowsza wersja z centrali), „Scal do wzoru” (skill zmieniony i w projekcie, i we wzorze), „Wgraj do projektu” (ustawienie samego projektu; gdy bramka projektu zatrzyma commit, ustawienia zostają na dysku, a commit robi potem agent) albo „Pomiń”. Gdy nowe linie są po obu stronach, wybierasz sam po obejrzeniu różnicy.
+1. **Przejmij do centrali** – skille i zasady ogólne, którymi `~/.claude` różni się od centrali, skille wzoru poprawione w projektach (tylko te z nowymi liniami) i propozycje, które Claude zapisał w projekcie w `.claude/do-centrali/`, oraz ustawienia tylko dla projektu z `.claude/do-projektu/`. Akcje: „Przejmij” (zmiana do centrali, commit), „Wgraj do ~/.claude” (nowsza wersja z centrali), „Scal do wzoru” (skill zmieniony i w projekcie, i we wzorze), „Wgraj do projektu” (ustawienie samego projektu; gdy bramka projektu zatrzyma commit, ustawienia zostają na dysku, a commit robi potem agent) albo „Pomiń”. Gdy nowe linie są po obu stronach, wybierasz sam po obejrzeniu różnicy.
 2. **Wgraj do ~/.claude** – zasady i skille ogólne nowsze w centrali.
 3. **Aktualizuj projekty** – projekty w tyle za centralą, z „Aktualizuj” (zob. niżej).
 

@@ -42,8 +42,8 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
    - zrobiony: pomiar zużycia po zmianach zasad (`docs/decyzje.md`, 2026-12-27);
    - czeka na użytkownika: globtroter (aktualizacja z `5f42e77` zmienia ustawienia i bramkę, a te wymagają zgody);
    - czeka na użytkownika: wycisk (aktualizacja z `7ce09b9`; najpierw zgoda na usunięcie wgranej propozycji ustawień);
-   - czeka na użytkownika: pierwsze użycie `./przenies` na laptopie (konfiguracja SSH według `docs/drugi-komputer.md`);
-   - czeka na użytkownika: gdzie w projekcie leżą propozycje ustawień tylko dla niego (dziś razem z propozycjami dla centrali).
+   - odłożony przez użytkownika: pierwsze użycie `./przenies` na laptopie, na razie niepotrzebne (konfiguracja SSH według `docs/drugi-komputer.md`);
+   - zrobiony: propozycje ustawień tylko dla projektu w osobnym folderze `.claude/do-projektu/`.
 5. **Publikacja (zrobione, 13.12–27.12):** `README.md` z resztą w `docs/`, próba na świeżym klonie, `/symulacja-uzytkownikow`, push i sprawdzenie README na GitHubie.
 6. **Utrzymanie (stale):** przegląd zasad i skilli według użycia, `/post-mortem` co jakiś czas, sprzątanie starych worktree i nazw „starter” (poza miejscami zgodności).
 

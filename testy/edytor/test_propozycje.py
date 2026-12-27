@@ -292,6 +292,8 @@ class UstawieniaProjektu(Pomocnicze):
 
     NPM = '```json\n{"permissions": {"allow": ["Bash(npm test)"]}, "sandbox": {"network": {"allowedDomains": ["registry.npmjs.org"]}}}\n```\n'
 
+    DO_PROJEKTU = ".claude/do-projektu"
+
     def ustawienia(self):
         return json.loads((self.a / ".claude/settings.json").read_text())
 
@@ -387,6 +389,40 @@ class UstawieniaProjektu(Pomocnicze):
         self.assertEqual(git(self.a, "diff", "--cached", "--name-only"), "", "nic nie zostaje w indeksie")
         self.assertFalse((self.a / ".claude/do-centrali/npm.md").exists())
         self.assertEqual(self.propozycje(), {})
+
+    def test_folder_do_projektu_wystarcza_dlaczego(self):
+        self.propozycja("npm", {"dlaczego": "testy bez pytania"}, self.NPM, folder=self.DO_PROJEKTU)
+        p = self.propozycje()["propozycja:alfa:do-projektu/npm"]
+        self.assertEqual((p["rodzaj"], p["cel"], p["nazwa"], p["dlaczego"]),
+                         ("ustawienie", "projekt", "npm", "testy bez pytania"))
+        w = self.przejmij("propozycja:alfa:do-projektu/npm")
+        self.assertEqual((bool(w["commit"]), w["gdzie"]), (True, "alfa"))
+        self.assertEqual(self.ustawienia()["permissions"]["allow"], ["Bash(npm test)"])
+        self.assertFalse((self.a / self.DO_PROJEKTU / "npm.md").exists())
+        self.assertTrue(self.czysta_centrala(), "centrala bez zmian")
+        self.assertEqual(self.propozycje(), {})
+
+    def test_folder_do_projektu_z_pelnym_naglowkiem_i_pomin(self):
+        self.propozycja("npm", {"rodzaj": "ustawienie", "cel": "projekt", "dlaczego": "x"}, self.NPM, folder=self.DO_PROJEKTU)
+        self.assertNotIn("blad", self.propozycje()["propozycja:alfa:do-projektu/npm"])
+        self.akcja("pomin", "propozycja:alfa:do-projektu/npm")
+        self.assertEqual(self.propozycje(), {})
+
+    def test_ta_sama_nazwa_do_projektu_i_do_centrali_to_dwie_pozycje(self):
+        self.propozycja("npm", {"dlaczego": "x"}, self.NPM, folder=self.DO_PROJEKTU)
+        self.propozycja("npm", {"rodzaj": "zasada", "cel": "wzór", "dlaczego": "x"}, "- Testy przez npm.\n")
+        self.assertEqual(sorted(self.propozycje()), ["propozycja:alfa:do-projektu/npm", "propozycja:alfa:npm"])
+        self.przejmij("propozycja:alfa:do-projektu/npm")
+        self.assertEqual(list(self.propozycje()), ["propozycja:alfa:npm"])
+        self.assertTrue((self.a / ".claude/do-centrali/npm.md").exists())
+
+    def test_folder_do_projektu_ze_sprzecznym_naglowkiem_to_blad(self):
+        for naglowek in ({"rodzaj": "zasada", "dlaczego": "x"}, {"rodzaj": "ustawienie", "cel": "wzór", "dlaczego": "x"}):
+            with self.subTest(naglowek=naglowek):
+                self.propozycja("npm", naglowek, self.NPM, folder=self.DO_PROJEKTU)
+                p = self.propozycje()["propozycja:alfa:do-projektu/npm"]
+                self.assertIn(".claude/do-projektu/npm.md", p["blad"])
+                self.assertIn("do-centrali", p["blad"])
 
     def test_cel_projekt_tylko_dla_ustawien(self):
         self.propozycja("z", {"rodzaj": "zasada", "cel": "projekt", "dlaczego": "x"}, "- Coś.\n")

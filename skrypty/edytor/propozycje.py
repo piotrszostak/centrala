@@ -4,6 +4,8 @@ Zasada trafia na koniec sekcji (albo pliku) w CLAUDE.md wzoru albo w zasadach og
 do wzoru albo do skilli ogólnych; ustawienie (fragment JSON) – do ustawień wzoru (scalenie, listy bez powtórzeń),
 a z „cel: projekt” – do .claude/settings.json samego projektu („Wgraj do projektu”: commit w projekcie, plik
 propozycji znika; agent w projekcie nie może sam zmienić swoich ustawień). Ustawienie bez celu albo z innym – wzór.
+Ustawienia samego projektu leżą w osobnym folderze .claude/do-projektu/<nazwa>.md (nagłówek: samo „dlaczego”, rodzaj
+i cel wynikają z folderu); „cel: projekt” w do-centrali to zapis sprzed 2026-12-27, dalej czytany.
 Pozycja znika, gdy cel już ma tę treść, a po przejęciu albo „Pomiń” – do kolejnej zmiany pliku propozycji.
 
 Zasada:
@@ -33,6 +35,7 @@ import zasady as Z
 
 FOLDER = ".claude/do-centrali"
 DAWNY_FOLDER = ".claude/do-startera"  # projekty sprzed zmiany nazwy: czytany obok nowego, nowy ma pierwszeństwo
+DO_PROJEKTU = ".claude/do-projektu"  # ustawienia tylko dla tego projektu; nic stąd nie idzie do centrali
 WZOR, OGOLNE, PROJEKT = "wzor", "ogolne", "projekt"
 CELE = {"wzor": WZOR, "wzór": WZOR, "ogolne": OGOLNE, "ogólne": OGOLNE}
 RODZAJE = ("zasada", "skill", "ustawienie")
@@ -43,7 +46,7 @@ ZNACZNIKI_NOTATKI = ("uwaga dla edytora", "notatka dla edytora", "sprawdzenie")
 OPIS_SKILLA = "opis skilla – poproś Claude'a w centrali o zbudowanie, potem Pomiń"
 
 
-def czytaj(tekst):
+def czytaj(tekst, folder=FOLDER):
     """(nagłówek, treść); nagłówek bez wymaganych pól → BladUzytkownika z opisem."""
     m = re.match(r"---\n(.*?)\n---\n?(.*)", tekst, re.S)
     if not m:
@@ -53,6 +56,11 @@ def czytaj(tekst):
         if ":" in linia:
             k, v = linia.split(":", 1)
             naglowek[k.strip().lower()] = v.strip()
+    if folder == DO_PROJEKTU:
+        if naglowek.get("rodzaj", "ustawienie") != "ustawienie" or naglowek.get("cel", PROJEKT).lower() != PROJEKT:
+            raise M.BladUzytkownika(f"w {DO_PROJEKTU}/ są tylko ustawienia tego projektu; propozycja dla centrali "
+                                    f"należy do {FOLDER}/")
+        naglowek.update(rodzaj="ustawienie", cel=PROJEKT)
     rodzaj = naglowek.get("rodzaj", "")
     if rodzaj not in RODZAJE:
         raise M.BladUzytkownika(f"pole „rodzaj” musi być jednym z: {', '.join(RODZAJE)}")
@@ -268,14 +276,17 @@ def _odcisk(tekst):
 
 
 def _pliki(m):
-    """(folder względem projektu, plik) z obu folderów propozycji; nazwa z nowego zasłania tę samą z dawnego."""
-    wynik, nazwy = [], set()
+    """(folder względem projektu, plik, klucz do id pozycji). Nazwa z do-centrali zasłania tę samą z dawnego
+    do-startera; do-projektu ma własne klucze, bo ta sama nazwa to tam inna propozycja."""
+    sciezka = m.plik(DO_PROJEKTU)
+    wynik = [(DO_PROJEKTU, p, f"do-projektu/{p.stem}") for p in (sorted(sciezka.glob("*.md")) if sciezka.is_dir() else [])]
+    nazwy = set()
     for folder in (FOLDER, DAWNY_FOLDER):
         sciezka = m.plik(folder)
         for plik in sorted(sciezka.glob("*.md")) if sciezka.is_dir() else []:
             if plik.stem not in nazwy:
                 nazwy.add(plik.stem)
-                wynik.append((folder, plik))
+                wynik.append((folder, plik, plik.stem))
     return wynik
 
 
@@ -298,13 +309,13 @@ def pozycje(miejsca, og):
     for m in miejsca:
         if m.wzor or m.ogolne:
             continue
-        for folder, plik in _pliki(m):
+        for folder, plik, klucz in _pliki(m):
             tekst = plik.read_text(encoding="utf-8", errors="replace")
-            p = {"id": f"propozycja:{m.id}:{plik.stem}", "propozycja": True, "miejsce": m.id, "skad": m.nazwa,
+            p = {"id": f"propozycja:{m.id}:{klucz}", "propozycja": True, "miejsce": m.id, "skad": m.nazwa,
                  "kierunek": "do-centrali", "odcisk": _odcisk(tekst), "nazwa": plik.stem, "rodzaj": "propozycja",
-                 "folder": folder}
+                 "plik": f"{folder}/{plik.name}", "folder": folder}
             try:
-                naglowek, tresc = czytaj(tekst)
+                naglowek, tresc = czytaj(tekst, folder)
                 if _opis_skilla(m, naglowek):
                     wynik.append({**p, "rodzaj": "skill", "nazwa": naglowek["skill"], "cel": naglowek["cel"],
                                   "dlaczego": naglowek.get("dlaczego", ""), "opis": OPIS_SKILLA, "opis_skilla": True,
@@ -344,8 +355,8 @@ def przejmij(miejsca, og, pozycja, cel=None):
     if pozycja.get("blad"):
         raise M.BladUzytkownika(pozycja["blad"])
     m = M.po_id(miejsca, pozycja["miejsce"])
-    plik = m.plik(f"{pozycja.get('folder', FOLDER)}/{pozycja['id'].split(':', 2)[2]}.md")
-    naglowek, tresc = czytaj(plik.read_text(encoding="utf-8"))
+    plik = m.plik(pozycja["plik"])
+    naglowek, tresc = czytaj(plik.read_text(encoding="utf-8"), pozycja["folder"])
     cel = CELE.get(cel or "", naglowek["cel"])
     docel, pl = plan(miejsca, og, m, naglowek, tresc, cel)
     if pl is None:

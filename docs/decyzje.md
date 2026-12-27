@@ -1165,3 +1165,10 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - Udział w koszcie: kroki powyżej 150 tys. tokenów 52% → 39%, powyżej 200 tys. 34% → 17%, podagenci 26% → 9%, Opus 99% → 89%. Średni koszt sesji 2,53 → 0,98 mln jednostek względnych. Mediana kontekstu na starcie wzrosła z 70 do 75 tys.
 - Wniosek (założenie): zasady o nowej sesji, podagentach i Sonnecie zostają bez zmian. Inny był też rodzaj pracy w obu okresach, więc spadku nie da się przypisać samym zasadom. Następny kandydat do cięcia to stały start sesji.
 - Liczby z 15.12 (55%, 25%, 99%) wyszły z innego zestawu sesji, dlatego porównanie liczy oba okresy od nowa.
+
+## 2026-12-27 – Ustawienia tylko dla projektu w `.claude/do-projektu/`
+
+- **Wybór użytkownika** (propozycja `nazwa-propozycji-projektu` z przepisów): propozycja ustawień samego projektu ma osobny folder. Powód: nazwa „do-centrali” sugerowała wysyłkę do centrali, a zmiana trafia tylko do jednego projektu. Odrzucone: ten sam folder i osobna sekcja w edytorze (myląca nazwa zostaje).
+- Nagłówek to samo `dlaczego:`; rodzaj i cel wynikają z folderu, a sprzeczny nagłówek edytor pokazuje jako błąd (założenie). Przycisk „Wgraj do projektu” i miejsce w kroku 1 bez zmian.
+- Dawny zapis (`cel: projekt` w `do-centrali/`) edytor dalej czyta (założenie: projekty jeszcze niezaktualizowane). Ta sama nazwa pliku w obu folderach to dwie osobne pozycje.
+- `./przenies` na laptopie: użytkownik na razie nie potrzebuje. Repozytorium `migracja` jest prywatne (potwierdził użytkownik).

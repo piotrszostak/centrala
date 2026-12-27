@@ -116,7 +116,8 @@
   // Przycisk (i) rozwija objaśnienie kroku (teksty z makiety); rozwinięte zostają rozwinięte po odświeżeniu.
   const OBJASNIENIA = {
     'krok-przejmij': () => ['Zmiany zrobione poza centralą (skill poprawiony w sesji innego projektu, propozycja z ',
-      el('code', {}, '.claude/do-centrali/'), ') trafiają do centrali i do jej gita. Najpierw to, bo inaczej krok 2 nadpisze je starą wersją z centrali.'],
+      el('code', {}, '.claude/do-centrali/'), ') trafiają do centrali i do jej gita. Najpierw to, bo inaczej krok 2 nadpisze je starą wersją z centrali. Ustawienia z ',
+      el('code', {}, '.claude/do-projektu/'), ' („Wgraj do projektu”) trafiają tylko do tego projektu, nic nie idzie do centrali.'],
     'krok-wgraj': () => ['Zasady i skille ogólne z centrali kopiowane do ', el('code', {}, '~/.claude'),
       ', czyli do wszystkich Twoich sesji Claude Code. Poprzednia wersja odkładana jest do ', el('code', {}, '~/.claude/skille-poprzednie/'), '.'],
     'krok-projekty': () => [
