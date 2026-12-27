@@ -26,7 +26,8 @@
     przycisk.disabled = true;
     try {
       const w = await api(`centrala/${co}`, { id: p.id, ...dodatkowe });
-      komunikat(co === 'przejmij' ? `Commit ${w.commit} w ${w.gdzie || 'centrali'}: ${p.nazwa} ${w.gdzie ? 'wgrane' : 'przejęty'}.${w.uwaga ? ' ' + w.uwaga : ''}`
+      komunikat(co === 'przejmij' && !w.commit ? `Bez commita w ${w.gdzie}: ${p.nazwa} wgrane. ${w.uwaga}`
+        : co === 'przejmij' ? `Commit ${w.commit} w ${w.gdzie || 'centrali'}: ${p.nazwa} ${w.gdzie ? 'wgrane' : 'przejęty'}.${w.uwaga ? ' ' + w.uwaga : ''}`
         : co === 'scal' ? `Commit ${w.commit} w centrali: ${p.nazwa} scalony do wzoru.`
         : co === 'wgraj' ? (w.wgrane || []).join(' ') : `${p.nazwa}: pominięte do następnej zmiany.`);
     } catch (e) {

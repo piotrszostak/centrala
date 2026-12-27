@@ -350,7 +350,8 @@ def sprawdz_obce(miejsce, sciezki, dziennik):
 
 
 def zapisz(miejsce, plan, oczekiwany, dziennik):
-    """Zapisuje plan (bez commita) i dopisuje go do dziennika. Zwraca listę zapisanych ścieżek."""
+    """Zapisuje plan (bez commita) i dopisuje go do dziennika. Zwraca listę zapisanych ścieżek.
+    Mapa z cudzymi niezacommitowanymi zmianami nie blokuje zapisu: dostaje wpis, ale zostaje poza commitem edytora."""
     if miejsce.ogolne:
         raise BladUzytkownika("Zmiany ogólnych zapisuje zapisz_ogolne (~/.claude) albo globalne.zapisz (centrala).")
     if not plan.zmiany:
@@ -358,12 +359,18 @@ def zapisz(miejsce, plan, oczekiwany, dziennik):
     if znacznik(miejsce, plan) != oczekiwany:
         raise BladUzytkownika("Pliki zmieniły się od podglądu. Odśwież i spróbuj jeszcze raz.")
     zmiany = list(plan.zmiany)
+    repo = miejsce.repo.resolve()
+
+    def w_repo(sciezka):
+        return str(_bezpieczna(miejsce, sciezka).relative_to(repo))
+
+    sciezki = [w_repo(z.sciezka) for z in zmiany]
+    sprawdz_obce(miejsce, sciezki, dziennik)
     mapa = _wpis_w_mapie(miejsce, plan.opis)
     if mapa is not None and all(z.sciezka != MAPA for z in zmiany):
         zmiany.append(Zmiana(MAPA, mapa))
-    repo = miejsce.repo.resolve()
-    sciezki = [str(_bezpieczna(miejsce, z.sciezka).relative_to(repo)) for z in zmiany]
-    sprawdz_obce(miejsce, sciezki, dziennik)
+        if w_repo(MAPA) not in _zmienione(miejsce.repo) - dziennik.sciezki(miejsce):
+            sciezki.append(w_repo(MAPA))
     _zapisz_pliki(miejsce, zmiany)
     dziennik.dodaj(miejsce, plan.opis, sciezki)
     return sciezki

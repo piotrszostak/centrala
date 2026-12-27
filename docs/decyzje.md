@@ -1096,3 +1096,10 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Wybór użytkownika:** propozycja `kontener-i-skille` wpisana w całości do `.claude/settings.json` wycisku z sesji centrali: `./zbuduj *` i `git commit *` poza sandboxem, 8 skilli tylko na `/nazwa`. Bez commita, bo bramka wycisku nie przejdzie, dopóki nie ma kontenera i bibliotek; ustawienia zacommituje agent wycisku z resztą startu. Odrzucone: same skille, zostawienie propozycji w edytorze.
 - **Znaleziona blokada (otwarta):** „Wgraj do projektu” odmawia, gdy `.claude/MOJA-KONFIGURACJA.md` ma niezacommitowane zmiany, bo edytor dopisuje tam swój wpis. W nowym projekcie z kontenerem to zakleszczenie: agent nie zacommituje bez tych ustawień, a edytor nie wgra ich bez commita.
 - Pozostałe projekty (dlad, launcher, migracja, mindme, portfolio, przepisy) i `~/.claude` były aktualne; budżet i globtroter pominięte na prośbę użytkownika.
+
+## 2026-12-27 – „Wgraj do projektu” działa przy niedokończonej pracy agenta
+
+- Zamyka blokadę z wpisu o wycisku. Przyczyny były dwie: odmowa z powodu zmienionej mapy (`.claude/MOJA-KONFIGURACJA.md`), a za nią bramka projektu, która zatrzymuje commit, gdy kod agenta nie jest w commicie.
+- **Mapa** (każdy zapis edytora w projekcie): z cudzymi niezacommitowanymi zmianami dostaje wpis edytora, ale zostaje poza jego commitem. Odmowa dalej działa, gdy zmieniony jest plik, którego dotyczy sama zmiana. (założenie)
+- **Commit zatrzymany:** tylko przy „Wgraj do projektu” ustawienia zostają na dysku poza indeksem gita, propozycja znika, a komunikat zaczyna się od „Bez commita” i podaje powód. (założenie) Odrzucone: cofnięcie zapisu (zakleszczenie wraca); commit z ominięciem bramki (bramki nie omijamy).
+- Testy: `test_zmieniona_mapa_…` i `test_bramka_zatrzymuje_commit_…` w `testy/edytor/test_propozycje.py`; przeklikane na kopii wycisku.

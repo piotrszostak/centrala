@@ -359,6 +359,35 @@ class UstawieniaProjektu(Pomocnicze):
             self.przejmij("propozycja:alfa:npm")
         self.assertTrue((self.a / ".claude/do-centrali/npm.md").exists(), "propozycja zostaje")
 
+    def test_zmieniona_mapa_nie_blokuje_i_zostaje_poza_commitem(self):
+        mapa = self.a / M.MAPA
+        mapa.write_text(mapa.read_text() + "wiersz agenta\n")
+        self.propozycja("npm", {"rodzaj": "ustawienie", "cel": "projekt", "dlaczego": "x"}, self.NPM)
+        w = self.przejmij("propozycja:alfa:npm")
+        self.assertTrue(w["commit"])
+        self.assertEqual(git(self.a, "show", "--name-only", "--format=", "HEAD").split(), [".claude/settings.json"])
+        self.assertIn("wiersz agenta", mapa.read_text())
+        self.assertIn("propozycja Claude'a", mapa.read_text(), "wpis edytora czeka w mapie na commit agenta")
+        self.assertEqual(git(self.a, "status", "--porcelain").strip(), f"M {M.MAPA}")
+
+    def test_bramka_zatrzymuje_commit_ustawienia_zostaja_na_dysku(self):
+        """Nowy projekt z kontenerem: bramka nie przejdzie bez ustawień, więc odmowa zapisu byłaby zakleszczeniem."""
+        hook = self.a / ".git/hooks/pre-commit"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text("#!/bin/sh\necho 'Bramka: kod nie jest w commicie.' >&2\nexit 1\n")
+        hook.chmod(0o755)
+        self.propozycja("npm", {"rodzaj": "ustawienie", "cel": "projekt", "dlaczego": "x"}, self.NPM)
+        przed = git(self.a, "rev-parse", "HEAD")
+        w = self.przejmij("propozycja:alfa:npm")
+        self.assertIsNone(w["commit"])
+        self.assertIn("Bramka: kod nie jest w commicie.", w["uwaga"])
+        self.assertIn("restart", w["uwaga"].lower())
+        self.assertEqual(self.ustawienia()["permissions"]["allow"], ["Bash(npm test)"])
+        self.assertEqual(git(self.a, "rev-parse", "HEAD"), przed)
+        self.assertEqual(git(self.a, "diff", "--cached", "--name-only"), "", "nic nie zostaje w indeksie")
+        self.assertFalse((self.a / ".claude/do-centrali/npm.md").exists())
+        self.assertEqual(self.propozycje(), {})
+
     def test_cel_projekt_tylko_dla_ustawien(self):
         self.propozycja("z", {"rodzaj": "zasada", "cel": "projekt", "dlaczego": "x"}, "- Coś.\n")
         self.assertIn("projekt", self.propozycje()["propozycja:alfa:z"]["blad"])

@@ -369,17 +369,26 @@ def przejmij(miejsca, og, pozycja, cel=None):
 
 def _wgraj_do_projektu(m, pl, plik):
     """Ustawienia do projektu z commitem w nim. Plik propozycji: zacommitowany i bez zmian – usunięty w tym samym
-    commicie; nieśledzony – usunięty po commicie; śledzony ze zmianami – zostaje (pozycja i tak znika)."""
+    commicie; nieśledzony – usunięty po commicie; śledzony ze zmianami – zostaje (pozycja i tak znika).
+    Commit zatrzymany (np. bramka widzi niedokończoną pracę agenta): ustawienia zostają na dysku, bo bramka nowego
+    projektu z kontenerem bez nich nie przejdzie; wynik ma wtedy „commit”: None i powód w uwadze."""
     sciezka = str(plik.resolve().relative_to(m.repo.resolve()))
     sledzony = M._git(m.repo, "ls-files", "--error-unmatch", "--", sciezka).returncode == 0
     if sledzony and sciezka not in M._zmienione(m.repo):
         pl.zmiany.append(M.Zmiana(str(plik.resolve().relative_to(m.tresc.resolve())), None))
     dziennik = M.Dziennik()
     M.zapisz(m, pl, M.znacznik(m, pl), dziennik)
-    skrot = M.zacommituj(m, dziennik)
+    uwaga = RESTART.format(m.nazwa)
+    try:
+        skrot = M.zacommituj(m, dziennik)
+    except M.BladUzytkownika as blad:
+        skrot = None
+        uwaga += f" Zmiany zacommituje potem agent razem ze swoją pracą. {blad}"
+        # Poza indeks: inaczej trafiłyby po cichu do następnego commita w projekcie.
+        M._git(m.repo, "reset", "-q", "--", *sorted(dziennik.sciezki(m)))
     if not sledzony:
         plik.unlink(missing_ok=True)
-    return {"commit": skrot, "gdzie": m.nazwa, "wgrane": [], "opis": pl.opis, "uwaga": RESTART.format(m.nazwa)}
+    return {"commit": skrot, "gdzie": m.nazwa, "wgrane": [], "opis": pl.opis, "uwaga": uwaga}
 
 
 def _w_katalogu(centrala, nazwa):
