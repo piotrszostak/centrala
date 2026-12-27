@@ -1145,3 +1145,8 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 
 - **Wybór użytkownika** (wniosek `dalej-czeka-na-ok`): zasada o planie przed zmianą dostała wyjątek. Gdy po „dalej” albo „działaj” wygląd i działanie kroku są już ustalone, agent pokazuje plan i od razu zaczyna; na „ok” czeka tylko przy nowej decyzji. Powód: agent po planie stawał jeszcze na potwierdzenie, mimo że zgoda na krok już padła (domniemana przyczyna: zasada o planie wygrywała z zasadą o „dalej”).
 - Zmienione: zasady osobiste i wzór (wstawka wzoru o podagentach zostaje). Zasada o „dalej” i krótka wersja zasad ogólnych bez zmian (założenie).
+
+## 2026-12-27 – Notatka przekazania także po sesji bez commita (post-mortem)
+
+- **Wybór użytkownika** (wniosek `przekazanie-bez-commita`): agent sam pisze `HANDOVER.md` także wtedy, gdy sesja kończy się decyzjami, planem lub wynikami testów bez commita. Powód: zasady ogólne wiązały notatkę tylko z commitem, więc po takich sesjach trzeba było o nią prosić ręcznie.
+- Zmienione: zasady osobiste, krótka wersja zasad ogólnych i opis skilla `przekazanie`, w brzmieniu, które wzór ma od 2026-12-22; wzór bez zmian.
