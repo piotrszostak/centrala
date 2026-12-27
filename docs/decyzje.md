@@ -1150,3 +1150,10 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 
 - **Wybór użytkownika** (wniosek `przekazanie-bez-commita`): agent sam pisze `HANDOVER.md` także wtedy, gdy sesja kończy się decyzjami, planem lub wynikami testów bez commita. Powód: zasady ogólne wiązały notatkę tylko z commitem, więc po takich sesjach trzeba było o nią prosić ręcznie.
 - Zmienione: zasady osobiste, krótka wersja zasad ogólnych i opis skilla `przekazanie`, w brzmieniu, które wzór ma od 2026-12-22; wzór bez zmian.
+
+## 2026-12-27 – Po zmianach w centrali karta „Rozesłać teraz?” (post-mortem)
+
+- **Wybór użytkownika** (wniosek `reczne-wgrywanie-ogolnych`, drugie podejście): po commicie zmiany, którą dostają projekty albo `~/.claude`, jedna karta; po „tak” agent sam wgrywa `~/.claude` i aktualizuje projekty, a sekcja „W edytorze” zostaje na „później” i odrzucone wgranie. Powód: rozsyłanie trzeba było za każdym razem klikać w edytorze albo zlecać osobno.
+- `./aktualizuj-projekt` tylko przygotowuje materiał, więc zasada mówi wprost, że nanosi i commituje agent (założenie: krokami skilla `aktualizuj-projekt`). „Tak” na karcie nie obejmuje konfliktów ani zmian izolacji: te mają osobne karty, żeby nie nadpisać po cichu zmian projektu (założenie). Projekty to `projekty.lista` i `~/sandbox` bez `proba-*` (założenie).
+- Zmiany w `CLAUDE.md` centrali: nowy punkt, punkt o „W edytorze” i pułapka o `./wgraj-ogolne`; przyciski edytora bez zmian.
+- Niesprawdzone: czy automat uprawnień uzna odpowiedź na karcie za wyraźną prośbę o `./wgraj-ogolne`.
