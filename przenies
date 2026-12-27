@@ -1,0 +1,373 @@
+#!/usr/bin/env -S python3 -I -B
+"""Wysyła projekty i zasady ogólne z tego komputera na drugi (SSH i rsync).
+Użycie: ./przenies <komputer>    (nazwa z ~/.ssh/config albo użytkownik@adres; przygotowanie: docs/drugi-komputer.md)
+
+Najpierw porównuje oba komputery i pokazuje, co zrobi; kopiuje dopiero po wpisaniu „tak”.
+- Projekty: foldery z ${PROJEKTY_DIR:-~/sandbox} i z projekty.lista, w całości (z .git, node_modules, plikami spoza gita).
+- Projekt, w którym drugi komputer ma własne commity albo niezacommitowane zmiany, jest pomijany i opisany.
+- Zastąpione i usunięte pliki trafiają na drugim komputerze do ~/sandbox-kopia/<data>/ (zostają trzy ostatnie).
+- Z ~/.claude: zasady, mapa, skille i hooki. settings.json tylko porównuje; logowania i rozmów nie rusza."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+CENTRALA = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(CENTRALA, "skrypty"))
+import przenies_stan as stan  # noqa: E402
+
+ILE_KOPII = 3
+ZNACZNIK = "@@przenies@@"
+NARZEDZIA = re.compile(
+    r"(jdk|jre)[\w-]*|nodejs[\w-]*|npm|pnpm|yarn|deno|bun|python|uv|rust|rustup|go|gradle|maven|android-[\w-]+|"
+    r"git|gitleaks|github-cli|podman|podman-compose|docker|docker-compose|bubblewrap|socat|rsync|openssh|ripgrep|fd|jq|"
+    r"shellcheck|shfmt|base-devel|cmake|clang|sqlite|postgresql|imagemagick|ffmpeg|expect|ufw")
+
+
+class Blad(Exception):
+    pass
+
+
+class DrugiKomputer:
+    def __init__(self, adres, folder_polaczenia):
+        self.adres = adres
+        # Jedno połączenie dla wszystkich kroków: hasło klucza podaje się najwyżej raz.
+        self.ssh = ["ssh", "-o", "ConnectTimeout=10", "-o", "ControlMaster=auto",
+                    "-o", f"ControlPath={folder_polaczenia}/%C", "-o", "ControlPersist=60"]
+
+    def wywolaj(self, funkcja, *args):
+        """Uruchamia funkcję z przenies_stan.py na drugim komputerze. Dane idą wejściem, nie w komendzie:
+        powłoką może tam być fish, który inaczej rozumie cudzysłowy."""
+        with open(stan.__file__, encoding="utf-8") as f:
+            program = f.read()
+        program += f"\nprint({ZNACZNIK!r} + json.dumps({funkcja}(*json.loads({json.dumps(args)!r}))))\n"
+        r = subprocess.run([*self.ssh, self.adres, "python3 -I -"], input=program.encode(), capture_output=True)
+        wyjscie, komunikat = r.stdout.decode(errors="replace"), r.stderr.decode(errors="replace").strip()
+        if r.returncode == 255:
+            raise Blad(f"nie łączę się z „{self.adres}”: {komunikat}\n"
+                       f"Przygotowanie SSH: {CENTRALA}/docs/drugi-komputer.md, część „SSH między komputerami”.")
+        if r.returncode != 0 or ZNACZNIK not in wyjscie:
+            raise Blad(f"sprawdzenie na „{self.adres}” nie zadziałało (kod {r.returncode}): {komunikat or wyjscie.strip()}")
+        return json.loads(wyjscie.split(ZNACZNIK, 1)[1])
+
+    def rsync(self, *opcje, wejscie=None):
+        # modify-window=-1: czas co do nanosekundy. Domyślna sekunda myli pliki równej długości zmienione niemal naraz,
+        # a wskaźniki gałęzi w .git mają zawsze tyle samo bajtów.
+        return subprocess.run(["rsync", "-a", "-s", "--modify-window=-1", "-e", " ".join(self.ssh), *opcje], input=wejscie,
+                              capture_output=True, env={**os.environ, "LC_ALL": "C"})
+
+    def rozlacz(self):
+        subprocess.run([*self.ssh, "-O", "exit", self.adres], capture_output=True)
+
+
+def odmien(n, jeden, kilka, wiele):
+    if n == 1:
+        return f"{n} {jeden}"
+    return f"{n} {kilka if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else wiele}"
+
+
+def rozmiar(bajty):
+    for jednostka in ("B", "kB", "MB"):
+        if bajty < 1000:
+            return f"{bajty:.0f} {jednostka}"
+        bajty /= 1000
+    return f"{bajty:.1f} GB".replace(".", ",")
+
+
+def skrocone(lista, ile=5):
+    lista = list(lista)
+    return lista[:ile] + ([f"… i jeszcze {len(lista) - ile}"] if len(lista) > ile else [])
+
+
+def w_historii(repo, odciski):
+    """Które treści są już w gicie tego komputera (skopiuje się razem z .git, więc nic nie ginie)."""
+    szukane = [o for o in odciski if o and re.fullmatch(r"[0-9a-f]{40}", o)]
+    if not szukane:
+        return set()
+    wynik = stan.git(repo, "cat-file", "--batch-check", wejscie="\n".join(szukane).encode())
+    return {w.split()[0] for w in wynik.splitlines() if not w.endswith(" missing")}
+
+
+def porownaj(dom, projekt, tu, tam):
+    """Powody pominięcia projektu (puste – można kopiować) i uwagi o plikach spoza gita."""
+    repo = os.path.join(dom, projekt)
+    if tu["typ"] == "blad":
+        return [f"git na tym komputerze zgłasza błąd: {tu['powod']}"], []
+    if tu["typ"] == "dowiazany-git":
+        return ["to dodatkowe drzewo robocze (worktree) innego repozytorium"], []
+    if tam["typ"] == "brak" or tam.get("pusty"):
+        return [], []
+    if tam["typ"] == "blad":
+        return [f"git na drugim komputerze zgłasza błąd: {tam['powod']}"], []
+    if tu["typ"] != "git" or tam["typ"] != "git":
+        return ["folder jest na obu komputerach, ale bez gita po obu stronach nie da się sprawdzić, czego tam ubędzie"], []
+
+    powody, znane = [], set(tu["commity"]) | set(tu["dawne"])
+    obce = [f"{skrot[:7]} {tytul}" for skrot, tytul in tam["commity"].items() if skrot not in znane]
+    if obce:
+        powody.append("commity tylko tam: " + "; ".join(skrocone(obce)))
+
+    def wlasne(pliki):
+        """Pliki drugiego komputera z treścią, której nie ma tutaj i której nie przyniosły poprzednie przenosiny."""
+        inne = {p: o for p, o in pliki.items()
+                if o != tam["zapis"].get(p, "brak zapisu") and o != stan.odcisk(os.path.join(repo, p))}
+        znane_tresci = w_historii(repo, inne.values())
+        return [p for p, o in inne.items() if o not in znane_tresci and (o is None or tu["zmiany"].get(p) != o)]
+
+    zmienione = wlasne(tam["zmiany"])
+    if zmienione:
+        powody.append("niezacommitowane zmiany tylko tam: " + ", ".join(skrocone(zmienione)))
+    uwagi = []
+    luzne = wlasne({p: o for p, o in tam["spoza_gita"].items() if o != "folder"})
+    luzne += [p for p, o in tam["spoza_gita"].items() if o == "folder" and not os.path.isdir(os.path.join(repo, p))]
+    podmienione = [p for p in luzne if os.path.lexists(os.path.join(repo, p))]
+    znikna = [p for p in luzne if p not in podmienione]
+    if podmienione:
+        uwagi.append("spoza gita, inne niż tutaj – zostaną podmienione: " + ", ".join(skrocone(podmienione, 8)))
+    if znikna:
+        uwagi.append("spoza gita, tylko tam – trafią do kopii: " + ", ".join(skrocone(znikna, 8)))
+    return powody, uwagi
+
+
+def opcje_projektu(kopia, projekt, adres, dom):
+    return ["-H", "--delete", "--mkpath", f"--exclude=/.git/{stan.ZAPIS}", "--backup",
+            f"--backup-dir={kopia}/{projekt}", os.path.join(dom, projekt) + "/", f"{adres}:{projekt}/"]
+
+
+def ile_do_wyslania(drugi, opcje):
+    r = drugi.rsync("-n", "-i", "-8", "--stats", "--no-human-readable", *opcje)
+    if r.returncode != 0:
+        raise Blad(r.stderr.decode(errors="replace").strip())
+    wyjscie = os.fsdecode(r.stdout)
+    # Wiersz „-i”: 11 znaków opisu, odstęp, ścieżka; same plusy to plik, którego tam nie ma.
+    ubedzie = [w[12:] for w in wyjscie.split("\n") if w.startswith("*deleting") and not w.endswith("/")
+               or re.match(r"[<>ch][fL](?!\+)[^ ]{9} ", w)]
+    def liczba(nazwa):
+        m = re.search(rf"^{nazwa}: ([\d,]+)", wyjscie, re.M)
+        return int(m[1].replace(",", "")) if m else 0
+    return (liczba("Number of regular files transferred"), liczba("Total transferred file size"),
+            liczba("Number of deleted files"), ubedzie)
+
+
+def sekcja(tytul, wiersze):
+    if wiersze:
+        print(f"\n{tytul}")
+        for w in wiersze:
+            print(f"- {w}")
+
+
+def ogolne_do_wyslania(tu, tam):
+    inne = [p for p, (o, _) in tu["ogolne"].items() if tam["ogolne"].get(p, [None])[0] != o]
+    grupy = {}  # skill to folder z kilkoma plikami, na ekranie jedna pozycja
+    for p in inne:
+        nazwa = "skill " + p.split("/")[1] if p.startswith("skills/") else p
+        u_drugiego = tam["ogolne"].get(p)
+        grupy.setdefault(nazwa, []).append(
+            "nowy" if not u_drugiego else "tam nowszy" if u_drugiego[1] > tu["ogolne"][p][1] else "zmieniony")
+    opis = []
+    for nazwa, stany in grupy.items():
+        if "tam nowszy" in stany:
+            opis.append(f"{nazwa} (uwaga: tam zmieniony później niż tutaj; tamta wersja trafi do kopii)")
+        else:
+            opis.append(f"{nazwa} ({'nowe' if set(stany) == {'nowy'} else 'zmienione'})")
+    return inne, opis
+
+
+def roznice_ustawien(tu, tam):
+    a, b = tu["ustawienia"], tam["ustawienia"]
+    for strona, gdzie in ((a, "tutaj"), (b, "tam")):
+        if "blad" in strona:
+            return [f"{gdzie}: {strona['blad']}"]
+    wynik = []
+    for opis, klucze in (("tylko tutaj", a.keys() - b.keys()), ("tylko tam", b.keys() - a.keys()),
+                         ("inna wartość", {k for k in a.keys() & b.keys() if a[k] != b[k]})):
+        if klucze:
+            wynik.append(f"{opis}: " + ", ".join(sorted(klucze)))
+    return wynik
+
+
+def brakujace_programy(tu, tam):
+    a, b = tu["pakiety"], tam["pakiety"]
+    if not a or not b or not b["wszystkie"]:
+        return
+    sa, z_aur = set(b["wszystkie"]), set(a["spoza_repo"])
+    narzedzia = [p for p in a["wszystkie"] if NARZEDZIA.fullmatch(p) and p not in sa and p not in z_aur]
+    reszta = [p for p in a["wybrane"] if p not in sa and p not in z_aur and p not in narzedzia]
+    aur = [p for p in a["wybrane"] if p not in sa and p in z_aur]
+    if narzedzia:
+        print("\nBrakujące narzędzia na drugim komputerze – uruchom tam:")
+        print(f"  sudo pacman -S --needed {' '.join(narzedzia)}")
+    if reszta:
+        print("\nInne programy zainstalowane tylko tutaj (część zależy od sprzętu i pulpitu, nic nie trzeba): " + " ".join(reszta))
+    if aur:
+        print("\nTylko tutaj, z AUR: " + " ".join(aur))
+
+
+def przygotuj(tu, tam):
+    """Podział projektów: do wysłania (z uwagami) i pominięte (z powodami)."""
+    wysylane, pominiete = {}, {}
+    for projekt, stan_tu in tu["projekty"].items():
+        if stan_tu["typ"] == "brak":
+            continue
+        powody, uwagi = porownaj(tu["dom"], projekt, stan_tu, tam["projekty"].get(projekt, {"typ": "brak"}))
+        if powody:
+            pominiete[projekt] = powody
+        else:
+            wysylane[projekt] = uwagi
+    return wysylane, pominiete
+
+
+def zakres():
+    """Folder projektów i projekty z listy poza nim, względem katalogu domowego (na obu komputerach te same miejsca)."""
+    dom = os.path.realpath(os.path.expanduser("~"))
+    baza = os.path.realpath(os.environ.get("PROJEKTY_DIR") or os.path.join(dom, "sandbox"))
+    if not baza.startswith(dom + os.sep):
+        raise Blad(f"folder projektów {baza} leży poza katalogiem domowym.")
+    dodatkowe, poza = [], []
+    lista = os.environ.get("PROJEKTY_LISTA") or os.path.join(CENTRALA, "projekty.lista")
+    if os.path.isfile(lista):
+        with open(lista, encoding="utf-8") as f:
+            for wiersz in map(str.strip, f):
+                if not wiersz.startswith("/") or not os.path.isdir(wiersz):
+                    continue
+                pelna = os.path.realpath(wiersz)
+                if os.path.dirname(pelna) != baza:
+                    (dodatkowe if pelna.startswith(dom + os.sep) else poza).append(pelna)
+    return os.path.relpath(baza, dom), [os.path.relpath(p, dom) for p in dodatkowe], poza
+
+
+def przenies(drugi):
+    baza, dodatkowe, poza = zakres()
+    print(f"Porównuję ten komputer z „{drugi.adres}”…", flush=True)
+    tam = drugi.wywolaj("zbierz", baza, dodatkowe)
+    if tam["brak_programow"]:
+        raise Blad(f"na „{drugi.adres}” brakuje: {', '.join(tam['brak_programow'])}. "
+                   f"Zainstaluj tam: sudo pacman -S --needed {' '.join(tam['brak_programow'])}")
+    tu = stan.zbierz(baza, dodatkowe)
+    if tu["dom_id"] == tam["dom_id"]:
+        raise Blad(f"„{drugi.adres}” to ten sam komputer.")
+
+    wysylane, pominiete = przygotuj(tu, tam)
+    for p in poza:
+        pominiete[p] = ["leży poza katalogiem domowym"]
+    kopia = f"{tam['dom']}/{stan.KOPIE}/{time.strftime('%Y-%m-%d-%H%M%S')}"
+    wiersze = []
+    for projekt, uwagi in list(wysylane.items()):
+        try:
+            pliki, bajty, usuniete, ubedzie = ile_do_wyslania(drugi, opcje_projektu(kopia, projekt, drugi.adres, tu["dom"]))
+        except Blad as e:
+            pominiete[projekt] = [f"rsync zgłasza błąd: {e}"]
+            del wysylane[projekt]
+            continue
+        foldery = {f: sum(p.startswith(f) for p in ubedzie)
+                   for f, o in tam["projekty"].get(projekt, {}).get("spoza_gita", {}).items() if o == "folder"}
+        foldery = [f"{f} ({odmien(n, 'plik', 'pliki', 'plików')})" for f, n in foldery.items()
+                   if n and os.path.isdir(os.path.join(tu["dom"], projekt, f))]
+        if foldery:
+            uwagi.append("foldery spoza gita, w których coś zostanie podmienione albo usunięte: " + ", ".join(skrocone(foldery, 8)))
+        opis = "bez zmian"
+        if pliki or usuniete:
+            opis = f"{odmien(pliki, 'plik', 'pliki', 'plików')} ({rozmiar(bajty)})"
+            opis += f", {usuniete} do usunięcia" if usuniete else ""
+        if tam["projekty"].get(projekt, {"typ": "brak"})["typ"] == "brak":
+            opis += ", nowy na tamtym komputerze"
+        wiersze.append(f"{projekt}: {opis}" + "".join(f"\n    {u}" for u in uwagi))
+    ogolne, opis_ogolnych = ogolne_do_wyslania(tu, tam)
+
+    print(f"\nPróba: {tu['nazwa']} → {tam['nazwa']}. Na razie nic nie zostało zmienione.")
+    sekcja("Do wysłania:", wiersze)
+    sekcja("Pominięte:",
+           [f"{p}" + "".join(f"\n    {w}" for w in powody) for p, powody in pominiete.items()])
+    if pominiete:
+        print("  Gdy zmiany są tylko tam: wyślij je stamtąd (commit i push), pobierz tutaj (pull) i uruchom skrypt jeszcze raz.")
+    sekcja("Tylko na drugim komputerze (zostają nietknięte):", [p for p in tam["projekty"] if p not in tu["projekty"]])
+    sekcja("Z ~/.claude do wysłania:", opis_ogolnych)
+    sekcja("Skille tylko na drugim komputerze (zostają):", sorted(
+        {p.split("/")[1] for p in tam["ogolne"] if p.startswith("skills/")}
+        - {p.split("/")[1] for p in tu["ogolne"] if p.startswith("skills/")}))
+    sekcja("Różnice w ~/.claude/settings.json (skrypt go nie zmienia):", roznice_ustawien(tu, tam))
+    if not wysylane and not ogolne:
+        print("\nNie ma czego wysłać. Niczego nie wysłano.")
+        brakujace_programy(tu, tam)
+        return 0
+
+    print(f"\nZastąpione i usunięte pliki trafią na drugim komputerze do {kopia}.")
+    print("Zamknij tam edytor i sesje Claude Code. Wpisz „tak”, żeby wysłać: ", end="", flush=True)
+    if sys.stdin.readline().strip().lower() != "tak":
+        print("\nNiczego nie wysłano.")
+        return 0
+    print()
+
+    # Między próbą a odpowiedzią mogło minąć dużo czasu, a na obu komputerach mogła trwać praca.
+    tam = drugi.wywolaj("zbierz", baza, dodatkowe)
+    tu = stan.zbierz(baza, dodatkowe)
+    nadal, _ = przygotuj(tu, tam)
+    nieudane = []
+    for projekt in wysylane:
+        if projekt not in nadal:
+            nieudane.append(f"{projekt}: zmienił się od próby, pominięty – uruchom skrypt jeszcze raz")
+            continue
+        print(f"Wysyłam {projekt}…", flush=True)
+        r = drugi.rsync(*opcje_projektu(kopia, projekt, drugi.adres, tu["dom"]))
+        if r.returncode != 0:
+            nieudane.append(f"{projekt}: {r.stderr.decode(errors='replace').strip()}")
+            continue
+        if tu["projekty"][projekt]["typ"] == "git":
+            # Dopiero po udanym kopiowaniu i ze stanem sprzed niego: zapis znaczy „to mają oba komputery”.
+            zapis = {p: o for p, o in {**tu["projekty"][projekt]["zmiany"], **tu["projekty"][projekt]["spoza_gita"]}.items()
+                     if o != "folder"}
+            drugi.wywolaj("zapisz_zapis", projekt, zapis)
+            stan.zapisz_zapis(projekt, zapis)
+
+    ogolne, _ = ogolne_do_wyslania(tu, tam)
+    if ogolne:
+        print("Wysyłam zasady i skille ogólne…", flush=True)
+        r = drugi.rsync("--mkpath", "--files-from=-", "--from0", "--backup", f"--backup-dir={kopia}/.claude",
+                        os.path.join(tu["dom"], ".claude") + "/", f"{drugi.adres}:.claude/",
+                        wejscie=b"\0".join(map(os.fsencode, ogolne)))
+        if r.returncode != 0:
+            nieudane.append(f"~/.claude: {r.stderr.decode(errors='replace').strip()}")
+
+    if nieudane:
+        sekcja("Nie udało się:", nieudane)
+        print("Reszta wysłana. Starych kopii nie usuwam.")
+    else:
+        porzadki = drugi.wywolaj("sprzataj_kopie", ILE_KOPII)
+        print("\nWysłane.")
+        if porzadki["usuniete"]:
+            print(f"Usunięte najstarsze kopie na drugim komputerze: {', '.join(porzadki['usuniete'])}.")
+        sekcja("Nie udało się usunąć starych kopii:", porzadki["nieudane"])
+    if pominiete:
+        print(f"Pominięte projekty (powody wyżej): {', '.join(pominiete)}.")
+    brakujace_programy(tu, tam)
+    return 1 if nieudane else 0
+
+
+def main(argumenty):
+    if len(argumenty) != 1 or argumenty[0].startswith("-") or not argumenty[0]:
+        print(__doc__, file=sys.stderr)
+        return 1
+    for program in ("git", "rsync", "ssh"):
+        if not shutil.which(program):
+            print(f"Błąd: brak programu {program}.", file=sys.stderr)
+            return 1
+    with tempfile.TemporaryDirectory(prefix="przenies-") as folder:
+        drugi = DrugiKomputer(argumenty[0], folder)
+        try:
+            return przenies(drugi)
+        except Blad as e:
+            print(f"\nBłąd: {e}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            print("\nPrzerwane. Uruchom skrypt jeszcze raz: dokończy kopiowanie.", file=sys.stderr)
+            return 130
+        finally:
+            drugi.rozlacz()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
