@@ -40,6 +40,7 @@ Ten folder to centrala: wzór nowego projektu z wybieranym poziomem wpływu Clau
 - Wgranie z tej sesji propozycji ustawień, która luzuje sandbox projektu (komenda spoza sandboksa, nowa domena), automat uprawnień odrzuca; same narzędzia odczytu i `skillOverrides` przechodzą. Luzujące zostawiasz na zgodę użytkownika (ostatnie wywołanie tury) albo na „Wgraj do projektu” w edytorze.
 - Commit w projekcie z cudzą niezacommitowaną pracą pada na bramce, bo ta sprawdza całe drzewo, a `git rm` zostawia usunięcia w indeksie – trafiłyby do cudzego commita. Taki projekt pomijasz; po nieudanym commicie przywróć indeks (`git reset -q HEAD -- <pliki>` i `git checkout -- <pliki>`).
 - `git grep -i starter` po zmianie nazwy pokazuje celowe miejsca zgodności ze starymi projektami (lista w `docs/decyzje.md`, 2026-12-13): nie usuwaj ich przy porządkach. Zamiana tekstu „ze startera” łapie też „edytorze startera” – po masowej zamianie szukaj `\wz centrali`.
+- Użytkownik kopiuje cały `~/sandbox` między komputerami przez `rsync --delete`, a to podmienia też `.git`: commit zrobiony tylko na komputerze docelowym znika z projektu bez ostrzeżenia. Po takich przenosinach porównaj historię z folderem kopii i z GitHubem (`git fetch`), zanim uznasz, że wszystko jest.
 
 # Jak ze mną pracować (różnice w sesji centrali)
 
