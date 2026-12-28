@@ -38,10 +38,9 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 2. **Wiele projektów (zrobione, 05.12–10.12):** edytor z kolumnami projektów i ogólnych, poziomy wpływu zamiast „izolacja tak/nie”, kontener, aktualizacja projektów z edytora.
 3. **Obieg zwrotny (zrobione, 12.12–13.12):** nazwa „centrala”, propozycje z projektów, „Scal do wzoru”, „Wgraj do projektu”, audyt poziomu z rozmów, edytor na telefonie.
 4. **Domknięcie w prawdziwych projektach (teraz):** poprawki tego, co wychodzi przy prawdziwym użyciu, i projekty na obecnej wersji centrali. Kroki:
-   - zrobiony: osiem projektów (przepisy, portfolio, launcher, mindme, dlad, migracja, budzet, globtroter) na `c64e53e`;
-   - wolny: wycisk z `a2b7100` na `c64e53e`, gdy skończy się trwająca w nim praca (jedna zasada w `CLAUDE.md`);
+   - zrobiony: wszystkie projekty (przepisy, portfolio, launcher, mindme, dlad, migracja, budzet, globtroter, wycisk) mają wzór z `c64e53e`;
    - zrobiony: pomiar zużycia po zmianach zasad (`docs/decyzje.md`, 2026-12-27) i składu startu sesji (2026-12-28);
-   - czeka na użytkownika: skrócenie startu sesji – czy usunąć z pięciu projektów zasady powtórzone w `~/.claude/CLAUDE.md`;
+   - zrobiony: skrócenie startu sesji – z pięciu projektów usunięte zasady powtórzone w `~/.claude/CLAUDE.md` (`docs/decyzje.md`, 2026-12-28);
    - odłożony przez użytkownika: pierwsze użycie `./przenies` na laptopie, na razie niepotrzebne (konfiguracja SSH według `docs/drugi-komputer.md`);
    - zrobiony: propozycje ustawień tylko dla projektu w osobnym folderze `.claude/do-projektu/`.
 5. **Publikacja (zrobione, 13.12–27.12):** `README.md` z resztą w `docs/`, próba na świeżym klonie, `/symulacja-uzytkownikow`, push i sprawdzenie README na GitHubie.

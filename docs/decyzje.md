@@ -1178,11 +1178,12 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 
 - **Wybór użytkownika** (propozycja `wypytaj-przed-duzym-zadaniem` z przepisów): zdanie „Przed większą funkcją najpierw `/wypytaj`” zastąpiła osobna zasada, która wymienia też przeprojektowanie, makiety, pracę kilku podagentów i skille od razu tworzące. Powód: na krótką prośbę o makiety agent zadał jedno pytanie i zrobił trzy pełne kierunki, które odpadły.
 - Propozycja miała cel „ogólne”; zmieniony jest też wzór i praktyka „Wypytanie przed budowaniem” w katalogu, bo wzór miał to samo stare zdanie (założenie). Krótka wersja zasad ogólnych bez zmian (nie miała tego zdania).
-- **Rozesłane do c64e53e** (prośba użytkownika „przyjmij wszystkie propozycje, zaktualizuj projekty”): `~/.claude`, przepisy (przejęta propozycja usunięta), globtroter, dlad, portfolio, launcher, a w mindme, migracji i budżecie tylko wersja (zasada działa z ogólnych). Pominięty: wycisk (trwała w nim praca innej sesji).
+- **Rozesłane do c64e53e** (prośba użytkownika „przyjmij wszystkie propozycje, zaktualizuj projekty”): `~/.claude`, przepisy (przejęta propozycja usunięta), globtroter, dlad, portfolio, launcher, a w mindme, migracji i budżecie tylko wersja (zasada działa z ogólnych). Wycisk doszedł później tego samego dnia (zapisana wersja `3c305e3`, wzór ten sam).
 
 ## 2026-12-28 – Z czego składa się start sesji
 
 - Pomiar z zapisów rozmów: 162 sesje od 20.12, mediana 78 tys. tokenów w pierwszym kroku (od 72 tys. w migracji do 87 tys. w mindme).
 - Około 62 tys. to część stała, w większości z aplikacji: jej instrukcje, opisy narzędzi, skilli i łączników. Zasad i notatki przekazania dotyczy reszta, 10–26 tys. (dopasowanie na 87 sesjach Opusa od 27.12: 0,54 tokena na znak; szacunek).
 - Przepisy, globtroter, portfolio, launcher i wycisk mają w `CLAUDE.md` po ok. 10 tys. znaków zasad, które są też w `~/.claude/CLAUDE.md` (identyczne albo podobne w ponad 60%): ok. 5,3 tys. tokenów na każdą sesję. Mindme, migracja, budżet i dlad prawie ich nie powtarzają.
-- Do decyzji użytkownika: usunąć powtórzone zasady z tych pięciu projektów. Wzór zostaje pełny, bo projekt ma działać bez zasad ogólnych u innych osób (założenie).
+- **Wybór użytkownika:** powtórzone zasady usunięte z tych pięciu projektów, ok. 4,4–5 tys. tokenów mniej na sesję (szacunek ze znaków). Skutek: bez `~/.claude/CLAUDE.md` projekt nie ma kompletu zasad. Wzór zostaje pełny, bo projekt ma działać bez zasad ogólnych u innych osób (założenie).
+- Z linii różniących się od ogólnych została w projekcie sama różnica (m.in. commit jedną komendą, stykające się elementy, punkt „Podagenci” w planie, własne podpowiedzi „w porę”). Usunięte w całości tylko tam, gdzie ogólna mówi więcej: `/code-review low` i podagenci na Sonnecie (założenie).
