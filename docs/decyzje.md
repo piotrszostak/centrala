@@ -1193,3 +1193,10 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - Krok 3 skilla najpierw przenosi wersję i usuwa `.centrala-aktualizacja/`, dopiero potem uruchamia testy i sprawdzenie projektu. Powód: ESLint w wycisku sprawdzał też ten folder i pokazywał 58 fałszywych błędów. Pułapka o tym usunięta z `CLAUDE.md` centrali, bo pilnuje tego skill (założenie).
 - Pomiar startu sesji po usunięciu powtórzonych zasad czeka: w pięciu projektach nie było jeszcze nowej sesji.
 - **Rozesłane do cac44d5** (karta „Rozesłać teraz?”: tak): wszystkie dziewięć projektów, bez pominięć i konfliktów. Pełne sprawdzenie przeszło w ośmiu, w mindme bramka (typy i formatowanie). `~/.claude` bez zmian, bo ten skill jest tylko we wzorze.
+
+## 2026-12-28 – Przypomnienie o długiej rozmowie milczało w połowie sesji
+
+- Zgłoszenie użytkownika: nikt nie proponuje nowej sesji, gdy rozmowa jest długa. Pomiar sesji od 16.12: ze 116 rozmów powyżej 150 tys. tokenów komunikat hooka był w 56.
+- Przyczyna: `dlugosc-sesji.js` szukał początku tury po wpisach „user”, a tak zapisana jest też treść wczytanego skilla i przeglądu kodu. Skill wczytany po przekroczeniu progu (zwykle `przekazanie` na końcu zadania) kasował przypomnienie.
+- Naprawa: poprzednia tura kończy się na wpisie `stop_hook_summary`. Odtworzone na tych samych zapisach: komunikat w 115 ze 116 rozmów, w 92 z nich dokładnie raz.
+- Odrzucone: samo pomijanie wpisów `isMeta` (113 ze 116; wiadomość dopisana w trakcie tury dalej kasowałaby przypomnienie).

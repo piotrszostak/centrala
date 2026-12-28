@@ -11,13 +11,9 @@ function kontekst(usage) {
   return ['input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens'].reduce((s, k) => s + (usage[k] || 0), 0);
 }
 
-function czyProsbaUzytkownika(wpis) {
-  const tresc = wpis.message && wpis.message.content;
-  if (typeof tresc === 'string') return true;
-  return Array.isArray(tresc) && !tresc.some(c => c && c.type === 'tool_result');
-}
-
-// Kontekst ostatniej odpowiedzi przed ostatnią prośbą użytkownika i kontekst ostatniej odpowiedzi w ogóle.
+// Kontekst na końcu poprzedniej tury i kontekst ostatniej odpowiedzi w ogóle.
+// Koniec tury to wpis Claude Code po hookach Stop. Wpisy „user” się nie nadają: w środku tury ma je też
+// treść wczytanego skilla i przeglądu kodu.
 function przedIPo(zapis) {
   let przed = 0,
     teraz = 0;
@@ -28,7 +24,7 @@ function przedIPo(zapis) {
     } catch {
       continue;
     }
-    if (wpis.type === 'user' && czyProsbaUzytkownika(wpis)) przed = teraz;
+    if (wpis.type === 'system' && wpis.subtype === 'stop_hook_summary') przed = teraz;
     const usage = wpis.type === 'assistant' && wpis.message && wpis.message.usage;
     if (usage) teraz = kontekst(usage);
   }

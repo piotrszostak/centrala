@@ -11,6 +11,10 @@ const HOOK = path.resolve(__dirname, '..', 'skrypty', 'globalne', 'hooks', 'dlug
 
 const prosba = tekst => ({ type: 'user', message: { role: 'user', content: tekst } });
 const wynikNarzedzia = () => ({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'x', content: 'ok' }] } });
+// Tak Claude Code zapisuje w rozmowie koniec tury, po uruchomieniu hooków Stop.
+const koniecTury = () => ({ type: 'system', subtype: 'stop_hook_summary', hookCount: 1 });
+// Treść wczytanego skilla albo przeglądu kodu: wygląda jak wiadomość użytkownika, ale przychodzi w środku tury.
+const trescSkilla = () => ({ type: 'user', isMeta: true, message: { role: 'user', content: [{ type: 'text', text: 'Base directory for this skill: …' }] } });
 let licznik = 0;
 const odpowiedz = kontekst => ({
   type: 'assistant',
@@ -40,12 +44,21 @@ test('przekroczenie 150 tys. w tej turze: komunikat dla użytkownika, bez zatrzy
 });
 
 test('kolejna tura w tym samym przedziale: bez powtórki', () => {
-  assert.strictEqual(uruchom([prosba('a'), odpowiedz(155000), prosba('b'), odpowiedz(160000), wynikNarzedzia(), odpowiedz(170000)]), null);
+  assert.strictEqual(uruchom([prosba('a'), odpowiedz(155000), koniecTury(), prosba('b'), odpowiedz(160000), wynikNarzedzia(), odpowiedz(170000)]), null);
 });
 
 test('następny próg co 50 tys.: komunikat znowu', () => {
-  const w = uruchom([prosba('a'), odpowiedz(180000), prosba('b'), odpowiedz(190000), wynikNarzedzia(), odpowiedz(203000)]);
+  const w = uruchom([prosba('a'), odpowiedz(180000), koniecTury(), prosba('b'), odpowiedz(190000), wynikNarzedzia(), odpowiedz(203000)]);
   assert.match(w.systemMessage, /203 tys\./);
+});
+
+test('skill wczytany w tej samej turze po przekroczeniu progu: komunikat zostaje', () => {
+  const w = uruchom([prosba('dalej'), odpowiedz(90000), wynikNarzedzia(), odpowiedz(230000), trescSkilla(), odpowiedz(240000)]);
+  assert.match(w.systemMessage, /240 tys\./);
+});
+
+test('wiadomość dopisana przez użytkownika w trakcie tury nie kasuje komunikatu', () => {
+  assert.ok(uruchom([prosba('a'), odpowiedz(155000), prosba('i jeszcze to'), odpowiedz(160000)]));
 });
 
 test('wyniki narzędzi i powtórzone linie tej samej odpowiedzi nie są nową turą', () => {
