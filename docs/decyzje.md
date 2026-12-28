@@ -1187,3 +1187,8 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - Przepisy, globtroter, portfolio, launcher i wycisk mają w `CLAUDE.md` po ok. 10 tys. znaków zasad, które są też w `~/.claude/CLAUDE.md` (identyczne albo podobne w ponad 60%): ok. 5,3 tys. tokenów na każdą sesję. Mindme, migracja, budżet i dlad prawie ich nie powtarzają.
 - **Wybór użytkownika:** powtórzone zasady usunięte z tych pięciu projektów, ok. 4,4–5 tys. tokenów mniej na sesję (szacunek ze znaków). Skutek: bez `~/.claude/CLAUDE.md` projekt nie ma kompletu zasad. Wzór zostaje pełny, bo projekt ma działać bez zasad ogólnych u innych osób (założenie).
 - Z linii różniących się od ogólnych została w projekcie sama różnica (m.in. commit jedną komendą, stykające się elementy, punkt „Podagenci” w planie, własne podpowiedzi „w porę”). Usunięte w całości tylko tam, gdzie ogólna mówi więcej: `/code-review low` i podagenci na Sonnecie (założenie).
+
+## 2026-12-28 – Skill `aktualizuj-projekt`: sprzątanie przed sprawdzeniem
+
+- Krok 3 skilla najpierw przenosi wersję i usuwa `.centrala-aktualizacja/`, dopiero potem uruchamia testy i sprawdzenie projektu. Powód: ESLint w wycisku sprawdzał też ten folder i pokazywał 58 fałszywych błędów. Pułapka o tym usunięta z `CLAUDE.md` centrali, bo pilnuje tego skill (założenie).
+- Pomiar startu sesji po usunięciu powtórzonych zasad czeka: w pięciu projektach nie było jeszcze nowej sesji.
