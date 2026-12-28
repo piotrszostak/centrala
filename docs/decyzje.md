@@ -1173,3 +1173,8 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - Dawny zapis (`cel: projekt` w `do-centrali/`) edytor dalej czyta (założenie: projekty jeszcze niezaktualizowane). Ta sama nazwa pliku w obu folderach to dwie osobne pozycje.
 - `./przenies` na laptopie: użytkownik na razie nie potrzebuje. Repozytorium `migracja` jest prywatne (potwierdził użytkownik).
 - **Rozesłane do a2b7100** (karta „Rozesłać teraz?”: tak, wszędzie): `~/.claude`, globtroter (z ustawieniami i bramką, osobna zgoda), wycisk, przepisy, portfolio, launcher, mindme, migracja, dlad (gałąź `nowy-wyglad`), budzet. Usunięte przejęte propozycje: 4 w globtroterze, po jednej w wycisku i przepisach. Pominięte: `/nowy-projekt` w budżecie (własna starsza wersja) i `CLAUDE.md` w dlad (zasada działa z ogólnych).
+
+## 2026-12-28 – Przed każdym dużym zadaniem najpierw `/wypytaj`
+
+- **Wybór użytkownika** (propozycja `wypytaj-przed-duzym-zadaniem` z przepisów): zdanie „Przed większą funkcją najpierw `/wypytaj`” zastąpiła osobna zasada, która wymienia też przeprojektowanie, makiety, pracę kilku podagentów i skille od razu tworzące. Powód: na krótką prośbę o makiety agent zadał jedno pytanie i zrobił trzy pełne kierunki, które odpadły.
+- Propozycja miała cel „ogólne”; zmieniony jest też wzór i praktyka „Wypytanie przed budowaniem” w katalogu, bo wzór miał to samo stare zdanie (założenie). Krótka wersja zasad ogólnych bez zmian (nie miała tego zdania).

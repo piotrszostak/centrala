@@ -262,14 +262,16 @@ window.CENTRALA_CATALOG = {
           "layer": "skill",
           "recommended": "always",
           "recommendedReason": "Kilka pytań kosztuje mniej niż przeróbka gotowej funkcji.",
-          "summary": "Przed większą funkcją agent zadaje Ci pytania i do każdego dodaje odpowiedź, którą sam by wybrał. Kończy, gdy nie zostało nic do zgadywania.",
+          "summary": "Przed większą funkcją, przeprojektowaniem albo makietami agent zadaje Ci pytania i do każdego dodaje odpowiedź, którą sam by wybrał. Kończy, gdy nie zostało nic do zgadywania.",
           "benefit": "Mniej przeróbek w stylu „nie o to mi chodziło”.",
           "cost": "Kilka minut odpowiadania przed każdą większą rzeczą.",
           "centrala": {
             "skills": [
               "wypytaj"
             ],
-            "rules": []
+            "rules": [
+              "jak ze mną pracować/duże zadanie większa funkcja przeprojektowanie makiety praca kilku"
+            ]
           }
         },
         {
