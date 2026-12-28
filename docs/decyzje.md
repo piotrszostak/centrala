@@ -1205,3 +1205,10 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 
 - Pomiar po uwadze użytkownika, że duże zadania rzadko trafiają do podagentów: w sesjach zmieniających co najmniej 5 plików podagent do pracy (bez `web-fetch`, `claude-code-guide`, `Explore`) był w 43 ze 106 do 15.12 i w 11 z 92 od 16.12. Powód: zasada z 15.12 obejmuje kilka niezależnych problemów, nie jedną dużą funkcję.
 - **Wybór użytkownika:** zostaje jak jest. Odrzucone: zlecanie także dużych kroków planu; zlecanie tylko kroków równoległych.
+
+## 2026-12-28 – Pomiar startu sesji po usunięciu powtórzonych zasad
+
+- Launcher: 84–85 → 66 tys. tokenów (5 nowych sesji), wycisk: 79–81 → 61 tys. (2 sesje). W przepisach, globtroterze i portfolio nowej sesji jeszcze nie było; dalej nie czekamy, bo zmiana jest ta sama (założenie).
+- Z tego cięcie zasad dało ok. 4–5 tys., zgodnie z szacunkiem. Reszta, ok. 14 tys., spadła też tam, gdzie zasad nie cięto: mindme 89 → 73 tys., centrala 74 → 61 tys.
+- Przyczyna reszty (wniosek ze zbieżności w czasie, bez próby z cofnięciem): o 14:12 inna sesja wpisała do `~/.claude/settings.json` ograniczenie danych wysyłanych do Anthropic (`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, `DISABLE_TELEMETRY` i inne). W sesjach od 14:30 nie ma już narzędzi artefaktów (publikowanie stron na claude.ai), kilku wtyczek i ich instrukcji.
+- Przy następnych porównaniach punktem odniesienia są sesje od 2026-12-28 14:30, nie wcześniejsze mediany.
