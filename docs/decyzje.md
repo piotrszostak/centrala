@@ -1192,3 +1192,4 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 
 - Krok 3 skilla najpierw przenosi wersję i usuwa `.centrala-aktualizacja/`, dopiero potem uruchamia testy i sprawdzenie projektu. Powód: ESLint w wycisku sprawdzał też ten folder i pokazywał 58 fałszywych błędów. Pułapka o tym usunięta z `CLAUDE.md` centrali, bo pilnuje tego skill (założenie).
 - Pomiar startu sesji po usunięciu powtórzonych zasad czeka: w pięciu projektach nie było jeszcze nowej sesji.
+- **Rozesłane do cac44d5** (karta „Rozesłać teraz?”: tak): wszystkie dziewięć projektów, bez pominięć i konfliktów. Pełne sprawdzenie przeszło w ośmiu, w mindme bramka (typy i formatowanie). `~/.claude` bez zmian, bo ten skill jest tylko we wzorze.
