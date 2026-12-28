@@ -1200,3 +1200,8 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - Przyczyna: `dlugosc-sesji.js` szukał początku tury po wpisach „user”, a tak zapisana jest też treść wczytanego skilla i przeglądu kodu. Skill wczytany po przekroczeniu progu (zwykle `przekazanie` na końcu zadania) kasował przypomnienie.
 - Naprawa: poprzednia tura kończy się na wpisie `stop_hook_summary`. Odtworzone na tych samych zapisach: komunikat w 115 ze 116 rozmów, w 92 z nich dokładnie raz.
 - Odrzucone: samo pomijanie wpisów `isMeta` (113 ze 116; wiadomość dopisana w trakcie tury dalej kasowałaby przypomnienie).
+
+## 2026-12-28 – Zasada o podagentach zostaje bez zmian
+
+- Pomiar po uwadze użytkownika, że duże zadania rzadko trafiają do podagentów: w sesjach zmieniających co najmniej 5 plików podagent do pracy (bez `web-fetch`, `claude-code-guide`, `Explore`) był w 43 ze 106 do 15.12 i w 11 z 92 od 16.12. Powód: zasada z 15.12 obejmuje kilka niezależnych problemów, nie jedną dużą funkcję.
+- **Wybór użytkownika:** zostaje jak jest. Odrzucone: zlecanie także dużych kroków planu; zlecanie tylko kroków równoległych.
