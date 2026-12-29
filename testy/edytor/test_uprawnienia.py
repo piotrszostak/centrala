@@ -413,13 +413,19 @@ class TestPlan(Srodowisko):
         p = U.plan(m, "alfa", "dodaj", {"lista": "sandbox.credentials.envVars", "wpis": "MOJ_TOKEN"})
         self.assertIn({"name": "MOJ_TOKEN", "mode": "deny"}, self.nowe(p)["sandbox"]["credentials"]["envVars"])
         self.assertEqual(p.poluzowania, [])
-        hook = next(w["id"] for w in U.macierz(m)["wiersze"] if w["id"].startswith("hooks.PreToolUse|"))
+        hook, adb = [w["id"] for w in U.macierz(m)["wiersze"] if w["id"].startswith("hooks.PreToolUse|")]
+        z_gita, z_adb = [{"PreToolUse": [{"matcher": "Bash", "hooks": [h]}]} for h in WZOR["hooks"]["PreToolUse"][0]["hooks"]]
         p = U.plan(m, "alfa", "usun", {"lista": "hooks.PreToolUse", "wpis": hook.split("|", 1)[1]})
-        self.assertNotIn("PreToolUse", self.nowe(p).get("hooks", {}))
+        self.assertEqual(self.nowe(p)["hooks"], z_adb, "drugi hook zostaje")
         self.assertIn("gita", p.poluzowania[0])
+        (self.baza / "alfa" / PLIK).write_text(json.dumps(kopia(hooks=z_gita)))
+        p = U.plan(self.miejsca(), "alfa", "usun", {"lista": "hooks.PreToolUse", "wpis": hook.split("|", 1)[1]})
+        self.assertNotIn("PreToolUse", self.nowe(p).get("hooks", {}))
+        p = U.plan(self.miejsca(), "alfa", "kopiuj", {"z": "wzor", "id": adb})
+        self.assertEqual(self.nowe(p)["hooks"], WZOR["hooks"])
         (self.baza / "alfa" / PLIK).write_text(json.dumps(kopia(hooks=None)))
         p = U.plan(self.miejsca(), "alfa", "kopiuj", {"z": "wzor", "id": hook})
-        self.assertEqual(self.nowe(p)["hooks"], WZOR["hooks"])
+        self.assertEqual(self.nowe(p)["hooks"], z_gita)
 
     def test_hook_bez_pliku_w_projekcie_daje_uwage(self):
         hook = next(i for i in self.wiersze() if i.startswith("hooks.PreToolUse|"))
@@ -430,7 +436,8 @@ class TestPlan(Srodowisko):
         self.assertEqual(len(p.uwagi), 1)
         self.assertIn(".claude/hooks/blokada-gita.js", p.uwagi[0])
         p = U.plan(m, "alfa", "poluzowania-jak-wzor", {})
-        self.assertEqual(len(p.uwagi), 1)
+        self.assertEqual(len(p.uwagi), 2, "po jednej uwadze na każdy hook wzoru")
+        self.assertIn(".claude/hooks/adb-poza-sandboksem.js", p.uwagi[1])
         self.assertEqual(U.plan(m, "beta", "kopiuj", {"z": "wzor", "id": hook}).uwagi, [])
         ed = serwer.Edytor(self.centrala, self.baza, dom=self.tmp / "dom")
         kod, w = ed.obsluz("POST", "/api/uprawnienia/podglad", {}, {"miejsce": "alfa", "akcja": "kopiuj",

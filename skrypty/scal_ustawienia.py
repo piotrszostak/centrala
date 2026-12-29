@@ -13,6 +13,7 @@ import os
 import sys
 
 HOOK = "blokada-gita.js"
+HOOK_ADB = "adb-poza-sandboksem.js"  # tylko izolacja: pilnuje wyjątku „adb *” z excludedCommands
 # Wyjątki przewidziane przez centralę dla projektu z ./zbuduj (chronionym przez denyWrite); zostają, gdy już są.
 KONTENER = ("./zbuduj *", "git commit *")
 
@@ -21,6 +22,20 @@ def unia(stare, nowe):
     wynik = list(stare)
     wynik += [x for x in nowe if x not in wynik]
     return wynik
+
+
+def dodaj_hooki(pre, wzorcowe):
+    """Dopisuje do PreToolUse hooki centrali, których projekt jeszcze nie ma."""
+    for grupa in wzorcowe:
+        for hook in grupa["hooks"]:
+            if not any(nazwa in hook["command"] and nazwa in json.dumps(pre) for nazwa in (HOOK, HOOK_ADB)):
+                pre.append({**grupa, "hooks": [copy.deepcopy(hook)]})
+
+
+def zdejmij_hook(pre, nazwa):
+    for grupa in pre:
+        grupa["hooks"] = [h for h in grupa.get("hooks", []) if nazwa not in h.get("command", "")]
+    pre[:] = [grupa for grupa in pre if grupa["hooks"]]
 
 
 def poza_projektem(sciezka):
@@ -114,8 +129,7 @@ def scal(wzor, projekt, folder_hookow, istniejace):
                                  wsb["network"]["allowedDomains"])
 
     pre = out.setdefault("hooks", {}).setdefault("PreToolUse", [])
-    if HOOK not in json.dumps(pre):
-        pre += copy.deepcopy(wzor["hooks"]["PreToolUse"])
+    dodaj_hooki(pre, wzor["hooks"]["PreToolUse"])
 
     if "$schema" not in out:
         out = {"$schema": wzor["$schema"], **out}
@@ -170,8 +184,10 @@ def zdejmij_izolacje(wzor, szablon, projekt, poziom, folder_hookow):
     out.setdefault("attribution", copy.deepcopy(szablon["attribution"]))
 
     pre = out.setdefault("hooks", {}).setdefault("PreToolUse", [])
-    if HOOK not in json.dumps(pre):
-        pre += copy.deepcopy(szablon["hooks"]["PreToolUse"])
+    if HOOK_ADB in json.dumps(pre):
+        zdejmij_hook(pre, HOOK_ADB)
+        zglos("Usunięty hook adb-poza-sandboksem.js (bez sandboksa adb zawsze widzi telefon).")
+    dodaj_hooki(pre, szablon["hooks"]["PreToolUse"])
 
     if "$schema" not in out:
         out = {"$schema": szablon["$schema"], **out}

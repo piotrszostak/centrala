@@ -385,3 +385,21 @@ test('poziom bez kontenera w projekcie bez plików kontenera: nic o kontenerze',
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   assert.doesNotMatch(r.stdout, /pliki kontenera/);
 });
+
+test('hook adb: izolacja dokłada go do starszego projektu raz, a poziom bez sandboksa zdejmuje', () => {
+  const blokada = { type: 'command', command: 'node "$CLAUDE_PROJECT_DIR"/.claude/hooks/blokada-gita.js' };
+  const dir = projekt({ '.claude/settings.json': JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [blokada] }] } }) });
+  const ile = nazwa => JSON.stringify(ustawienia(dir).hooks.PreToolUse).split(nazwa).length - 1;
+  const r = uruchom(dir);
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.ok(fs.existsSync(path.join(dir, '.claude', 'hooks', 'adb-poza-sandboksem.js')));
+  assert.strictEqual(ile('adb-poza-sandboksem.js'), 1);
+  assert.strictEqual(ile('blokada-gita.js'), 1);
+  zacommituj(dir);
+  const drugi = uruchom(dir);
+  assert.match(drugi.stdout, /już aktualne/);
+  const luz = uruchom(dir, ['--poziom', 'pytania']);
+  assert.strictEqual(luz.status, 0, luz.stderr + luz.stdout);
+  assert.strictEqual(ile('adb-poza-sandboksem.js'), 0);
+  assert.strictEqual(ile('blokada-gita.js'), 1);
+});

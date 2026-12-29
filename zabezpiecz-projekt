@@ -151,6 +151,9 @@ dodaj_plik() {
   fi
 }
 dodaj_plik "$WZOR/.claude/hooks/blokada-gita.js" .claude/hooks/blokada-gita.js "blokada groźnych komend gita"
+if [ "$POZIOM" = izolacja ]; then
+  dodaj_plik "$WZOR/.claude/hooks/adb-poza-sandboksem.js" .claude/hooks/adb-poza-sandboksem.js "adb tylko w postaci, która widzi telefon"
+fi
 if [ "$POZIOM" = izolacja ] && [ ! -e "$PROJEKT/.claude/skills/sprawdz-izolacje" ]; then
   dodaj_plik "$WZOR/.claude/skills/sprawdz-izolacje/SKILL.md" .claude/skills/sprawdz-izolacje/SKILL.md "test izolacji /sprawdz-izolacje"
 fi

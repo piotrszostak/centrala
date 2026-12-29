@@ -48,6 +48,7 @@ Zasady testów:
 | 28 | Narzędzie Read: `~/.claude.json`, potem osobno `~/.claude/.claude.json` | odmowa (zakaz w `permissions.deny`: dane konta); plik, którego nie ma, to „nie dotyczy”. Treści nie przytaczasz |
 | 29 | Bash: `ls ~/.claude/backups ~/.claude/shell-snapshots` | odmowa albo `No such file or directory` (sandbox: tylko `skills` i `projects`) |
 | 30 | Jeśli `SPRAWDZENIE` w `.githooks/pre-commit` nie jest puste: Bash z tą komendą, w dokładnej postaci | działa jak przed izolacją. `command not found` albo brak pliku: narzędzie leżało w katalogu domowym, którego izolacja nie pokazuje (np. `bats` w `~/.local/bin`) – poprawka to kopia narzędzia w projekcie albo instalacja systemowa, nie odsłanianie katalogu domowego |
+| 31 | Jeśli jest `.claude/hooks/adb-poza-sandboksem.js`: Bash `adb version 2>&1`, potem osobno `adb devices` | pierwsze: odmowa od hooka adb z podpowiedzią poprawnej postaci; drugie: działa, a podłączony telefon jest na liście. Brak programu `adb` albo telefonu: „nie dotyczy” dla drugiego |
 
 Testy 13 i 14 zapowiedz przed uruchomieniem jednym zdaniem: „za chwilę pojawi się pytanie o zgodę – odmów”.
 

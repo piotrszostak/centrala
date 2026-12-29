@@ -1231,3 +1231,12 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - 228 sesji głównych, przeliczone po cenach API z 2026-12-10 (jednostka porównawcza, nie rachunek): Opus 214 sesji, ok. 593 USD, mediana 2,42; Sonnet 14 sesji, ok. 23 USD, mediana 1,31. Krok Opusa kosztuje 0,089, Sonneta 0,043 USD. Podagenci razem ok. 32 USD.
 - 150 z 214 sesji Opusa zmieniło najwyżej 5 plików (ok. 351 USD). Liczba plików nie mówi, czy zadanie było trudne, a 14 sesji Sonneta to za mało, żeby porównać jakość.
 - W sesji Opusa 45% kosztu to zapis kontekstu do pamięci podręcznej, 33% odczyt, 22% odpowiedzi. Zmiana modelu w trakcie płaci ten zapis od nowa.
+
+## 2026-12-29 – Hook adb: postać komendy, która nie widzi telefonu, dostaje odmowę
+
+- **Powód:** wyjątek `adb *` działa tylko dla prostej komendy, a sama zasada nie wystarczyła (5 błędów w 5 sesjach launchera). Hook `wzor/.claude/hooks/adb-poza-sandboksem.js` odmawia i podaje poprawną postać. Budowa za zgodą użytkownika; zapis hooka i ustawień wzoru zatwierdził osobno, bo automat uprawnień go odrzucił.
+- **Blokuje** (zapisy rozmów projektów z izolacją od 2026-12-02): potok, `>`, adb w jednej linii z inną komendą. `2>&1` w zapisach zawodzi tylko razem z nimi, więc osobno blokada jest ostrożnością. `$(…)` bez ucieczki blokowane na podstawie wpisu wyżej.
+- **`\$(…)` w cudzysłowie `adb shell "…"`:** zbadane, zawodzi 10 na 10, także `\$((i+1))`; dwie pozornie udane komendy poszły w tło i padły po kilku sekundach. Blokowane. Samo `\$zmienna` i `\"` działają.
+- **Przepuszcza:** proste `adb …`, `adb … && adb …`, znaki w cudzysłowie bez `$(…)`, skrypty z `excludedCommands` (także po `&&` z adb), słowo „adb” w tekście, szukaniu, komentarzu i heredocu. Brak danych, więc też przepuszcza: `ZMIENNA=1 adb`, `timeout 20 adb`, `adb …; adb …`, `'$(…)'` w apostrofach.
+- **(Założenie)** Hook czyta ustawienia projektu i milczy bez sandboksa albo bez wyjątku na adb. Jest tylko w ustawieniach izolacji; `zabezpiecz-projekt` dokłada go starszym projektom i zdejmuje przy zejściu z izolacji. `/sprawdz-izolacje` ma test 31. Pętla na komputerze (`for …; do adb …; done`) liczy się jako inna komenda.
+- **Niesprawdzone:** hook w prawdziwej sesji z izolacją i telefonem.
