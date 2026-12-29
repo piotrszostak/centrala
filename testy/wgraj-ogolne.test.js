@@ -27,6 +27,7 @@ const PELNA = path.join(CENTRALA, 'skrypty', 'globalne', 'osobiste', 'CLAUDE.md'
 const czytaj = plik => fs.readFileSync(plik, 'utf8');
 
 const HOOK_DLUGOSCI = 'node "$HOME/.claude/hooks/dlugosc-sesji.js"';
+const WPIS_HOOKA = { hooks: [{ type: 'command', command: HOOK_DLUGOSCI }] };
 const skille = () => fs.readdirSync(ZRODLO).sort();
 
 test('pusty katalog domowy dostaje wszystkie skille globalne', () => {
@@ -102,7 +103,7 @@ test('brak ustawień globalnych: plik powstaje tylko z ustawieniami centrali', (
     sandbox: { filesystem: { allowRead: ['~/.claude/skills', '~/.claude/projects'] } },
     attribution: { commit: '', pr: '', sessionUrl: false },
     env: { CLAUDE_CODE_SUBAGENT_MODEL: 'sonnet' },
-    hooks: { Stop: [{ hooks: [{ type: 'command', command: HOOK_DLUGOSCI }] }] },
+    hooks: { Stop: [WPIS_HOOKA], PostToolBatch: [WPIS_HOOKA], UserPromptSubmit: [WPIS_HOOKA] },
   });
 });
 
@@ -116,7 +117,9 @@ test('przypomnienie o długiej sesji: hook skopiowany do ~/.claude/hooks i wpisa
   const r = uruchom(home);
   assert.strictEqual(r.status, 0, r.stderr + r.stdout);
   const s = JSON.parse(fs.readFileSync(plik, 'utf8'));
-  assert.deepStrictEqual(s.hooks.Stop, [cudzy, { hooks: [{ type: 'command', command: HOOK_DLUGOSCI }] }]);
+  assert.deepStrictEqual(s.hooks.Stop, [cudzy, WPIS_HOOKA]);
+  assert.deepStrictEqual(s.hooks.PostToolBatch, [WPIS_HOOKA]);
+  assert.deepStrictEqual(s.hooks.UserPromptSubmit, [WPIS_HOOKA]);
   assert.strictEqual(
     czytaj(path.join(home, '.claude', 'hooks', 'dlugosc-sesji.js')),
     czytaj(path.join(CENTRALA, 'skrypty', 'globalne', 'hooks', 'dlugosc-sesji.js'))

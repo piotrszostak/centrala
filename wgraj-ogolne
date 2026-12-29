@@ -64,7 +64,7 @@ done
 #   desktopowa pomija): skille z plikami i rozmowy dla /post-mortem.
 # - Podagenci domyślnie na Sonnecie (agent może podać Opus dla trudnej części); własny wybór zostaje.
 # - Commity i opisy PR bez podpisu Claude, także poza projektami z centrali; własny wybór zostaje.
-# - Hook Stop z przypomnieniem o nowej sesji.
+# - Hook z przypomnieniem o nowej sesji: Stop dla użytkownika, PostToolBatch i UserPromptSubmit dla agenta.
 USTAWIENIA="$HOME/.claude/settings.json"
 python3 -I - "$USTAWIENIA" <<'PY'
 import json, os, sys
@@ -84,10 +84,14 @@ if "CLAUDE_CODE_SUBAGENT_MODEL" not in env:
     env["CLAUDE_CODE_SUBAGENT_MODEL"] = "sonnet"
     zmiany.append("podagenci domyślnie na Sonnecie")
 komenda = 'node "$HOME/.claude/hooks/dlugosc-sesji.js"'
-stop = s.setdefault("hooks", {}).setdefault("Stop", [])
-if komenda not in json.dumps(stop, ensure_ascii=False).replace('\\"', '"'):
-    stop.append({"hooks": [{"type": "command", "command": komenda}]})
-    zmiany.append("przypomnienie o nowej sesji przy długiej rozmowie (hook Stop)")
+dopisane = []
+for zdarzenie in ("Stop", "PostToolBatch", "UserPromptSubmit"):
+    wpisy = s.setdefault("hooks", {}).setdefault(zdarzenie, [])
+    if komenda not in json.dumps(wpisy, ensure_ascii=False).replace('\\"', '"'):
+        wpisy.append({"hooks": [{"type": "command", "command": komenda}]})
+        dopisane.append(zdarzenie)
+if dopisane:
+    zmiany.append(f"przypomnienie o nowej sesji przy długiej rozmowie (hook {', '.join(dopisane)})")
 if zmiany or not os.path.exists(plik):
     with open(plik, "w", encoding="utf-8") as f:
         f.write(json.dumps(s, ensure_ascii=False, indent=2) + "\n")

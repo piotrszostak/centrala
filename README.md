@@ -78,8 +78,8 @@ Kroki 1–3 i 5 robisz w terminalu: komendę kopiujesz przyciskiem w prawym gór
 W `~/.claude`:
 - `skills/` – kopiuje skille ogólne. Zmieniony skill o tej samej nazwie najpierw odkłada do `skille-poprzednie/<data>/`, innych skilli nie rusza.
 - `CLAUDE.md` – zasady ogólne w wybranej wersji; poprzedni plik odkłada w to samo miejsce.
-- `hooks/dlugosc-sesji.js` – przypomnienie o nowej sesji, gdy rozmowa przekroczy 150 tys. tokenów.
-- `settings.json` – dopisuje: odczyt `~/.claude/skills` i `~/.claude/projects` dla sandboxa projektów, podagentów domyślnie na Sonnecie (`env.CLAUDE_CODE_SUBAGENT_MODEL`) i commity bez podpisu Claude (`attribution`) – oba, gdy nie masz własnego wyboru – oraz hook Stop z przypomnieniem. Innych ustawień nie zmienia.
+- `hooks/dlugosc-sesji.js` – przypomnienie o nowej sesji, gdy rozmowa przekroczy 150 tys. tokenów; od 200 tys. także komunikat dla agenta, żeby skończył krok i zapisał przekazanie.
+- `settings.json` – dopisuje: odczyt `~/.claude/skills` i `~/.claude/projects` dla sandboxa projektów, podagentów domyślnie na Sonnecie (`env.CLAUDE_CODE_SUBAGENT_MODEL`) i commity bez podpisu Claude (`attribution`) – oba, gdy nie masz własnego wyboru – oraz hook z przypomnieniem (Stop, PostToolBatch, UserPromptSubmit). Innych ustawień nie zmienia.
 
 Poza `~/.claude`: dowiązanie `~/.local/bin/przejmij-ogolne`.
 
@@ -87,7 +87,7 @@ Poza `~/.claude`: dowiązanie `~/.local/bin/przejmij-ogolne`.
 
 1. Usuń z `~/.claude/skills/` skille, które są też w `skrypty/globalne/skills/` centrali. Poprzednie wersje leżą w `~/.claude/skille-poprzednie/`.
 2. Przywróć `~/.claude/CLAUDE.md` z `~/.claude/skille-poprzednie/` albo usuń go.
-3. W `~/.claude/settings.json` usuń hook Stop z `dlugosc-sesji.js`, `CLAUDE_CODE_SUBAGENT_MODEL`, `attribution` i dwie ścieżki w `sandbox.filesystem.allowRead`; potem usuń `~/.claude/hooks/dlugosc-sesji.js`.
+3. W `~/.claude/settings.json` usuń wpisy z `dlugosc-sesji.js` w `hooks` (Stop, PostToolBatch, UserPromptSubmit), `CLAUDE_CODE_SUBAGENT_MODEL`, `attribution` i dwie ścieżki w `sandbox.filesystem.allowRead`; potem usuń `~/.claude/hooks/dlugosc-sesji.js`.
 4. Usuń `~/.local/bin/przejmij-ogolne` i folder centrali.
 
 Projekty zostają samowystarczalne: zasady, skille obsługi, blokada gita i ustawienia leżą w każdym z nich.

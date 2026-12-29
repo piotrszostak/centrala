@@ -77,3 +77,60 @@ test('zepsuta linia, brak pliku albo złe wejście: milczy i nie przeszkadza', (
   assert.strictEqual(r.status, 0);
   assert.strictEqual(r.stdout, '');
 });
+
+// Komunikat dla agenta: każde wywołanie to osobny proces, jak w Claude Code; znacznik leży w TMPDIR testu.
+function sesjaAgenta() {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'dlugosc-agent-'));
+  const zapis = path.join(folder, 'sesja.jsonl');
+  return (linie, dodatki = {}) => {
+    fs.writeFileSync(zapis, linie.map(l => (typeof l === 'string' ? l : JSON.stringify(l))).join('\n') + '\n');
+    const wejscie = { hook_event_name: 'PostToolBatch', session_id: 'abc-123', transcript_path: zapis, ...dodatki };
+    const r = spawnSync('node', [HOOK], { input: JSON.stringify(wejscie), encoding: 'utf8', env: { ...process.env, TMPDIR: folder } });
+    assert.strictEqual(r.status, 0, r.stderr);
+    return r.stdout.trim() ? JSON.parse(r.stdout) : null;
+  };
+}
+
+test('agent: poniżej 200 tys. cisza, po przekroczeniu jeden komunikat w środku tury, bez powtórek', () => {
+  const hook = sesjaAgenta();
+  assert.strictEqual(hook([prosba('dalej'), odpowiedz(199000)]), null);
+  const w = hook([prosba('dalej'), odpowiedz(203000), wynikNarzedzia()]);
+  assert.strictEqual(w.hookSpecificOutput.hookEventName, 'PostToolBatch');
+  assert.match(w.hookSpecificOutput.additionalContext, /203 tys\..*HANDOVER\.md.*przekazanie.*nowej sesji/);
+  assert.strictEqual(w.decision, undefined);
+  assert.strictEqual(hook([odpowiedz(210000)]), null);
+  assert.strictEqual(hook([odpowiedz(260000)], { hook_event_name: 'UserPromptSubmit' }), null);
+});
+
+test('agent: próg przekroczony w ostatniej odpowiedzi tury, komunikat przy następnej wiadomości', () => {
+  const w = sesjaAgenta()([odpowiedz(205000), koniecTury()], { hook_event_name: 'UserPromptSubmit' });
+  assert.strictEqual(w.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
+});
+
+test('agent: po skróceniu rozmowy i ponownym przekroczeniu progu komunikat wraca', () => {
+  const hook = sesjaAgenta();
+  assert.ok(hook([odpowiedz(205000)]));
+  assert.strictEqual(hook([odpowiedz(40000)]), null);
+  assert.ok(hook([odpowiedz(201000)]));
+});
+
+test('agent: odpowiedź z błędem API nie kasuje znacznika', () => {
+  const hook = sesjaAgenta();
+  const blad = { type: 'assistant', isApiErrorMessage: true, message: { usage: { input_tokens: 0 } } };
+  assert.ok(hook([odpowiedz(205000)]));
+  assert.strictEqual(hook([odpowiedz(205000), blad]), null);
+  assert.strictEqual(hook([odpowiedz(206000)]), null);
+});
+
+test('agent: duży wynik narzędzia na końcu zapisu nie zasłania ostatniej odpowiedzi', () => {
+  const duzy = { type: 'user', message: { role: 'user', content: 'ż'.repeat(3 * 1024 * 1024) } };
+  assert.ok(sesjaAgenta()([odpowiedz(205000), duzy]));
+});
+
+test('agent: podagent nie dostaje komunikatu, a zepsuty zapis albo wejście daje ciszę', () => {
+  assert.strictEqual(sesjaAgenta()([odpowiedz(250000)], { agent_id: 'a1' }), null);
+  assert.strictEqual(sesjaAgenta()([{ ...odpowiedz(250000), isSidechain: true }]), null);
+  assert.strictEqual(sesjaAgenta()(['{zepsute', 'null']), null);
+  assert.strictEqual(sesjaAgenta()([odpowiedz(250000)], { transcript_path: '/nie/ma/takiego.jsonl' }), null);
+  assert.strictEqual(sesjaAgenta()([odpowiedz(250000)], { session_id: '../x' }), null);
+});
