@@ -1240,3 +1240,11 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Przepuszcza:** proste `adb …`, `adb … && adb …`, znaki w cudzysłowie bez `$(…)`, skrypty z `excludedCommands` (także po `&&` z adb), słowo „adb” w tekście, szukaniu, komentarzu i heredocu. Brak danych, więc też przepuszcza: `ZMIENNA=1 adb`, `timeout 20 adb`, `adb …; adb …`, `'$(…)'` w apostrofach.
 - **(Założenie)** Hook czyta ustawienia projektu i milczy bez sandboksa albo bez wyjątku na adb. Jest tylko w ustawieniach izolacji; `zabezpiecz-projekt` dokłada go starszym projektom i zdejmuje przy zejściu z izolacji. `/sprawdz-izolacje` ma test 31. Pętla na komputerze (`for …; do adb …; done`) liczy się jako inna komenda.
 - **Niesprawdzone:** hook w prawdziwej sesji z izolacją i telefonem.
+
+## 2026-12-29 – Model i wysiłek dobierane do zadania
+
+- **Wybór użytkownika:** Sonnet (średni wysiłek) na drobne rzeczy, Opus (niski) na zwykły krok ustalonego planu, Opus (średni albo wysoki) na planowanie, wygląd, trudne błędy, izolację i zasady; zmiana tylko wtedy, gdy wynika z zadania. Zastąpiło to zasadę „łatwe na Sonneta, trudne na Opusa”.
+- Niski wysiłek Opusa to próba: do sprawdzenia w następnym `/post-mortem` (poprawki po takich sesjach, koszt sesji).
+- Wersja 5.6 zamiast 5.5: cena ta sama, w testach Anthropic i Artificial Analysis wynik wyższy. W sesjach użytkownika koszt podobny: Opus 5.5 mediana 2,38 USD (338 sesji), Opus 5.6 2,54 USD (144), Sonnet 5.6 0,94 USD (12); zadania były różne, więc to nie jest czyste porównanie.
+- Karta następnej sesji podaje model i wysiłek od razu, bez zmiany w trakcie (założenie). Haiku dalej wykluczone, Fable pominięte.
+- Zmiana modelu bez okna zgody (`zgoda-na-zmiane-modelu` z wycisku): próba w `~/sandbox/proba-model`. Według opisu narzędzia aplikacja pyta o zmianę także sama z siebie, a bez pytania może ją przepuścić tylko tryb auto.
