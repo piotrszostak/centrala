@@ -1248,3 +1248,10 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - Wersja 5.6 zamiast 5.5: cena ta sama, w testach Anthropic i Artificial Analysis wynik wyższy. W sesjach użytkownika koszt podobny: Opus 5.5 mediana 2,38 USD (338 sesji), Opus 5.6 2,54 USD (144), Sonnet 5.6 0,94 USD (12); zadania były różne, więc to nie jest czyste porównanie.
 - Karta następnej sesji podaje model i wysiłek od razu, bez zmiany w trakcie (założenie). Haiku dalej wykluczone, Fable pominięte.
 - Zmiana modelu bez okna zgody (`zgoda-na-zmiane-modelu` z wycisku): próba w `~/sandbox/proba-model`. Według opisu narzędzia aplikacja pyta o zmianę także sama z siebie, a bez pytania może ją przepuścić tylko tryb auto.
+
+## 2026-12-29 – Hook adb rozesłany do projektów z izolacją
+
+- **Zgoda:** użytkownik na karcie („Tak, w nowej sesji”). Każdy projekt dostał plik hooka, wiersz w mapie, test 31 i wersję `6483352`.
+- **Z wpisem w ustawieniach:** launcher `cd69e52` (usunięta przejęta propozycja `adb-w-sandboksie`), migracja `974f959`, mindme `3e210a1`, portfolio `4860cc7`, przepisy `78f65a1`, wycisk `d1cefa1`.
+- **Bez wpisu:** budzet `bad7d33` i globtroter `63a4140` – automat uprawnień odrzucił zapis ustawień („Undermining Oversight”), mimo że w pozostałych sześciu taki sam przeszedł. Nie obchodzone: w obu czeka `.claude/do-projektu/hook-adb.md` na „Wgraj do projektu”. Plik hooka bez wpisu nic nie robi.
+- **Sprawdzone w każdym:** JSON się wczytuje, `blokada-gita.js` zostaje, hook odmawia dla `adb devices | head` i przepuszcza `adb devices` (uruchomiony ręcznie, nie w prawdziwej sesji).
