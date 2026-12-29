@@ -1212,3 +1212,13 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - Z tego cięcie zasad dało ok. 4–5 tys., zgodnie z szacunkiem. Reszta, ok. 14 tys., spadła też tam, gdzie zasad nie cięto: mindme 89 → 73 tys., centrala 74 → 61 tys.
 - Przyczyna reszty (wniosek ze zbieżności w czasie, bez próby z cofnięciem): o 14:12 inna sesja wpisała do `~/.claude/settings.json` ograniczenie danych wysyłanych do Anthropic (`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, `DISABLE_TELEMETRY` i inne). W sesjach od 14:30 nie ma już narzędzi artefaktów (publikowanie stron na claude.ai), kilku wtyczek i ich instrukcji.
 - Przy następnych porównaniach punktem odniesienia są sesje od 2026-12-28 14:30, nie wcześniejsze mediany.
+
+## 2026-12-29 – Propozycje z przeglądów sesji pięciu projektów
+
+- **Wybór użytkownika:** wszystkie przyjął w `/post-mortem` projektów (rejestry dlad, launcher, mindme, przepisy, wycisk). Zbudowane w centrali przy `/szybki-start` bez osobnego pytania, bo zmiana jest tylko lokalna (założenie); do `~/.claude` trafi po zgodzie.
+- **Skrót sesji** (`session_digest.py`): tabela odmów ma przyczynę. Komunikat „Permission to use … with command …” zawiera całą komendę, więc pokazuje się tylko nazwa narzędzia, a przy trybie auto tylko nazwa reguły. W dlad 11 z 17 odmów to `git checkout` i `git restore` zatrzymane przez blokadę gita.
+- **Długa rozmowa:** hook `dlugosc-sesji.js` od 200 tys. tokenów (próg użytkownika) raz mówi o tym agentowi. Zdarzenie `PostToolBatch` zamiast `PostToolUse`, bo to drugie rusza równolegle przy kilku narzędziach naraz; `UserPromptSubmit` łapie próg przekroczony w ostatniej odpowiedzi. Znacznik „już powiedziane” leży w folderze tymczasowym (po restarcie komputera komunikat może się powtórzyć raz). Podagenci go nie dostają. W prawdziwej sesji jeszcze niesprawdzony.
+- **Zasady ogólne** (wersja pełna): zrozumiałe punkty i kroki, dosłowne napisy w planie, odkładanie zadania na później, karta następnej sesji, uzasadnienie prośby o ręczny test, poprawianie błędów z przeglądu w tej samej turze, sam zapis decyzji od 200 tys. tokenów. „Przyjęty plan robisz do końca” dostał wyjątek na 200 tys. tokenów, bo inaczej obie zasady by się kłóciły (założenie).
+- **Skille ogólne:** `przekazanie` (także po odpowiedzi na raport), `ocena-projektu` (od 200 tys. tokenów tylko zapis), `na-telefonie` (obrót ekranu, zrzut przed podaniem kroków; komend obrotu nie wypróbowano na telefonie).
+- Wzór i krótka wersja zasad bez zmian, bo propozycje miały cel „ogólne”.
+- Niezbudowane: `adb-w-sandboksie` (najpierw próba na telefonie, które postacie komendy zawodzą) i `zgoda-na-zmiane-modelu` (luzuje uprawnienia, propozycja sama prosi o omówienie).

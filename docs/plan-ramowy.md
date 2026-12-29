@@ -1,6 +1,6 @@
 # Plan ramowy centrali
 
-Stan na 2026-12-28. Szczegóły i powody: `docs/decyzje.md`; bieżący krok: `HANDOVER.md`; spis plików: `KATALOG.md`.
+Stan na 2026-12-29. Szczegóły i powody: `docs/decyzje.md`; bieżący krok: `HANDOVER.md`; spis plików: `KATALOG.md`.
 
 ## Po co jest centrala
 
@@ -38,11 +38,15 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 2. **Wiele projektów (zrobione, 05.12–10.12):** edytor z kolumnami projektów i ogólnych, poziomy wpływu zamiast „izolacja tak/nie”, kontener, aktualizacja projektów z edytora.
 3. **Obieg zwrotny (zrobione, 12.12–13.12):** nazwa „centrala”, propozycje z projektów, „Scal do wzoru”, „Wgraj do projektu”, audyt poziomu z rozmów, edytor na telefonie.
 4. **Domknięcie w prawdziwych projektach (teraz):** poprawki tego, co wychodzi przy prawdziwym użyciu, i projekty na obecnej wersji centrali. Kroki:
-   - zrobiony: wszystkie projekty (przepisy, portfolio, launcher, mindme, dlad, migracja, budzet, globtroter, wycisk) mają wzór z `c64e53e`;
+   - zrobiony: wszystkie projekty (przepisy, portfolio, launcher, mindme, dlad, migracja, budzet, globtroter, wycisk) mają wzór z `cac44d5`; izolacja globtrotera sprawdzona 2026-12-29 (30 z 31, nic do poprawki);
    - zrobiony: pomiar zużycia po zmianach zasad (`docs/decyzje.md`, 2026-12-27) i składu startu sesji (2026-12-28);
    - zrobiony: skrócenie startu sesji – z pięciu projektów usunięte zasady powtórzone w `~/.claude/CLAUDE.md` (`docs/decyzje.md`, 2026-12-28);
    - odłożony przez użytkownika: pierwsze użycie `./przenies` na laptopie, na razie niepotrzebne (konfiguracja SSH według `docs/drugi-komputer.md`);
-   - zrobiony: propozycje ustawień tylko dla projektu w osobnym folderze `.claude/do-projektu/`.
+   - zrobiony: propozycje ustawień tylko dla projektu w osobnym folderze `.claude/do-projektu/`;
+   - zrobiony: jedenaście z trzynastu propozycji do centrali z przeglądów sesji 2026-12-29 (`docs/decyzje.md`, 2026-12-29);
+   - czeka na użytkownika: rozesłanie tych zmian do `~/.claude`, potem usunięcie przejętych propozycji z projektów i wpis `done` w ich rejestrach;
+   - czeka na użytkownika (podłączony telefon): hook, który zatrzymuje złożone komendy adb (propozycja `adb-w-sandboksie` z launchera), i próba obrotu ekranu z `/na-telefonie`;
+   - czeka na użytkownika (decyzja o uprawnieniach): zmiana modelu bez pytania o zgodę (propozycja `zgoda-na-zmiane-modelu` z wycisku).
 5. **Publikacja (zrobione, 13.12–27.12):** `README.md` z resztą w `docs/`, próba na świeżym klonie, `/symulacja-uzytkownikow`, push i sprawdzenie README na GitHubie.
 6. **Utrzymanie (stale):** przegląd zasad i skilli według użycia, `/post-mortem` co jakiś czas, sprzątanie starych worktree i nazw „starter” (poza miejscami zgodności).
 
