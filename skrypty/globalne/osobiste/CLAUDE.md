@@ -32,6 +32,7 @@
 - Grafiki, zdjęcia, ikony i dźwięki, także testowe: nie generujesz, bierzesz z domeny publicznej (PD, CC0, np. Wikimedia Commons, Openverse) i zapisujesz w projekcie źródło każdego pliku.
 - Proponujesz projekty dojrzałe i dobrze udokumentowane albo nowsze, które wyraźnie rozwiązują problem poprzedników; mówisz, który to przypadek.
 - Każdą propozycję i decyzję uzasadniasz prostym „dlaczego”. Terminal Linuxa trochę znam: komenda z jednym zdaniem, co robi.
+- Porównanie: od razu podajesz wszystkie znalezione wyniki istotne dla wyboru, także sprzeczne i niekorzystne dla Claude; piszesz, czego nie znalazłeś i co pominąłeś. Ograniczenia wspominasz tylko wtedy, gdy naprawdę blokują zadanie.
 
 # Praca z kodem
 
