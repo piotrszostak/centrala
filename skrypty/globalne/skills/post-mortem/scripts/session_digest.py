@@ -41,6 +41,10 @@ COMMAND_ARGUMENTS = re.compile(r"<command-args>(.*?)</command-args>", re.DOTALL)
 TOOL_ERROR_TAG = re.compile(r"</?tool_use_error>")
 # The Bash tool runs commands through eval, so the shell reports its own errors with this prefix.
 SHELL_ERROR = re.compile(r"^\(eval\):\d+: ([^:\n]+)", re.MULTILINE)
+# The three denial messages that put the cause behind a fixed opening. The first one quotes the whole command.
+DENIED_COMMAND = re.compile(r"^Permission to use (\S+) with command .* has been denied", re.DOTALL)
+AUTO_MODE_RULE = re.compile(r"^Permission for this action was denied by .*?Reason: (\[[^\]\n]*\])", re.DOTALL)
+HOOK_WRAPPER = re.compile(r"^PreToolUse:\S+ hook error: (?:Zablokowane przez \S+: )?")
 CLAUSE_END = re.compile(r"[.:] ")
 # A first clause that only names the failing tool, such as "javascript_tool failed".
 WRAPPER_CLAUSE = re.compile(r"\b(?:failed|error)$", re.IGNORECASE)
@@ -369,7 +373,7 @@ class TranscriptReader:
         tool = self._tool_names.get(result.get("tool_use_id"), "unknown")
         denial = record.get("toolDenialKind")
         if denial:
-            self.session.denials.add((denial, tool), moment)
+            self.session.denials.add((denial, tool, denial_head(result.get("content"))), moment)
         elif result.get("is_error"):
             self.session.tool_errors.add((tool, error_head(result.get("content"))), moment)
         if (record.get("permissionDecision") or {}).get("source") == "user_temporary":
@@ -467,6 +471,18 @@ def error_head(content: object) -> str:
     return head[:ERROR_HEAD_LIMIT] or "(empty)"
 
 
+def denial_head(content: object) -> str:
+    """Return the cause of a denial without the denied command, which can hold private data."""
+    text = text_of(content).strip()
+    if not text:
+        return "-"
+    if command := DENIED_COMMAND.search(text):
+        return f"denied by a rule for {command.group(1)}"
+    if rule := AUTO_MODE_RULE.search(text):
+        return f"auto mode: {rule.group(1)}"[:ERROR_HEAD_LIMIT]
+    return error_head(HOOK_WRAPPER.sub("", text))
+
+
 def is_under(directory: Path, root: Path) -> bool:
     return directory == root or root in directory.parents
 
@@ -496,7 +512,7 @@ def render_summary(digest: Digest, prompt_lines: int) -> str:
          *table(("Tool", "Error starts with", *seen),
                 [(*row.key, *row.cells) for row in tool_errors if row.count > 1])],
         ["## Tool denials", "",
-         *table(("Kind", "Tool", *seen), [(*row.key, *row.cells) for row in denials])],
+         *table(("Kind", "Tool", "Denial starts with", *seen), [(*row.key, *row.cells) for row in denials])],
         ["## Calls that waited for the user", "",
          "Permission and question dialogs answered by hand.", "",
          *table(("Tool", *seen), [(row.key, *row.cells) for row in manual_approvals])],
