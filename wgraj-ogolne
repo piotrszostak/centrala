@@ -7,6 +7,7 @@
 # w zasady-globalne.wybor (poza gitem): edytor wgrywa potem tę wersję po każdej zmianie zasad.
 # Kopiowanie i odkładanie robi skrypty/wgraj_globalne.sh, z którego korzysta też edytor.
 # Gdy brak klucza attribution w ~/.claude/settings.json, wyłącza podpis Claude w commitach i opisach PR.
+# Przy pełnej wersji zasad (wybranej teraz albo zapamiętanej) ustawia bash jako powłokę komend agenta.
 # Dopisuje w ~/.claude/settings.json odczyt ~/.claude/skills i ~/.claude/projects dla sandboxa projektów.
 # Użycie: ./wgraj-ogolne
 set -euo pipefail
@@ -64,11 +65,15 @@ done
 #   desktopowa pomija): skille z plikami i rozmowy dla /post-mortem.
 # - Podagenci domyślnie na Sonnecie (agent może podać Opus dla trudnej części); własny wybór zostaje.
 # - Commity i opisy PR bez podpisu Claude, także poza projektami z centrali; własny wybór zostaje.
+# - Komendy agenta w bashu zamiast w powłoce użytkownika (agent pisze składnią basha): tylko przy pełnej wersji
+#   zasad i gdy jest /bin/bash; własny wybór zostaje.
 # - Hook z przypomnieniem o nowej sesji: Stop dla użytkownika, PostToolBatch i UserPromptSubmit dla agenta.
 USTAWIENIA="$HOME/.claude/settings.json"
-python3 -I - "$USTAWIENIA" <<'PY'
+# Po Enterze liczy się wersja zapamiętana z poprzedniego wgrania.
+WERSJA_OBECNA="${WERSJA:-$(cat -- "$(plik_wyboru "$CENTRALA")" 2>/dev/null || true)}"
+python3 -I - "$USTAWIENIA" "$WERSJA_OBECNA" <<'PY'
 import json, os, sys
-plik = sys.argv[1]
+plik, wersja = sys.argv[1:3]
 s = json.load(open(plik, encoding="utf-8")) if os.path.exists(plik) else {}
 zmiany = []
 lista = s.setdefault("sandbox", {}).setdefault("filesystem", {}).setdefault("allowRead", [])
@@ -83,6 +88,9 @@ env = s.setdefault("env", {})
 if "CLAUDE_CODE_SUBAGENT_MODEL" not in env:
     env["CLAUDE_CODE_SUBAGENT_MODEL"] = "sonnet"
     zmiany.append("podagenci domyślnie na Sonnecie")
+if wersja == "pelna" and "CLAUDE_CODE_SHELL" not in env and os.path.isfile("/bin/bash"):
+    env["CLAUDE_CODE_SHELL"] = "/bin/bash"
+    zmiany.append("komendy agenta w bashu")
 komenda = 'node "$HOME/.claude/hooks/dlugosc-sesji.js"'
 dopisane = []
 for zdarzenie in ("Stop", "PostToolBatch", "UserPromptSubmit"):

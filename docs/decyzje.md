@@ -1278,3 +1278,11 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Ograniczenie:** ta sama aplikacja testowana przez dwie sesje nie zostanie wykryta.
 - **Sprawdzone:** komenda na telefonie użytkownika, sam odczyt (na wierzchu był ekran główny).
 - **Niesprawdzone:** zachowanie agenta przy zajętym telefonie.
+
+## 2026-12-29 – Komendy agenta w bashu (`CLAUDE_CODE_SHELL`)
+
+- **Powód:** narzędzie Bash uruchamia komendy w zsh, a agent pisze składnią basha, stąd błędy `bad substitution` i `defining function based on alias`. Wniosek z `/post-mortem`, budowa za zgodą użytkownika. Wpis z 2026-12-10 odrzucił bash, bo chodziło tylko o gwiazdki; teraz chodzi o składnię.
+- **Wybór:** `./wgraj-ogolne` dopisuje `env.CLAUDE_CODE_SHELL` = `/bin/bash`, gdy klucza nie ma, `/bin/bash` istnieje i wersja zasad jest pełna (wybrana teraz albo zapamiętana). `~/.zshenv` z `nonomatch` zostaje na wypadek cofnięcia.
+- **Założenie:** wybranie później wersji krótkiej nie usuwa klucza.
+- **Sprawdzone:** testy i próba na kopii `HOME`; `PATH` i programy (git, node, npm, python3, adb, gh, podman, cargo, java, rg) takie same w zsh i bashu, z `PATH` sesji systemd (gh i cargo nie ma w żadnej).
+- **Niesprawdzone:** po wgraniu, w nowej sesji: czy aplikacja desktopowa bierze zmienną z ustawień (`echo $BASH_VERSION` niepuste), działanie `git`, `node`, `python3`, `adb` i prosta komenda w sandboksie projektu z izolacją.

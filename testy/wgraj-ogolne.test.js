@@ -135,6 +135,29 @@ test('model podagentów: domyślnie Sonnet, własny wybór użytkownika zostaje'
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(plik, 'utf8')).env, { CLAUDE_CODE_SUBAGENT_MODEL: 'haiku', INNA: '1' });
 });
 
+test('powłoka agenta: bash tylko przy pełnej wersji zasad (także zapamiętanej), własny wybór zostaje', () => {
+  const home = dom();
+  const plik = path.join(home, '.claude', 'settings.json');
+  const powloka = () => JSON.parse(czytaj(plik)).env.CLAUDE_CODE_SHELL;
+  assert.strictEqual(uruchom(home, '1\n').status, 0);
+  assert.strictEqual(powloka(), undefined, 'wersja krótka');
+  assert.strictEqual(uruchom(home).status, 0);
+  assert.strictEqual(powloka(), undefined, 'Enter po wersji krótkiej');
+  const r = uruchom(home, '2\n');
+  assert.strictEqual(r.status, 0, r.stderr + r.stdout);
+  assert.strictEqual(powloka(), '/bin/bash');
+  assert.match(r.stdout, /komendy agenta w bashu/);
+  const s = JSON.parse(czytaj(plik));
+  delete s.env.CLAUDE_CODE_SHELL;
+  fs.writeFileSync(plik, JSON.stringify(s));
+  assert.strictEqual(uruchom(home).status, 0);
+  assert.strictEqual(powloka(), '/bin/bash', 'Enter po wersji pełnej');
+  s.env.CLAUDE_CODE_SHELL = '/usr/bin/zsh';
+  fs.writeFileSync(plik, JSON.stringify(s));
+  assert.strictEqual(uruchom(home, '2\n').status, 0);
+  assert.strictEqual(powloka(), '/usr/bin/zsh');
+});
+
 test('dowiązanie komendy zwrotnej w ~/.local/bin, bez komunikatu przy drugim uruchomieniu', () => {
   const home = dom();
   const r1 = uruchom(home);
