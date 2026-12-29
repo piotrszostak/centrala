@@ -1,6 +1,6 @@
 ---
 name: przekazanie
-description: Notatka przekazania w HANDOVER.md, żeby nowa sesja zaczęła tam, gdzie skończyła ta. Użyj sam, gdy zadanie jest skończone i zacommitowane albo sesja kończy się decyzjami, planem lub wynikami testów bez commita, oraz gdy użytkownik wpisze /przekazanie albo powie „przekazanie”, „handover”, „zapisz na następną sesję”.
+description: Notatka przekazania w HANDOVER.md, żeby nowa sesja zaczęła tam, gdzie skończyła ta. Użyj sam, gdy zadanie jest skończone i zacommitowane albo sesja kończy się decyzjami, planem lub wynikami testów bez commita, także po odpowiedzi użytkownika na punkty raportu, gdy zmienia ona stan albo następny krok, oraz gdy użytkownik wpisze /przekazanie albo powie „przekazanie”, „handover”, „zapisz na następną sesję”.
 ---
 
 Zapisz `HANDOVER.md` w katalogu projektu. Plik nie trafia do commitów: jeśli nie ma go w `.gitignore`, dopisz go. Nadpisz poprzednią wersję, przenosząc z niej sprawy wciąż otwarte. Najwyżej około 40 linii.
