@@ -1262,3 +1262,11 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Próba** w jednorazowym projekcie, tryb auto: sesja sama przeszła z Opusa na Sonneta i ze średniego wysiłku na niski; `get_session` potwierdził obie zmiany. Braku okna zgody użytkownik wprost nie potwierdził. W innych trybach aplikacja według opisu narzędzia pyta sama.
 - **Koszt:** nowe narzędzie tej grupy trzeba dopisać do listy ręcznie.
 - **Rozesłane do 42cba5d:** launcher `b0974ba`, migracja `65aa206`, mindme `62e23a1`, portfolio `ce85f0a`, przepisy `de7ae35`, wycisk `d7f63be` (przejęta propozycja usunięta), budzet `438c0f8`, globtroter `54e8b98`. W dlad (poziom „pytania”) takiego wpisu nie było. Hooka adb w budżecie i globtroterze ta zmiana nie dopisała.
+
+## 2026-12-29 – Hook adb włączony w budżecie i globtroterze, obrót ekranu sprawdzony
+
+- **Zgoda:** użytkownik poprosił o wgranie wszystkiego i aktualizację projektów. Wpis hooka w ustawieniach, odrzucony wcześniej przez automat uprawnień, tym razem przeszedł zwykłą edycją: budzet `7c1c8c8`, globtroter `733fea5`; propozycje `hook-adb.md` usunięte. Hook uruchomiony ręcznie w obu odmawia dla `adb devices | head` i przepuszcza `adb devices`.
+- **dlad** `521f36a`: sam numer wersji (182d618). Hook, jego wiersz w mapie i test 31 dotyczą poziomu izolacji, a dlad ma poziom „pytania”.
+- **Pozostałe sześć projektów** bez zmian: od 42cba5d wzór się nie zmienił.
+- **Obrót ekranu** z `/na-telefonie` sprawdzony na telefonie użytkownika (kalkulator Fossify): `user_rotation 1` daje `ROTATION_90`, `0` wraca do pionu, odczytane ustawienia przywrócone. Działa też postać zalecana w odmowie hooka: `adb push` skryptu i `adb -s <serial> shell sh …`.
+- **Niesprawdzone:** hook w prawdziwej sesji z izolacją (test 31).
