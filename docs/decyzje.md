@@ -1270,3 +1270,11 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Pozostałe sześć projektów** bez zmian: od 42cba5d wzór się nie zmienił.
 - **Obrót ekranu** z `/na-telefonie` sprawdzony na telefonie użytkownika (kalkulator Fossify): `user_rotation 1` daje `ROTATION_90`, `0` wraca do pionu, odczytane ustawienia przywrócone. Działa też postać zalecana w odmowie hooka: `adb push` skryptu i `adb -s <serial> shell sh …`.
 - **Niesprawdzone:** hook w prawdziwej sesji z izolacją (test 31).
+
+## 2026-12-29 – `/na-telefonie`: sprawdzanie, czy telefon nie jest zajęty
+
+- **Powód:** dwie sesje potrafią testować naraz na jednym telefonie, a launcher i mindme dopisały osobno prawie tę samą pułapkę. Wniosek z `/post-mortem`, budowa za zgodą użytkownika.
+- **Wybór:** podpunkt w kroku 5: przed pierwszym dotknięciem i przed każdą serią odczyt aplikacji na wierzchu; przy obcej agent przerywa, nie zamyka jej i mówi użytkownikowi. Ekran główny nie jest zajęciem. Hook adb pilnuje tylko postaci komendy, a pułapki w projektach zostają.
+- **Ograniczenie:** ta sama aplikacja testowana przez dwie sesje nie zostanie wykryta.
+- **Sprawdzone:** komenda na telefonie użytkownika, sam odczyt (na wierzchu był ekran główny).
+- **Niesprawdzone:** zachowanie agenta przy zajętym telefonie.
