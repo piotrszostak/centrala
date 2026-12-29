@@ -45,8 +45,8 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
    - zrobiony: propozycje ustawień tylko dla projektu w osobnym folderze `.claude/do-projektu/`;
    - zrobiony: jedenaście z trzynastu propozycji do centrali z przeglądów sesji 2026-12-29 (`docs/decyzje.md`, 2026-12-29);
    - zrobiony: te zmiany wgrane do `~/.claude`, przejęte propozycje usunięte z pięciu projektów, rejestry uzupełnione;
-   - wolny: hook, który zatrzymuje złożone komendy adb (propozycja `adb-w-sandboksie` z launchera); zawodne postacie komend są już ustalone (`docs/decyzje.md`, 2026-12-29);
-   - czeka na użytkownika (rozmowa o tym, który model do czego się opłaca): zmiana modelu bez pytania o zgodę (propozycja `zgoda-na-zmiane-modelu` z wycisku).
+   - zrobiony: hook adb we wzorze i w sześciu projektach; czeka na użytkownika „Wgraj do projektu” w budżecie i globtroterze.
+   - zrobiony: model i wysiłek dobierane do zadania, bez okna zgody w trybie auto; wzór i osiem projektów na `42cba5d`;
 5. **Publikacja (zrobione, 13.12–27.12):** `README.md` z resztą w `docs/`, próba na świeżym klonie, `/symulacja-uzytkownikow`, push i sprawdzenie README na GitHubie.
 6. **Utrzymanie (stale):** przegląd zasad i skilli według użycia, `/post-mortem` co jakiś czas, sprzątanie starych worktree i nazw „starter” (poza miejscami zgodności).
 

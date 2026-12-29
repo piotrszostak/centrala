@@ -1255,3 +1255,10 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Z wpisem w ustawieniach:** launcher `cd69e52` (usunięta przejęta propozycja `adb-w-sandboksie`), migracja `974f959`, mindme `3e210a1`, portfolio `4860cc7`, przepisy `78f65a1`, wycisk `d1cefa1`.
 - **Bez wpisu:** budzet `bad7d33` i globtroter `63a4140` – automat uprawnień odrzucił zapis ustawień („Undermining Oversight”), mimo że w pozostałych sześciu taki sam przeszedł. Nie obchodzone: w obu czeka `.claude/do-projektu/hook-adb.md` na „Wgraj do projektu”. Plik hooka bez wpisu nic nie robi.
 - **Sprawdzone w każdym:** JSON się wczytuje, `blokada-gita.js` zostaje, hook odmawia dla `adb devices | head` i przepuszcza `adb devices` (uruchomiony ręcznie, nie w prawdziwej sesji).
+
+## 2026-12-29 – Zmiana modelu i wysiłku bez okna zgody
+
+- **Wybór użytkownika** (propozycja `zgoda-na-zmiane-modelu` z wycisku): we wzorze zamiast `mcp__ccd_session_mgmt__*` jest na liście `ask` 18 narzędzi po nazwie, bez zmiany modelu i wysiłku. Powód: zasada każe agentowi dobierać model na początku sesji, a wpis z gwiazdką pytał za każdym razem.
+- **Próba** w jednorazowym projekcie, tryb auto: sesja sama przeszła z Opusa na Sonneta i ze średniego wysiłku na niski; `get_session` potwierdził obie zmiany. Braku okna zgody użytkownik wprost nie potwierdził. W innych trybach aplikacja według opisu narzędzia pyta sama.
+- **Koszt:** nowe narzędzie tej grupy trzeba dopisać do listy ręcznie.
+- **Rozesłane do 42cba5d:** launcher `b0974ba`, migracja `65aa206`, mindme `62e23a1`, portfolio `ce85f0a`, przepisy `de7ae35`, wycisk `d7f63be` (przejęta propozycja usunięta), budzet `438c0f8`, globtroter `54e8b98`. W dlad (poziom „pytania”) takiego wpisu nie było. Hooka adb w budżecie i globtroterze ta zmiana nie dopisała.
