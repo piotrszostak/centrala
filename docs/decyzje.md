@@ -1222,3 +1222,12 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Skille ogólne:** `przekazanie` (także po odpowiedzi na raport), `ocena-projektu` (od 200 tys. tokenów tylko zapis), `na-telefonie` (obrót ekranu, zrzut przed podaniem kroków; komend obrotu nie wypróbowano na telefonie).
 - Wzór i krótka wersja zasad bez zmian, bo propozycje miały cel „ogólne”.
 - Niezbudowane: `adb-w-sandboksie` (najpierw próba na telefonie, które postacie komendy zawodzą) i `zgoda-na-zmiane-modelu` (luzuje uprawnienia, propozycja sama prosi o omówienie).
+- **Rozesłane** (zgoda użytkownika): `~/.claude` wgrane, przejęte propozycje usunięte z dlad, launchera, mindme, przepisów i wycisku. Wzór zostaje bez tych zasad (wybór użytkownika). Komunikat dla agenta od 200 tys. tokenów zadziałał w prawdziwej sesji centrali tego samego dnia, w środku tury.
+- **adb w sandboksie**, z zapisów rozmów wszystkich projektów (krok 1 propozycji z launchera): proste `adb …` i `adb shell "…; …"` prawie zawsze działają. Zawodzą: potok, przekierowanie `>`, `2>&1` i `$(…)` poza cudzysłowem oraz adb za inną komendą (`which adb; adb devices`). Zdarza się też porażka przy `\$(…)` w cudzysłowie `adb shell "…"`, choć znak wykonuje telefon: hook ma to sprawdzić osobno.
+- **Obrót ekranu:** telefon przyjmuje ustawienie, ale ekran główny i Ustawienia są na stałe pionowe; na aplikacji, która się obraca, jeszcze niesprawdzone.
+
+## 2026-12-29 – Koszt modeli od 20.12 (materiał do rozmowy, bez decyzji)
+
+- 228 sesji głównych, przeliczone po cenach API z 2026-12-10 (jednostka porównawcza, nie rachunek): Opus 214 sesji, ok. 593 USD, mediana 2,42; Sonnet 14 sesji, ok. 23 USD, mediana 1,31. Krok Opusa kosztuje 0,089, Sonneta 0,043 USD. Podagenci razem ok. 32 USD.
+- 150 z 214 sesji Opusa zmieniło najwyżej 5 plików (ok. 351 USD). Liczba plików nie mówi, czy zadanie było trudne, a 14 sesji Sonneta to za mało, żeby porównać jakość.
+- W sesji Opusa 45% kosztu to zapis kontekstu do pamięci podręcznej, 33% odczyt, 22% odpowiedzi. Zmiana modelu w trakcie płaci ten zapis od nowa.

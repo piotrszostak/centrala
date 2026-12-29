@@ -44,9 +44,9 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
    - odłożony przez użytkownika: pierwsze użycie `./przenies` na laptopie, na razie niepotrzebne (konfiguracja SSH według `docs/drugi-komputer.md`);
    - zrobiony: propozycje ustawień tylko dla projektu w osobnym folderze `.claude/do-projektu/`;
    - zrobiony: jedenaście z trzynastu propozycji do centrali z przeglądów sesji 2026-12-29 (`docs/decyzje.md`, 2026-12-29);
-   - czeka na użytkownika: rozesłanie tych zmian do `~/.claude`, potem usunięcie przejętych propozycji z projektów i wpis `done` w ich rejestrach;
-   - czeka na użytkownika (podłączony telefon): hook, który zatrzymuje złożone komendy adb (propozycja `adb-w-sandboksie` z launchera), i próba obrotu ekranu z `/na-telefonie`;
-   - czeka na użytkownika (decyzja o uprawnieniach): zmiana modelu bez pytania o zgodę (propozycja `zgoda-na-zmiane-modelu` z wycisku).
+   - zrobiony: te zmiany wgrane do `~/.claude`, przejęte propozycje usunięte z pięciu projektów, rejestry uzupełnione;
+   - wolny: hook, który zatrzymuje złożone komendy adb (propozycja `adb-w-sandboksie` z launchera); zawodne postacie komend są już ustalone (`docs/decyzje.md`, 2026-12-29);
+   - czeka na użytkownika (rozmowa o tym, który model do czego się opłaca): zmiana modelu bez pytania o zgodę (propozycja `zgoda-na-zmiane-modelu` z wycisku).
 5. **Publikacja (zrobione, 13.12–27.12):** `README.md` z resztą w `docs/`, próba na świeżym klonie, `/symulacja-uzytkownikow`, push i sprawdzenie README na GitHubie.
 6. **Utrzymanie (stale):** przegląd zasad i skilli według użycia, `/post-mortem` co jakiś czas, sprzątanie starych worktree i nazw „starter” (poza miejscami zgodności).
 
