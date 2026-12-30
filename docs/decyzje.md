@@ -1336,8 +1336,9 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 
 ## 2026-12-30 – Poprawki przydziału po pierwszym dniu
 
-Odpowiedzi użytkownika na trzy punkty z oceny; jeszcze niezbudowane.
+Odpowiedzi użytkownika na trzy punkty z oceny. Dwa pierwsze zbudowane, trzeci czeka na wybór użytkownika (wynik próby niżej).
 - **Drobne wnioski z `/post-mortem`:** kandydata, który jest dopisaniem gotowej linii, robi główny agent; podagent tylko do większych. Usuwa sprzeczność skilla z punktem 3 listy wykonawców.
 - **Wysiłek sesji:** każda sesja sama decyduje na początku, czy potrzebuje wysokiego wysiłku, czy wystarczy średni. Zastępuje „każda sesja na wysokim” z tego samego dnia. Odrzucone: podnoszenie każdej sesji do wysokiego.
 - **Założenie (kryterium):** wysoki, gdy sesja ma planować kilka kroków, szukać nieznanej przyczyny błędu, wybierać wygląd albo dotyka zapisu danych, zabezpieczeń, izolacji i zasad; średni, gdy krok jest już opisany albo zadanie małe. Przy wątpliwości wysoki. Wybór pada raz, na starcie, i sesja podaje go jednym zdaniem; karta następnej sesji podaje wysiłek według tego samego kryterium.
 - **Przegląd kodu:** `/code-review low` uruchamia podagent (Opus, niski), żeby nie obniżać wysiłku sesji głównej. Najpierw próba, czy podagent ma ten skill; poprawki robi główny agent.
+- **Próba przeglądu u podagenta:** podagent (Opus, niski) uruchamia `/code-review low` i dostaje gotowy wynik; na małym repozytorium próbnym znalazł oba wstawione błędy. Skill działa tam jednak w osobnym rozwidleniu, które bierze domyślny model podagentów (`CLAUDE_CODE_SUBAGENT_MODEL=sonnet`), więc przegląd robi Sonnet z niskim wysiłkiem, a nie Opus. Dlatego linia o `/code-review low` zostaje na razie bez zmian.
