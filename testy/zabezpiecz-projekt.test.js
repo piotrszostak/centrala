@@ -220,6 +220,17 @@ function projektZIzolacja() {
   return dir;
 }
 
+test('izolacja: okno zgody tylko dla sesji poza projektem, nie dla zwykłej karty i odczytu ustawień sesji', () => {
+  const { ask } = ustawienia(projektZIzolacja()).permissions;
+  const START = 'mcp__ccd_session__start_session';
+  for (const pole of ['cwd:*', 'target:cloud', 'target:ssh', 'host:*', 'preset:*', 'environment:*', 'repository:*'])
+    assert.ok(ask.includes(`${START}(${pole})`), pole);
+  assert.ok(!ask.includes(START));
+  assert.ok(!ask.includes('mcp__ccd_session_mgmt__get_session'));
+  for (const nazwa of ['SendMessage', 'mcp__ccd_session__move_to_cloud', 'mcp__ccd_session_mgmt__delete_session'])
+    assert.ok(ask.includes(nazwa), nazwa);
+});
+
 test('poziom 2 (pytania) po izolacji: sandbox i wpisy izolacji znikają, własne dodatki, blokada gita i bramka zostają', () => {
   const dir = projektZIzolacja();
   const r = uruchom(dir, ['--poziom', 'pytania']);
