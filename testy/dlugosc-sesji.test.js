@@ -32,46 +32,46 @@ function uruchom(linie, dodatki = {}) {
 }
 
 test('krótka rozmowa: bez komunikatu', () => {
-  assert.strictEqual(uruchom([prosba('dalej'), odpowiedz(70000), wynikNarzedzia(), odpowiedz(90000)]), null);
+  assert.strictEqual(uruchom([prosba('dalej'), odpowiedz(220000), wynikNarzedzia(), odpowiedz(240000)]), null);
 });
 
-test('przekroczenie 150 tys. w tej turze: komunikat dla użytkownika, bez zatrzymywania pracy', () => {
-  const w = uruchom([prosba('dalej'), odpowiedz(120000), wynikNarzedzia(), odpowiedz(155000)]);
-  assert.match(w.systemMessage, /155 tys\./);
+test('przekroczenie 300 tys. w tej turze: komunikat dla użytkownika, bez zatrzymywania pracy', () => {
+  const w = uruchom([prosba('dalej'), odpowiedz(270000), wynikNarzedzia(), odpowiedz(305000)]);
+  assert.match(w.systemMessage, /305 tys\./);
   assert.match(w.systemMessage, /nową sesję/);
   assert.strictEqual(w.decision, undefined);
   assert.strictEqual(w.continue, undefined);
 });
 
 test('kolejna tura w tym samym przedziale: bez powtórki', () => {
-  assert.strictEqual(uruchom([prosba('a'), odpowiedz(155000), koniecTury(), prosba('b'), odpowiedz(160000), wynikNarzedzia(), odpowiedz(170000)]), null);
+  assert.strictEqual(uruchom([prosba('a'), odpowiedz(305000), koniecTury(), prosba('b'), odpowiedz(310000), wynikNarzedzia(), odpowiedz(320000)]), null);
 });
 
 test('następny próg co 50 tys.: komunikat znowu', () => {
-  const w = uruchom([prosba('a'), odpowiedz(180000), koniecTury(), prosba('b'), odpowiedz(190000), wynikNarzedzia(), odpowiedz(203000)]);
-  assert.match(w.systemMessage, /203 tys\./);
+  const w = uruchom([prosba('a'), odpowiedz(330000), koniecTury(), prosba('b'), odpowiedz(340000), wynikNarzedzia(), odpowiedz(353000)]);
+  assert.match(w.systemMessage, /353 tys\./);
 });
 
 test('skill wczytany w tej samej turze po przekroczeniu progu: komunikat zostaje', () => {
-  const w = uruchom([prosba('dalej'), odpowiedz(90000), wynikNarzedzia(), odpowiedz(230000), trescSkilla(), odpowiedz(240000)]);
-  assert.match(w.systemMessage, /240 tys\./);
+  const w = uruchom([prosba('dalej'), odpowiedz(240000), wynikNarzedzia(), odpowiedz(380000), trescSkilla(), odpowiedz(390000)]);
+  assert.match(w.systemMessage, /390 tys\./);
 });
 
 test('wiadomość dopisana przez użytkownika w trakcie tury nie kasuje komunikatu', () => {
-  assert.ok(uruchom([prosba('a'), odpowiedz(155000), prosba('i jeszcze to'), odpowiedz(160000)]));
+  assert.ok(uruchom([prosba('a'), odpowiedz(305000), prosba('i jeszcze to'), odpowiedz(310000)]));
 });
 
 test('wyniki narzędzi i powtórzone linie tej samej odpowiedzi nie są nową turą', () => {
-  const a = odpowiedz(149000);
-  assert.ok(uruchom([prosba('a'), a, a, wynikNarzedzia(), odpowiedz(151000)]));
+  const a = odpowiedz(299000);
+  assert.ok(uruchom([prosba('a'), a, a, wynikNarzedzia(), odpowiedz(301000)]));
 });
 
 test('hook dopiero co wznowiony przez inny hook Stop: milczy', () => {
-  assert.strictEqual(uruchom([prosba('a'), odpowiedz(100000), odpowiedz(160000)], { stop_hook_active: true }), null);
+  assert.strictEqual(uruchom([prosba('a'), odpowiedz(250000), odpowiedz(310000)], { stop_hook_active: true }), null);
 });
 
 test('zepsuta linia, brak pliku albo złe wejście: milczy i nie przeszkadza', () => {
-  assert.strictEqual(uruchom(['{zepsute', prosba('a'), odpowiedz(80000)]), null);
+  assert.strictEqual(uruchom(['{zepsute', prosba('a'), odpowiedz(230000)]), null);
   assert.strictEqual(uruchom([], { transcript_path: '/nie/ma/takiego.jsonl' }), null);
   const r = spawnSync('node', [HOOK], { input: 'nie json', encoding: 'utf8' });
   assert.strictEqual(r.status, 0);
@@ -91,46 +91,46 @@ function sesjaAgenta() {
   };
 }
 
-test('agent: poniżej 200 tys. cisza, po przekroczeniu jeden komunikat w środku tury, bez powtórek', () => {
+test('agent: poniżej 300 tys. cisza, po przekroczeniu jeden komunikat w środku tury, bez powtórek', () => {
   const hook = sesjaAgenta();
-  assert.strictEqual(hook([prosba('dalej'), odpowiedz(199000)]), null);
-  const w = hook([prosba('dalej'), odpowiedz(203000), wynikNarzedzia()]);
+  assert.strictEqual(hook([prosba('dalej'), odpowiedz(299000)]), null);
+  const w = hook([prosba('dalej'), odpowiedz(303000), wynikNarzedzia()]);
   assert.strictEqual(w.hookSpecificOutput.hookEventName, 'PostToolBatch');
-  assert.match(w.hookSpecificOutput.additionalContext, /203 tys\..*HANDOVER\.md.*przekazanie.*nowej sesji/);
+  assert.match(w.hookSpecificOutput.additionalContext, /303 tys\..*HANDOVER\.md.*przekazanie.*nowej sesji/);
   assert.strictEqual(w.decision, undefined);
-  assert.strictEqual(hook([odpowiedz(210000)]), null);
-  assert.strictEqual(hook([odpowiedz(260000)], { hook_event_name: 'UserPromptSubmit' }), null);
+  assert.strictEqual(hook([odpowiedz(310000)]), null);
+  assert.strictEqual(hook([odpowiedz(360000)], { hook_event_name: 'UserPromptSubmit' }), null);
 });
 
 test('agent: próg przekroczony w ostatniej odpowiedzi tury, komunikat przy następnej wiadomości', () => {
-  const w = sesjaAgenta()([odpowiedz(205000), koniecTury()], { hook_event_name: 'UserPromptSubmit' });
+  const w = sesjaAgenta()([odpowiedz(305000), koniecTury()], { hook_event_name: 'UserPromptSubmit' });
   assert.strictEqual(w.hookSpecificOutput.hookEventName, 'UserPromptSubmit');
 });
 
 test('agent: po skróceniu rozmowy i ponownym przekroczeniu progu komunikat wraca', () => {
   const hook = sesjaAgenta();
-  assert.ok(hook([odpowiedz(205000)]));
-  assert.strictEqual(hook([odpowiedz(40000)]), null);
-  assert.ok(hook([odpowiedz(201000)]));
+  assert.ok(hook([odpowiedz(305000)]));
+  assert.strictEqual(hook([odpowiedz(140000)]), null);
+  assert.ok(hook([odpowiedz(301000)]));
 });
 
 test('agent: odpowiedź z błędem API nie kasuje znacznika', () => {
   const hook = sesjaAgenta();
   const blad = { type: 'assistant', isApiErrorMessage: true, message: { usage: { input_tokens: 0 } } };
-  assert.ok(hook([odpowiedz(205000)]));
-  assert.strictEqual(hook([odpowiedz(205000), blad]), null);
-  assert.strictEqual(hook([odpowiedz(206000)]), null);
+  assert.ok(hook([odpowiedz(305000)]));
+  assert.strictEqual(hook([odpowiedz(305000), blad]), null);
+  assert.strictEqual(hook([odpowiedz(306000)]), null);
 });
 
 test('agent: duży wynik narzędzia na końcu zapisu nie zasłania ostatniej odpowiedzi', () => {
   const duzy = { type: 'user', message: { role: 'user', content: 'ż'.repeat(3 * 1024 * 1024) } };
-  assert.ok(sesjaAgenta()([odpowiedz(205000), duzy]));
+  assert.ok(sesjaAgenta()([odpowiedz(305000), duzy]));
 });
 
 test('agent: podagent nie dostaje komunikatu, a zepsuty zapis albo wejście daje ciszę', () => {
-  assert.strictEqual(sesjaAgenta()([odpowiedz(250000)], { agent_id: 'a1' }), null);
-  assert.strictEqual(sesjaAgenta()([{ ...odpowiedz(250000), isSidechain: true }]), null);
+  assert.strictEqual(sesjaAgenta()([odpowiedz(350000)], { agent_id: 'a1' }), null);
+  assert.strictEqual(sesjaAgenta()([{ ...odpowiedz(350000), isSidechain: true }]), null);
   assert.strictEqual(sesjaAgenta()(['{zepsute', 'null']), null);
-  assert.strictEqual(sesjaAgenta()([odpowiedz(250000)], { transcript_path: '/nie/ma/takiego.jsonl' }), null);
-  assert.strictEqual(sesjaAgenta()([odpowiedz(250000)], { session_id: '../x' }), null);
+  assert.strictEqual(sesjaAgenta()([odpowiedz(350000)], { transcript_path: '/nie/ma/takiego.jsonl' }), null);
+  assert.strictEqual(sesjaAgenta()([odpowiedz(350000)], { session_id: '../x' }), null);
 });

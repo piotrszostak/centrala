@@ -20,6 +20,6 @@ Cel: uczciwa ocena tego, co już jest w projekcie, zawsze w tym samym zakresie i
    - potem numerowane uwagi w czterech częściach (Sens i podejście, Merytoryka, Technika, Plan), każda z rekomendacją;
    - jednoznaczne poprawki od razu jako krótki plan do „ok” (co zobaczę, kroki, jak sprawdzisz, czego nie ruszasz);
    - niejasne – numerowane punkty z rekomendacją, użytkownik odpowiada numerami. Kartę dajesz tylko przy pojedynczej decyzji.
-6. Po „ok”, gdy rozmowa ma ponad około 200 tys. tokenów, zapisujesz tylko decyzje i plan, robisz commit i `przekazanie`; poprawki robi nowa sesja. W krótszej naprawiasz od razu według zwykłych zasad projektu: małe kroki, testy, sprawdzenie, commit. Decyzje dopisujesz do `docs/decyzje.md`.
+6. Po „ok”, gdy rozmowa ma ponad około 300 tys. tokenów, zapisujesz tylko decyzje i plan, robisz commit i `przekazanie`; poprawki robi nowa sesja. W krótszej naprawiasz od razu według zwykłych zasad projektu: małe kroki, testy, sprawdzenie, commit. Decyzje dopisujesz do `docs/decyzje.md`.
 
 Sąsiedzi: `/code-review` patrzy tylko na diff i błędy w kodzie; `/wypytaj` pyta przed nową funkcją; `/przeglad-zasad` przegląda same zasady (ocena sprawdza tylko, czy są przestrzegane).

@@ -43,6 +43,7 @@ Ten folder to centrala: wzór nowego projektu z wybieranym poziomem wpływu Clau
 - `git grep -i starter` po zmianie nazwy pokazuje celowe miejsca zgodności ze starymi projektami (lista w `docs/decyzje.md`, 2026-12-13): nie usuwaj ich przy porządkach. Zamiana tekstu „ze startera” łapie też „edytorze startera” – po masowej zamianie szukaj `\wz centrali`.
 - Użytkownik kopiuje cały `~/sandbox` między komputerami przez `rsync --delete`, a to podmienia też `.git`: commit zrobiony tylko na komputerze docelowym znika z projektu bez ostrzeżenia. Po takich przenosinach porównaj historię z folderem kopii i z GitHubem (`git fetch`), zanim uznasz, że wszystko jest.
 - Dopisanie hooka do ustawień istniejącego projektu z sesji centrali automat uprawnień potrafi odrzucić: nie obchodź go, zapisz w projekcie `.claude/do-projektu/<nazwa>.md` do wgrania w edytorze.
+- Czekanie na okno zgody mierzysz w zapisach rozmów od ostatniego wcześniejszego zdarzenia (odpowiedź albo wynik narzędzia, po posortowaniu po czasie) do wpisu `call-started`. Liczone od samego wywołania obejmuje kolejkę narzędzi i pisanie odpowiedzi, więc zawyża kilkukrotnie.
 - `./przenies` próbujesz bez laptopa: podstawione `ssh` w `PATH` i drugi `HOME` (wzór w `testy/przenies.test.js`), a prawdziwe SSH – tymczasowym `sshd` bez roota na 127.0.0.1 z własnym plikiem ustawień i `ForceCommand`, który podmienia `HOME`.
 
 # Jak ze mną pracować (różnice w sesji centrali)

@@ -1353,3 +1353,12 @@ Przegląd na prośbę użytkownika: żaden skill nie wczytuje się podwójnie (c
 - **`komendy-po-jednej`**: fraza „krok po kroku” zmieniona na „komendy krok po kroku”; samo „krok po kroku” włącza `po-kolei`.
 - **`css-ui`**: progi szerokości i efekty najechania opisane raz zamiast dwa razy, bez zmiany treści.
 - Bez zmian: `szkic`, `prototyp`, `makiety` oraz `naprawa` i `testy-najpierw` (uzupełniają się), starsza wersja `nowy-projekt` w budżecie (decyzja tamtego projektu).
+
+## 2026-12-30 – Przegląd zasad (`/przeglad-zasad`)
+
+Użytkownikowi przeszkadzały: wybudzanie sesji nadrzędnych i powiadomienia, okna zgody, kończenie długich rozmów. Pomiar z zapisów rozmów od 2026-12-25; kwoty to szacunek po cenniku API. **Wybór użytkownika:** punkty 1–3.
+- **Następna sesja bez karty** (`start_session`). Powód: sesja z karty budzi tę, która ją pokazała – 63 tury, 40 bez pracy, ok. 13 z 970 USD, łańcuchy do pięciu sesji w głąb – a okna zgody przy tych kartach czekały najdłużej (do 6 minut). Zastępuje kartę następnej sesji z 2026-12-29. Odrzucone: odłączanie nowej sesji (`detach_session`), bo start i tak budzi starą, a w projektach pyta o zgodę. Zasada o modelu i wysiłku w `start_session` zostaje dla sesji, o które użytkownik poprosi (założenie).
+- **Próg długiej rozmowy 300 tys. tokenów** zamiast 200 tys. (agent) i 150 tys. (użytkownik); w hooku został jeden próg. Powód: 200 tys. przekroczyło 101 z 225 sesji, 300 tys. – 16. Zamknięcie rozmowy i start nowej to ok. 2–3 USD, a wywołanie powyżej 200 tys. jest droższe o kilka centów. Niezmierzone: jakość pracy w tak długiej rozmowie.
+- **Usunięta zasada „Bash bez zbędnych zgód”** (od 2026-12-13). W trybie auto dłużej niż 10 s czekało 1,9% łańcuchów i 1,4% prostych komend, a łańcuchy to 55% komend, więc agent jej nie stosował. Automat odrzuca łańcuchy częściej (16 z 1465, proste 3 z 2399). Wrócić do tematu, gdyby użytkownik wyszedł z trybu auto.
+- **Nieprzyjęte:** usunięcie `model: opusplan` z `~/.claude/settings.json`.
+- **Bez zmian:** podagenci w jednej rozmowie (43 wybudzenia, 3 puste), rzadko używane skille, długość zasad.

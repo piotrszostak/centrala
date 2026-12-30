@@ -1,15 +1,14 @@
 // Przypomnienia o długiej rozmowie. Nie zatrzymują pracy agenta; przy każdym błędzie hook milczy.
-// Stop: gdy kontekst przekroczy 150 tys. tokenów (i potem co 50 tys.), komunikat dla użytkownika.
-// PostToolBatch i UserPromptSubmit: raz po przekroczeniu 200 tys. komunikat dla agenta, także w środku tury.
+// Stop: gdy kontekst przekroczy 300 tys. tokenów (i potem co 50 tys.), komunikat dla użytkownika.
+// PostToolBatch i UserPromptSubmit: raz po przekroczeniu 300 tys. komunikat dla agenta, także w środku tury.
 // Wgrywa go ./wgraj-ogolne do ~/.claude/hooks/ i wpisuje w ~/.claude/settings.json.
 'use strict';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const PROG = 150000;
+const PROG = 300000;
 const KROK = 50000;
-const PROG_AGENTA = 200000;
 const KONIEC_ZAPISU = 256 * 1024;
 
 function kontekst(usage) {
@@ -82,7 +81,7 @@ function komunikatAgenta(wejscie) {
   if (wejscie.agent_id || !wejscie.transcript_path || !/^[\w-]+$/.test(wejscie.session_id || '')) return null;
   const teraz = ostatniKontekst(wejscie.transcript_path);
   const znacznik = path.join(os.tmpdir(), `claude-dlugosc-sesji-${wejscie.session_id}`);
-  if (teraz < PROG_AGENTA) {
+  if (teraz < PROG) {
     if (teraz > 0) fs.rmSync(znacznik, { force: true });
     return null;
   }
@@ -90,7 +89,7 @@ function komunikatAgenta(wejscie) {
   fs.writeFileSync(znacznik, '', { flag: 'wx' });
   return (
     `Rozmowa ma już ${Math.round(teraz / 1000)} tys. tokenów kontekstu. Zasada użytkownika na rozmowy powyżej ` +
-    `${PROG_AGENTA / 1000} tys.: bieżący krok kończy się sprawdzeniem i commitem, potem powstaje HANDOVER.md ` +
+    `${PROG / 1000} tys.: bieżący krok kończy się sprawdzeniem i commitem, potem powstaje HANDOVER.md ` +
     'skillem `przekazanie`, a następny krok zaczyna się dopiero w nowej sesji, którą agent poleca użytkownikowi („dalej”).'
   );
 }
