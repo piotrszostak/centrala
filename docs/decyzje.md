@@ -1313,3 +1313,4 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Brak danych:** zużycie limitu abonamentu, układ „Opus planuje, podagenci wykonują” dla 5.6, research według wysiłku. Wysoki wysiłek przy zapisie danych to ubezpieczenie, testy pokazują mały zysk.
 - **Zmiana wzoru:** zdanie o podagentach ma też zapis danych i kroki zależne.
 - **Sprawdzone:** dwaj podagenci (Sonnet średni i Opus niski) zgodzili się co do wykonawcy we wszystkich 19 przykładach; po uwadze jednego dopisane, że aktualizację z konfliktem w całości robi główny agent.
+- **Rozesłane** (prośba użytkownika): `~/.claude` wgrane; projekty na `db35cbf` (sam numer wersji): budzet `4438739`, dlad `3596fbf`, globtroter `79c04f5`, launcher `fc606d2`, migracja `b5ef239`, mindme `bd3b121`, portfolio `26157a6`, przepisy `f1b3c54`. Wycisk pominięty: niezacommitowana praca (`narzedzia/glos`).
