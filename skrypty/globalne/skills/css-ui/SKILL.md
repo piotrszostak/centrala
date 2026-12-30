@@ -22,18 +22,18 @@ Nowy albo zmieniany element ma wyglądać jak część aplikacji, a nie jak dobr
 - Decyzje projektu (np. `docs/decyzje.md`) wygrywają z tym rozdziałem; to punkt wyjścia tylko tam, gdzie projekt czegoś nie ustalił. Ustalonej nawigacji, progów szerokości ani czasów animacji nie przerabiasz pod te wskazówki.
 - Ta sama treść i te same funkcje na obu; zmienia się układ. Komputer dostaje dodatki (najechanie myszką, skróty, przeciąganie), ale każda funkcja ma też drogę bez nich.
 - Zaczynasz od wąskiego ekranu. Progi szerokości bierzesz z projektu; nowy dodajesz tylko przy prawdziwej zmianie kompozycji.
-- Myszkę i dotyk rozróżniasz po wskaźniku (`@media (hover: hover)`, `(pointer: coarse)`), nie po szerokości.
+- Myszkę i dotyk rozróżniasz po wskaźniku (`(pointer: coarse)`), nie po szerokości; efekty najechania tylko w `@media (hover: hover)`.
 - Cele do kliknięcia i dotknięcia mają co najmniej 44 px.
 - Animujesz przesunięcie i przezroczystość, nie rozmiar ani położenie w układzie. Czasy i krzywe bierzesz z tokenów projektu; bez nich: na komputerze krócej niż na telefonie, podświetlenie po najechaniu krótsze niż przejścia.
 - Systemowe „ogranicz ruch” (`prefers-reduced-motion`) obsługujesz od początku, a kliknięcie w trakcie animacji ją płynnie zatrzymuje albo odwraca, bez przeskoku.
-- Dotyk i wskaźnik: mysz, palec i pióro jedną obsługą (Pointer Events, przechwycenie wskaźnika `setPointerCapture`) zamiast osobnych zdarzeń myszy i dotyku; przy przeciąganiu `touch-action: none` na elemencie, żeby strona się nie przewijała; efekty najechania tylko w `@media (hover: hover)`.
+- Dotyk i wskaźnik: mysz, palec i pióro jedną obsługą (Pointer Events, przechwycenie wskaźnika `setPointerCapture`) zamiast osobnych zdarzeń myszy i dotyku; przy przeciąganiu `touch-action: none` na elemencie, żeby strona się nie przewijała.
 - Ekran i klawiatura: wysokość ekranu w `dvh` (zmienia się z paskiem przeglądarki) albo `svh` (stała, zawsze się mieści) zamiast `100vh`, który na telefonie bywa wyższy niż widoczny ekran; odstępy od wycięcia ekranu z `env(safe-area-inset-*)` (zwykle wymaga `viewport-fit=cover` w meta viewport); pola z właściwym `type`, `inputmode` i `autocomplete`; tekst w polach co najmniej 16 px (iPhone zwykle powiększa stronę po wejściu w pole z mniejszym tekstem; to znane zachowanie, ale bez oficjalnego opisu w MDN i WebKit).
 - Wydajność: obrazy z `width`/`height` (bez skoku układu), `loading="lazy"` tylko poza pierwszym ekranem i w rozmiarze dla ekranu (`srcset`/`sizes`); nasłuchiwanie `touchstart`, `touchmove` i `wheel` jako `passive` (na oknie, dokumencie i `body` przeglądarka robi to sama, na innych elementach ustawiasz sam); poprawę wydajności mierzysz (np. spowolniony procesor w narzędziach przeglądarki), nie zgadujesz.
 - Offline i instalacja (tylko gdy aplikacja ma działać bez sieci albo dać się zainstalować): manifest (instalacja; sam service worker do instalacji nie jest wymagany) i service worker z jasną strategią pamięci podręcznej (np. najpierw pamięć, najpierw sieć) oraz sprzątaniem starych wersji pamięci; sprawdzasz tryb samolotowy i przejście na nową wersję.
 
 ## Układ i style
 
-- Rozmiary z treści i dostępnego miejsca; nowy próg szerokości tylko przy zmianie układu.
+- Rozmiary z treści i dostępnego miejsca.
 - Odstępy zależne od kierunku tekstu właściwościami logicznymi (`margin-inline`, `inset-inline`).
 - Nowa zmienna tylko dla wartości naprawdę wspólnej albo zależnej od motywu; decyzja jednego komponentu zostaje w nim.
 - Stany (otwarty, wybrany, błąd) klasami albo atrybutami; styl wpisany w element tylko dla wartości mierzonych w trakcie działania.

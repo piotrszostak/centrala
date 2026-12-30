@@ -998,7 +998,7 @@ window.CENTRALA_CATALOG = {
           "layer": "skill",
           "recommended": "propose",
           "recommendedReason": "Ma sens po tygodniu lub dwóch pracy, gdy widać, które zasady pomagają.",
-          "summary": "Raz na tydzień lub dwa agent patrzy, co ostatnio szło źle, i proponuje zmiany w zasadach, skillach (zapisanych procedurach) i automatach. Każdą zatwierdzasz Ty.",
+          "summary": "Raz na tydzień lub dwa agent sprawdza, które zasady, skille (zapisane procedury) i automaty przeszkadzają, są zbędne albo nieaktualne, i proponuje zmiany. Każdą zatwierdzasz Ty.",
           "benefit": "Konfiguracja dopasowuje się do Ciebie, zamiast się zestarzeć.",
           "cost": "Kwadrans co jakiś czas.",
           "centrala": {

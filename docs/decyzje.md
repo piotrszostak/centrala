@@ -1345,3 +1345,11 @@ Odpowiedzi użytkownika na trzy punkty z oceny. Wszystkie trzy zbudowane.
 - **Rozesłane** (zgoda użytkownika: uruchomienie karty zadania) razem z `dd0527a` i `86fdb1f`: `~/.claude` wgrane; projekty na `c6a5453`: budzet `cd8f9d1`, dlad `91ae7f7`, globtroter `b30dbdb`, launcher `000e9b1`, migracja `abf85c2`, mindme `623eb44`, portfolio `cc45944`, przepisy `f64055a`, wycisk `3c41b5d`. Żaden nie został pominięty. Przejęte propozycje usunięte (launcher 1, wycisk 3), z wycisku zdjęta zdublowana linia o telefonie.
 - **Okna zgody w 8 projektach z izolacją** (wszystkie poza dlad, który tych wpisów nie ma): automat uprawnień najpierw odrzucił zmianę `.claude/settings.json` („Undermining Oversight”), a po zgodzie użytkownika na osobnej karcie ją przepuścił. budzet `49d7eca`, globtroter `e51f2ce`, launcher `94e3afa`, migracja `c7d5dee`, mindme `431c43a`, portfolio `c3c4deb`, przepisy `df0dea3`, wycisk `2b3c316`. Niesprawdzone w prawdziwej sesji.
 - **Rozesłane:** linia o przeglądzie u podagenta (`9e95ed4`) wgrana do `~/.claude`; projektów nie dotyczy.
+
+## 2026-12-30 – Powtórzenia między skillami
+
+Przegląd na prośbę użytkownika: żaden skill nie wczytuje się podwójnie (centrala, `~/.claude`, 9 projektów). Trzy częściowe pokrycia treści poprawione, wszystkie za zgodą użytkownika.
+- **`przeglad-zasad`** ocenia tylko same zasady, skille i automaty; powtarzanych próśb i pomyłek w rozmowach szuka `post-mortem`, bo czyta skrót rozmów. Zasada dla innych projektów idzie do `.claude/do-centrali/` zamiast rady „warto dopisać do wzoru”. Opis praktyki w `formularz/katalog.js` zmieniony tak samo (założenie).
+- **`komendy-po-jednej`**: fraza „krok po kroku” zmieniona na „komendy krok po kroku”; samo „krok po kroku” włącza `po-kolei`.
+- **`css-ui`**: progi szerokości i efekty najechania opisane raz zamiast dwa razy, bez zmiany treści.
+- Bez zmian: `szkic`, `prototyp`, `makiety` oraz `naprawa` i `testy-najpierw` (uzupełniają się), starsza wersja `nowy-projekt` w budżecie (decyzja tamtego projektu).
