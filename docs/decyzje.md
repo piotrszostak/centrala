@@ -1314,3 +1314,22 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Zmiana wzoru:** zdanie o podagentach ma też zapis danych i kroki zależne.
 - **Sprawdzone:** dwaj podagenci (Sonnet średni i Opus niski) zgodzili się co do wykonawcy we wszystkich 19 przykładach; po uwadze jednego dopisane, że aktualizację z konfliktem w całości robi główny agent.
 - **Rozesłane** (prośba użytkownika): `~/.claude` wgrane; projekty na `db35cbf` (sam numer wersji): budzet `4438739`, dlad `3596fbf`, globtroter `79c04f5`, launcher `fc606d2`, migracja `b5ef239`, mindme `bd3b121`, portfolio `26157a6`, przepisy `f1b3c54`. Wycisk pominięty: niezacommitowana praca (`narzedzia/glos`).
+
+## 2026-12-30 – Wnioski z post-mortemów launchera i wycisku
+
+- **Wybór użytkownika:** przyjąć nowe propozycje. Do zasad ogólnych (pełna wersja) weszły: rysunek ze znaków w planie zmiany układu (launcher), „bez tel” ważne do odwołania i ponad sesjami (wycisk), uwagi z przeglądu bez martwych przycisków (wycisk, zmienione). Krótka wersja zasad i `wzor/CLAUDE.md` bez zmian.
+- **Uwagi z przeglądu – inne rozwiązanie niż w propozycji.** Propozycja kazała po poprawkach zgłosić uwagi drugi raz ze stanem. Zapisy sesji pokazują, że agenci już to robili: we wszystkich 6 kliknięciach z 29 i 30 grudnia (wycisk 3, dlad, launcher i przepisy po 1) uwaga była wcześniej zgłoszona jako `fixed`, a przycisk i tak został kliknięty. Dlatego `ReportFindings` jest wywoływane raz, po poprawkach (wariant zapasowy z samej propozycji). Niesprawdzone, czy przy uwadze `fixed` przycisku nie ma; do oceny w `/post-mortem`.
+- **Okna zgody we wzorze:** z listy `ask` znika `get_session` i ogólny wpis `start_session`. Ten drugi był tam od 2026-11-29, bo nowa sesja może przenieść pracę poza izolację, a ten powód dalej obowiązuje. Zamiast niego jest siedem wpisów z polem: inny folder (`cwd`), chmura, SSH, `host`, `preset`, `environment`, `repository`. Zwykła karta następnej sesji nie ma okna, a wyjście poza projekt dalej pyta. Odrzucone: samo usunięcie wpisu (gubi ochronę), hook (niepotrzebny).
+- **Koszt przyjęty przez użytkownika w wycisku:** sesja w tym samym folderze, o którą poprosi słowami, rusza bez okna.
+- **Źródło składni** `narzędzie(pole:wartość)`: code.claude.com/docs/en/permissions, dla narzędzi MCP od Claude Code 2.1.352; na komputerze jest 2.1.358.
+- **Założenie:** istniejące projekty trzeba zmienić ręcznie, bo `./zabezpiecz-projekt` tylko dokłada wpisy i starego `start_session` nie usunie.
+- **Niesprawdzone:** nowe wpisy w prawdziwej sesji projektu.
+
+## 2026-12-30 – Ocena przydziału podagentów w pierwszym dniu
+
+- **Zakres:** sesje launchera i wycisku rozpoczęte od 10:24 (wgranie listy) do 18:36, 20 sesji i 13 zleceń. Źródło: zapisy sesji (model, wysiłek, zlecenia, commity).
+- **Zlecenia:** 13 z 13 miało podany model i wysiłek, 11 pasuje do listy. Dwa pozostałe to dopisanie po jednej linii zasady do `CLAUDE.md` wycisku: punkt 3 każe to zrobić samemu, ale skill `post-mortem` każe zlecić każdego kandydata. To sprzeczność w zasadach, nie błąd agenta.
+- **Zrobione samemu mimo listy:** prototyp objaśnień (wycisk, ok. 490 linii; powinien Opus wysoki), głos w treningu (wycisk `ef9b0ac`, 354 linie; Opus niski), procenty w ustawieniach (launcher `58e2742`) i znaki Markdown (launcher `96a2fe4`; oba raczej Opus niski).
+- **Wysiłek głównego agenta:** wszystkie 5 sesji launchera szło na średnim zamiast wysokim i żadna tego nie sprawdziła; 15 sesji wycisku ruszyło na wysokim. `/code-review low` obniża wysiłek całej sesji do niskiego aż do końca tury, więc poprawki po przeglądzie, dokumentacja i commit też szły na niskim (11 sesji).
+- **Jakość:** commity po podagentach nie były cofane. Większą poprawkę głównego agenta miało jedno zlecenie na 13 (miejsca na ludziku, zbyt szeroka reguła), małe poprawki kilka.
+- **Zużycie:** podagenci to około 12% odczytu z pamięci podręcznej, 33% zapisu do niej i 32% wygenerowanych tokenów. Jeden dzień to za mało, żeby ocenić, czy wychodzi taniej.
