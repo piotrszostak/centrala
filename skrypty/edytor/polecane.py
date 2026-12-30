@@ -1,4 +1,4 @@
-"""Polecane ustawienia formularza startu z odpowiedzi projektów: agent zapisuje je przy starcie „Bez formularza”
+"""Polecane ustawienia formularza startu z odpowiedzi projektów: agent zapisuje je przy starcie na czacie
 w .claude/odpowiedzi-startu.json (formularz/START.md). Gdy większość projektów, i co najmniej dwa, wybrała inaczej
 niż „polecane” w formularz/katalog.js, edytor to proponuje; przyjęcie zmienia katalog i robi commit w centrali.
 Odrzucenie zapisuje wartość i liczbę głosów w formularz/polecane-odrzucone.json (commit w centrali): propozycja
@@ -73,26 +73,27 @@ def _glosowanie(wartosci, obecna, dozwolone):
 
 
 def _kandydaci(katalog):
-    """(id propozycji, tytuł, obecna, {wartość: etykieta}, część odpowiedzi, id w odpowiedziach, ustaw(wartość))."""
+    """(id propozycji, tytuł, obecna, {wartość: etykieta}, część odpowiedzi, id w odpowiedziach, ustaw(wartość, powód))."""
     tryby = {m["id"]: m["label"] for m in katalog["modes"]}
     for g in katalog["practiceGroups"]:
         for p in g["practices"]:
             yield (f"praktyka:{p['id']}", p["title"], p["recommended"], tryby, "practiceModes", p["id"],
-                   lambda w, p=p: p.__setitem__("recommended", w))
-    for q in katalog["profileQuestions"]:
+                   lambda w, powod, p=p: p.update(recommended=w, recommendedReason=powod))
+    for q in (q for r in katalog["chapters"] for q in r["questions"]):
         if q["type"] != "single":
             continue
         obecna = next((o["value"] for o in q["options"] if o.get("recommended")), None)
         yield (f"pytanie:{q['id']}", q["label"], obecna, {o["value"]: o["label"] for o in q["options"]}, "answers",
-               q["id"], lambda w, q=q: _polec_opcje(q, w))
+               q["id"], lambda w, powod, q=q: _polec_opcje(q, w, powod))
 
 
-def _polec_opcje(pytanie, wartosc):
+def _polec_opcje(pytanie, wartosc, powod):
     for o in pytanie["options"]:
         if o["value"] == wartosc:
-            o["recommended"] = True
+            o.update(recommended=True, recommendedReason=powod)
         else:
             o.pop("recommended", None)
+            o.pop("recommendedReason", None)
 
 
 def _policz(katalog, miejsca, odrzucone):
@@ -132,7 +133,7 @@ def _commit(centrala, plik, opis):
 def przyjmij(centrala, miejsca, id_, wartosc):
     poczatek, katalog = czytaj_katalog(centrala)
     p, ustaw = _aktualna(centrala, katalog, miejsca, id_, wartosc, KATALOG)
-    ustaw(wartosc)
+    ustaw(wartosc, f"Tak wybrała większość projektów ({p['glosy']} z {p['z']}).")
     _zapisz_katalog(centrala, poczatek, katalog)
     return _commit(centrala, KATALOG,
                    f"Formularz: polecane z odpowiedzi projektów – {p['tytul']}: {p['etykieta']} ({p['glosy']} z {p['z']})")

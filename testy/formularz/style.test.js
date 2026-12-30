@@ -7,19 +7,21 @@ const path = require('node:path');
 
 const CSS = fs.readFileSync(path.join(__dirname, '..', '..', 'formularz', 'styles.css'), 'utf8');
 
+// Deklaracje wszystkich reguł poza @media, których lista selektorów kończy się na podanym.
 function regula(selektor) {
-  const wzor = new RegExp(`(^|\\n)${selektor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`);
-  const dopasowanie = CSS.match(wzor);
-  assert.ok(dopasowanie, `brak reguły ${selektor} w styles.css`);
-  return dopasowanie[2];
+  const wzor = new RegExp(`(?:^|\\n)${selektor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'g');
+  const reguly = [...CSS.matchAll(wzor)].map(m => m[1]);
+  assert.ok(reguly.length, `brak reguły ${selektor} w styles.css`);
+  return reguly.join('\n');
 }
 
-test('nagłówek karty łamie plakietkę do nowej linii (przy 320 px „Izolacja włączona (przykład)” wystawała)', () => {
-  assert.match(regula('.card__header'), /flex-wrap:\s*wrap/);
+test('długa nazwa projektu łamie się w nagłówku strony i w tytule startu (na telefonie wystawała)', () => {
+  assert.match(regula('.naglowek strong'), /overflow-wrap:\s*anywhere/);
+  assert.match(regula('h1'), /overflow-wrap:\s*anywhere/);
 });
 
-test('pole dopisku rośnie z tekstem (na telefonie dłuższy dopisek przewijał się w środku dwóch linii)', () => {
-  assert.match(regula('.answer-note__field'), /display:\s*grid/);
-  assert.match(regula('.answer-note__field::after'), /content:\s*attr\(data-tekst\)/);
-  assert.match(regula('.answer-note__field > textarea'), /overflow:\s*hidden/);
+test('pole do pisania rośnie z tekstem (na telefonie dłuższy tekst przewijał się w środku dwóch linii)', () => {
+  assert.match(regula('.rosnace'), /display:\s*grid/);
+  assert.match(regula('.rosnace::after'), /content:\s*attr\(data-tekst\)/);
+  assert.match(regula('.rosnace > textarea'), /overflow:\s*hidden/);
 });

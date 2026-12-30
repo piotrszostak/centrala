@@ -1373,3 +1373,13 @@ Użytkownikowi przeszkadzały: wybudzanie sesji nadrzędnych i powiadomienia, ok
 - (założenie) 42 praktyki zostają, w sześciu grupach zamiast dziewięciu; część trybów wynika z odpowiedzi (np. telefon na kablu → sprawdzanie na telefonie zawsze), żeby nie pytać dwa razy. Uwagi do sekcji to jedno pole.
 - **Wybór użytkownika (2026-12-30): układ 1 „Rozdziały”.** Odrzucone: jedno pytanie na ekranie, karta projektu. Makiety: `formularz/_prototyp/wywiad/` (poza gitem); projekt próbny zakłada `formularz/_prototyp/wywiad/zaloz-probe ~/sandbox/proba-<nazwa>`.
 - Do zrobienia po wyborze: wdrożenie do `formularz/` z testami, zgodność identyfikatorów pytań z edytorem (`skrypty/edytor/polecane.py`) i starymi zapisami w przeglądarce.
+
+## 2026-12-30 – Nowy wywiad startu projektu wdrożony
+
+Układ 1 „Rozdziały” zastąpił stary formularz w `formularz/`. Treść i napisy jak w makietach; makiety są w Koszu.
+- (założenie) Pytania i praktyki są w jednym `katalog.js` (`chapters`, sześć grup w `practiceGroups`), bo edytor zmienia tam polecane. Identyfikatory `checkIns`, `commits`, `expectations` i wszystkich praktyk bez zmian, więc stare odpowiedzi projektów na nie dalej się liczą.
+- (założenie) Odpowiedzi zapisują się w przeglądarce osobno dla każdego projektu (klucz ze ścieżką folderu). Powód: w Chromium pliki z dysku mają wspólną pamięć, więc opis jednej aplikacji pojawiłby się w następnym projekcie.
+- (założenie) Zapis z innej wersji katalogu nie przepada: zostaje z niego to, co nadal istnieje. Zapisy starego formularza nie są czytane ani kasowane, bo dotyczą innych pytań, a niedokończony projekt ma własną kopię starego formularza.
+- (założenie) „Kopiuj polecane bez pytań” kopiuje zawsze polecane odpowiedzi, także gdy ktoś zaczął już wypełniać (w makiecie kopiowało bieżące).
+- (założenie) Po przyjęciu w edytorze nowej polecanej wartości powód brzmi „Tak wybrała większość projektów (2 z 3).”; dotąd zostawał powód starej.
+- (założenie) Przy pytaniach na czacie do `.claude/odpowiedzi-startu.json` nie trafiają tryby praktyk wynikające z odpowiedzi, żeby edytor nie liczył ich jako głosów.

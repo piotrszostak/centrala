@@ -1,7 +1,7 @@
 // Katalog formularza startu projektu: pytania, praktyki i ich skille oraz zasady we wzorze (wzor/).
 // Reszta pliku po znaku równości to czysty JSON (czytają go testy). Po zmianie pytań albo praktyk zmień „version”.
 window.CENTRALA_CATALOG = {
-  "version": "2026-12-20.1",
+  "version": "2026-12-30.1",
   "modes": [
     {
       "id": "always",
@@ -36,165 +36,488 @@ window.CENTRALA_CATALOG = {
       "description": "Skill to zapisana procedura, po którą agent sięga w konkretnej sytuacji albo na Twoje hasło, np. /naprawa przy błędzie."
     }
   ],
-  "profileQuestions": [
+  "chapters": [
     {
-      "id": "experience",
-      "type": "single",
-      "label": "Jakie masz doświadczenie z programowaniem?",
-      "options": [
+      "id": "pomysl",
+      "title": "Pomysł",
+      "intro": "Co powstaje i dla kogo.",
+      "questions": [
         {
-          "value": "none",
-          "label": "Praktycznie żadne"
+          "id": "idea",
+          "type": "text",
+          "label": "Co ma robić ta aplikacja?",
+          "hint": "Jedno albo dwa zdania, jak do znajomego.",
+          "placeholder": "Np. prowadzi przez trening w domu: mówi, co ćwiczyć, odlicza przerwy i zapisuje wynik."
         },
         {
-          "value": "scripts",
-          "label": "Piszę skrypty (Bash, Python)"
+          "id": "firstVersion",
+          "type": "text",
+          "label": "Co musi działać w pierwszej wersji, a co może poczekać?",
+          "hint": "Claude zacznie od tej pierwszej rzeczy, a resztę zapisze na później.",
+          "placeholder": "Np. najpierw jeden trening z odliczaniem. Planer i historia później."
         },
         {
-          "value": "web",
-          "label": "Mam za sobą proste strony (HTML, CSS, trochę JavaScriptu)"
+          "id": "audience",
+          "type": "single",
+          "label": "Kto będzie z niej korzystać?",
+          "options": [
+            {
+              "value": "me",
+              "label": "Tylko ja",
+              "effect": "Bez kont i logowania."
+            },
+            {
+              "value": "known",
+              "label": "Ja i kilka znanych mi osób",
+              "effect": "Claude dopyta, czy każdy ma widzieć to samo."
+            },
+            {
+              "value": "public",
+              "label": "Każdy, kto ją znajdzie",
+              "effect": "Dochodzą napisy zrozumiałe dla obcych i prywatność odwiedzających."
+            }
+          ]
         },
         {
-          "value": "apps",
-          "label": "Pisałem już aplikacje"
+          "id": "materials",
+          "type": "multi",
+          "label": "Co już masz?",
+          "hint": "Można zaznaczyć kilka.",
+          "notePlaceholder": "Wklej linki albo ścieżki do plików",
+          "options": [
+            {
+              "value": "none",
+              "label": "Tylko pomysł",
+              "exclusive": true
+            },
+            {
+              "value": "mockups",
+              "label": "Makiety albo zrzuty, jak ma wyglądać"
+            },
+            {
+              "value": "data",
+              "label": "Dane do wczytania, np. wyciąg z banku"
+            },
+            {
+              "value": "base",
+              "label": "Cudzy projekt, od którego zaczynamy",
+              "effect": "Claude najpierw sprawdzi jego licencję."
+            }
+          ]
         }
       ]
     },
     {
-      "id": "understanding",
-      "type": "single",
-      "label": "Ile chcesz rozumieć z tego, co powstaje?",
-      "options": [
+      "id": "miejsce",
+      "title": "Gdzie działa",
+      "intro": "Od tego zależy, jak aplikacja jest zbudowana. Zmiana później oznacza dużą przeróbkę.",
+      "questions": [
         {
-          "value": "result",
-          "label": "Zależy mi głównie na działającej aplikacji"
+          "id": "platform",
+          "type": "multi",
+          "label": "Na czym ma działać?",
+          "hint": "Można zaznaczyć kilka.",
+          "options": [
+            {
+              "value": "web",
+              "label": "Strona w przeglądarce, na telefonie i komputerze",
+              "recommended": true,
+              "effect": "Da się ją dodać do ekranu telefonu jak aplikację.",
+              "recommendedReason": "Powstaje najszybciej i od razu widać ją w podglądzie."
+            },
+            {
+              "value": "android",
+              "label": "Aplikacja na Androida",
+              "effect": "Gdy ma działać w tle albo czytać pliki telefonu. Budowa trwa dłużej."
+            },
+            {
+              "value": "linux",
+              "label": "Program na Linuksa z oknem"
+            },
+            {
+              "value": "terminal",
+              "label": "Skrypt w terminalu",
+              "effect": "Bez ekranu do klikania."
+            }
+          ]
         },
         {
-          "value": "decisions",
-          "label": "Chcę rozumieć decyzje i ogólny kształt, kod niekoniecznie"
+          "id": "offline",
+          "type": "single",
+          "label": "Czy ma działać bez internetu?",
+          "options": [
+            {
+              "value": "yes",
+              "label": "Tak",
+              "recommended": true,
+              "effect": "Po pierwszym otwarciu działa też bez zasięgu.",
+              "recommendedReason": "Łatwo to założyć na początku, a trudno dorobić."
+            },
+            {
+              "value": "no",
+              "label": "Nie, internet zawsze będzie",
+              "effect": "Prostsza budowa."
+            }
+          ]
         },
         {
-          "value": "learn",
-          "label": "Chcę się przy okazji uczyć programowania"
+          "id": "phone",
+          "type": "single",
+          "label": "Na jakim telefonie ją sprawdzimy?",
+          "notePlaceholder": "Np. przeglądarka Brave",
+          "options": [
+            {
+              "value": "android-usb",
+              "label": "Android podłączany kablem",
+              "effect": "Claude sam uruchomi na nim aplikację i obejrzy efekt."
+            },
+            {
+              "value": "android",
+              "label": "Android bez kabla",
+              "effect": "Próby na telefonie robisz z krótkiej listy."
+            },
+            {
+              "value": "iphone",
+              "label": "iPhone",
+              "effect": "Próby na telefonie robisz z krótkiej listy."
+            },
+            {
+              "value": "none",
+              "label": "Bez telefonu",
+              "effect": "Claude sprawdza tylko w podglądzie o rozmiarze telefonu."
+            }
+          ]
         }
       ]
     },
     {
-      "id": "explanationStyle",
-      "type": "single",
-      "level": "advanced",
-      "label": "Jak agent ma Ci tłumaczyć?",
-      "options": [
+      "id": "dane",
+      "title": "Dane",
+      "intro": "Co aplikacja zapisuje i kto może to zobaczyć.",
+      "questions": [
         {
-          "value": "short",
-          "label": "Krótko i konkretnie"
+          "id": "storage",
+          "type": "single",
+          "label": "Gdzie ma trzymać to, co zapiszesz?",
+          "options": [
+            {
+              "value": "device",
+              "label": "W urządzeniu, z kopią do pliku",
+              "recommended": true,
+              "effect": "Kopię robi się przyciskiem.",
+              "recommendedReason": "Działa od razu, bez konta i opłat."
+            },
+            {
+              "value": "file",
+              "label": "W zwykłym pliku w wybranym folderze",
+              "effect": "Ten sam plik otworzysz też w innym programie."
+            },
+            {
+              "value": "server",
+              "label": "Na serwerze",
+              "effect": "Dochodzą konto i ochrona danych. Claude pokaże możliwości z kosztem."
+            },
+            {
+              "value": "none",
+              "label": "Niczego nie zapisuje",
+              "effect": "Np. strona wizytówka."
+            }
+          ]
         },
         {
-          "value": "example",
-          "label": "Na przykładzie z mojej aplikacji"
+          "id": "sync",
+          "type": "single",
+          "label": "Czy te same dane mają być na kilku urządzeniach?",
+          "options": [
+            {
+              "value": "no",
+              "label": "Nie, jedno wystarczy",
+              "recommended": true,
+              "recommendedReason": "Łączenie zmian z dwóch urządzeń to osobna, duża część pracy."
+            },
+            {
+              "value": "folder",
+              "label": "Tak, przez wspólny folder, np. Syncthing",
+              "effect": "Bez serwera. Zmiany łączą się same."
+            },
+            {
+              "value": "unsure",
+              "label": "Tak, ale nie wiem jak",
+              "effect": "Claude pokaże 2–3 sposoby z kosztem."
+            }
+          ]
         },
         {
-          "value": "background",
-          "label": "Szerzej, z tłem i odnośnikami"
+          "id": "sensitive",
+          "type": "single",
+          "label": "Czy będą tam rzeczy, których nikt obcy nie może zobaczyć?",
+          "options": [
+            {
+              "value": "yes",
+              "label": "Tak, np. wydatki albo zdrowie",
+              "effect": "Do prób Claude użyje zmyślonych danych. Prawdziwe nie trafią do historii projektu."
+            },
+            {
+              "value": "no",
+              "label": "Nie"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "checkIns",
-      "type": "single",
-      "label": "Kiedy agent ma się zatrzymać i zapytać?",
-      "hint": "Rzeczy mechaniczne, takie jak formatowanie czy uruchomienie testów, agent i tak robi sam. Pierwsza odpowiedź oznacza też, że plan do akceptacji i wypytanie przed budowaniem działają tylko na Twoją prośbę, niezależnie od ustawienia w praktykach.",
-      "options": [
+      "id": "wyglad",
+      "title": "Wygląd",
+      "intro": "Jak dojdziemy do ekranów, które Ci się podobają.",
+      "questions": [
         {
-          "value": "irreversible",
-          "label": "Tylko gdy czegoś nie da się łatwo cofnąć albo kosztuje pieniądze"
+          "id": "look",
+          "type": "single",
+          "label": "Od czego zaczniemy wygląd?",
+          "notePlaceholder": "Np. spokojnie, duże przyciski, mało na raz",
+          "options": [
+            {
+              "value": "sketch",
+              "label": "Od szkiców do wyboru",
+              "recommended": true,
+              "effect": "Claude rysuje 2–3 układy, a wybrany zamienia w ekran do przeklikania.",
+              "recommendedReason": "Szkic poprawia się w minutę, a gotowy ekran znacznie dłużej."
+            },
+            {
+              "value": "mockups",
+              "label": "Od makiet wszystkich ekranów",
+              "effect": "Więcej pracy na początku, za to od razu widać całość."
+            },
+            {
+              "value": "given",
+              "label": "Od wzoru, który już mam",
+              "effect": "Claude trzyma się go. Link albo opis dodaj niżej."
+            },
+            {
+              "value": "simple",
+              "label": "Zwyczajnie, bez wybierania",
+              "effect": "Claude robi prosty ekran i pokazuje gotowy."
+            }
+          ]
         },
         {
-          "value": "product",
-          "label": "Przy każdej decyzji o wyglądzie i działaniu aplikacji",
-          "recommended": true,
-          "recommendedReason": "Decyzje o wyglądzie i działaniu należą do Ciebie, a przy drobiazgach technicznych agent nie zawraca Ci głowy."
+          "id": "theme",
+          "type": "single",
+          "label": "Jasny czy ciemny?",
+          "options": [
+            {
+              "value": "both",
+              "label": "Oba, jak w ustawieniach urządzenia",
+              "recommended": true,
+              "recommendedReason": "Dorobienie drugiego później to poprawianie każdego ekranu."
+            },
+            {
+              "value": "dark",
+              "label": "Tylko ciemny"
+            },
+            {
+              "value": "light",
+              "label": "Tylko jasny"
+            }
+          ]
         },
         {
-          "value": "often",
-          "label": "Często, chcę widzieć każdy większy krok"
+          "id": "uiLanguage",
+          "type": "single",
+          "label": "W jakim języku mają być napisy?",
+          "options": [
+            {
+              "value": "pl",
+              "label": "Po polsku",
+              "recommended": true,
+              "recommendedReason": "Jeden język to mniej tekstów do pilnowania."
+            },
+            {
+              "value": "both",
+              "label": "Po polsku i angielsku",
+              "effect": "Od pierwszego ekranu, bo później trzeba ruszyć każdy napis."
+            },
+            {
+              "value": "en",
+              "label": "Po angielsku"
+            }
+          ]
         }
       ]
     },
     {
-      "id": "commits",
-      "type": "single",
-      "label": "Kto robi commity (zapisy wersji w gicie)?",
-      "hint": "Commit to zapis zmiany w historii projektu: punkt, do którego można wrócić. Git to program, który prowadzi tę historię. Bramka przed commitem (automatyczne sprawdzenie przed zapisem) działa przy każdym wariancie.",
-      "options": [
+      "id": "technika",
+      "title": "Technika i publikacja",
+      "intro": "Z czego powstaje i gdzie trafi. Tu najłatwiej przyjąć polecane.",
+      "questions": [
         {
-          "value": "agent",
-          "label": "Agent sam, po każdym sprawdzonym kroku",
-          "recommended": true,
-          "recommendedReason": "Każdy krok ma punkt powrotu, a Ty nie musisz o tym pamiętać."
+          "id": "tech",
+          "type": "single",
+          "label": "Kto wybiera technologię?",
+          "hint": "Technologia to język i gotowe części, z których powstaje aplikacja.",
+          "notePlaceholder": "Np. Rust albo sam Bash",
+          "options": [
+            {
+              "value": "cards",
+              "label": "Claude proponuje, ja wybieram",
+              "recommended": true,
+              "effect": "Dostajesz 2–3 możliwości z kosztem i powodem.",
+              "recommendedReason": "Wybór zostaje na lata, a porównanie zajmuje minutę."
+            },
+            {
+              "value": "claude",
+              "label": "Claude wybiera sam",
+              "effect": "Powód przeczytasz w planie."
+            },
+            {
+              "value": "own",
+              "label": "Mam już wybór",
+              "effect": "Dopisz go niżej."
+            }
+          ]
         },
         {
-          "value": "ask",
-          "label": "Agent pyta przed każdym commitem"
+          "id": "tools",
+          "type": "single",
+          "label": "Gdzie mają działać narzędzia do budowania?",
+          "hint": "To programy, które składają i sprawdzają aplikację.",
+          "options": [
+            {
+              "value": "system",
+              "label": "W systemie, jeśli już tam są",
+              "recommended": true,
+              "effect": "Czego brakuje, Claude powie przed instalacją.",
+              "recommendedReason": "Najprościej, bez pobierania osobnego środowiska."
+            },
+            {
+              "value": "container",
+              "label": "W kontenerze",
+              "effect": "To odgrodzone miejsce, które usuwa się jedną komendą. Pierwsze budowanie trwa dłużej."
+            }
+          ]
         },
         {
-          "value": "none",
-          "label": "Agent nie commituje, robię to sam"
+          "id": "publish",
+          "type": "single",
+          "label": "Gdzie ma trafić kod?",
+          "hint": "GitHub to serwis, który przechowuje kod z całą historią zmian. Wysyłasz zawsze Ty.",
+          "options": [
+            {
+              "value": "public",
+              "label": "Publicznie na GitHub",
+              "recommended": true,
+              "effect": "Stronę można tam też uruchomić za darmo.",
+              "recommendedReason": "Gdy wiadomo to od początku, nic prywatnego nie wejdzie do historii i nie trzeba jej potem czyścić."
+            },
+            {
+              "value": "private",
+              "label": "Prywatnie na GitHub",
+              "effect": "Kopia widoczna tylko dla Ciebie."
+            },
+            {
+              "value": "local",
+              "label": "Zostaje na tym komputerze",
+              "effect": "Awaria dysku kasuje projekt. Można to zmienić później."
+            }
+          ]
         }
       ]
     },
     {
-      "id": "expectations",
-      "type": "text",
-      "optional": true,
-      "label": "Czego jeszcze oczekujesz od agenta albo co Cię w pracy z nim irytuje?",
-      "hint": "Nieobowiązkowe. Własnymi słowami, na przykład „nie pokazuj mi kodu” albo „zawsze mów, ile to potrwa”. Claude zamieni to w zasady, które mają pierwszeństwo przed resztą."
-    },
-    {
-      "id": "rulesLanguage",
-      "type": "single",
-      "level": "advanced",
-      "label": "W jakim języku mają być Twoje zasady i skille?",
-      "hint": "Zasady to krótkie polecenia, które agent czyta na starcie każdej rozmowy, a skille to zapisane procedury na konkretne sytuacje (np. naprawa błędu). Rozmowa zostaje po polsku. Kod, nazwy plików i opisy commitów zwyczajowo pisze się po angielsku; agent zapyta, jeśli wolisz inaczej.",
-      "options": [
+      "id": "wspolpraca",
+      "title": "Współpraca",
+      "intro": "Jak Claude ma z Tobą pracować w tym projekcie.",
+      "questions": [
         {
-          "value": "pl",
-          "label": "Po polsku",
-          "recommended": true,
-          "recommendedReason": "Zasady i skille masz znać i umieć zmienić, więc najlepiej, żeby były w języku, w którym myślisz."
+          "id": "talk",
+          "type": "single",
+          "label": "Jak ma rozmawiać o kodzie?",
+          "options": [
+            {
+              "value": "result",
+              "label": "Bez kodu, prostym językiem",
+              "recommended": true,
+              "effect": "Czytasz, co się zmieni i dlaczego.",
+              "recommendedReason": "Do podejmowania decyzji kod nie jest potrzebny, a zawsze można o niego poprosić."
+            },
+            {
+              "value": "learn",
+              "label": "Tłumacz przy okazji, chcę się uczyć",
+              "effect": "Dochodzą krótkie objaśnienia tego, co powstaje."
+            },
+            {
+              "value": "code",
+              "label": "Pokazuj kod, programuję",
+              "effect": "Bez tłumaczenia podstaw."
+            }
+          ]
         },
         {
-          "value": "en",
-          "label": "Po angielsku"
-        }
-      ]
-    },
-    {
-      "id": "surface",
-      "type": "multi",
-      "level": "advanced",
-      "label": "Gdzie uruchamiasz Claude Code?",
-      "hint": "Terminal to okno do wpisywania komend, a VS Code to edytor kodu.",
-      "options": [
-        {
-          "value": "terminal",
-          "label": "W terminalu"
+          "id": "checkIns",
+          "type": "single",
+          "label": "Kiedy ma się zatrzymać i zapytać?",
+          "options": [
+            {
+              "value": "product",
+              "label": "Przy każdej decyzji o wyglądzie i działaniu",
+              "recommended": true,
+              "effect": "Drobiazgi techniczne rozstrzyga sam i wymienia w raporcie.",
+              "recommendedReason": "Decydujesz o tym, co widać, a reszta nie zajmuje Ci czasu."
+            },
+            {
+              "value": "irreversible",
+              "label": "Tylko gdy czegoś nie da się cofnąć albo kosztuje",
+              "effect": "Plan i pytania przed budową dostajesz na prośbę."
+            },
+            {
+              "value": "often",
+              "label": "Przy każdym większym kroku"
+            }
+          ]
         },
         {
-          "value": "desktop",
-          "label": "W aplikacji desktopowej Claude"
+          "id": "commits",
+          "type": "single",
+          "label": "Kto zapisuje zmiany w historii projektu?",
+          "hint": "Taki zapis to commit: punkt, do którego można wrócić.",
+          "options": [
+            {
+              "value": "agent",
+              "label": "Claude, po każdym sprawdzonym kroku",
+              "recommended": true,
+              "recommendedReason": "Zawsze jest do czego wrócić i nie trzeba o tym pamiętać."
+            },
+            {
+              "value": "ask",
+              "label": "Claude, ale za każdym razem pyta"
+            },
+            {
+              "value": "none",
+              "label": "Ja"
+            }
+          ]
         },
         {
-          "value": "vscode",
-          "label": "W VS Code"
-        },
-        {
-          "value": "other",
-          "label": "Gdzie indziej"
+          "id": "expectations",
+          "type": "text",
+          "optional": true,
+          "label": "Co jeszcze Claude ma wiedzieć?",
+          "hint": "Nieobowiązkowe. Te słowa mają pierwszeństwo przed resztą odpowiedzi.",
+          "placeholder": "Np. chcę tego używać od lutego. Nie dodawaj nic, o co nie proszę."
         }
       ]
     }
   ],
+  "rulesScreen": {
+    "id": "zasady",
+    "title": "Zasady",
+    "intro": "Zwyczaje, których Claude pilnuje w tym projekcie. Wszystko jest już ustawione, więc można tylko przejrzeć i iść dalej.",
+    "noteLabel": "Coś ma być inaczej? Napisz własnymi słowami"
+  },
+  "summaryScreen": {
+    "id": "sprawdz",
+    "title": "Sprawdź i skopiuj"
+  },
   "always": {
     "summary": "Te rzeczy są w każdym projekcie z centrali, bez wyboru.",
     "items": [
@@ -251,10 +574,9 @@ window.CENTRALA_CATALOG = {
   },
   "practiceGroups": [
     {
-      "id": "before-code",
+      "id": "przed-kodem",
       "title": "Zanim powstanie kod",
-      "intro": "Najdroższe pomyłki powstają, zanim agent napisze pierwszą linijkę: gdy każdy z was wyobraża sobie co innego.",
-      "recommendedReason": "Wypytanie, plan i małe kroki działają zawsze, bo nieporozumienie najtaniej poprawić, zanim powstanie kod. Prototyp i słownik przydają się rzadziej, więc agent je tylko proponuje.",
+      "summary": "Pytania, plan i szkice przed budową.",
       "practices": [
         {
           "id": "grilling",
@@ -391,10 +713,9 @@ window.CENTRALA_CATALOG = {
       ]
     },
     {
-      "id": "safety-net",
-      "title": "Siatka bezpieczeństwa",
-      "intro": "Rzeczy, dzięki którym pomyłka agenta albo Twoja kosztuje minutę, a nie tydzień pracy.",
-      "recommendedReason": "Sekrety poza repozytorium, ochrona danych i karty przy nowych bibliotekach działają zawsze, bo pomyłka jest droga i trudna do cofnięcia. Kopię na serwerze agent tylko proponuje.",
+      "id": "ochrona",
+      "title": "Ochrona pracy i danych",
+      "summary": "Hasła, dane i cudze biblioteki pod kontrolą.",
       "practices": [
         {
           "id": "secrets",
@@ -485,10 +806,9 @@ window.CENTRALA_CATALOG = {
       ]
     },
     {
-      "id": "quality-checks",
-      "title": "Automatyczna kontrola jakości",
-      "intro": "Agent pisze lepszy kod, gdy coś natychmiast mówi mu, że się pomylił. Te mechanizmy robią to za Ciebie.",
-      "recommendedReason": "Formatowanie, sprawdzanie typów, testy i bramka przed commitem działają bez Twojego udziału i zastępują czytanie kodu. Testy klikające po aplikacji są droższe w utrzymaniu, więc agent je tylko proponuje.",
+      "id": "kod",
+      "title": "Kod i jego sprawdzanie",
+      "summary": "Pomyłki wychodzą, zanim je zobaczysz.",
       "practices": [
         {
           "id": "formatting",
@@ -624,15 +944,7 @@ window.CENTRALA_CATALOG = {
               "praca z kodem/po zmianie w więcej niż jednym pliku logiki"
             ]
           }
-        }
-      ]
-    },
-    {
-      "id": "code-style",
-      "title": "Zasady pisania kodu",
-      "intro": "Kod, którego nie czytasz, też musi być porządny, bo agent wraca do niego w każdej sesji.",
-      "recommendedReason": "Zasada o kodzie to jedna linia, a skill interfejsu (zapisana procedura agenta) włącza się sam tylko przy ekranach; oba ustępują konwencjom projektu, czyli zwyczajom, które projekt już ma.",
-      "practices": [
+        },
         {
           "id": "engineering",
           "title": "Porządny kod",
@@ -668,10 +980,9 @@ window.CENTRALA_CATALOG = {
       ]
     },
     {
-      "id": "app-research",
-      "title": "Badanie działającej aplikacji",
-      "intro": "Testy i przeglądarka na komputerze nie pokażą wszystkiego: dotyku, płynności ani tego, czy ktoś obcy zrozumie ekran.",
-      "recommendedReason": "Obie praktyki kosztują czas, więc agent je proponuje, gdy aplikacja ma już ekran.",
+      "id": "proby",
+      "title": "Próby i błędy",
+      "summary": "Telefon, spojrzenie obcej osoby i naprawianie.",
       "practices": [
         {
           "id": "user-roleplay",
@@ -706,14 +1017,29 @@ window.CENTRALA_CATALOG = {
               "praca z kodem/przed prośbą o sprawdzenie na prawdziwym telefonie sprawdzasz"
             ]
           }
+        },
+        {
+          "id": "debugging",
+          "title": "Naprawa metodą, nie zgadywaniem",
+          "layer": "skill",
+          "recommended": "always",
+          "recommendedReason": "Zgadywanie przy błędach często psuje kolejne rzeczy. Metoda trwa dłużej, ale usuwa przyczynę.",
+          "summary": "Agent najpierw doprowadza do tego, że błąd da się wywołać jedną komendą. Potem wypisuje kilka możliwych przyczyn (hipotez), sprawdza je po kolei i na koniec dodaje test, który pilnuje, żeby błąd nie wrócił.",
+          "benefit": "Błędy są naprawiane u źródła zamiast zaklejane.",
+          "cost": "Naprawa trudnego błędu trwa dłużej, za to rzadziej wraca.",
+          "centrala": {
+            "skills": [
+              "naprawa"
+            ],
+            "rules": []
+          }
         }
       ]
     },
     {
-      "id": "communication",
-      "title": "Jak agent z Tobą rozmawia",
-      "intro": "Decyzje o aplikacji podejmujesz Ty. Agent ma je podać tak, żeby dało się je podjąć.",
-      "recommendedReason": "Karty decyzji, prosty język i uczciwy raport sprawiają, że decydujesz Ty, a nie agent. Tryb nauki zabiera czas, więc włącza się na życzenie.",
+      "id": "rozmowa",
+      "title": "Rozmowa",
+      "summary": "Jak Claude pyta, tłumaczy i zdaje raport.",
       "practices": [
         {
           "id": "decision-cards",
@@ -854,75 +1180,9 @@ window.CENTRALA_CATALOG = {
       ]
     },
     {
-      "id": "agent-work",
-      "title": "Jak agent rozkłada pracę",
-      "intro": "Większe zadania idą szybciej i taniej, gdy agent dzieli je sam i oszczędza kontekst (pamięć bieżącej rozmowy, która ma ograniczoną pojemność).",
-      "recommendedReason": "Obie praktyki działają bez Twojego udziału i nie zmieniają tego, co widzisz.",
-      "practices": [
-        {
-          "id": "subagents",
-          "title": "Podagenci dla niezależnych części",
-          "layer": "rule",
-          "recommended": "always",
-          "recommendedReason": "Niezależne części idą równolegle, a główna rozmowa zostaje krótka.",
-          "summary": "Podagent to osobny pomocnik, którego agent uruchamia do jednej dużej części zadania, np. jeden poprawia ekran, a drugi zapis danych. Drobiazgi agent robi sam po kolei, a podagenci pracują taniej: na słabszym modelu (Sonnet) albo, gdy sami muszą coś rozstrzygnąć w kodzie, na mocniejszym (Opus) z niskim wysiłkiem; zapis Twoich danych i zabezpieczenia robi mocniejszy model z wysokim wysiłkiem. Plan ma punkt „które kroki równolegle”. Twoje „ok” na plan oznacza zgodę, żeby te kroki zrobili osobni podagenci.",
-          "benefit": "Większe zadania kończą się szybciej.",
-          "cost": "Więcej zużytych tokenów (z nich liczy się zużycie limitu Claude'a) naraz: każdy podagent zaczyna od zera.",
-          "centrala": {
-            "skills": [],
-            "rules": [
-              "jak ze mną pracować/moje ok na plan to wyraźna prośba o",
-              "jak ze mną pracować/zadanie z kilkoma niezależnymi problemami"
-            ]
-          }
-        },
-        {
-          "id": "tokens",
-          "title": "Oszczędne czytanie",
-          "layer": "rule",
-          "recommended": "always",
-          "recommendedReason": "Mniej czytania to dłuższe sesje bez utraty wątku.",
-          "summary": "Agent nie czyta całych plików, tylko szuka w nich i czyta potrzebne fragmenty. W trakcie pracy testuje jeden obszar, a całość przed commitem (zapisem zmiany w historii). Zrzuty ekranu robi tylko przy zmianach wyglądu.",
-          "benefit": "Dłuższe rozmowy i mniejsze zużycie tokenów (z nich liczy się limit Claude'a).",
-          "cost": "Brak.",
-          "centrala": {
-            "skills": [],
-            "rules": [
-              "jak ze mną pracować/tokeny"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "when-broken",
-      "title": "Gdy coś nie działa",
-      "intro": "Zgadywanie przy błędach to najszybszy sposób na zepsucie kolejnych rzeczy.",
-      "recommendedReason": "Naprawa metodą działa zawsze, bo zgadywanie przy błędach psuje kolejne rzeczy.",
-      "practices": [
-        {
-          "id": "debugging",
-          "title": "Naprawa metodą, nie zgadywaniem",
-          "layer": "skill",
-          "recommended": "always",
-          "recommendedReason": "Zgadywanie przy błędach często psuje kolejne rzeczy. Metoda trwa dłużej, ale usuwa przyczynę.",
-          "summary": "Agent najpierw doprowadza do tego, że błąd da się wywołać jedną komendą. Potem wypisuje kilka możliwych przyczyn (hipotez), sprawdza je po kolei i na koniec dodaje test, który pilnuje, żeby błąd nie wrócił.",
-          "benefit": "Błędy są naprawiane u źródła zamiast zaklejane.",
-          "cost": "Naprawa trudnego błędu trwa dłużej, za to rzadziej wraca.",
-          "centrala": {
-            "skills": [
-              "naprawa"
-            ],
-            "rules": []
-          }
-        }
-      ]
-    },
-    {
-      "id": "memory-order",
+      "id": "pamiec",
       "title": "Pamięć i porządek",
-      "intro": "Agent zaczyna każdą sesję (nową rozmowę) od zera. To, co ma pamiętać, musi być zapisane w plikach.",
-      "recommendedReason": "Agent zaczyna każdą sesję od zera, więc to, co ma pamiętać, musi być zapisane. Przeglądy i notatki uruchamiasz sam, kiedy chcesz.",
+      "summary": "Co przechodzi do następnej rozmowy.",
       "practices": [
         {
           "id": "fresh-docs",
@@ -1037,6 +1297,39 @@ window.CENTRALA_CATALOG = {
             "skills": [],
             "rules": [
               "jak ze mną pracować/moje zasady i skille"
+            ]
+          }
+        },
+        {
+          "id": "subagents",
+          "title": "Podagenci dla niezależnych części",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Niezależne części idą równolegle, a główna rozmowa zostaje krótka.",
+          "summary": "Podagent to osobny pomocnik, którego agent uruchamia do jednej dużej części zadania, np. jeden poprawia ekran, a drugi zapis danych. Drobiazgi agent robi sam po kolei, a podagenci pracują taniej: na słabszym modelu (Sonnet) albo, gdy sami muszą coś rozstrzygnąć w kodzie, na mocniejszym (Opus) z niskim wysiłkiem; zapis Twoich danych i zabezpieczenia robi mocniejszy model z wysokim wysiłkiem. Plan ma punkt „które kroki równolegle”. Twoje „ok” na plan oznacza zgodę, żeby te kroki zrobili osobni podagenci.",
+          "benefit": "Większe zadania kończą się szybciej.",
+          "cost": "Więcej zużytych tokenów (z nich liczy się zużycie limitu Claude'a) naraz: każdy podagent zaczyna od zera.",
+          "centrala": {
+            "skills": [],
+            "rules": [
+              "jak ze mną pracować/moje ok na plan to wyraźna prośba o",
+              "jak ze mną pracować/zadanie z kilkoma niezależnymi problemami"
+            ]
+          }
+        },
+        {
+          "id": "tokens",
+          "title": "Oszczędne czytanie",
+          "layer": "rule",
+          "recommended": "always",
+          "recommendedReason": "Mniej czytania to dłuższe sesje bez utraty wątku.",
+          "summary": "Agent nie czyta całych plików, tylko szuka w nich i czyta potrzebne fragmenty. W trakcie pracy testuje jeden obszar, a całość przed commitem (zapisem zmiany w historii). Zrzuty ekranu robi tylko przy zmianach wyglądu.",
+          "benefit": "Dłuższe rozmowy i mniejsze zużycie tokenów (z nich liczy się limit Claude'a).",
+          "cost": "Brak.",
+          "centrala": {
+            "skills": [],
+            "rules": [
+              "jak ze mną pracować/tokeny"
             ]
           }
         }

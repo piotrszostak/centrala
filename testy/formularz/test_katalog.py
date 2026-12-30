@@ -68,7 +68,7 @@ class TestKatalog(unittest.TestCase):
         warstwy = {w["id"] for w in self.k["layers"]}
         idy = []
         for g in self.k["practiceGroups"]:
-            for pole in ("id", "title", "intro", "recommendedReason"):
+            for pole in ("id", "title", "summary", "practices"):
                 self.assertTrue(g.get(pole), (g.get("id"), pole))
             for p in g["practices"]:
                 idy.append(p["id"])
@@ -82,13 +82,36 @@ class TestKatalog(unittest.TestCase):
                     self.assertTrue(p["centrala"]["skills"] or p["centrala"]["rules"], p["id"])
         self.assertEqual([i for i, n in Counter(idy).items() if n > 1], [])
 
-    def test_pytania_profilu(self):
-        idy = [q["id"] for q in self.k["profileQuestions"]]
-        self.assertEqual(len(idy), len(set(idy)))
-        for q in self.k["profileQuestions"]:
+    def test_ekrany(self):
+        ekrany = [*self.k["chapters"], self.k["rulesScreen"], self.k["summaryScreen"]]
+        for e in ekrany:
+            self.assertTrue(e.get("id") and e.get("title"), e)
+        idy = [e["id"] for e in ekrany] + [g["id"] for g in self.k["practiceGroups"]]
+        self.assertEqual([i for i, n in Counter(idy).items() if n > 1], [])
+        for pole in ("intro", "noteLabel"):
+            self.assertTrue(self.k["rulesScreen"].get(pole), pole)
+
+    def test_pytania_rozdzialow(self):
+        for r in self.k["chapters"]:
+            self.assertTrue(r.get("intro") and r.get("questions"), r["id"])
+        pytania = [q for r in self.k["chapters"] for q in r["questions"]]
+        self.assertEqual([i for i, n in Counter(q["id"] for q in pytania).items() if n > 1], [])
+        for q in pytania:
+            self.assertTrue(q.get("label"), q["id"])
             self.assertIn(q["type"], {"single", "multi", "text"})
-            if q["type"] != "text":
-                self.assertGreaterEqual(len(q["options"]), 2, q["id"])
+            if q["type"] == "text":
+                continue
+            self.assertGreaterEqual(len(q["options"]), 2, q["id"])
+            self.assertTrue(all(o.get("value") and o.get("label") for o in q["options"]), q["id"])
+            wartosci = [o["value"] for o in q["options"]]
+            self.assertEqual(len(wartosci), len(set(wartosci)), q["id"])
+            if q["type"] == "single":
+                self.assertLessEqual(sum(bool(o.get("recommended")) for o in q["options"]), 1, q["id"])
+
+    def test_format_jak_po_zapisie_z_edytora(self):
+        """Edytor zapisuje cały plik od nowa (skrypty/edytor/polecane.py): inny format dałby przy tym zbędne różnice."""
+        tekst = (CENTRALA / "formularz" / "katalog.js").read_text(encoding="utf-8")
+        self.assertTrue(tekst.endswith(f"window.CENTRALA_CATALOG = {json.dumps(self.k, indent=2, ensure_ascii=False)};\n"))
 
 
 if __name__ == "__main__":

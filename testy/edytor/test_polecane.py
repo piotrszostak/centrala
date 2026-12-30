@@ -22,6 +22,17 @@ def git(repo, *args):
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True).stdout
 
 
+def pytania(katalog):
+    return [q for r in katalog["chapters"] for q in r["questions"]]
+
+
+# Stały przykład pliku odpowiedzi sprzed rozdziałów (katalog 2026-12-20.1): część pytań już nie istnieje.
+STARE_ODPOWIEDZI = """{"catalogVersion": "2026-12-20.1", "source": "czat", "date": "2026-12-21",
+ "answers": {"experience": "none", "understanding": "result", "explanationStyle": "example", "checkIns": "often",
+             "commits": "ask", "expectations": "bez żargonu", "rulesLanguage": "en", "surface": ["desktop"]},
+ "practiceModes": {"grilling": "skip", "dawna-praktyka": "skip"}}"""
+
+
 class Polecane(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp()).resolve()
@@ -40,7 +51,8 @@ class Polecane(unittest.TestCase):
         self.katalog = PL.czytaj_katalog(self.centrala)[1]
         self.praktyka = self.katalog["practiceGroups"][0]["practices"][0]
         self.inny_tryb = next(m["id"] for m in self.katalog["modes"] if m["id"] != self.praktyka["recommended"])
-        self.pytanie = next(q for q in self.katalog["profileQuestions"] if q["type"] == "single")
+        self.pytanie = next(q for q in pytania(self.katalog) if q["type"] == "single"
+                            and any(o.get("recommended") for o in q["options"]))
         self.inna_opcja = next(o["value"] for o in self.pytanie["options"] if not o.get("recommended"))
 
     def projekt(self, nazwa, tryb=None, odpowiedz=None, tresc=None):
@@ -51,6 +63,9 @@ class Polecane(unittest.TestCase):
                 "answers": {self.pytanie["id"]: odpowiedz} if odpowiedz else {},
                 "practiceModes": {self.praktyka["id"]: tryb} if tryb else {}}
         (d / "odpowiedzi-startu.json").write_text(tresc if tresc is not None else json.dumps(dane), encoding="utf-8")
+
+    def opcje(self, id_):
+        return next(q for q in pytania(PL.czytaj_katalog(self.centrala)[1]) if q["id"] == id_)["options"]
 
     def miejsca(self):
         return M.znajdz(self.centrala, self.baza, self.tmp / "brak.lista")
@@ -87,12 +102,42 @@ class Polecane(unittest.TestCase):
         self.assertIn("polecane", git(self.centrala, "log", "-1", "--format=%s"))
         po = PL.czytaj_katalog(self.centrala)[1]
         self.assertEqual(po["practiceGroups"][0]["practices"][0]["recommended"], self.inny_tryb)
+        self.assertEqual(po["practiceGroups"][0]["practices"][0]["recommendedReason"], "Tak wybrała większość projektów (2 z 2).")
         po_tekst = (self.centrala / PL.KATALOG).read_text(encoding="utf-8")
         self.assertEqual(len(po_tekst.splitlines()), len(przed.splitlines()), "format pliku bez zmian poza wartością")
         PL.przyjmij(self.centrala, self.miejsca(), f"pytanie:{self.pytanie['id']}", self.inna_opcja)
-        opcje = next(q for q in PL.czytaj_katalog(self.centrala)[1]["profileQuestions"] if q["id"] == self.pytanie["id"])["options"]
+        opcje = self.opcje(self.pytanie["id"])
         self.assertEqual([o["value"] for o in opcje if o.get("recommended")], [self.inna_opcja])
+        self.assertEqual([o["recommendedReason"] for o in opcje if "recommendedReason" in o],
+                         ["Tak wybrała większość projektów (2 z 2)."], "dawny powód dotyczył innej opcji")
         self.assertEqual(PL.propozycje(self.centrala, self.miejsca()), [])
+
+    def test_pytanie_bez_polecanej_opcji_dostaje_ja_z_odpowiedzi(self):
+        self.pytanie = next(q for q in pytania(self.katalog) if q["type"] == "single"
+                            and not any(o.get("recommended") for o in q["options"]))
+        wartosc = self.pytanie["options"][0]["value"]
+        self.projekt("a", odpowiedz=wartosc)
+        self.projekt("b", odpowiedz=wartosc)
+        [p] = PL.propozycje(self.centrala, self.miejsca())
+        self.assertEqual((p["id"], p["obecne"], p["wartosc"]), (f"pytanie:{self.pytanie['id']}", "brak", wartosc))
+        PL.przyjmij(self.centrala, self.miejsca(), p["id"], wartosc)
+        self.assertEqual([o["value"] for o in self.opcje(self.pytanie["id"]) if o.get("recommended")], [wartosc])
+
+    def test_stare_odpowiedzi_licza_sie_dla_pytan_ktore_zostaly(self):
+        poczatek, katalog = PL.czytaj_katalog(self.centrala)
+        for q in pytania(katalog):  # polecane wpisane wprost: w prawdziwym katalogu może je zmienić edytor
+            if q["id"] in ("checkIns", "commits"):
+                PL._polec_opcje(q, {"checkIns": "product", "commits": "agent"}[q["id"]], "powód")
+        for g in katalog["practiceGroups"]:
+            for p in g["practices"]:
+                if p["id"] == "grilling":
+                    p["recommended"] = "always"
+        PL._zapisz_katalog(self.centrala, poczatek, katalog)
+        self.projekt("a", tresc=STARE_ODPOWIEDZI)
+        self.projekt("b", tresc=STARE_ODPOWIEDZI)
+        p = {x["id"]: (x["wartosc"], x["glosy"], x["z"]) for x in PL.propozycje(self.centrala, self.miejsca())}
+        self.assertEqual(p, {"praktyka:grilling": ("skip", 2, 2), "pytanie:checkIns": ("often", 2, 2),
+                             "pytanie:commits": ("ask", 2, 2)})
 
     def test_nieaktualna_propozycja_i_obce_zmiany_katalogu_to_odmowa(self):
         self.projekt("a", self.inny_tryb)

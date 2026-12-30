@@ -1,6 +1,6 @@
 # Start projektu: instrukcja dla Claude'a
 
-Użytkownik wkleił blok `=== WYBORY STARTU PROJEKTU`. Projekt założył `./zaloz-projekt`: pliki wzoru, których projekt nie miał, są dopisane, a istniejące zostały bez zmian (różnice: porównanie z `.centrala/wzor/`), a w `.centrala/` (poza gitem) leżą formularz, ten plik i pełny wzór do porównania. Dopasowujesz projekt do wyborów: zostawiasz wybrane, resztę wyłączasz tak, żeby dało się ją włączyć w edytorze.
+Użytkownik wkleił blok `=== WYBORY STARTU PROJEKTU` z wywiadu w przeglądarce (pytania, opcje i zasady: `.centrala/formularz/katalog.js`). Projekt założył `./zaloz-projekt`: pliki wzoru, których projekt nie miał, są dopisane, a istniejące zostały bez zmian (różnice: porównanie z `.centrala/wzor/`), a w `.centrala/` (poza gitem) leżą formularz, ten plik i pełny wzór do porównania. Dopasowujesz projekt do wyborów: zostawiasz wybrane, resztę wyłączasz tak, żeby dało się ją włączyć w edytorze.
 
 ## Zasady prowadzenia
 
@@ -14,12 +14,14 @@ Użytkownik wkleił blok `=== WYBORY STARTU PROJEKTU`. Projekt założył `./zal
 
 Blok ma `Ścieżka formularza: bez formularza`: wyborów w nim nie ma, zbierasz je na czacie, zanim przejdziesz do „2. Wybory”. Rozpoznanie (1) robisz najpierw, żeby pytać tylko o to, czego nie wiesz.
 
-- Pytania i opcje bierzesz z `.centrala/formularz/katalog.js`: `profileQuestions` (pomijasz `level: "advanced"`, tam przyjmujesz polecane), potem po jednym pytaniu na sekcję `practiceGroups`: „polecane” (pokaż w jednym zdaniu, co to daje), „dostosuj” (wtedy pytania o praktyki tej sekcji, tryby z `modes`) albo „pomiń sekcję”.
+- Pytania i opcje bierzesz z `.centrala/formularz/katalog.js` (`chapters`), rozdział po rozdziale, wszystkie. Pytanie bez sensu przy danych odpowiedziach pomijasz i mówisz to jednym zdaniem (np. motyw przy skrypcie w terminalu). Pytania tekstowe zadajesz zwykłą wiadomością.
+- Na koniec jedno pytanie o zasady (wszystkie praktyki z `practiceGroups` w tym samym pliku): „polecane” (pokaż w jednym zdaniu, co to daje) albo „zmień” (wtedy grupami, tryby z `modes`).
 - Kartą decyzji, najwyżej trzy pytania naraz, polecana opcja pierwsza. Termin techniczny objaśniasz przy pierwszym użyciu prostym zdaniem z przykładem.
 - Do poznania odpowiedzi rozmawiasz prosto, po polsku, jedna decyzja na wiadomość.
 - Odpowiedzi zapisujesz w `.claude/odpowiedzi-startu.json` (commit razem ze startem; nie usuwasz z `.centrala/`), z niego edytor centrali proponuje nowe polecane ustawienia:
-  `{"catalogVersion": "<version z katalogu>", "source": "czat", "date": "RRRR-MM-DD", "answers": {"<id pytania>": "<value>" albo ["<value>", …]}, "practiceModes": {"<id praktyki>": "always" | "propose" | "skip"}}` – wszystkie praktyki, także przyjęte jako polecane; pytania pominięte i bez odpowiedzi nie trafiają do `answers`.
-- Dalej postępujesz tak, jakby te odpowiedzi były w bloku (ścieżka jak `szybka`).
+  `{"catalogVersion": "<version z katalogu>", "source": "czat", "date": "RRRR-MM-DD", "answers": {"<id pytania>": "<value>" albo ["<value>", …]}, "notes": {"<id pytania>": "<tekst>"}, "practiceModes": {"<id praktyki>": "always" | "propose" | "skip"}}` – wszystkie praktyki, także przyjęte jako polecane; w `answers` są też odpowiedzi tekstowe, ale bez pytań pominiętych i bez odpowiedzi; dopiski użytkownika do pytań wyboru idą osobno, do `notes`.
+- Część zasad wynika z odpowiedzi (np. „Zwyczajnie, bez wybierania” pomija szkic): reguły są w `.centrala/formularz/prompt.js`, w funkcji `zOdpowiedzi`, a to, co przyjmujesz bez pytania, w `zalozenia`. Stosujesz jedno i drugie, ale do `practiceModes` wpisujesz tryb wybrany przez użytkownika albo polecany, nie ten z reguł: edytor liczy go jako głos za zmianą polecanych.
+- Dalej postępujesz tak, jakby te odpowiedzi były w bloku.
 
 ## 1. Rozpoznanie (tylko odczyt)
 
@@ -32,15 +34,26 @@ Identyfikatory w nawiasach to pola `id` w `.centrala/formularz/katalog.js`; tam 
 1. Streść w kilku zdaniach: co działa zawsze, co proponujesz, co pominięte.
 2. Wyłap sprzeczności (np. bramka przed commitem bez testów, pominięte małe kroki przy commitach po każdym kroku) i rozstrzygnij każdą kartą.
 
-- `expectations` i uwagi do sekcji to zasady użytkownika: wygrywają z katalogiem. Każdą zamieniasz w zasadę, skill albo automat i pokazujesz w planie jego słowami.
+- `expectations`, „Dopowiedziane” i uwagi do zasad to słowa użytkownika: wygrywają z wybraną opcją i z katalogiem. Każde zamieniasz w zasadę, decyzję, skill albo automat i pokazujesz w planie jego słowami.
 - `checkIns` ma pierwszeństwo przed `decision-cards`, `plain-plan` i `grilling`. Przy `irreversible` plan i wypytanie działają na prośbę, karty dotyczą rzeczy nieodwracalnych, płatnych i nowych bibliotek, resztę rozstrzygasz sam i wymieniasz jako założenia.
-- Ścieżka `szybka`: użytkownik mógł nie widzieć pojedynczych praktyk, więc w planie nazywasz każdą kilkoma słowami.
-- Pytanie dodatkowe z odpowiedzią „pominięte”: przyjmujesz zachowanie domyślne i nie dopytujesz. Zwykłe pytanie z „brak odpowiedzi”: ustalasz w rozpoznaniu albo pytasz, gdy wpływa na plan.
+- Tryb praktyki z dopiskiem „(z odpowiedzi: …)” wynika z odpowiedzi na pytanie, nie z osobnego wyboru: nie pytasz o niego. Użytkownik mógł nie czytać opisów praktyk, więc w planie nazywasz każdą kilkoma słowami.
+- „(nie dotyczy: …)” to nie brak: nie dopytujesz. „(brak odpowiedzi)”: ustalasz w rozpoznaniu albo pytasz, gdy wpływa na plan; te pytania zbierasz razem, najwyżej trzy na karcie.
+- „Przyjęte bez pytania” stosujesz i wymieniasz w planie jednym zdaniem, bo użytkownik mógł tego nie widzieć (skrót „Kopiuj polecane bez pytań”).
 
 ## 3. Aplikacja
 
-Z `/nowy-projekt` (`.claude/skills/nowy-projekt/SKILL.md`, a gdy go brak: `.centrala/wzor/.claude/skills/nowy-projekt/`) wykonujesz rozpoznanie (1), aplikację (3), kontener (4) i plan reszty (5). Wypytanie o preferencje (2) pomijasz: odpowiedzi są w bloku. Jego zasady dopasowania obowiązują (zmieniasz tylko linie, których dotyczy wybór).
+Z `/nowy-projekt` (`.claude/skills/nowy-projekt/SKILL.md`, a gdy go brak: `.centrala/wzor/.claude/skills/nowy-projekt/`) wykonujesz rozpoznanie (1), aplikację (3), kontener (4) i plan reszty (5). Wypytanie o preferencje (2) i pytanie, co ma powstać (3), pomijasz: odpowiedzi są w bloku. Jego zasady dopasowania obowiązują (zmieniasz tylko linie, których dotyczy wybór).
 
+- Część „Aplikacja” z bloku to podjęte decyzje. Nie pytasz o nie drugi raz, także przez `/wypytaj`; pytasz tylko o to, czego z nich nie wiadomo, a co zmienia pierwszą wersję (np. co dokładnie widać na pierwszym ekranie). Gdy odpowiedź kłóci się z kodem, który już jest w folderze, pokazujesz jedno i drugie kartą.
+  - `idea`, `firstVersion`: opis w „Ten projekt” i `docs/plan.md` (etap „teraz” = pierwsza wersja, małe kroki; „później” = to, co odłożone).
+  - `audience`, `platform`, `offline`, `storage`, `sync`, `theme`, `uiLanguage`: zasady tej aplikacji w „Ten projekt”, po jednej krótkiej linii, i jeden wpis w `docs/decyzje.md`.
+  - `materials`: linki i ścieżki z dopisku sprawdzasz w rozpoznaniu; pliku spoza projektu nie czytasz, prosisz o skopiowanie. `base`: licencja i to, co wolno, zanim cokolwiek skopiujesz.
+  - `sensitive: yes`: dane do prób tylko zmyślone, folder na prawdziwe w `.gitignore` od pierwszego commita.
+  - `phone`: `android-usb` – próby przez `/na-telefonie`; `android` i `iphone` – krótka lista do sprawdzenia ręcznie; przeglądarkę z dopisku zapisujesz w „Ten projekt”.
+  - `look`: `sketch` – pierwszy ekran zaczynasz od `/szkic`; `mockups` – makiety wszystkich ekranów przed kodem; `given` – wzór z dopisku wygrywa z Twoimi pomysłami; `simple` – bez wariantów.
+  - `tech`: `cards` – karta z 2–3 możliwościami, dopasowanymi do `platform` i `offline`; `claude` – wybór z powodem w planie; `own` – technologia z dopisku.
+  - `tools`: przyjmujesz jako odpowiedź na kartę kontenera z `/nowy-projekt` (4); wracasz do tego tylko, gdy wybór jest niewykonalny.
+  - `publish`: `public` – od pierwszego commita nic prywatnego w plikach, `LICENSE` MIT, krótkie README po angielsku, gdy jest co pokazać; `private` – praktyka `remote-backup`; `local` – bez GitHuba. Konto, repozytorium i wysyłka należą do użytkownika.
 - Projekt miał kod albo własne `CLAUDE.md`: istniejących plików nie nadpisujesz, dopisujesz. Dla każdej pary plik wzoru – plik projektu (porównanie z `.centrala/wzor/`) opisujesz różnicę słowami i scalasz po zgodzie; sprzeczności zestawiasz obok siebie, każdą kartą.
   - `hadCentrala`: projekt ze starszej wersji centrali. Zaczynasz od listy różnic z `.centrala/wzor/` jak przy aktualizacji, a własne zmiany projektu (np. zasady, `na-telefonie`) traktujesz jako jego wybór, nie błąd.
   - `CLAUDE.md`: brakujące linie i sekcje wzoru (zwłaszcza `@HANDOVER.md`, „Granice pracy”, plan i commity). Opis aplikacji umieszczasz pod `## Ten projekt` (zasady wzoru się do niego odwołują), treść zostaje. Ten sam nagłówek `#` z innymi liniami: linie wzoru obok linii projektu, kartą.
@@ -54,7 +67,7 @@ Z `/nowy-projekt` (`.claude/skills/nowy-projekt/SKILL.md`, a gdy go brak: `.cent
 
 ## 4. Plan i pisanie
 
-Jeden plan do akceptacji: streszczenie według celu (rozmowa, ochrona pracy, sprawdzanie kodu, aplikacja), potem lista zmian. Osobie bez doświadczenia albo nastawionej na wynik (`experience: none` albo `understanding: result`) pokazujesz samo streszczenie, listę na życzenie. Zmiana spoza planu wymaga nowej zgody.
+Jeden plan do akceptacji: streszczenie według celu (rozmowa, ochrona pracy, sprawdzanie kodu, aplikacja), potem lista zmian. Przy `talk: result` pokazujesz samo streszczenie, listę na życzenie. Plan kończy się pierwszym krokiem aplikacji: co użytkownik zobaczy po nim na ekranie. Zmiana spoza planu wymaga nowej zgody.
 
 | Tryb | Skill | Zasada |
 | --- | --- | --- |
@@ -62,7 +75,7 @@ Jeden plan do akceptacji: streszczenie według celu (rozmowa, ochrona pracy, spr
 | Proponuj | skill projektu: zostaje z `disable-model-invocation: true`; skill z `~/.claude/skills/`: `"<nazwa>": "user-invocable-only"` w `skillOverrides` w `.claude/settings.json`. W obu przypadkach zasada „Zaproponuj w porę” mówi, kiedy go zaproponować | jedna linia: kiedy ją zaproponować (najlepiej pozycja w „Zaproponuj w porę”) |
 | Pomiń | skill projektu: `.claude/skille-wylaczone/<nazwa>/` (cały folder); skill z `~/.claude/skills/`: `"<nazwa>": "off"` w `skillOverrides` | `.claude/zasady-wylaczone.md` |
 
-- Przeredagowanie według profilu: język (`rulesLanguage`), commity (`commits`: linia w `CLAUDE.md`; skille w `~/.claude/skills/` są wspólne dla projektów, więc ich nie przerabiasz), tłumaczenie, kiedy pytać. Początek punktu do dwukropka zostaje, bo po nim edytor rozpoznaje zasadę. Nazwy skilli zostają.
+- Przeredagowanie według odpowiedzi: rozmowa (`talk`), commity (`commits`: linia w `CLAUDE.md`; skille w `~/.claude/skills/` są wspólne dla projektów, więc ich nie przerabiasz), tłumaczenie, kiedy pytać. Początek punktu do dwukropka zostaje, bo po nim edytor rozpoznaje zasadę. Nazwy skilli zostają.
 - Wyłączona zasada trafia do `.claude/zasady-wylaczone.md` słowo w słowo jak we wzorze, jako punkt `- ` pod tym samym nagłówkiem `#` co w `CLAUDE.md`; tak czyta ją edytor.
 - Odwołania do wyłączonych skilli i zasad w pozostałych plikach usuwasz albo zmieniasz na warunkowe.
 - `skillOverrides` dla skilli z `~/.claude/skills/` zbierasz w jedną propozycję ustawień projektu (`.claude/do-projektu/`, „Wgraj do projektu” w edytorze – jak każdą zmianę ustawień), z przypomnieniem o restarcie; po restarcie lista `/` ich nie pokazuje (`off`) albo pokazuje tylko użytkownikowi (`user-invocable-only`).
@@ -73,6 +86,6 @@ Jeden plan do akceptacji: streszczenie według celu (rozmowa, ochrona pracy, spr
 ## 5. Sprawdzenie i koniec
 
 1. Sprawdź każdy mechanizm (bramka: jeden commit zatrzymany sposobem z `/nowy-projekt`, krok 6, jeden przepuszczony; testy i formatowanie, jeśli są) i powiedz, czego nie dało się sprawdzić.
-2. `.claude/MOJA-KONFIGURACJA.md`: co doszło, co wyłączone i jak to włączyć (edytor), termin przeglądu, jeśli wybrany. Wpis w `docs/decyzje.md`: wybory z formularza i odrzucone.
+2. `.claude/MOJA-KONFIGURACJA.md`: co doszło, co wyłączone i jak to włączyć (edytor), termin przeglądu, jeśli wybrany. Wpis w `docs/decyzje.md`: wybory z wywiadu (rozdziałami) i odrzucone.
 3. Commit przez bramkę według `commits`: konkretne pliki (`git add <pliki>`), nigdy `git add -A`. Niezacommitowany kod użytkownika sprzed startu: karta, czy go dołączyć. Przy `none` podajesz listę plików do commita.
 4. Usuń `.centrala/` i powiedz to. Przy `izolacja` zaproponuj restart Claude Code i `/sprawdz-izolacje`; przy `kontener` przypomnij, że kolejne rozmowy zaczyna się komendą `./claude-w-kontenerze` w folderze projektu.

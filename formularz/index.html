@@ -7,128 +7,33 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Przejdź do treści</a>
+    <a class="skip-link" href="#tresc" id="do-tresci">Przejdź do treści</a>
 
-    <div class="layout">
-      <nav class="step-nav" aria-label="Kroki formularza">
-        <p class="step-nav__title">Start projektu</p>
-        <ol class="step-nav__list" id="step-links"></ol>
-        <p class="step-nav__counts" id="nav-counts"></p>
-      </nav>
+    <noscript><p class="blad">Ten formularz wymaga włączonego JavaScriptu w przeglądarce.</p></noscript>
+    <p class="blad" id="blad" hidden>
+      Nie udało się wczytać formularza (plik katalog.js, prompt.js albo ekrany.js). Sprawdź, czy folder formularza jest kompletny.
+    </p>
 
-      <main id="main">
-        <noscript>
-          <p class="notice notice--error">Ten formularz wymaga włączonego JavaScriptu w przeglądarce.</p>
-        </noscript>
-        <p class="notice notice--error" id="load-error" hidden>
-          Nie udało się wczytać katalogu (plik katalog.js albo prompt.js). Sprawdź, czy folder formularza jest kompletny.
-        </p>
+    <div id="strona" class="strona"></div>
 
-        <section class="project card" id="project" aria-label="Projekt"></section>
+    <dialog class="okno" id="okno-projektu" aria-labelledby="okno-projektu-tytul">
+      <h2 id="okno-projektu-tytul">O projekcie</h2>
+      <div id="okno-projektu-tresc"></div>
+      <form method="dialog" class="przyciski"><button class="przycisk">Zamknij</button></form>
+    </dialog>
 
-        <p class="step-progress" id="step-progress"></p>
-
-        <form id="centrala-form" novalidate>
-          <section class="view" data-view="start">
-            <h1 tabindex="-1">Jak agent ma pracować w tym projekcie</h1>
-            <p class="lead">
-              Polecane ustawienia są już wybrane. Wystarczy skopiować prompt i wkleić go w Claude Code.
-            </p>
-            <ol class="steps">
-              <li>Kliknij „Kopiuj prompt”.</li>
-              <li id="start-open">Otwórz Claude Code w folderze projektu.</li>
-              <li>Wklej prompt jako pierwszą wiadomość. Claude pokaże plan i zmieni pliki dopiero po Twojej zgodzie.</li>
-            </ol>
-            <div class="actions">
-              <button type="button" class="button button--primary" id="copy-button-start">Kopiuj prompt</button>
-              <a class="button" href="#about-you">Dostosuj</a>
-              <button type="button" class="button button--quiet" id="copy-chat-button">Bez formularza</button>
-            </div>
-            <p class="hint">
-              „Dostosuj” prowadzi przez pytania o Ciebie i praktyki: jak Claude ma z Tobą rozmawiać i czego pilnować.
-              Polecane są tam już zaznaczone, więc zmieniasz tylko to, co chcesz.
-            </p>
-            <p class="hint">
-              „Bez formularza” kopiuje krótki prompt: Claude zada Ci te pytania na czacie. Twoje odpowiedzi zapisze
-              w projekcie, a edytor centrali zaproponuje z nich nowe polecane ustawienia, więc następny projekt pyta mniej.
-            </p>
-            <p class="notice">
-              Strona działa z dysku i nic nie wysyła w sieć. Odpowiedzi zapisują się tylko w tej przeglądarce,
-              więc możesz przerwać i wrócić.
-            </p>
-          </section>
-
-          <section class="view" data-view="about-you" hidden>
-            <h1 tabindex="-1">O Tobie</h1>
-            <p class="view__intro">
-              Od tego zależy, jak agent będzie z Tobą rozmawiał. Każde pytanie możesz pominąć, wtedy Claude
-              dopyta w rozmowie o to, co niezbędne.
-            </p>
-            <div id="profile-questions"></div>
-          </section>
-
-          <section class="view" data-view="practices" hidden>
-            <h1 tabindex="-1">Praktyki</h1>
-            <p class="view__intro">
-              Sekcje z polecanymi ustawieniami. Możesz przyjąć je tak, jak są, i iść dalej. „Dostosuj” otwiera
-              karty jednej sekcji, a „Pomiń sekcję” wyłącza ją w całości. Pod każdą polecaną sekcją przeczytasz,
-              dlaczego jest polecana.
-            </p>
-            <p class="hint">Liczby na kartach sekcji mówią, ile praktyk dostanie który wybór:</p>
-            <dl class="definition-list" id="mode-list"></dl>
-            <div class="card-list" id="practice-group-rows"></div>
-
-            <h2 class="section-title">Bez wyboru</h2>
-            <div class="card-list">
-              <article class="card card--fixed" id="always-box"></article>
-              <article class="card card--fixed" id="isolation-box"></article>
-            </div>
-
-            <p class="notice">
-              Zasad o samej aplikacji tutaj nie ma. Claude zaproponuje je w rozmowie, gdy obejrzy Twój projekt.
-            </p>
-            <details class="disclosure">
-              <summary>Co znaczą etykiety Automat, Zasada i Skill na kartach</summary>
-              <p>To trzy sposoby, w jakie agent trzyma się ustaleń, od najpewniejszego:</p>
-              <dl class="definition-list" id="layer-list"></dl>
-            </details>
-          </section>
-
-          <div id="practice-group-views"></div>
-
-          <section class="view" data-view="summary" hidden>
-            <h1 tabindex="-1">Podsumowanie</h1>
-            <p id="summary-level"></p>
-            <p id="summary-counts"></p>
-            <div id="summary-missing"></div>
-
-            <ol class="steps">
-              <li>Kliknij „Kopiuj prompt”.</li>
-              <li id="summary-open">Otwórz Claude Code w folderze projektu.</li>
-              <li>Wklej prompt jako pierwszą wiadomość w nowej rozmowie.</li>
-            </ol>
-
-            <label class="field-label" for="export-text">Prompt do wklejenia</label>
-            <textarea id="export-text" class="export-text" readonly rows="16"></textarea>
-
-            <div class="actions">
-              <button type="button" class="button button--primary" id="copy-button">Kopiuj prompt</button>
-              <button type="button" class="button button--quiet" id="reset-button">Zacznij od nowa</button>
-            </div>
-          </section>
-
-          <div class="step-actions">
-            <a class="button" id="previous-step" href="#start">Wstecz</a>
-            <a class="button button--primary" id="next-step" href="#about-you">Dalej</a>
-          </div>
-          <p class="action-status" id="action-status" role="status"></p>
-        </form>
-      </main>
-    </div>
+    <dialog class="okno" id="okno-od-nowa" aria-labelledby="okno-od-nowa-tytul">
+      <h2 id="okno-od-nowa-tytul">Wyczyścić wszystkie odpowiedzi?</h2>
+      <form method="dialog" class="przyciski">
+        <button class="przycisk" value="wyczysc">Wyczyść</button>
+        <button class="przycisk" value="zostaw" autofocus>Zostaw</button>
+      </form>
+    </dialog>
 
     <script src="katalog.js"></script>
     <script src="projekt.js"></script>
     <script src="prompt.js"></script>
+    <script src="ekrany.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

@@ -57,7 +57,7 @@ Kroki 1–3 i 5 robisz w terminalu: komendę kopiujesz przyciskiem w prawym gór
    ~/sandbox/centrala/zaloz-projekt moj-projekt
    ```
    Skrypt zada cztery pytania i poleci [poziom](#poziomy-wpływu-claudea-na-komputer). Wpisz numer.
-4. Skrypt otworzy w przeglądarce formularz startu. Polecane ustawienia są już wybrane: kliknij „Kopiuj prompt” („Dostosuj” prowadzi przez pytania, „Bez formularza” przenosi je na czat).
+4. Skrypt otworzy w przeglądarce formularz startu: 20 krótkich pytań o aplikację i współpracę, z zaznaczonymi polecanymi odpowiedziami. Kliknij „Zacznij”, a na ostatnim ekranie „Kopiuj prompt”. Szybciej: „Kopiuj polecane bez pytań” (Claude dopyta o brakujące) albo „Wolę odpowiadać na czacie”.
 5. Otwórz folder projektu w Claude Code (w terminalu `cd ~/sandbox/moj-projekt` i `claude`; przy kontenerze `./claude-w-kontenerze`), potwierdź zaufanie do folderu i wklej prompt. Claude pokaże plan, a po Twoim „ok” ustawi projekt.
 6. Przy izolacji: uruchom Claude Code w projekcie od nowa i wpisz `/sprawdz-izolacje` – zobaczysz, że blokady działają.
 

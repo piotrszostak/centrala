@@ -20,7 +20,7 @@ Projekty (ze stanem) i widoki Skille, Zasady, Uprawnienia, Poziomy (na telefonie
 - Kolumna ogólnych zmienia źródło w centrali (`skrypty/globalne/`) i od razu wgrywa zmianę do `~/.claude` (poprzednia wersja do `~/.claude/skille-poprzednie/`). Gdy `~/.claude` różni się od centrali, komórka ma „zmienione w ~/.claude” z akcjami „Przejmij do centrali” i „Przywróć z centrali”.
 - Ustawienia ogólne (`~/.claude/settings.json`) edytor zmienia wprost w `~/.claude`, z kopią pliku obok.
 - Pod każdą komórką skilla jest data ostatniej zmiany; najnowsza wersja w wierszu ma znacznik „najnowsza”.
-- Gdy projekty założone „Bez formularza” w większości (co najmniej dwa) wybrały coś innego niż polecane w formularzu, pasek nad tabelą proponuje zmianę polecanych („Przyjmij” albo „Odrzuć”).
+- Gdy projekty założone przez „Wolę odpowiadać na czacie” w większości (co najmniej dwa) wybrały coś innego niż polecane w formularzu, pasek nad tabelą proponuje zmianę polecanych („Przyjmij” albo „Odrzuć”).
 
 ## Plakietki nad kolumną projektu
 

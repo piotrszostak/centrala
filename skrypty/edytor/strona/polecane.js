@@ -1,4 +1,4 @@
-// Polecane w formularzu startu z odpowiedzi projektów (.claude/odpowiedzi-startu.json, start „Bez formularza”):
+// Polecane w formularzu startu z odpowiedzi projektów (.claude/odpowiedzi-startu.json, start na czacie):
 // pasek nad tabelą z propozycjami; przyjęcie zmienia formularz/katalog.js, odrzucenie zapisuje
 // formularz/polecane-odrzucone.json (w obu przypadkach commit w centrali).
 'use strict';
