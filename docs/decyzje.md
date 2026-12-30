@@ -1376,7 +1376,7 @@ Użytkownikowi przeszkadzały: wybudzanie sesji nadrzędnych i powiadomienia, ok
 
 ## 2026-12-30 – Nowy wywiad startu projektu wdrożony
 
-Układ 1 „Rozdziały” zastąpił stary formularz w `formularz/`. Treść i napisy jak w makietach; makiety są w Koszu.
+Układ 1 „Rozdziały” zastąpił stary formularz w `formularz/`. Treść i napisy jak w makietach; makiety są w Koszu. **Użytkownik zaakceptował wygląd (2026-12-30).**
 - (założenie) Pytania i praktyki są w jednym `katalog.js` (`chapters`, sześć grup w `practiceGroups`), bo edytor zmienia tam polecane. Identyfikatory `checkIns`, `commits`, `expectations` i wszystkich praktyk bez zmian, więc stare odpowiedzi projektów na nie dalej się liczą.
 - (założenie) Odpowiedzi zapisują się w przeglądarce osobno dla każdego projektu (klucz ze ścieżką folderu). Powód: w Chromium pliki z dysku mają wspólną pamięć, więc opis jednej aplikacji pojawiłby się w następnym projekcie.
 - (założenie) Zapis z innej wersji katalogu nie przepada: zostaje z niego to, co nadal istnieje. Zapisy starego formularza nie są czytane ani kasowane, bo dotyczą innych pytań, a niedokończony projekt ma własną kopię starego formularza.
