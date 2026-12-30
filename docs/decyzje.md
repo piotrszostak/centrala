@@ -1302,3 +1302,4 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Wybór użytkownika:** główny agent (rozmowa, plan, sprawdzanie) i research pracują na Opusie 5.6 z wysokim wysiłkiem zamiast średniego i zamiast Sonneta. Zmienia wpis „Opus planuje i sprawdza” z tego samego dnia; reszta listy wykonawców bez zmian.
 - **Założenia:** research to informacje spoza projektu (biblioteki, dokumentacja, strony) i robi go podagent, a wnioski wyciąga główny agent; długie szukanie w plikach projektu zostaje na Sonnecie. Wysoki wysiłek trwa całą sesję, bo w trakcie rozmowy się go nie zmienia.
 - Wzór bez zmian: mówi tylko o podagentach wykonujących kroki.
+- **Rozesłane** (zgoda użytkownika na karcie): `~/.claude` wgrane; projektów ta zmiana nie dotyczy.
