@@ -1333,3 +1333,11 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Wysiłek głównego agenta:** wszystkie 5 sesji launchera szło na średnim zamiast wysokim i żadna tego nie sprawdziła; 15 sesji wycisku ruszyło na wysokim. `/code-review low` obniża wysiłek całej sesji do niskiego aż do końca tury, więc poprawki po przeglądzie, dokumentacja i commit też szły na niskim (11 sesji).
 - **Jakość:** commity po podagentach nie były cofane. Większą poprawkę głównego agenta miało jedno zlecenie na 13 (miejsca na ludziku, zbyt szeroka reguła), małe poprawki kilka.
 - **Zużycie:** podagenci to około 12% odczytu z pamięci podręcznej, 33% zapisu do niej i 32% wygenerowanych tokenów. Jeden dzień to za mało, żeby ocenić, czy wychodzi taniej.
+
+## 2026-12-30 – Poprawki przydziału po pierwszym dniu
+
+Odpowiedzi użytkownika na trzy punkty z oceny; jeszcze niezbudowane.
+- **Drobne wnioski z `/post-mortem`:** kandydata, który jest dopisaniem gotowej linii, robi główny agent; podagent tylko do większych. Usuwa sprzeczność skilla z punktem 3 listy wykonawców.
+- **Wysiłek sesji:** każda sesja sama decyduje na początku, czy potrzebuje wysokiego wysiłku, czy wystarczy średni. Zastępuje „każda sesja na wysokim” z tego samego dnia. Odrzucone: podnoszenie każdej sesji do wysokiego.
+- **Założenie (kryterium):** wysoki, gdy sesja ma planować kilka kroków, szukać nieznanej przyczyny błędu, wybierać wygląd albo dotyka zapisu danych, zabezpieczeń, izolacji i zasad; średni, gdy krok jest już opisany albo zadanie małe. Przy wątpliwości wysoki. Wybór pada raz, na starcie, i sesja podaje go jednym zdaniem; karta następnej sesji podaje wysiłek według tego samego kryterium.
+- **Przegląd kodu:** `/code-review low` uruchamia podagent (Opus, niski), żeby nie obniżać wysiłku sesji głównej. Najpierw próba, czy podagent ma ten skill; poprawki robi główny agent.
