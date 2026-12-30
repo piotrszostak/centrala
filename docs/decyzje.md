@@ -1371,5 +1371,5 @@ Użytkownikowi przeszkadzały: wybudzanie sesji nadrzędnych i powiadomienia, ok
 - (założenie) Trzy pytania o osobę są jednym („Jak ma rozmawiać o kodzie?”). Znikają: gdzie uruchamiasz Claude Code (nieużywane) i język zasad (pokazany w „Przyjęte bez pytania”).
 - (założenie) Pytanie bez sensu przy danych odpowiedziach zostaje na ekranie z powodem (w układzie 2 jako linia „Pominięte: …”), a to, co Claude przyjmie sam, stoi na ostatnim ekranie.
 - (założenie) 42 praktyki zostają, w sześciu grupach zamiast dziewięciu; część trybów wynika z odpowiedzi (np. telefon na kablu → sprawdzanie na telefonie zawsze), żeby nie pytać dwa razy. Uwagi do sekcji to jedno pole.
-- Trzy układy do wyboru: rozdziały (polecany), jedno pytanie na ekranie, karta projektu. Makiety: `formularz/_prototyp/wywiad/` (poza gitem); projekt próbny zakłada `formularz/_prototyp/wywiad/zaloz-probe ~/sandbox/proba-<nazwa>`.
+- **Wybór użytkownika (2026-12-30): układ 1 „Rozdziały”.** Odrzucone: jedno pytanie na ekranie, karta projektu. Makiety: `formularz/_prototyp/wywiad/` (poza gitem); projekt próbny zakłada `formularz/_prototyp/wywiad/zaloz-probe ~/sandbox/proba-<nazwa>`.
 - Do zrobienia po wyborze: wdrożenie do `formularz/` z testami, zgodność identyfikatorów pytań z edytorem (`skrypty/edytor/polecane.py`) i starymi zapisami w przeglądarce.
