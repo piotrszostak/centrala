@@ -1363,3 +1363,13 @@ Użytkownikowi przeszkadzały: wybudzanie sesji nadrzędnych i powiadomienia, ok
 - **Usunięte `model: opusplan`** z `~/.claude/settings.json` (było od 2026-12-15): w aplikacji nic nie zmieniało, a w terminalu przełączało wykonanie na Sonneta, wbrew zasadzie o Opusie w każdej sesji. `claude` w terminalu rusza teraz na domyślnym modelu konta.
 - **Bez zmian:** podagenci w jednej rozmowie (43 wybudzenia, 3 puste), rzadko używane skille, długość zasad.
 - **Rozesłane** (zgoda użytkownika): `~/.claude` wgrane z `836a506`, razem z trzema skillami z `089d095`. Projektów nie dotyczy.
+
+## 2026-12-30 – Nowy wywiad startu projektu: propozycja i makiety
+
+- Prośba użytkownika: nowy wygląd strony startu („czytelność, przejrzystość, nie za dużo naraz”), odświeżone pytania, żadnych ukrytych, wywiad spójny i kompletny, bez wypytywania – agent proponuje, użytkownik sprawdza na projekcie próbnym. Obecny formularz zostaje bez zmian do wyboru układu.
+- (założenie) 20 pytań w 6 rozdziałach (Pomysł, Gdzie działa, Dane, Wygląd, Technika i publikacja, Współpraca), potem Zasady i „Sprawdź i skopiuj”. Większość dotyczy samej aplikacji, bo w dziewięciu projektach te same rzeczy trzeba było ustalać zaraz po starcie albo przerabiać później. Dowody i spis funkcji: `docs/design/DESIGN-BRIEF.md`.
+- (założenie) Trzy pytania o osobę są jednym („Jak ma rozmawiać o kodzie?”). Znikają: gdzie uruchamiasz Claude Code (nieużywane) i język zasad (pokazany w „Przyjęte bez pytania”).
+- (założenie) Pytanie bez sensu przy danych odpowiedziach zostaje na ekranie z powodem (w układzie 2 jako linia „Pominięte: …”), a to, co Claude przyjmie sam, stoi na ostatnim ekranie.
+- (założenie) 42 praktyki zostają, w sześciu grupach zamiast dziewięciu; część trybów wynika z odpowiedzi (np. telefon na kablu → sprawdzanie na telefonie zawsze), żeby nie pytać dwa razy. Uwagi do sekcji to jedno pole.
+- Trzy układy do wyboru: rozdziały (polecany), jedno pytanie na ekranie, karta projektu. Makiety: `formularz/_prototyp/wywiad/` (poza gitem); projekt próbny zakłada `formularz/_prototyp/wywiad/zaloz-probe ~/sandbox/proba-<nazwa>`.
+- Do zrobienia po wyborze: wdrożenie do `formularz/` z testami, zgodność identyfikatorów pytań z edytorem (`skrypty/edytor/polecane.py`) i starymi zapisami w przeglądarce.
