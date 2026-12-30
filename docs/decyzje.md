@@ -1303,3 +1303,13 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Założenia:** research to informacje spoza projektu (biblioteki, dokumentacja, strony) i robi go podagent, a wnioski wyciąga główny agent; długie szukanie w plikach projektu zostaje na Sonnecie. Wysoki wysiłek trwa całą sesję, bo w trakcie rozmowy się go nie zmienia.
 - Wzór bez zmian: mówi tylko o podagentach wykonujących kroki.
 - **Rozesłane** (zgoda użytkownika na karcie): `~/.claude` wgrane; projektów ta zmiana nie dotyczy.
+
+## 2026-12-30 – Przegląd przydziału zadań do modeli
+
+- **Wybór użytkownika** (po krytycznym przeglądzie listy i porównaniu testów z kosztem): Opus wysoki także do zapisu danych, zabezpieczeń, ocen projektu, makiet i prototypów; Opus średni do nowych tekstów; Sonnet tylko do pracy w pełni opisanej, w tym jednego faktu z sieci; konflikty scalania i ocena telefonu u głównego agenta; testy logiki pisze autor logiki; kroki zależne dostaje jeden podagent. Zmienia dwa wcześniejsze wpisy z tego dnia.
+- **Opus 5.6 niski zostaje** do trudniejszych kroków: w testach jest prawie równy średniemu (Artificial Analysis 57 i 58, FrontierCode 56,2 i 56,0, CursorBench 58,9 i 58,6), a tańszy o 5–11%. Sonnet 5.6 średni: 50, 46,6 i 51,1 przy koszcie 2,2–2,5 raza niższym.
+- **Opus 5.5 wysoki odrzucony:** w kodowaniu gorszy od 5.6 niskiego (FrontierCode 36,3 do 56,2, CursorBench 54,5 do 58,9) i droższy (2,42 do 1,28 USD, 3,87 do 2,27 USD). Na jego korzyść: mniej fałszywych uwag w przeglądzie kodu (CodeRabbit) i praca biurowa (GDPval).
+- Źródła (odczyt 2026-12-30): artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex, benchmarkalmanac.com/benchmarks/frontiercode-2-0, cursor.com/cursorbench, coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review. Seria 5.6 ma 9 dni.
+- **Brak danych:** zużycie limitu abonamentu, układ „Opus planuje, podagenci wykonują” dla 5.6, research według wysiłku. Wysoki wysiłek przy zapisie danych to ubezpieczenie, testy pokazują mały zysk.
+- **Zmiana wzoru:** zdanie o podagentach ma też zapis danych i kroki zależne.
+- **Sprawdzone:** dwaj podagenci (Sonnet średni i Opus niski) zgodzili się co do wykonawcy we wszystkich 19 przykładach; po uwadze jednego dopisane, że aktualizację z konfliktem w całości robi główny agent.

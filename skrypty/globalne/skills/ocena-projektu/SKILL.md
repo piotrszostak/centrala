@@ -12,7 +12,7 @@ Cel: uczciwa ocena tego, co już jest w projekcie, zawsze w tym samym zakresie i
    - **Merytoryka**: czy dane, rady i teksty w aplikacji są prawdziwe, mają źródło i datę; czy aplikacja robi to, czego użytkownik potrzebuje; czego brakuje albo co jest zbędne.
    - **Technika**: kod, testy (czy sprawdzają to, co ważne), zasady projektu i pułapki z `CLAUDE.md` – czy są przestrzegane, bramka, zależności (wersje, licencje).
    - **Plan**: `HANDOVER.md`, `docs/decyzje.md`, plan rozwoju – co nieaktualne, czego brakuje, czy kolejność ma sens.
-   Niezależne części możesz zlecić osobnym subagentom; wynik i tak składasz w jedną ocenę.
+   Niezależne części możesz zlecić osobnym subagentom (`model: opus`, `effort: high`); wynik i tak składasz w jedną ocenę.
 3. Tematów zamkniętych w `docs/decyzje.md` nie otwierasz bez nowego powodu; jeśli go widzisz, podajesz go wprost.
 4. Każda uwaga ma dowód: plik i linię, cytat danych albo wynik komendy. Bez dowodu – nie ma uwagi. Nie zgadujesz faktów, których źródło nie podaje.
 5. Wynik:
