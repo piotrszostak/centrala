@@ -1296,3 +1296,9 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Sprawdzone:** dwaj podagenci (Sonnet ze średnim i Opus z niskim wysiłkiem) osobno przydzielili wykonawców w 12 przykładach i zgodzili się we wszystkich; pierwsza wersja miała trzy luki (krok nieudany dwa razy, znany błąd w jednym miejscu, próg szukania), poprawione. Parametr `effort` podagenta jest przyjmowany.
 - **Niesprawdzone:** czy wychodzi taniej i czy jakość się utrzymuje. Do oceny w `/post-mortem`: koszt sesji razem z podagentami, poprawki po Sonnecie i po Opusie z niskim wysiłkiem.
 - **Rozesłane** (zgoda użytkownika na karcie): `~/.claude` wgrane; projekty na `bdd6b39` (sam numer wersji, zasady nie mają u siebie): budzet `1ed7dbf`, dlad `80d9ef8`, globtroter `6e5afc1`, migracja `2f44646`, mindme `148b699`, portfolio `f791164`, przepisy `38617b2`. Pominięte przez niezacommitowane zmiany: launcher (praca w kodzie) i wycisk (propozycja `model-i-effort-w-nowej-sesji`, już przejęta do zasad ogólnych).
+
+## 2026-12-30 – Plan i research na Opusie 5.6 z wysokim wysiłkiem
+
+- **Wybór użytkownika:** główny agent (rozmowa, plan, sprawdzanie) i research pracują na Opusie 5.6 z wysokim wysiłkiem zamiast średniego i zamiast Sonneta. Zmienia wpis „Opus planuje i sprawdza” z tego samego dnia; reszta listy wykonawców bez zmian.
+- **Założenia:** research to informacje spoza projektu (biblioteki, dokumentacja, strony) i robi go podagent, a wnioski wyciąga główny agent; długie szukanie w plikach projektu zostaje na Sonnecie. Wysoki wysiłek trwa całą sesję, bo w trakcie rozmowy się go nie zmienia.
+- Wzór bez zmian: mówi tylko o podagentach wykonujących kroki.
