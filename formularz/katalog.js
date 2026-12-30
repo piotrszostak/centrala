@@ -865,7 +865,7 @@ window.CENTRALA_CATALOG = {
           "layer": "rule",
           "recommended": "always",
           "recommendedReason": "Niezależne części idą równolegle, a główna rozmowa zostaje krótka.",
-          "summary": "Podagent to osobny pomocnik, którego agent uruchamia do jednej dużej części zadania, np. jeden poprawia ekran, a drugi zapis danych. Drobiazgi agent robi sam po kolei, a podagenci pracują na tańszym modelu (Sonnet), chyba że część jest trudna. Plan ma punkt „które kroki równolegle”. Twoje „ok” na plan oznacza zgodę, żeby te kroki zrobili osobni podagenci.",
+          "summary": "Podagent to osobny pomocnik, którego agent uruchamia do jednej dużej części zadania, np. jeden poprawia ekran, a drugi zapis danych. Drobiazgi agent robi sam po kolei, a podagenci pracują taniej: na słabszym modelu (Sonnet) albo, gdy sami muszą coś rozstrzygnąć w kodzie, na mocniejszym (Opus) z niskim wysiłkiem. Plan ma punkt „które kroki równolegle”. Twoje „ok” na plan oznacza zgodę, żeby te kroki zrobili osobni podagenci.",
           "benefit": "Większe zadania kończą się szybciej.",
           "cost": "Więcej zużytych tokenów (z nich liczy się zużycie limitu Claude'a) naraz: każdy podagent zaczyna od zera.",
           "centrala": {

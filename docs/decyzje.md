@@ -1286,3 +1286,12 @@ Sprawdzenie poziomów 3 i 4 na świeżym klonie: w kontenerze `zbuduj`, `narzedz
 - **Założenie:** wybranie później wersji krótkiej nie usuwa klucza.
 - **Sprawdzone:** testy i próba na kopii `HOME`; `PATH` i programy (git, node, npm, python3, adb, gh, podman, cargo, java, rg) takie same w zsh i bashu, z `PATH` sesji systemd (gh i cargo nie ma w żadnej). Po wgraniu, w nowej sesji centrali (2026-12-29): aplikacja desktopowa bierze zmienną z ustawień (`BASH_VERSION` = 5.3.20), działają `git`, `node`, `python3`, `adb`, `${!TAB[@]}` na tablicy i wzorzec z gwiazdką bez dopasowań nie przerywa komendy.
 - **Niesprawdzone:** prosta komenda w sandboksie projektu z izolacją.
+
+## 2026-12-30 – Opus planuje i sprawdza, wykonanie robią podagenci
+
+- **Wybór użytkownika:** każda sesja zaczyna się od planowania, a ustalone kroki przechodzą na słabszego wykonawcę: podagenta na Sonnecie (średni wysiłek) albo na Opusie z niskim wysiłkiem. Mała poprawka: dopisana do zlecenia z tego samego obszaru, a gdy takiego nie ma, robiona od razu. Zasady mają być jednoznaczne, więc to lista, w której wygrywa pierwszy pasujący punkt. Zastępuje podział z 2026-12-29.
+- **Odrzucone:** zmiana modelu w tej samej rozmowie (zapis pamięci podręcznej od nowa, powrót na Opusa przy następnym planie) i karta nowej sesji zależnie od długości planu.
+- **Założenia:** sesja zostaje na Opusie ze średnim wysiłkiem, także gdy ma gotowy plan z `HANDOVER.md`; przy wątpliwości Opus z niskim wysiłkiem; po dwóch nieudanych próbach krok robi główny agent; commituje tylko główny agent; „mała” to 1–2 pliki, wiadomo co zmienić, bez decyzji (także błąd o znanej przyczynie w jednym miejscu kodu); krótkie szukanie robi główny agent.
+- **Wzór:** zmienione tylko zdanie o modelu podagentów, bo stare („Opus tylko do trudnego błędu albo projektowania”) byłoby sprzeczne z zasadami ogólnymi. Reszta zostaje w zasadach ogólnych (wcześniejszy wybór użytkownika). Krótka wersja zasad bez zmian: nie mówi o modelach.
+- **Sprawdzone:** dwaj podagenci (Sonnet ze średnim i Opus z niskim wysiłkiem) osobno przydzielili wykonawców w 12 przykładach i zgodzili się we wszystkich; pierwsza wersja miała trzy luki (krok nieudany dwa razy, znany błąd w jednym miejscu, próg szukania), poprawione. Parametr `effort` podagenta jest przyjmowany.
+- **Niesprawdzone:** czy wychodzi taniej i czy jakość się utrzymuje. Do oceny w `/post-mortem`: koszt sesji razem z podagentami, poprawki po Sonnecie i po Opusie z niskim wysiłkiem.
