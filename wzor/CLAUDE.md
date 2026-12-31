@@ -28,6 +28,7 @@ Do uzupełnienia przez `/nowy-projekt`: jedno zdanie o aplikacji, komendy (uruch
 - Tokeny: szukaj `grep -n` i czytaj fragmenty plików; w trakcie pracy testy jednego obszaru, całość przed commitem; zrzuty ekranu tylko przy zmianach wyglądu.
 - Zaproponuj w porę: `/szkic` (najtańsze: warianty ze znaków w rozmowie), gdy nie wiem, jak coś ma wyglądać; `/prototyp` dopiero, gdy wybrany wariant trzeba przeklikać (ruch, dotyk, kolory) albo nie wiem, jak coś ma działać; `/komendy-po-jednej`, gdy zmianę w systemie poza projektem (pakiety, usługi, sprzątanie dysku) muszę uruchomić sam, np. przez `sudo`; słownik pojęć projektu, gdy nazwy zaczynają się mylić; `/przekazanie`, gdy rozmowa jest długa w trakcie zadania; `/przeglad-zasad` w terminie z mapy; listę uprawnień (`/fewer-permission-prompts`), gdy często pytasz o te same bezpieczne komendy; styl „Explanatory” albo „Learning” (`/output-style`), gdy chcę się czegoś nauczyć.
 - Plan zmiany wyglądu albo ruchu ma wiersz „Gdzie”: telefon, komputer i każde inne miejsce z tym samym elementem (np. druga wersja strony, karta, okno), z tym, co się tam zmieni. Domyślnie wszędzie to samo; wyjątek nazywasz i podajesz powód.
+- Przy trzeciej prośbie o zmianę tego samego elementu proponujesz kartą ustawienie całości naraz: wartości (tempo, gęstość, jasność, rozmiar) – strona próbna z suwakami w `_prototyp/`, z której bierzesz moje ustawienia; układ (co gdzie stoi) – `/szkic` całego elementu w 2–3 wariantach.
 
 # Źródła i licencje
 
