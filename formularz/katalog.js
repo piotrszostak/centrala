@@ -553,6 +553,7 @@ window.CENTRALA_CATALOG = {
     "rules": [
       "praca z kodem/dopóki ten projekt wyżej nie jest uzupełniony",
       "praca z kodem/blokada gita zatrzymuje push kasowanie zmian i historii",
+      "praca z kodem/własne skrypty projektu grafiki dane import trzymasz w",
       "granice pracy/zbuduj narzedzia i githooks np sprawdzane i sprawdzenie",
       "granice pracy/na poziomie kontenera claude poziom to kontener sesja"
     ]
@@ -602,13 +603,14 @@ window.CENTRALA_CATALOG = {
           "layer": "rule",
           "recommended": "always",
           "recommendedReason": "Plan czyta się minutę, a zmiana kierunku po napisaniu kodu to często godziny.",
-          "summary": "Zanim agent ruszy zmianę dotykającą kilku miejsc, zapisuje krótki plan: co powstanie, co zobaczysz na ekranie, czego nie rusza. Zaczyna po Twoim „ok”.",
+          "summary": "Zanim agent ruszy zmianę dotykającą kilku miejsc, zapisuje krótki plan: co powstanie, co zobaczysz na ekranie, czego nie rusza. Przy zmianie wyglądu mówi też, gdzie ją zobaczysz: na telefonie, komputerze i w innych miejscach z tym samym elementem. Zaczyna po Twoim „ok”.",
           "benefit": "Widzisz kierunek, zanim powstanie kod, i możesz go tanio zmienić.",
           "cost": "Jedna dodatkowa wiadomość do przeczytania.",
           "centrala": {
             "skills": [],
             "rules": [
-              "jak ze mną pracować/przed zmianą wyglądu lub działania która dotyka kilku"
+              "jak ze mną pracować/przed zmianą wyglądu lub działania która dotyka kilku",
+              "jak ze mną pracować/plan zmiany wyglądu albo ruchu ma wiersz gdzie"
             ]
           }
         },
@@ -634,14 +636,16 @@ window.CENTRALA_CATALOG = {
           "layer": "skill",
           "recommended": "propose",
           "recommendedReason": "Przydaje się tylko przy prawdziwej niepewności, a zużywa czas i tokeny, więc lepiej, żeby agent najpierw zapytał.",
-          "summary": "Gdy nie wiesz, jak coś ma wyglądać albo się zachowywać, agent buduje dwa lub trzy warianty do przeklikania. Wybierasz jeden, reszta idzie do kosza.",
+          "summary": "Gdy nie wiesz, jak coś ma wyglądać albo się zachowywać, agent buduje dwa lub trzy warianty do przeklikania. Wybierasz jeden, reszta idzie do kosza. Gdy trzeci raz prosisz o zmianę tego samego elementu, proponuje ustawienie go w całości, np. suwakami na stronie próbnej.",
           "benefit": "Decydujesz na podstawie tego, co widzisz, a nie opisu.",
           "cost": "Czas i tokeny (z nich liczy się zużycie limitu Claude'a) na kod, który z założenia zostanie wyrzucony.",
           "centrala": {
             "skills": [
               "prototyp"
             ],
-            "rules": []
+            "rules": [
+              "jak ze mną pracować/przy trzeciej prośbie o zmianę tego samego elementu"
+            ]
           }
         },
         {
