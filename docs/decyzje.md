@@ -1383,3 +1383,12 @@ Układ 1 „Rozdziały” zastąpił stary formularz w `formularz/`. Treść i n
 - (założenie) „Kopiuj polecane bez pytań” kopiuje zawsze polecane odpowiedzi, także gdy ktoś zaczął już wypełniać (w makiecie kopiowało bieżące).
 - (założenie) Po przyjęciu w edytorze nowej polecanej wartości powód brzmi „Tak wybrała większość projektów (2 z 3).”; dotąd zostawał powód starej.
 - (założenie) Przy pytaniach na czacie do `.claude/odpowiedzi-startu.json` nie trafiają tryby praktyk wynikające z odpowiedzi, żeby edytor nie liczył ich jako głosów.
+
+## 2026-12-31 – Trzy zasady z portfolio we wszystkich projektach
+
+- **Zasady wzoru** (przejęte przez użytkownika w edytorze z propozycji portfolio): wiersz „Gdzie” w planie zmiany wyglądu; przy trzeciej prośbie o zmianę tego samego elementu karta z ustawieniem całości; własne skrypty projektu poza `narzedzia/`.
+- (założenie) W katalogu formularza: „Gdzie” należy do „Plan prostym językiem”, trzecia zmiana do „Prototyp na próbę”, a skrypty do zasad stałych, bo ochrona `narzedzia/` jest w każdym projekcie.
+- **Rozesłane** na prośbę użytkownika, wersja `0effd72`: budzet `25d04a9`, dlad `394da37`, dotfiles `b7297d5`, globtroter `8baa0f1`, launcher `ba438d4`, migracja `deccdec`, mindme `771ebb1`, portfolio `ed2d00e`, przepisy `90c7d04`, wycisk `366f166`.
+- (założenie) dotfiles i migracja dostały tylko zasadę o skryptach, bo nie mają aplikacji z ekranem; portfolio też, bo dwie pozostałe już miało.
+- (założenie) W projektach, które mają już folder na skrypty, zasada podaje jego nazwę. W budżecie, launcherze, przepisach i wycisku ma dopisek, że skrypty już leżące w `narzedzia/` zostają: wskazują na nie komendy, bramka albo ustawienia (np. wyjątek sandboksa dla `telefon.py`).
+- `~/.claude` bez zmian: to zasady wzoru, nie ogólne.
