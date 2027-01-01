@@ -31,3 +31,17 @@ test('START.md mówi, co zrobić z kopią ogólnego skilla w projekcie', () => {
   assert.match(start, /Kopia ogólnego skilla w `\.claude\/skills\/` projektu: treść identyczna[^\n]*usuwasz/);
   assert.match(start, /Kopii ogólnych skilli nigdy nie odkładasz do `\.claude\/skille-wylaczone\/`/);
 });
+
+test('START.md rozpoznaje pełną i krótką wersję zasad ogólnych po tekstach, które w nich są', () => {
+  const czytaj = p => fs.readFileSync(path.join(CENTRALA, p), 'utf8');
+  const start = czytaj('formularz/START.md');
+  const pelna = czytaj('skrypty/globalne/osobiste/CLAUDE.md');
+  const krotka = czytaj('skrypty/globalne/CLAUDE.md');
+  for (const sekcja of ['Jak ze mną pracować', 'Praca z kodem']) {
+    assert.ok(start.includes(`„${sekcja}”`), sekcja);
+    assert.ok(pelna.includes(`# ${sekcja}\n`), sekcja);
+    assert.ok(!krotka.includes(`# ${sekcja}\n`), sekcja);
+  }
+  const znak = 'Zasady pracy są w `CLAUDE.md` projektu i wygrywają z tymi';
+  assert.ok(start.includes(znak) && krotka.includes(znak));
+});

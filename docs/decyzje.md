@@ -1392,3 +1392,11 @@ Układ 1 „Rozdziały” zastąpił stary formularz w `formularz/`. Treść i n
 - (założenie) dotfiles i migracja dostały tylko zasadę o skryptach, bo nie mają aplikacji z ekranem; portfolio też, bo dwie pozostałe już miało.
 - (założenie) W projektach, które mają już folder na skrypty, zasada podaje jego nazwę. W budżecie, launcherze, przepisach i wycisku ma dopisek, że skrypty już leżące w `narzedzia/` zostają: wskazują na nie komendy, bramka albo ustawienia (np. wyjątek sandboksa dla `telefon.py`).
 - `~/.claude` bez zmian: to zasady wzoru, nie ogólne.
+
+## 2027-01-01 – Start projektu: zasady ogólne bez powtórek i bez kart
+
+- **Ocena próby `~/sandbox/proba-wywiad2`** (z zapisu rozmowy): Claude nie pytał drugi raz o to, co jest w bloku wyborów, a do zgody na plan niczego nie zmienił. Niesprawdzone: czy plan kończy się pierwszym krokiem aplikacji, bo użytkownik wybrał samą próbę startu. Luka: plan nie wymienił, co działa zawsze, co pominięte i co przyjęte bez pytania.
+- **Zgoda użytkownika na trzy zmiany w `formularz/START.md`:** przy wgranej pełnej wersji zasad ogólnych agent usuwa z nowego projektu powtórki (jak 2026-12-28 w pięciu projektach); przy różnicy między wzorem a ogólną wygrywa ogólna bez karty, poza tym, co wynika z poziomu wpływu na komputer; każdy dokument startu to osobny zapis. Powody: odrzucona karta o podagentach wracałaby w każdym nowym projekcie, a tryb auto zablokował jedną dużą komendę razem ze wszystkimi dokumentami (powodu nie podał).
+- Zmienia regułę z 2026-12-01 (karta przy każdej sprzeczności) tylko na czas startu projektu. Wzór zostaje pełny: przy krótkiej wersji zasad albo bez nich projekt dostaje komplet.
+- (założenie) Tryb praktyki równy polecanemu nie jest osobnym wyborem użytkownika, więc przy sprzeczności też wygrywa ogólna. Inaczej każdy start pytałby o `/ocena-projektu` i `/symulacja-uzytkownikow`.
+- **Sprawdzone:** podagent zastosował krok na świeżym projekcie (poziom izolacja): `CLAUDE.md` z 15,9 do 6,4 tys. bajtów, 28 zasad usuniętych, 7 skróconych. Niejasne zdania z jego raportu poprawione potem; poprawionej wersji ani całego startu w prawdziwej sesji nie próbowano. Test pilnuje tekstów, po których instrukcja rozpoznaje wersję zasad ogólnych.
