@@ -54,7 +54,6 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 
 - Wtyczka Claude Code dla skilli ogólnych: próba zrobiona 2026-12-16, zostaje kopiowanie przez `./wgraj-ogolne` (decyzja „Wtyczka Claude Code dla skilli ogólnych”); wrócić tylko przy publikacji wtyczki dla innych.
 - Progi audytu poziomu to założenia (`skrypty/edytor/audyt.py`).
-- Przepisy i budzet nie mają zapisanego poziomu (`.claude/poziom`).
 - Audyt projektu z kontenerem sprawdzony 2026-12-16 na projekcie próbnym: werdykt i naprawa (`./zabezpiecz-projekt` na izolację) działają; świeży projekt (mniej niż 10 własnych commitów) dostaje teraz „za mało danych” zamiast „za ciasny”.
 - Niesprawdzone: prawdziwy schowek w edytorze („Kopiuj zlecenie”; panel podglądu nie daje schowka, zapasowe zaznaczenie z „Ctrl+C” działa), „ogranicz ruch” w szufladzie (reguła CSS jest, ustawienie systemu tylko na prawdziwym urządzeniu), rozmowa w kontenerze.
 

@@ -1410,3 +1410,10 @@ Układ 1 „Rozdziały” zastąpił stary formularz w `formularz/`. Treść i n
 - **Osobno:** 6 razy komendę zatrzymała wbudowana blokada kasowania Claude Code, która odrzuca też długie komendy, których nie umie odczytać. Wtedy skrypt zapisuje się narzędziem do plików i uruchamia prostą komendą. Dopisane do pułapek w `CLAUDE.md` centrali.
 - **Bash jako powłoka agenta** działa w projektach z izolacją: mają go wszystkie sesje od 2026-12-30 w pięciu projektach (launcher, mindme, portfolio, przepisy, wycisk), bez błędów powłoki fish.
 - **Wywiad startu** w Floorpie 162 i Chromium 159 (tryb bez okna, strona otwarta z pliku): wszystkie ekrany bez błędów, „Kopiuj prompt” wkleja ten sam tekst, odpowiedzi zostają po odświeżeniu. W Floorpie przy szerokości 390 i 320 nic nie wystaje. Niesprawdzone: prawdziwy telefon i czytnik ekranu.
+
+## 2027-01-01 – Strona z suwakami w skillu `prototyp`, zapisany poziom w przepisach i budżecie
+
+- **Zgoda użytkownika na obie sprawy** (punkty 1 i 2 raportu szybkiego startu).
+- **`prototyp` ma trzeci rodzaj pytania, o wartości:** strona z suwakami. Powód: zasada wzoru o trzeciej poprawce tego samego elementu każe ją zrobić, a skill jej nie opisywał (uwaga z propozycji portfolio).
+- (założenie) Wartości odczytuje agent ze strony w panelu po „gotowe”; przycisk „Kopiuj ustawienia” jest na wypadek ustawiania na telefonie. Suwaki obejmują też wartości poprawione wcześniej, żeby nowa zmiana ich nie cofała.
+- **Przepisy i budżet** dostają `.claude/poziom` z wartością izolacja. Ustawienia bez zmian: sandbox był już włączony, edytor rozpoznawał poziom tylko z ustawień.
