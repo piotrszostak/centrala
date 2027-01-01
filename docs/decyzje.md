@@ -1432,3 +1432,4 @@ Układ 1 „Rozdziały” zastąpił stary formularz w `formularz/`. Treść i n
 - (założenie) Baza jest skillem ogólnym, bo `~/.claude/skills` to jedyny wspólny folder, który projekty z izolacją już czytają; nie trzeba luzować sandboksa.
 - (założenie) Strona na telefonie (PWA) ma osobną kartę, bo jej pułapki dotyczą i Svelte, i czystego JavaScriptu.
 - **Ocena Svelte: „zależy”** (bez podanego powodu). **Kształt karty przyjęty;** pozostałe cztery karty w następnej sesji (życzenie użytkownika). Jak je pisać: `docs/wiedza.md`.
+- **Czwarta ocena: „nie wiem”** (życzenie użytkownika), bo gdy technologia działa dobrze, tego nie widać. Ocena Svelte zmieniona z „zależy” na „nie wiem, chyba ok”. (założenie) Taka ocena nie przemawia ani za, ani przeciw.

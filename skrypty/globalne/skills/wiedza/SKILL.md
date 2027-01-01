@@ -8,7 +8,7 @@ Cel: nowa aplikacja korzysta z tego, co wyszło w poprzednich, a użytkownik prz
 ## Jak korzystasz
 
 1. Znajdź w tabeli najbliższy rodzaj aplikacji i otwórz tylko pasujące karty z `karty/` (obok tego pliku).
-2. W karcie decyzji o technologii każda opcja z bazy mówi, z którego projektu to wiadomo, co tam pomogło, co przeszkadzało i jak użytkownik ją ocenił. Ocena „nie” wyklucza rekomendację, chyba że powód oceny tu nie zachodzi – wtedy to piszesz.
+2. W karcie decyzji o technologii każda opcja z bazy mówi, z którego projektu to wiadomo, co tam pomogło, co przeszkadzało i jak użytkownik ją ocenił. Ocena „nie” wyklucza rekomendację, chyba że powód oceny tu nie zachodzi – wtedy to piszesz. Ocena „nie wiem” znaczy, że nic użytkownikowi nie przeszkadzało: nie jest ani za, ani przeciw, więc rekomendację opierasz na zaletach, wadach i pułapkach z projektów.
 3. Dodaj jedną technologię spoza bazy, gdy pasuje lepiej (sprawdzona w oficjalnej dokumentacji, z powodem). Nie pasuje żadna – nie dodawaj na siłę. Nowa biblioteka i tak wymaga osobnej zgody według zasad użytkownika.
 4. Fakty z części „Z dokumentacji” mają datę. Gdy od niej zależy decyzja, a minęły ponad trzy miesiące albo wersja w projekcie jest inna, sprawdź je ponownie.
 5. Technologia wybrana: przed pierwszym kodem przeczytaj „Pułapki” jej karty.

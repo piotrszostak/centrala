@@ -6,7 +6,7 @@ Baza to skill `skrypty/globalne/skills/wiedza/`: tabela „Co wybrać?” w `SKI
 
 | Karta | Projekty | Stan |
 | --- | --- | --- |
-| Svelte | globtroter, wycisk | gotowa, ocena „zależy” |
+| Svelte | globtroter, wycisk | gotowa, ocena „nie wiem, chyba ok” |
 | Strona na telefonie (PWA) | globtroter, wycisk | gotowa bez mindme i bez oceny |
 | Czysty JavaScript | mindme, portfolio, przepisy | do zrobienia |
 | Rust + Dioxus | budzet | do zrobienia |
@@ -28,4 +28,4 @@ Potem sesja centrali sama sprawdza dowody w źródłach, dopisuje wiersze tabeli
 
 ## Pytanie o ocenę
 
-Po każdej karcie krótkie za i przeciw w rozmowie i karta „wziąłbym / zależy / nie”, z prośbą o powód w „Inne”. Odpowiedź trafia do „Ocena użytkownika” z datą.
+Po każdej karcie krótkie za i przeciw w rozmowie i karta „wziąłbym / zależy / nie / nie wiem”, z prośbą o powód w „Inne”. „Nie wiem” to pełna odpowiedź, bez dopytywania: gdy technologia działa dobrze, tego nie widać. Odpowiedź trafia do „Ocena użytkownika” z datą.
