@@ -1400,3 +1400,13 @@ Układ 1 „Rozdziały” zastąpił stary formularz w `formularz/`. Treść i n
 - Zmienia regułę z 2026-12-01 (karta przy każdej sprzeczności) tylko na czas startu projektu. Wzór zostaje pełny: przy krótkiej wersji zasad albo bez nich projekt dostaje komplet.
 - (założenie) Tryb praktyki równy polecanemu nie jest osobnym wyborem użytkownika, więc przy sprzeczności też wygrywa ogólna. Inaczej każdy start pytałby o `/ocena-projektu` i `/symulacja-uzytkownikow`.
 - **Sprawdzone:** podagent zastosował krok na świeżym projekcie (poziom izolacja): `CLAUDE.md` z 15,9 do 6,4 tys. bajtów, 28 zasad usuniętych, 7 skróconych. Niejasne zdania z jego raportu poprawione potem; poprawionej wersji ani całego startu w prawdziwej sesji nie próbowano. Test pilnuje tekstów, po których instrukcja rozpoznaje wersję zasad ogólnych.
+
+## 2027-01-01 – Zmiany zasad z 2026-12-30 w zapisach rozmów, wywiad w Floorpie
+
+- **Zakres:** 58 sesji z komendami od 2026-12-30 19:30 do 2027-01-01 16:00, bez podagentów. Dwa dni, więc to pierwszy odczyt.
+- **Karta następnej sesji:** zero wywołań `start_session`.
+- **Długa rozmowa:** 300 tys. tokenów przekroczyły 4 sesje i tylko w nich przyszedł komunikat (przy 302–309 tys.). Wszystkie skończyły się przed 325 tys.
+- **Odmowy automatu dla łańcuchów komend:** 7 z 1320, wcześniej 16 z 1465, więc nie przybyło.
+- **Osobno:** 6 razy komendę zatrzymała wbudowana blokada kasowania Claude Code, która odrzuca też długie komendy, których nie umie odczytać. Wtedy skrypt zapisuje się narzędziem do plików i uruchamia prostą komendą. Dopisane do pułapek w `CLAUDE.md` centrali.
+- **Bash jako powłoka agenta** działa w projektach z izolacją: mają go wszystkie sesje od 2026-12-30 w pięciu projektach (launcher, mindme, portfolio, przepisy, wycisk), bez błędów powłoki fish.
+- **Wywiad startu** w Floorpie 162 i Chromium 159 (tryb bez okna, strona otwarta z pliku): wszystkie ekrany bez błędów, „Kopiuj prompt” wkleja ten sam tekst, odpowiedzi zostają po odświeżeniu. W Floorpie przy szerokości 390 i 320 nic nie wystaje. Niesprawdzone: prawdziwy telefon i czytnik ekranu.

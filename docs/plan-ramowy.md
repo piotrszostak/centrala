@@ -1,6 +1,6 @@
 # Plan ramowy centrali
 
-Stan na 2026-12-29. Szczegóły i powody: `docs/decyzje.md`; bieżący krok: `HANDOVER.md`; spis plików: `KATALOG.md`.
+Stan na 2027-01-01. Szczegóły i powody: `docs/decyzje.md`; bieżący krok: `HANDOVER.md`; spis plików: `KATALOG.md`.
 
 ## Po co jest centrala
 
@@ -22,7 +22,7 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 | Część | Rola | Stan |
 | --- | --- | --- |
 | `./zaloz-projekt` + przewodnik poziomów | zakłada nowy albo dopasowuje istniejący projekt | działa |
-| Formularz startu | wybór praktyk i prompt dla agenta w projekcie | działa, uproszczony 2026-12-10 |
+| Formularz startu | wywiad w rozdziałach o aplikacji i współpracy, zasady i prompt dla agenta w projekcie | działa, nowy wywiad „Rozdziały” od 2026-12-30 |
 | Wzór (`wzor/`) | zasady, 3 skille obsługi, hooki, bramka, zaślepki | działa |
 | Ogólne (`skrypty/globalne/`) | skille ogólne (spis w `KATALOG.md`) i zasady dla `~/.claude`, w dwóch wersjach | działa |
 | `./zabezpiecz-projekt` | zmiana poziomu w obie strony | działa |
@@ -38,15 +38,15 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 2. **Wiele projektów (zrobione, 05.12–10.12):** edytor z kolumnami projektów i ogólnych, poziomy wpływu zamiast „izolacja tak/nie”, kontener, aktualizacja projektów z edytora.
 3. **Obieg zwrotny (zrobione, 12.12–13.12):** nazwa „centrala”, propozycje z projektów, „Scal do wzoru”, „Wgraj do projektu”, audyt poziomu z rozmów, edytor na telefonie.
 4. **Domknięcie w prawdziwych projektach (teraz):** poprawki tego, co wychodzi przy prawdziwym użyciu, i projekty na obecnej wersji centrali. Kroki:
-   - zrobiony: wszystkie projekty (przepisy, portfolio, launcher, mindme, dlad, migracja, budzet, globtroter, wycisk) mają wzór z `cac44d5`; izolacja globtrotera sprawdzona 2026-12-29 (30 z 31, nic do poprawki);
-   - zrobiony: pomiar zużycia po zmianach zasad (`docs/decyzje.md`, 2026-12-27) i składu startu sesji (2026-12-28);
-   - zrobiony: skrócenie startu sesji – z pięciu projektów usunięte zasady powtórzone w `~/.claude/CLAUDE.md` (`docs/decyzje.md`, 2026-12-28);
-   - odłożony przez użytkownika: pierwsze użycie `./przenies` na laptopie, na razie niepotrzebne (konfiguracja SSH według `docs/drugi-komputer.md`);
-   - zrobiony: propozycje ustawień tylko dla projektu w osobnym folderze `.claude/do-projektu/`;
-   - zrobiony: jedenaście z trzynastu propozycji do centrali z przeglądów sesji 2026-12-29 (`docs/decyzje.md`, 2026-12-29);
-   - zrobiony: te zmiany wgrane do `~/.claude`, przejęte propozycje usunięte z pięciu projektów, rejestry uzupełnione;
-   - zrobiony: hook adb we wzorze i w sześciu projektach; czeka na użytkownika „Wgraj do projektu” w budżecie i globtroterze.
-   - zrobiony: model i wysiłek dobierane do zadania, bez okna zgody w trybie auto; wzór i osiem projektów na `42cba5d`;
+   - zrobiony: projekty na obecnym wzorze (`0effd72`): przepisy, globtroter, mindme, dlad, portfolio, launcher, wycisk, dotfiles, budzet; projekt migracja usunięty przez użytkownika 2027-01-01;
+   - zrobiony: krótszy start sesji, propozycje z przeglądów sesji, hook adb, dobór modelu i wysiłku do zadania (`docs/decyzje.md`, 2026-12-27 – 2026-12-30);
+   - zrobiony: nowy wywiad startu, zasady startu bez powtórek i zbędnych kart (2026-12-30 i 2027-01-01), wywiad i kopiowanie sprawdzone w Floorpie i Chromium (2027-01-01);
+   - zrobiony: sprawdzenie zmian zasad z 2026-12-30 w zapisach rozmów (2027-01-01);
+   - wolny od 2027-01-02: `/post-mortem` w centrali – koszt sesji z podagentami, czy wysoki wysiłek jest wart kosztu;
+   - czeka na użytkownika: ocena startu w następnym prawdziwym nowym projekcie (projekt zakłada użytkownik);
+   - czeka na użytkownika: `/post-mortem` w globtroterze, portfolio i budżecie (sesję otwiera użytkownik);
+   - czeka na użytkownika (telefon): hook adb i `narzedzia/telefon.py` w prawdziwej sesji;
+   - odłożony przez użytkownika: pierwsze użycie `./przenies` na laptopie, na razie niepotrzebne.
 5. **Publikacja (zrobione, 13.12–27.12):** `README.md` z resztą w `docs/`, próba na świeżym klonie, `/symulacja-uzytkownikow`, push i sprawdzenie README na GitHubie.
 6. **Utrzymanie (stale):** przegląd zasad i skilli według użycia, `/post-mortem` co jakiś czas, sprzątanie starych worktree i nazw „starter” (poza miejscami zgodności).
 
@@ -56,7 +56,7 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
 - Progi audytu poziomu to założenia (`skrypty/edytor/audyt.py`).
 - Przepisy i budzet nie mają zapisanego poziomu (`.claude/poziom`).
 - Audyt projektu z kontenerem sprawdzony 2026-12-16 na projekcie próbnym: werdykt i naprawa (`./zabezpiecz-projekt` na izolację) działają; świeży projekt (mniej niż 10 własnych commitów) dostaje teraz „za mało danych” zamiast „za ciasny”.
-- Niesprawdzone: prawdziwy schowek („Kopiuj zlecenie”; panel podglądu nie daje schowka, zapasowe zaznaczenie z „Ctrl+C” działa), „ogranicz ruch” w szufladzie (reguła CSS jest, ustawienie systemu tylko na prawdziwym urządzeniu), rozmowa w kontenerze.
+- Niesprawdzone: prawdziwy schowek w edytorze („Kopiuj zlecenie”; panel podglądu nie daje schowka, zapasowe zaznaczenie z „Ctrl+C” działa), „ogranicz ruch” w szufladzie (reguła CSS jest, ustawienie systemu tylko na prawdziwym urządzeniu), rozmowa w kontenerze.
 
 ## Czego centrala nie robi
 
