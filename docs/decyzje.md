@@ -1431,3 +1431,4 @@ Układ 1 „Rozdziały” zastąpił stary formularz w `formularz/`. Treść i n
 - (założenie, pokazane w streszczeniu) Karty to zwykłe pliki, bez widoku w edytorze; agent zagląda do bazy sam przy wyborze technologii; pokazuje też technologię spoza bazy, gdy pasuje lepiej; na kartach nie ma prywatnych danych, bo centrala jest na GitHubie.
 - (założenie) Baza jest skillem ogólnym, bo `~/.claude/skills` to jedyny wspólny folder, który projekty z izolacją już czytają; nie trzeba luzować sandboksa.
 - (założenie) Strona na telefonie (PWA) ma osobną kartę, bo jej pułapki dotyczą i Svelte, i czystego JavaScriptu.
+- **Ocena Svelte: „zależy”** (bez podanego powodu). **Kształt karty przyjęty;** pozostałe cztery karty w następnej sesji (życzenie użytkownika). Jak je pisać: `docs/wiedza.md`.

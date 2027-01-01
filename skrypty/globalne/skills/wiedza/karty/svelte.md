@@ -72,4 +72,4 @@ Testy i sprawdzanie:
 
 ## Ocena użytkownika
 
-Jeszcze bez oceny.
+**Zależy** (2027-01-01, pytanie o podobną aplikację na telefon jak wycisk albo globtroter). Powodu użytkownik nie podał. Przy wyborze pokaż Svelte obok innych możliwości i wyjaśnij różnicę, bez stawiania go z góry na pierwszym miejscu.

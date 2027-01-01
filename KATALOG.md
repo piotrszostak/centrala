@@ -21,6 +21,7 @@
 | `node --test 'testy/**/*.test.js'` | testy blokady gita, skryptu kontenera, bramki (także próby bramki z `/nowy-projekt`), `./zabezpiecz-projekt`, `./zaloz-projekt`, `./podepnij-projekt`, `./przenies`, `./przenies-notatki`, `./wgraj-ogolne`, `przejmij-ogolne` i promptu formularza (w folderze centrali); zmienne stylów edytora i formularza (kolory, odstępy i zaokrąglenia tylko z `:root`) i narzędzie stylów projektów (`wzor/narzedzia/style-zmienne.js`: bramka, lista starych miejsc `narzedzia/style-wyjatki.txt` przy zakładaniu i aktualizacji) |
 | `python3 -I -m unittest discover -s testy/formularz` | test katalogu formularza: każdy skill centrali (wzoru i globalny) i każda zasada wzoru ma dokładnie jedną praktykę |
 | `.githooks/pre-commit` | lekka bramka samej centrali (repo publiczne): zatrzymuje pliki z sekretami (`.env`, `*.pem`…) i prywatne klucze; bez wzorców tokenów (testy bramki wzoru mają przykładowe); włączenie w klonie: `git config core.hooksPath .githooks` |
+| `docs/wiedza.md` | jak powstają karty skilla `wiedza`: stan kart, zlecenie dla podagenta, pytanie o ocenę |
 | `docs/archiwum/SPRZATANIE-CLAUDE.md` | archiwum, tylko dla użytkowników dawnej paczki `/instaluj`: co z `~/.claude` przenieść, a co usunąć po dawnej paczce |
 
 „Włącza się”: **sam** – Claude sięga po skill, gdy pasuje do zadania; **/nazwa** – tylko na wywołanie (`disable-model-invocation: true`).

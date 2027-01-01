@@ -42,6 +42,7 @@ Dla kogo: przede wszystkim dla autora (wiele projektów na jednym komputerze), w
    - zrobiony: krótszy start sesji, propozycje z przeglądów sesji, hook adb, dobór modelu i wysiłku do zadania (`docs/decyzje.md`, 2026-12-27 – 2026-12-30);
    - zrobiony: nowy wywiad startu, zasady startu bez powtórek i zbędnych kart (2026-12-30 i 2027-01-01), wywiad i kopiowanie sprawdzone w Floorpie i Chromium (2027-01-01);
    - zrobiony: sprawdzenie zmian zasad z 2026-12-30 w zapisach rozmów (2027-01-01);
+   - w toku: baza wiedzy z projektów (skill `wiedza`, `docs/wiedza.md`): gotowe karty Svelte i strona na telefonie; wolne: cztery następne karty, „odśwież wiedzę”, próba i rozesłanie;
    - wolny od 2027-01-02: `/post-mortem` w centrali – koszt sesji z podagentami, czy wysoki wysiłek jest wart kosztu;
    - czeka na użytkownika: ocena startu w następnym prawdziwym nowym projekcie (projekt zakłada użytkownik);
    - czeka na użytkownika: `/post-mortem` w globtroterze, portfolio i budżecie (sesję otwiera użytkownik);
