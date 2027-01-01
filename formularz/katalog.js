@@ -1257,6 +1257,22 @@ window.CENTRALA_CATALOG = {
           }
         },
         {
+          "id": "knowledge-base",
+          "title": "Baza wiedzy z projektów",
+          "layer": "skill",
+          "recommended": "propose",
+          "recommendedReason": "Przydaje się, gdy robisz kolejną aplikację podobną do poprzedniej; karty w bazie pochodzą z projektów autora centrali.",
+          "summary": "Przy wyborze technologii agent zagląda do kart z doświadczeniami z wcześniejszych projektów: co się sprawdziło, wady, ograniczenia, pułapki i ocena autora. Mówi, z którego projektu to wiadomo, a gdy coś spoza bazy pasuje lepiej, też to pokazuje.",
+          "benefit": "Następna aplikacja nie zaczyna od zera i nie powtarza tych samych błędów.",
+          "cost": "Trochę tokenów przy wyborze technologii. Kartami trzeba się co jakiś czas zająć, bo fakty o wersjach się starzeją.",
+          "centrala": {
+            "skills": [
+              "wiedza"
+            ],
+            "rules": []
+          }
+        },
+        {
           "id": "retro",
           "title": "Przegląd zasad co jakiś czas",
           "layer": "skill",

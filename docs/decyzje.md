@@ -1418,3 +1418,16 @@ Układ 1 „Rozdziały” zastąpił stary formularz w `formularz/`. Treść i n
 - (założenie) Wartości odczytuje agent ze strony w panelu po „gotowe”; przycisk „Kopiuj ustawienia” jest na wypadek ustawiania na telefonie. Suwaki obejmują też wartości poprawione wcześniej, żeby nowa zmiana ich nie cofała.
 - **Przepisy i budżet** dostają `.claude/poziom` z wartością izolacja. Ustawienia bez zmian: sandbox był już włączony, edytor rozpoznawał poziom tylko z ustawień.
 - **Wgrane i rozesłane:** skill w `~/.claude`; przepisy `7130b45`, budzet `9c709c3`; trzy przejęte propozycje usunięte z portfolio `3247e06`.
+
+## 2027-01-01 – Baza wiedzy z projektów (skill `wiedza`)
+
+- **Prośba użytkownika:** zebrać wiedzę z projektów (technologie, wady, zalety, ograniczenia), żeby korzystały z niej następne, i przy okazji się uczyć. Wypytanie kartami, potwierdzone streszczeniem.
+- **Cel: wybór technologii na starcie nowej aplikacji;** pułapki są drugą warstwą. *Odrzucone:* baza głównie o pułapkach; baza głównie do nauki.
+- **Układ: jedna karta na technologię i tabela „Co wybrać?”.** Wiedza z kilku projektów łączy się w jednym miejscu. *Odrzucone:* według rodzaju aplikacji, według projektu.
+- **Nauka przez te same karty,** prostym językiem, z „dlaczego” przy wadach i zaletach. *Odrzucone:* osobne lekcje, wspólne przechodzenie każdej karty.
+- **Ocena użytkownika przy każdej technologii** (wziąłbym / zależy / nie), bo nie ma jej w żadnym projekcie. *Odrzucone:* ocena samego agenta.
+- **Część „Z dokumentacji” osobno, z datą i linkiem.** *Odrzucone:* same doświadczenia z projektów.
+- **Aktualizuje centrala na prośbę** („odśwież wiedzę” albo `/post-mortem` w centrali). *Odrzucone:* przypominanie na starcie sesji, zgłaszanie przez projekty.
+- (założenie, pokazane w streszczeniu) Karty to zwykłe pliki, bez widoku w edytorze; agent zagląda do bazy sam przy wyborze technologii; pokazuje też technologię spoza bazy, gdy pasuje lepiej; na kartach nie ma prywatnych danych, bo centrala jest na GitHubie.
+- (założenie) Baza jest skillem ogólnym, bo `~/.claude/skills` to jedyny wspólny folder, który projekty z izolacją już czytają; nie trzeba luzować sandboksa.
+- (założenie) Strona na telefonie (PWA) ma osobną kartę, bo jej pułapki dotyczą i Svelte, i czystego JavaScriptu.
