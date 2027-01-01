@@ -1417,3 +1417,4 @@ Układ 1 „Rozdziały” zastąpił stary formularz w `formularz/`. Treść i n
 - **`prototyp` ma trzeci rodzaj pytania, o wartości:** strona z suwakami. Powód: zasada wzoru o trzeciej poprawce tego samego elementu każe ją zrobić, a skill jej nie opisywał (uwaga z propozycji portfolio).
 - (założenie) Wartości odczytuje agent ze strony w panelu po „gotowe”; przycisk „Kopiuj ustawienia” jest na wypadek ustawiania na telefonie. Suwaki obejmują też wartości poprawione wcześniej, żeby nowa zmiana ich nie cofała.
 - **Przepisy i budżet** dostają `.claude/poziom` z wartością izolacja. Ustawienia bez zmian: sandbox był już włączony, edytor rozpoznawał poziom tylko z ustawień.
+- **Wgrane i rozesłane:** skill w `~/.claude`; przepisy `7130b45`, budzet `9c709c3`; trzy przejęte propozycje usunięte z portfolio `3247e06`.
